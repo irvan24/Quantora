@@ -28,52 +28,40 @@ import {
   emptyAllocation,
   planSummaryLine,
 } from "@/lib/plan";
+import { useApiQuery } from "@/lib/use-api-query";
 
-const SELECTED = "border-[#5B6ACB]";
+const SELECTED = "border-cta";
 const IDLE = "border-[#292D33]";
 
 export function EditPlanForm() {
+  const plan = useApiQuery("plan-answers", async (signal) => answersFromResponse(await getOnboarding(signal)), "Could not load your plan.");
+  if (plan.error && !plan.data) {
+    return <p className="px-6 py-16 text-[13px] text-[#D7A3A3] sm:px-11">{plan.error}</p>;
+  }
+  if (!plan.data) {
+    return <EditPlanSkeleton />;
+  }
+  return <PlanFields initialAnswers={plan.data} />;
+}
+
+/** The form starts from the loaded answers, so nothing has to be copied into state after a fetch. */
+function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
   const router = useRouter();
-  const [answers, setAnswers] = useState<OnboardingAnswers | null>(null);
-  const [initial, setInitial] = useState<string>("");
-  const [allocOpen, setAllocOpen] = useState(false);
+  const [answers, setAnswers] = useState<OnboardingAnswers>(initialAnswers);
+  const [initial, setInitial] = useState(() => JSON.stringify(initialAnswers));
+  const [allocOpen, setAllocOpen] = useState(Boolean(initialAnswers.allocation));
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Deep links such as /plan/edit#rules scroll to their section once, when the form appears.
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const profile = await getOnboarding();
-        if (cancelled) {
-          return;
-        }
-        const next = answersFromResponse(profile);
-        setAnswers(next);
-        setAllocOpen(Boolean(next.allocation));
-        setInitial(JSON.stringify(next));
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not load your plan.");
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!answers || typeof window === "undefined") {
-      return;
-    }
     const id = window.location.hash.replace("#", "");
     if (id) {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [answers]);
+  }, []);
 
   const dirty = Boolean(answers && JSON.stringify(answers) !== initial);
   const total = allocationTotal(answers?.allocation ?? null);
@@ -90,7 +78,7 @@ export function EditPlanForm() {
   }, [dirty, saved]);
 
   function patch(partial: Partial<OnboardingAnswers>) {
-    setAnswers((current) => (current ? { ...current, ...partial } : current));
+    setAnswers((current) => ({ ...current, ...partial }));
     setSaved(false);
     setError(null);
   }
@@ -133,27 +121,20 @@ export function EditPlanForm() {
     setDraft("");
   }
 
-  if (error && !answers) {
-    return <p className="px-6 py-16 text-[13px] text-[#D7A3A3] sm:px-11">{error}</p>;
-  }
-  if (!answers) {
-    return <EditPlanSkeleton />;
-  }
-
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-[18px] border-b border-[#15181C] bg-[rgba(10,11,12,.92)] px-4 py-4 backdrop-blur-sm sm:px-11">
-        <Link href="/plan" className="flex items-center gap-2.5 text-[13.5px] font-medium text-[#8A9199] hover:text-[#ECECE8]">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-[18px] border-b border-line bg-[rgba(10,11,12,.92)] px-4 py-4 backdrop-blur-sm sm:px-11">
+        <Link href="/plan" className="flex items-center gap-2.5 text-[13.5px] font-medium text-dim hover:text-foreground">
           <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
           My Plan
         </Link>
         <div className="h-[18px] w-px bg-[#22262C]" />
-        <div className="text-sm font-semibold text-[#ECECE8]">Edit plan</div>
+        <div className="text-sm font-semibold text-foreground">Edit plan</div>
         <div className="ml-auto flex items-center gap-3.5">
           <span className="text-[12.5px]" style={{ color: status.color }}>
             {status.label}
           </span>
-          <Link href="/plan" className="flex h-[38px] items-center px-3.5 text-[13.5px] font-medium text-muted hover:text-[#ECECE8]">
+          <Link href="/plan" className="flex h-[38px] items-center px-3.5 text-[13.5px] font-medium text-muted hover:text-foreground">
             Cancel
           </Link>
           <button
@@ -170,8 +151,8 @@ export function EditPlanForm() {
       <div className="mx-auto flex w-full max-w-[1240px] gap-11 px-4 py-10 sm:px-11 sm:pt-10 sm:pb-20">
         <div className="flex min-w-0 flex-[1_1_640px] flex-col gap-5">
           <div className="mb-2">
-            <h1 className="text-[32px] font-light tracking-[-0.025em] leading-tight text-[#ECECE8]">Edit plan</h1>
-            <p className="mt-2.5 max-w-[56ch] text-[14.5px] leading-relaxed text-[#8A9199]">
+            <h1 className="text-[32px] font-light tracking-[-0.025em] leading-tight text-foreground">Edit plan</h1>
+            <p className="mt-2.5 max-w-[56ch] text-[14.5px] leading-relaxed text-dim">
               Change anything here. Your plan is meant to evolve slowly — nothing is locked in.
             </p>
           </div>
@@ -225,7 +206,7 @@ export function EditPlanForm() {
               {answers.contributionPlan === "REGULARLY" ? (
                 <div className="mt-4">
                   <div className="flex h-11 max-w-[220px] items-center gap-2.5 rounded-[10px] border border-[#23272E] bg-input px-3.5 focus-within:border-cta">
-                    <span className="text-[15px] text-[#8A9199]">€</span>
+                    <span className="text-[15px] text-dim">€</span>
                     <input
                       value={answers.monthlyContribution}
                       onChange={(event) =>
@@ -234,7 +215,7 @@ export function EditPlanForm() {
                           amountSkipped: false,
                         })
                       }
-                      className="min-w-0 flex-1 bg-transparent text-base font-medium text-[#ECECE8] outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-base font-medium text-foreground outline-none"
                       inputMode="numeric"
                     />
                   </div>
@@ -252,7 +233,7 @@ export function EditPlanForm() {
                         key={value}
                         type="button"
                         onClick={() => patch({ monthlyContribution: String(value), amountSkipped: false })}
-                        className="rounded-full border border-[#22262C] px-3 py-1.5 text-[12.5px] font-medium text-muted hover:border-[#2F343C] hover:text-[#ECECE8]"
+                        className="rounded-full border border-[#22262C] px-3 py-1.5 text-[12.5px] font-medium text-muted hover:border-[#2F343C] hover:text-foreground"
                       >
                         €{value}
                       </button>
@@ -315,10 +296,10 @@ export function EditPlanForm() {
           <section id="allocation" className="overflow-hidden rounded-2xl border border-[#171A1E] bg-card-alt">
             <div className="flex flex-wrap items-baseline gap-3.5 px-[26px] pt-[22px] pb-[19px]">
               <div className="min-w-0 flex-[1_1_260px]">
-                <h2 className="text-base font-semibold text-[#ECECE8]">Target allocation</h2>
-                <p className="mt-1.5 text-[13px] text-[#8A9199]">How you want to divide your investments across asset types.</p>
+                <h2 className="text-base font-semibold text-foreground">Target allocation</h2>
+                <p className="mt-1.5 text-[13px] text-dim">How you want to divide your investments across asset types.</p>
               </div>
-              <span className="text-[11.5px] font-semibold tracking-[0.06em] text-[#8A9199] uppercase">Optional</span>
+              <span className="text-[11.5px] font-semibold tracking-[0.06em] text-dim uppercase">Optional</span>
             </div>
             <div className="border-t border-[#171A1E] px-[26px] py-6">
               {allocOpen ? (
@@ -329,10 +310,10 @@ export function EditPlanForm() {
                     return (
                       <div key={bucket.key} className="flex flex-wrap items-center gap-4 rounded-[11px] bg-[#121418] px-4 py-3">
                         <div className="min-w-0 flex-[1_1_190px]">
-                          <div className="text-sm font-medium text-[#ECECE8]">{bucket.label}</div>
-                          <div className="mt-1 text-xs text-[#8A9199]">{bucket.note}</div>
+                          <div className="text-sm font-medium text-foreground">{bucket.label}</div>
+                          <div className="mt-1 text-xs text-dim">{bucket.note}</div>
                         </div>
-                        <div className="h-1 min-w-0 flex-[1_1_150px] overflow-hidden rounded-sm bg-[#1E2228]">
+                        <div className="h-1 min-w-0 flex-[1_1_150px] overflow-hidden rounded-sm bg-edge">
                           <div className="h-full rounded-sm bg-cta" style={{ width: `${Math.min(100, value)}%` }} />
                         </div>
                         <label className="flex h-9 w-24 shrink-0 items-center gap-1.5 rounded-[9px] border border-[#23272E] bg-[#0D0F12] px-2.5 focus-within:border-cta">
@@ -347,20 +328,20 @@ export function EditPlanForm() {
                                 },
                               });
                             }}
-                            className="min-w-0 flex-1 bg-transparent text-right text-[14.5px] font-medium text-[#ECECE8] outline-none"
+                            className="min-w-0 flex-1 bg-transparent text-right text-[14.5px] font-medium text-foreground outline-none"
                             inputMode="numeric"
                           />
-                          <span className="text-[12.5px] text-[#8A9199]">%</span>
+                          <span className="text-[12.5px] text-dim">%</span>
                         </label>
                       </div>
                     );
                   })}
                   <div className="flex flex-wrap items-center gap-3 px-4 pt-3.5">
-                    <span className="text-[12.5px] text-[#8A9199]">Total</span>
-                    <span className={`text-[15px] font-semibold ${total === 100 ? "text-[#56A177]" : "text-[#ECECE8]"}`}>
+                    <span className="text-[12.5px] text-dim">Total</span>
+                    <span className={`text-[15px] font-semibold ${total === 100 ? "text-[#56A177]" : "text-foreground"}`}>
                       {total}%
                     </span>
-                    <span className="text-[12.5px] text-[#8A9199]">
+                    <span className="text-[12.5px] text-dim">
                       {total === 100 ? "Ready to save" : total > 100 ? "Over 100% — adjust before saving" : "Needs to reach 100%"}
                     </span>
                     <button
@@ -369,7 +350,7 @@ export function EditPlanForm() {
                         setAllocOpen(false);
                         patch({ allocation: null });
                       }}
-                      className="ml-auto text-[12.5px] font-medium text-[#8A9199] hover:text-[#ECECE8]"
+                      className="ml-auto text-[12.5px] font-medium text-dim hover:text-foreground"
                     >
                       Set this later instead
                     </button>
@@ -378,8 +359,8 @@ export function EditPlanForm() {
               ) : (
                 <div className="flex flex-wrap items-center gap-7">
                   <div className="min-w-0 flex-[1_1_300px]">
-                    <div className="text-sm font-medium text-[#ECECE8]">Not defined yet</div>
-                    <p className="mt-1.5 max-w-[50ch] text-[13px] leading-relaxed text-[#8A9199]">
+                    <div className="text-sm font-medium text-foreground">Not defined yet</div>
+                    <p className="mt-1.5 max-w-[50ch] text-[13px] leading-relaxed text-dim">
                       Quantora won&apos;t suggest percentages — the mix is yours to decide.
                     </p>
                   </div>
@@ -406,10 +387,10 @@ export function EditPlanForm() {
           <section id="rules" className="overflow-hidden rounded-2xl border border-[#171A1E] bg-card-alt">
             <div className="flex flex-wrap items-baseline gap-3.5 px-[26px] pt-[22px] pb-[19px]">
               <div className="min-w-0 flex-[1_1_260px]">
-                <h2 className="text-base font-semibold text-[#ECECE8]">Your rules</h2>
-                <p className="mt-1.5 text-[13px] text-[#8A9199]">Short sentences you want to hold yourself to.</p>
+                <h2 className="text-base font-semibold text-foreground">Your rules</h2>
+                <p className="mt-1.5 text-[13px] text-dim">Short sentences you want to hold yourself to.</p>
               </div>
-              <span className="text-[12.5px] text-[#8A9199]">
+              <span className="text-[12.5px] text-dim">
                 {answers.rules.length === 0 ? "None yet" : `${answers.rules.length} ${answers.rules.length === 1 ? "rule" : "rules"}`}
               </span>
             </div>
@@ -439,7 +420,7 @@ export function EditPlanForm() {
                       }
                     }}
                     placeholder="Write a rule, e.g. Maximum 5% in one company"
-                    className="min-w-0 flex-1 bg-transparent text-[13.5px] text-[#ECECE8] outline-none placeholder:text-faint"
+                    className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-faint"
                   />
                   <button
                     type="button"
@@ -453,7 +434,7 @@ export function EditPlanForm() {
             </div>
             {suggestions.length > 0 ? (
               <div className="border-t border-[#171A1E] bg-[#0D0F12] px-[26px] pt-5 pb-[22px]">
-                <div className="text-[10px] font-semibold tracking-[0.16em] text-[#8A9199] uppercase">
+                <div className="text-[10px] font-semibold tracking-[0.16em] text-dim uppercase">
                   Examples, not recommendations
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -462,7 +443,7 @@ export function EditPlanForm() {
                       key={text}
                       type="button"
                       onClick={() => addRule(text)}
-                      className="flex items-center gap-2 rounded-full border border-[#22262C] bg-[#14171B] px-3 py-1.5 text-[12.5px] text-[#BDC3CB] hover:bg-[#191C21] hover:text-white"
+                      className="flex items-center gap-2 rounded-full border border-[#22262C] bg-[#14171B] px-3 py-1.5 text-[12.5px] text-secondary hover:bg-[#191C21] hover:text-white"
                     >
                       <Plus size={13} strokeWidth={2.2} className="text-link" aria-hidden="true" />
                       {text}
@@ -498,7 +479,7 @@ export function EditPlanForm() {
             >
               {saving ? "Saving…" : "Save changes"}
             </button>
-            <Link href="/plan" className="text-[13.5px] font-medium text-[#8A9199] hover:text-[#ECECE8]">
+            <Link href="/plan" className="text-[13.5px] font-medium text-dim hover:text-foreground">
               Cancel
             </Link>
             <span className="ml-auto text-[12.5px] text-[#6F7680]">Editing your plan never changes anything you already own.</span>
@@ -516,16 +497,16 @@ export function EditPlanForm() {
                 ["#rules", "Your rules"],
                 ["#review", "Review cadence"],
               ].map(([href, label]) => (
-                <a key={href} href={href} className="py-1.5 text-[13.5px] text-[#9BA1A9] hover:text-[#ECECE8]">
+                <a key={href} href={href} className="py-1.5 text-[13.5px] text-muted hover:text-foreground">
                   {label}
                 </a>
               ))}
             </div>
           </div>
           <div className="rounded-xl border border-[#171A1E] bg-card-alt px-[18px] py-4">
-            <div className="text-[10px] font-semibold tracking-[0.16em] text-[#8A9199] uppercase">Summary</div>
+            <div className="text-[10px] font-semibold tracking-[0.16em] text-dim uppercase">Summary</div>
             <div className="mt-3 text-[13.5px] leading-relaxed text-[#DDDDD8]">{planSummaryLine(answers)}</div>
-            <div className="mt-3 text-[12.5px] text-[#8A9199]">{cadenceSummary(answers)}</div>
+            <div className="mt-3 text-[12.5px] text-dim">{cadenceSummary(answers)}</div>
           </div>
           <div className="text-xs leading-relaxed text-[#6F7680]">
             Big changes are worth sleeping on. You can come back to this page any time.
@@ -539,7 +520,7 @@ export function EditPlanForm() {
 function EditPlanSkeleton() {
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="flex items-center gap-[18px] border-b border-[#15181C] px-4 py-4 sm:px-11">
+      <div className="flex items-center gap-[18px] border-b border-line px-4 py-4 sm:px-11">
         <div className="h-4 w-20 animate-pulse rounded bg-card" />
       </div>
       <div className="mx-auto flex w-full max-w-[1240px] animate-pulse flex-col gap-11 px-4 py-10 sm:px-11" aria-busy="true" aria-live="polite">
@@ -557,8 +538,8 @@ function EditPlanSkeleton() {
 function SectionHeader({ title, body }: { title: string; body: string }) {
   return (
     <div className="px-[26px] pt-[22px] pb-[19px]">
-      <h2 className="text-base font-semibold text-[#ECECE8]">{title}</h2>
-      <p className="mt-1.5 text-[13px] text-[#8A9199]">{body}</p>
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
+      <p className="mt-1.5 text-[13px] text-dim">{body}</p>
     </div>
   );
 }
@@ -567,8 +548,8 @@ function FieldRow({ title, note, children }: { title: string; note: string; chil
   return (
     <div className="flex flex-wrap gap-7 border-t border-[#171A1E] px-[26px] py-6">
       <div className="w-[190px] shrink-0">
-        <div className="text-sm font-semibold text-[#ECECE8]">{title}</div>
-        <div className="mt-1.5 text-[12.5px] leading-relaxed text-[#8A9199]">{note}</div>
+        <div className="text-sm font-semibold text-foreground">{title}</div>
+        <div className="mt-1.5 text-[12.5px] leading-relaxed text-dim">{note}</div>
       </div>
       <div className="min-w-0 flex-[1_1_320px]">{children}</div>
     </div>

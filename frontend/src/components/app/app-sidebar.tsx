@@ -24,20 +24,20 @@ type AppSidebarProps = {
 const navClass = (active: boolean) =>
   `flex items-center gap-3 rounded-[9px] px-[11px] py-[9px] text-sm ${
     active
-      ? "bg-[#171A1F] font-semibold text-[#ECECE8]"
-      : "font-normal text-muted hover:bg-[#141719] hover:text-[#ECECE8]"
+      ? "bg-[#171A1F] font-semibold text-foreground"
+      : "font-normal text-muted hover:bg-[#141719] hover:text-foreground"
   }`;
 
 export function AppSidebar({ onAsk, onClose }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-full min-h-screen w-[242px] shrink-0 flex-col gap-[26px] border-r border-[#16191D] bg-panel px-4 py-7">
+    <aside className="flex h-full min-h-screen w-[242px] shrink-0 flex-col gap-[26px] border-r border-hairline bg-panel px-4 py-7">
       <div className="flex items-center gap-[11px] px-2">
-        <div className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#191C21] text-[15px] font-semibold text-[#ECECE8]">
+        <div className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#191C21] text-[15px] font-semibold text-foreground">
           Q
         </div>
-        <div className="text-[13px] font-semibold tracking-[0.16em] text-[#ECECE8]">QUANTORA</div>
+        <div className="text-[13px] font-semibold tracking-[0.16em] text-foreground">QUANTORA</div>
       </div>
 
       <nav className="flex flex-col gap-[22px]">
@@ -69,12 +69,12 @@ export function AppSidebar({ onAsk, onClose }: AppSidebarProps) {
         <button
           type="button"
           onClick={onAsk}
-          className="flex items-center gap-[11px] rounded-[9px] bg-[#14171B] px-[11px] py-2.5 text-left text-[13.5px] font-medium text-[#BDC3CB] hover:bg-[#191C21] hover:text-[#ECECE8]"
+          className="flex items-center gap-[11px] rounded-[9px] bg-[#14171B] px-[11px] py-2.5 text-left text-[13.5px] font-medium text-secondary hover:bg-[#191C21] hover:text-foreground"
         >
           <SparkleIcon />
           Ask Quantora
         </button>
-        <Link href="/settings" onClick={onClose} className="flex items-center gap-3 px-[11px] text-[13.5px] text-dim hover:text-[#ECECE8]">
+        <Link href="/settings" onClick={onClose} className="flex items-center gap-3 px-[11px] text-[13.5px] text-dim hover:text-foreground">
           <Settings size={15} strokeWidth={1.7} aria-hidden="true" />
           Settings
         </Link>

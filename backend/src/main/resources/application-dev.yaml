@@ -5,8 +5,13 @@
 # backend/config/application-dev.yaml next to the project for machine-specific
 # settings (e.g. a different Postgres port).
 spring:
+  # Same schema path as production: Flyway migrates, Hibernate only validates.
+  # A database created before Flyway was enabled here (Hibernate "update" era) has no
+  # history table; start once with FLYWAY_BASELINE_ON_MIGRATE=true FLYWAY_BASELINE_VERSION=7,
+  # or reset it with `docker compose down -v`.
   flyway:
-    enabled: false
+    baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE:false}
+    baseline-version: ${FLYWAY_BASELINE_VERSION:1}
 
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/quantora}
@@ -15,7 +20,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:

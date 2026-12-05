@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { ArrowRight, Pencil } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { fieldClass } from "@/components/ui/field";
 import { displayName, initials, type AuthUser } from "@/lib/auth";
+import { formatLongDate } from "@/lib/format";
 import { changePassword, deleteAccount, updateProfile } from "@/lib/user";
 
-const inputClass =
-  "w-full rounded-[10px] border border-[#1E2228] bg-input px-3.5 py-2.5 text-[14px] text-[#ECECE8] outline-none placeholder:text-faint focus:border-[#3A4270]";
 
 export function SettingsView({ user }: { user: AuthUser }) {
   const router = useRouter();
@@ -18,7 +18,7 @@ export function SettingsView({ user }: { user: AuthUser }) {
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-10 px-4 py-10 sm:px-8 sm:py-14">
       <header>
-        <h1 className="text-[34px] font-light tracking-[-0.02em] text-[#ECECE8]">Settings</h1>
+        <h1 className="text-[34px] font-light tracking-[-0.02em] text-foreground">Settings</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted">Manage your account and how you sign in.</p>
       </header>
 
@@ -63,8 +63,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-[#1E2228] bg-card px-6 py-5">
-      <h2 className="text-[15px] font-semibold text-[#ECECE8]">{title}</h2>
+    <section className="rounded-xl border border-edge bg-card px-6 py-5">
+      <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{body}</p>
       <div className="mt-4">{children}</div>
     </section>
@@ -84,7 +84,7 @@ function AccountSection({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const memberSince = formatDate(user.createdAt);
+  const memberSince = formatLongDate(user.createdAt);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -102,14 +102,14 @@ function AccountSection({
   }
 
   return (
-    <section className="rounded-xl border border-[#1E2228] bg-card px-6 py-5">
+    <section className="rounded-xl border border-edge bg-card px-6 py-5">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1A1E26] text-[14px] font-semibold tracking-wide text-[#BDC3CB]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1A1E26] text-[14px] font-semibold tracking-wide text-secondary">
             {initials(user)}
           </div>
           <div>
-            <div className="text-[15px] font-semibold text-[#ECECE8]">{displayName(user)}</div>
+            <div className="text-[15px] font-semibold text-foreground">{displayName(user)}</div>
             <div className="text-[13px] text-dim">{user.email}</div>
           </div>
         </div>
@@ -117,7 +117,7 @@ function AccountSection({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-dim hover:bg-[#1A1D22] hover:text-[#ECECE8]"
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-dim hover:bg-[#1A1D22] hover:text-foreground"
           >
             <Pencil size={13} strokeWidth={1.8} />
             Edit
@@ -132,7 +132,7 @@ function AccountSection({
           {error ? <p className="text-[13px] text-[#D7A3A3]">{error}</p> : null}
           <div className="flex flex-wrap gap-3">
             <input
-              className={`${inputClass} flex-1`}
+              className={`${fieldClass} flex-1`}
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="First name"
@@ -140,7 +140,7 @@ function AccountSection({
               required
             />
             <input
-              className={`${inputClass} flex-1`}
+              className={`${fieldClass} flex-1`}
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="Last name"
@@ -165,7 +165,7 @@ function AccountSection({
                 setLastName(user.lastName ?? "");
                 setError(null);
               }}
-              className="text-[13.5px] font-medium text-dim hover:text-[#ECECE8]"
+              className="text-[13.5px] font-medium text-dim hover:text-foreground"
             >
               Cancel
             </button>
@@ -206,8 +206,8 @@ function SecuritySection() {
   }
 
   return (
-    <section className="rounded-xl border border-[#1E2228] bg-card px-6 py-5">
-      <h2 className="text-[15px] font-semibold text-[#ECECE8]">Password</h2>
+    <section className="rounded-xl border border-edge bg-card px-6 py-5">
+      <h2 className="text-[15px] font-semibold text-foreground">Password</h2>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
         Changing your password signs you out everywhere else.
       </p>
@@ -219,7 +219,7 @@ function SecuritySection() {
           {error ? <p className="text-[13px] text-[#D7A3A3]">{error}</p> : null}
           <input
             type="password"
-            className={inputClass}
+            className={fieldClass}
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Current password"
@@ -228,7 +228,7 @@ function SecuritySection() {
           />
           <input
             type="password"
-            className={inputClass}
+            className={fieldClass}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="New password"
@@ -238,7 +238,7 @@ function SecuritySection() {
           />
           <input
             type="password"
-            className={inputClass}
+            className={fieldClass}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Confirm new password"
@@ -283,7 +283,7 @@ function DangerZone() {
     <section className="rounded-xl border border-[#3A2A2A] bg-[#150F0F] px-6 py-5">
       <h2 className="text-[15px] font-semibold text-[#DCA9A9]">Delete account</h2>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
-        Permanently deletes your access. This can’t be undone from the app — contact support if you change your mind.
+        Permanently deletes your account and everything you saved in Quantora: portfolio, theses and reviews, journal, watchlist, research history and investor profile. This can’t be undone.
       </p>
 
       {!open ? (
@@ -300,7 +300,7 @@ function DangerZone() {
           <label className="text-[13px] text-muted">Confirm your password to delete your account.</label>
           <input
             type="password"
-            className={inputClass}
+            className={fieldClass}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
@@ -322,7 +322,7 @@ function DangerZone() {
                 setPassword("");
                 setError(null);
               }}
-              className="text-[13.5px] font-medium text-dim hover:text-[#ECECE8]"
+              className="text-[13.5px] font-medium text-dim hover:text-foreground"
             >
               Cancel
             </button>
@@ -331,15 +331,4 @@ function DangerZone() {
       )}
     </section>
   );
-}
-
-function formatDate(iso: string | null | undefined) {
-  if (!iso) {
-    return null;
-  }
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(date);
 }

@@ -13,4 +13,6 @@ public interface CompanyVisitRepository extends JpaRepository<CompanyVisit, Long
     Optional<CompanyVisit> findByUserIdAndSymbol(Long userId, String symbol);
 
     long countByUserId(Long userId);
+
+    void deleteAllByUserId(Long userId);
 }

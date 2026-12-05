@@ -1,7 +1,5 @@
 package com.quantora.backend.instrument.controller;
 
-import com.quantora.backend.auth.exception.UnauthorizedException;
-import com.quantora.backend.auth.security.UserPrincipal;
 import com.quantora.backend.instrument.service.InstrumentService;
 import com.quantora.backend.marketdata.model.CompanyProfile;
 import com.quantora.backend.marketdata.model.CompanyStatements;
@@ -9,9 +7,9 @@ import com.quantora.backend.marketdata.model.InstrumentMatch;
 import com.quantora.backend.marketdata.model.LogoImage;
 import com.quantora.backend.marketdata.model.PricePoint;
 import org.springframework.http.CacheControl;
+import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,58 +30,40 @@ public class InstrumentController {
     }
 
     @GetMapping
-    public List<InstrumentMatch> search(
-            @AuthenticationPrincipal UserPrincipal principal,
-            @RequestParam(value = "q", required = false) String query
-    ) {
-        requireUser(principal);
+    public List<InstrumentMatch> search(@RequestParam(value = "q", required = false) String query) {
         return instrumentService.search(query);
     }
 
     @GetMapping("/{symbol}")
-    public CompanyProfile get(
-            @AuthenticationPrincipal UserPrincipal principal,
-            @PathVariable String symbol
-    ) {
-        requireUser(principal);
+    public CompanyProfile get(@PathVariable String symbol) {
         return instrumentService.getBySymbol(symbol);
     }
 
     @GetMapping("/{symbol}/statements")
     public CompanyStatements statements(
-            @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable String symbol,
             @RequestParam(value = "period", required = false) String period
     ) {
-        requireUser(principal);
         return instrumentService.statements(symbol, period);
     }
 
     @GetMapping("/{symbol}/logo")
-    public ResponseEntity<byte[]> logo(
-            @AuthenticationPrincipal UserPrincipal principal,
-            @PathVariable String symbol
-    ) {
-        requireUser(principal);
+    public ResponseEntity<byte[]> logo(@PathVariable String symbol) {
         return instrumentService.logo(symbol)
                 .map(this::logoResponse)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/{symbol}/prices")
-    public List<PricePoint> prices(
-            @AuthenticationPrincipal UserPrincipal principal,
-            @PathVariable String symbol
-    ) {
-        requireUser(principal);
+    public List<PricePoint> prices(@PathVariable String symbol) {
         return instrumentService.prices(symbol);
     }
 
     private ResponseEntity<byte[]> logoResponse(LogoImage image) {
-        MediaType type = MediaType.IMAGE_PNG;
+        MediaType type;
         try {
             type = MediaType.parseMediaType(image.contentType());
-        } catch (Exception ignored) {
+        } catch (InvalidMediaTypeException ex) {
             type = MediaType.IMAGE_PNG;
         }
         return ResponseEntity.ok()
@@ -92,9 +72,4 @@ public class InstrumentController {
                 .body(image.bytes());
     }
 
-    private static void requireUser(UserPrincipal principal) {
-        if (principal == null) {
-            throw new UnauthorizedException();
-        }
-    }
 }

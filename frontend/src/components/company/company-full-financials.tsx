@@ -2,22 +2,18 @@
 
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronRight, Info, Search } from "lucide-react";
-import { CompanyIdentity } from "@/components/company/company-identity";
-import { CompanySkeleton } from "@/components/company/company-skeleton";
+import { useCompany } from "@/components/company/company-context";
 import {
   formatPrice,
   getCompanyStatements,
-  getInstrument,
   instrumentFinancialsPath,
-  instrumentPath,
-  type CompanyProfile,
   type CompanyStatements,
   type StatementLine,
   type StatementPeriod,
 } from "@/lib/instruments";
+import { useApiQuery } from "@/lib/use-api-query";
 
 const INFO: Record<string, { title: string; text: string }> = {
   opInc: { title: "Operating income", text: "Profit from the core business, before interest and taxes." },
@@ -54,64 +50,29 @@ type Category = {
   metrics: Metric[];
 };
 
-export function CompanyFullFinancials({ symbol }: { symbol: string }) {
-  const router = useRouter();
-  const [company, setCompany] = useState<CompanyProfile | null>(null);
-  const [annual, setAnnual] = useState<CompanyStatements | null>(null);
+export function CompanyFullFinancials() {
+  const company = useCompany();
+  const annualQuery = useApiQuery(
+    `statements:${company.symbol}:ANNUAL`,
+    (signal) => getCompanyStatements(company.symbol, "ANNUAL", signal),
+    "Could not load filings.",
+  );
+  const annual = annualQuery.data ?? null;
+  const filingsError = annualQuery.error;
   const [quarterly, setQuarterly] = useState<CompanyStatements | null>(null);
   const [period, setPeriod] = useState<StatementPeriod>("ANNUAL");
   const [range, setRange] = useState(5);
   const [open, setOpen] = useState<Record<string, boolean>>({ income: true });
   const [query, setQuery] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [filingsError, setFilingsError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [switching, setSwitching] = useState(false);
   const [quarterlyNote, setQuarterlyNote] = useState<string | null>(null);
   const [info, setInfo] = useState<{ key: string; x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    (async () => {
-      setLoading(true);
-      setError(null);
-      setFilingsError(null);
-      let loaded = false;
-      try {
-        const profile = await getInstrument(symbol);
-        if (controller.signal.aborted) {
-          return;
-        }
-        loaded = true;
-        if (profile.symbol && profile.symbol.toUpperCase() !== symbol.trim().toUpperCase()) {
-          router.replace(`${instrumentPath(profile.symbol)}/financials/full`);
-        }
-        setCompany(profile);
-        setLoading(false);
-        const year = await getCompanyStatements(profile.symbol, "ANNUAL", controller.signal);
-        if (!controller.signal.aborted) {
-          setAnnual(year);
-        }
-      } catch (err) {
-        if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
-          return;
-        }
-        if (!loaded) {
-          setError(err instanceof Error ? err.message : "Could not load this company.");
-          setLoading(false);
-          return;
-        }
-        setFilingsError(err instanceof Error ? err.message : "Could not load filings.");
-      }
-    })();
-    return () => controller.abort();
-  }, [symbol, router]);
-
   const usingQuarterly = period === "QUARTERLY" && Boolean(quarterly);
   const statements = usingQuarterly ? quarterly : annual;
   const lines = statements?.lines ?? [];
-  const currency = statements?.currency ?? company?.currency ?? "USD";
-  const displayName = company?.name.replace(/\s+Inc\.?$/i, "").trim() || company?.name || "";
+  const currency = statements?.currency ?? company.currency ?? "USD";
+  const displayName = company.name.replace(/\s+Inc\.?$/i, "").trim() || company.name;
   const lag = usingQuarterly && lines.length >= 8 ? 4 : 1;
   const scale = usingQuarterly ? 4 : 1;
   const available = Math.min(10, lines.length);
@@ -139,9 +100,6 @@ export function CompanyFullFinancials({ symbol }: { symbol: string }) {
   const infoCard = info ? INFO[info.key] : null;
 
   async function showQuarterly() {
-    if (!company) {
-      return;
-    }
     if (quarterly) {
       setPeriod("QUARTERLY");
       setQuarterlyNote(null);
@@ -164,32 +122,11 @@ export function CompanyFullFinancials({ symbol }: { symbol: string }) {
     }
   }
 
-  if (loading) {
-    return <CompanySkeleton />;
-  }
-  if (error || !company) {
-    return (
-      <div className="px-4 py-10 sm:px-10 sm:py-14">
-        <h1 className="text-[28px] font-light tracking-tight text-[#ECECE8]">Company not found</h1>
-        <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-muted">{error ?? "We could not find that company."}</p>
-      </div>
-    );
-  }
   if (!annual && !filingsError) {
-    return (
-      <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-7 px-4 pb-12 pt-3 sm:px-10">
-        <CompanyIdentity company={company} tab="financials" />
-        <p className="text-[15px] text-dim">Loading filings…</p>
-      </div>
-    );
+    return <p className="text-[15px] text-dim">Loading filings…</p>;
   }
   if (filingsError || lines.length < 1) {
-    return (
-      <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-7 px-4 pb-12 pt-3 sm:px-10">
-        <CompanyIdentity company={company} tab="financials" />
-        <p className="text-[15px] text-dim">{filingsError ?? "No filed financials yet for this company."}</p>
-      </div>
-    );
+    return <p className="text-[15px] text-dim">{filingsError ?? "No filed financials yet for this company."}</p>;
   }
 
   function showInfo(key: string, event: MouseEvent<HTMLButtonElement>) {
@@ -198,38 +135,37 @@ export function CompanyFullFinancials({ symbol }: { symbol: string }) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-7 px-4 pb-12 pt-3 sm:px-10">
-      <CompanyIdentity company={company} tab="financials" />
+    <>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
         <div className="min-w-0 flex-[1_1_360px]">
-          <Link href={instrumentFinancialsPath(company.symbol)} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#8A9199] hover:text-[#ECECE8]">
+          <Link href={instrumentFinancialsPath(company.symbol)} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-dim hover:text-foreground">
             <ChevronRight size={13} className="rotate-180" strokeWidth={1.9} />
             Financials
           </Link>
-          <h2 className="mt-2.5 text-[22px] font-normal tracking-[-0.015em] text-[#ECECE8]">Full financial data</h2>
-          <p className="mt-1.5 text-sm text-[#8A9199]">Reported lines and ratios derived from them for {displayName}.</p>
+          <h2 className="mt-2.5 text-[22px] font-normal tracking-[-0.015em] text-foreground">Full financial data</h2>
+          <p className="mt-1.5 text-sm text-dim">Reported lines and ratios derived from them for {displayName}.</p>
         </div>
-        <span className="text-[12.5px] text-[#6C727B]">
+        <span className="text-[12.5px] text-subtle">
           {metricCount} metrics · {usingQuarterly ? "fiscal quarters" : "fiscal years"}
         </span>
       </div>
 
       <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-[#14171A] bg-background px-4 py-3 sm:-mx-10 sm:px-10">
-        <label className="flex h-9 max-w-[420px] min-w-[220px] flex-1 items-center gap-2.5 rounded-[10px] border border-[#16191D] bg-[#101215] px-3">
-          <Search size={14} className="text-[#5E646D]" />
+        <label className="flex h-9 max-w-[420px] min-w-[220px] flex-1 items-center gap-2.5 rounded-[10px] border border-hairline bg-input px-3">
+          <Search size={14} className="text-faint" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search financial metric…"
-            className="min-w-0 flex-1 bg-transparent text-[13.5px] text-[#ECECE8] outline-none placeholder:text-[#5E646D]"
+            className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-faint"
           />
           {query ? (
-            <button type="button" onClick={() => setQuery("")} className="text-[15px] text-[#7C828B] hover:text-[#ECECE8]" aria-label="Clear search">
+            <button type="button" onClick={() => setQuery("")} className="text-[15px] text-soft hover:text-foreground" aria-label="Clear search">
               ×
             </button>
           ) : null}
         </label>
-        {needle ? <span className="text-[12.5px] text-[#7C828B]">{matchCount} metric{matchCount === 1 ? "" : "s"} found</span> : null}
+        {needle ? <span className="text-[12.5px] text-soft">{matchCount} metric{matchCount === 1 ? "" : "s"} found</span> : null}
         <div className="ml-auto flex flex-wrap items-center gap-2.5">
           <Seg>
             <SegBtn active={!usingQuarterly} onClick={() => { setPeriod("ANNUAL"); setQuarterlyNote(null); }}>Annual</SegBtn>
@@ -244,16 +180,16 @@ export function CompanyFullFinancials({ symbol }: { symbol: string }) {
           <button
             type="button"
             onClick={() => setOpen(allOpen ? {} : Object.fromEntries(categories.map((category) => [category.id, true])))}
-            className="h-[34px] rounded-lg border border-[#1E2228] px-3 text-[12.5px] font-medium text-[#BDC3CB] hover:bg-[#14171B] hover:text-[#ECECE8]"
+            className="h-[34px] rounded-lg border border-edge px-3 text-[12.5px] font-medium text-secondary hover:bg-[#14171B] hover:text-foreground"
           >
             {allOpen ? "Collapse all" : "Expand all"}
           </button>
         </div>
-        {quarterlyNote ? <p className="w-full text-[13px] text-[#8A9199]">{quarterlyNote}</p> : null}
+        {quarterlyNote ? <p className="w-full text-[13px] text-dim">{quarterlyNote}</p> : null}
       </div>
 
       {needle && shown.length === 0 ? (
-        <div className="rounded-2xl bg-card px-7 py-9 text-center text-sm text-[#8A9199]">No metric matches “{query.trim()}”.</div>
+        <div className="rounded-2xl bg-card px-7 py-9 text-center text-sm text-dim">No metric matches “{query.trim()}”.</div>
       ) : (
         <div className="-mt-2 flex flex-col gap-3">
           {shown.map((category) => {
@@ -265,32 +201,32 @@ export function CompanyFullFinancials({ symbol }: { symbol: string }) {
                   onClick={() => setOpen((state) => ({ ...state, [category.id]: !isOpen }))}
                   className="flex w-full items-center gap-4 px-3 py-4 text-left"
                 >
-                  <ChevronRight size={15} className={`shrink-0 text-[#8A9199] transition-transform ${isOpen ? "rotate-90" : ""}`} strokeWidth={1.8} />
+                  <ChevronRight size={15} className={`shrink-0 text-dim transition-transform ${isOpen ? "rotate-90" : ""}`} strokeWidth={1.8} />
                   <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3.5 gap-y-1">
-                    <span className="text-[15px] font-medium text-[#ECECE8]">{category.title}</span>
-                    <span className="text-[12.5px] text-[#6C727B]">{category.desc}</span>
+                    <span className="text-[15px] font-medium text-foreground">{category.title}</span>
+                    <span className="text-[12.5px] text-subtle">{category.desc}</span>
                   </span>
-                  <span className="text-xs whitespace-nowrap text-[#6C727B]">
+                  <span className="text-xs whitespace-nowrap text-subtle">
                     {needle ? `${category.metrics.length} of ${categories.find((item) => item.id === category.id)?.metrics.length}` : `${category.metrics.length} metrics`}
                   </span>
                 </button>
                 {isOpen ? (
                   <div className="overflow-x-auto pb-3.5">
                     <div style={{ minWidth: 240 + newest.length * 80 }}>
-                      <div className="grid items-end border-b border-[#1E2228] px-3 pb-2.5" style={{ gridTemplateColumns: columns }}>
-                        <span className="text-[11px] font-semibold tracking-[0.14em] text-[#6C727B] uppercase">{category.unit}</span>
+                      <div className="grid items-end border-b border-edge px-3 pb-2.5" style={{ gridTemplateColumns: columns }}>
+                        <span className="text-[11px] font-semibold tracking-[0.14em] text-subtle uppercase">{category.unit}</span>
                         {newest.map((line, index) => (
-                          <span key={line.date} className={`text-right text-xs whitespace-nowrap ${index === 0 ? "font-semibold text-[#BDC3CB]" : "font-medium text-[#6C727B]"}`}>
+                          <span key={line.date} className={`text-right text-xs whitespace-nowrap ${index === 0 ? "font-semibold text-secondary" : "font-medium text-subtle"}`}>
                             {line.label}
                           </span>
                         ))}
                       </div>
                       {category.metrics.map((metric) => (
                         <div key={metric.label} className={`grid items-center px-3 py-2.5 ${metric.emphasize === 2 ? "my-1 rounded-[9px] bg-[rgba(91,106,203,0.09)]" : "border-t border-[#15181B]"}`} style={{ gridTemplateColumns: columns }}>
-                          <span className={`sticky left-0 flex min-w-0 items-center gap-1.5 bg-card text-[13.5px] ${metric.emphasize ? "font-semibold text-[#ECECE8]" : "text-[#9BA1A9]"}`}>
+                          <span className={`sticky left-0 flex min-w-0 items-center gap-1.5 bg-card text-[13.5px] ${metric.emphasize ? "font-semibold text-foreground" : "text-muted"}`}>
                             {metric.label}
                             {metric.info ? (
-                              <button type="button" className="text-[#5E646D] hover:text-link" aria-label={metric.label} onMouseEnter={(event) => showInfo(metric.info!, event)} onMouseLeave={() => setInfo(null)}>
+                              <button type="button" className="text-faint hover:text-link" aria-label={metric.label} onMouseEnter={(event) => showInfo(metric.info!, event)} onMouseLeave={() => setInfo(null)}>
                                 <Info size={13} strokeWidth={1.8} />
                               </button>
                             ) : null}
@@ -314,17 +250,17 @@ export function CompanyFullFinancials({ symbol }: { symbol: string }) {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-[#6C727B]">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-subtle">
         <span>Reported figures and ratios derived from them. Quantora doesn’t rate or score the company.</span>
         <span className="ml-auto">Delayed third-party data · {currency}</span>
       </div>
       {infoCard ? (
         <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-[#1A1D22] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]" style={{ left: Math.min(info!.x, window.innerWidth - 270), top: info!.y }}>
-          <div className="text-[12.5px] font-semibold text-[#ECECE8]">{infoCard.title}</div>
-          <div className="mt-1 text-[12.5px] leading-snug text-[#9BA1A9]">{infoCard.text}</div>
+          <div className="text-[12.5px] font-semibold text-foreground">{infoCard.title}</div>
+          <div className="mt-1 text-[12.5px] leading-snug text-muted">{infoCard.text}</div>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -338,7 +274,7 @@ function cellTone(metric: Metric, value: number | null, index: number) {
     return value >= 0 ? "font-medium text-[#8DBA9F]" : "font-medium text-[#D19A94]";
   }
   if (metric.emphasize || index === 0) {
-    return metric.emphasize ? "font-semibold text-[#ECECE8]" : "text-[#ECECE8]";
+    return metric.emphasize ? "font-semibold text-foreground" : "text-foreground";
   }
   return "text-[#C9CBC6]";
 }
@@ -629,7 +565,7 @@ function Seg({ children }: { children: ReactNode }) {
 
 function SegBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`h-7 rounded-[7px] px-3 text-[12.5px] ${active ? "bg-[#1B1F25] font-semibold text-[#ECECE8]" : "font-medium text-[#7C828B] hover:text-[#ECECE8]"}`}>
+    <button type="button" onClick={onClick} className={`h-7 rounded-[7px] px-3 text-[12.5px] ${active ? "bg-[#1B1F25] font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}>
       {children}
     </button>
   );

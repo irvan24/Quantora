@@ -5,8 +5,8 @@ export type WatchlistItem = {
   addedAt: string;
 };
 
-export async function listWatchlist() {
-  return api<WatchlistItem[]>("/api/watchlist");
+export async function listWatchlist(signal?: AbortSignal) {
+  return api<WatchlistItem[]>("/api/watchlist", { signal });
 }
 
 export async function addToWatchlist(symbol: string) {

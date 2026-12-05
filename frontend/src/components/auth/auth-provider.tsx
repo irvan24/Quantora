@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   type AuthUser,
   fetchCurrentUser,
@@ -58,32 +58,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // The actions only use setters, so they keep one identity for the whole session. Effects can
+  // then depend on them without re-running each time the user object changes.
+  const login = useCallback<AuthContextValue["login"]>(async (email, password) => {
+    const nextUser = await loginRequest(email, password);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+  const register = useCallback<AuthContextValue["register"]>(async (input) => {
+    const nextUser = await registerRequest(input);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+  const logout = useCallback(async () => {
+    await logoutRequest();
+    setUser(null);
+  }, []);
+  const updateUser = useCallback((patch: Partial<AuthUser>) => {
+    const nextUser = patchSessionUser(patch);
+    if (nextUser) {
+      setUser(nextUser);
+    }
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({
-      user,
-      ready,
-      login: async (email, password) => {
-        const nextUser = await loginRequest(email, password);
-        setUser(nextUser);
-        return nextUser;
-      },
-      register: async (input) => {
-        const nextUser = await registerRequest(input);
-        setUser(nextUser);
-        return nextUser;
-      },
-      logout: async () => {
-        await logoutRequest();
-        setUser(null);
-      },
-      updateUser: (patch) => {
-        const nextUser = patchSessionUser(patch);
-        if (nextUser) {
-          setUser(nextUser);
-        }
-      },
-    }),
-    [user, ready]
+    () => ({ user, ready, login, register, logout, updateUser }),
+    [user, ready, login, register, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

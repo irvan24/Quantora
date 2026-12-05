@@ -1,9 +1,24 @@
 package com.quantora.backend.user;
 
+import com.jayway.jsonpath.JsonPath;
+import com.quantora.backend.onboarding.repository.OnboardingProfileRepository;
+import com.quantora.backend.portfolio.repository.PortfolioHoldingRepository;
+import com.quantora.backend.reflect.repository.InvestmentThesisRepository;
+import com.quantora.backend.reflect.repository.JournalEntryRepository;
+import com.quantora.backend.reflect.repository.ThesisDraftRepository;
+import com.quantora.backend.research.repository.CompanyVisitRepository;
 import com.quantora.backend.support.ApiTestSupport;
+import com.quantora.backend.user.entity.User;
+import com.quantora.backend.user.repository.UserRepository;
+import com.quantora.backend.watchlist.repository.WatchlistItemRepository;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -12,6 +27,30 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class UserControllerTest extends ApiTestSupport {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PortfolioHoldingRepository holdingRepository;
+
+    @Autowired
+    private WatchlistItemRepository watchlistItemRepository;
+
+    @Autowired
+    private CompanyVisitRepository companyVisitRepository;
+
+    @Autowired
+    private InvestmentThesisRepository thesisRepository;
+
+    @Autowired
+    private JournalEntryRepository journalEntryRepository;
+
+    @Autowired
+    private OnboardingProfileRepository onboardingProfileRepository;
+
+    @Autowired
+    private ThesisDraftRepository thesisDraftRepository;
 
     @Test
     void updateProfileRequiresAuthentication() throws Exception {
@@ -64,7 +103,7 @@ class UserControllerTest extends ApiTestSupport {
 
         mockMvc.perform(jsonPut("/api/users/me/password", Map.of("currentPassword", "WrongPass1!", "newPassword", "NewPass1!"))
                         .with(bearer(session.accessToken())))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -73,7 +112,7 @@ class UserControllerTest extends ApiTestSupport {
 
         mockMvc.perform(deleteWithBody("/api/users/me", Map.of("password", "WrongPass1!"))
                         .with(bearer(session.accessToken())))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -86,6 +125,90 @@ class UserControllerTest extends ApiTestSupport {
 
         mockMvc.perform(jsonPost("/api/auth/login", Map.of("email", session.email(), "password", PASSWORD)))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deleteAccountRemovesEverythingTheUserSavedButNothingElse() throws Exception {
+        Session leaving = register(uniqueEmail("delete-data"));
+        Session staying = register(uniqueEmail("delete-data-other"));
+        saveEverything(leaving);
+        saveEverything(staying);
+        Long leavingId = userId(leaving);
+        Long stayingId = userId(staying);
+
+        mockMvc.perform(deleteWithBody("/api/users/me", Map.of("password", PASSWORD))
+                        .with(bearer(leaving.accessToken())))
+                .andExpect(status().isNoContent());
+
+        assertThat(holdingRepository.findAllByUserIdOrderByCreatedAtAsc(leavingId)).isEmpty();
+        assertThat(watchlistItemRepository.findAllByUserIdOrderByCreatedAtDesc(leavingId)).isEmpty();
+        assertThat(companyVisitRepository.findAllByUserIdOrderByLastViewedAtDesc(leavingId)).isEmpty();
+        assertThat(thesisRepository.findAllByUserIdOrderByCreatedAtDesc(leavingId)).isEmpty();
+        assertThat(journalEntryRepository.findAllByUserIdOrderByCreatedAtDesc(leavingId)).isEmpty();
+        assertThat(onboardingProfileRepository.findByUserId(leavingId)).isEmpty();
+        assertThat(thesisDraftRepository.findByUserIdAndSymbol(leavingId, "MSFT")).isEmpty();
+        assertThat(userRepository.findById(leavingId)).get().extracting(User::getDeletedAt).isNotNull();
+
+        assertThat(holdingRepository.findAllByUserIdOrderByCreatedAtAsc(stayingId)).hasSize(1);
+        assertThat(watchlistItemRepository.findAllByUserIdOrderByCreatedAtDesc(stayingId)).hasSize(1);
+        assertThat(companyVisitRepository.findAllByUserIdOrderByLastViewedAtDesc(stayingId)).hasSize(1);
+        assertThat(thesisRepository.findAllByUserIdOrderByCreatedAtDesc(stayingId)).hasSize(1);
+        assertThat(journalEntryRepository.findAllByUserIdOrderByCreatedAtDesc(stayingId)).hasSize(1);
+        assertThat(onboardingProfileRepository.findByUserId(stayingId)).isPresent();
+        assertThat(thesisDraftRepository.findByUserIdAndSymbol(stayingId, "MSFT")).isPresent();
+        assertThat(companyVisitRepository.findByUserIdAndSymbol(stayingId, "AAPL")).get()
+                .extracting(visit -> visit.getReviewedAreas().size()).isEqualTo(1);
+    }
+
+    private void saveEverything(Session session) throws Exception {
+        String token = session.accessToken();
+        mockMvc.perform(jsonPut("/api/onboarding", onboardingPlan()).with(bearer(token)))
+                .andExpect(status().isOk());
+        mockMvc.perform(jsonPost("/api/portfolio/holdings", Map.of("symbol", "AAPL", "shares", "2", "averagePrice", "100")).with(bearer(token)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(jsonPost("/api/watchlist", Map.of("symbol", "AAPL")).with(bearer(token)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(jsonPost("/api/research/visits", Map.of("symbol", "AAPL", "section", "FINANCIALS")).with(bearer(token)))
+                .andExpect(status().is2xxSuccessful());
+        mockMvc.perform(jsonPost("/api/journal", Map.of("body", "Bought more on the dip.")).with(bearer(token)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(jsonPut("/api/thesis-drafts/MSFT", Map.of("content", "{\"view\":\"Cloud\"}")).with(bearer(token)))
+                .andExpect(status().isOk());
+        mockMvc.perform(jsonPut("/api/research/progress/AAPL", Map.of("reviewedAreas", List.of("BUSINESS"))).with(bearer(token)))
+                .andExpect(status().isOk());
+        String thesis = mockMvc.perform(jsonPost("/api/theses", Map.of(
+                                "title", "Apple thesis",
+                                "symbol", "AAPL",
+                                "thesisBody", "Services keep growing."))
+                        .with(bearer(token)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number thesisId = JsonPath.read(thesis, "$.id");
+        mockMvc.perform(jsonPost("/api/theses/" + thesisId.longValue() + "/reviews", Map.of("verdict", "STILL_VALID")).with(bearer(token)))
+                .andExpect(status().isCreated());
+    }
+
+    private Long userId(Session session) {
+        return userRepository.findByEmailIgnoreCase(session.email()).orElseThrow().getId();
+    }
+
+    private static Map<String, Object> onboardingPlan() {
+        Map<String, Object> plan = new LinkedHashMap<>();
+        plan.put("goal", "BUILD_WEALTH");
+        plan.put("timeHorizon", "TEN_TO_TWENTY_YEARS");
+        plan.put("emergencyFund", "SEVERAL_MONTHS");
+        plan.put("highInterestDebt", "NO");
+        plan.put("contributionPlan", "REGULARLY");
+        plan.put("monthlyContribution", 500);
+        plan.put("contributionPeriod", "MONTH");
+        plan.put("riskReaction", "COMFORTABLE_HOLD");
+        plan.put("experience", "KNOW_BASICS");
+        plan.put("knowledge", List.of("ETFS", "DIVERSIFICATION"));
+        plan.put("approach", "MIX_ETFS_AND_STOCKS");
+        plan.put("allocation", Map.of("etfs", 70, "stocks", 20, "bonds", 5, "cash", 5));
+        plan.put("rules", List.of("Never sell in a panic."));
+        plan.put("reviewCadence", "YEARLY");
+        return plan;
     }
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder deleteWithBody(String path, Object payload) {

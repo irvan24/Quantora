@@ -185,7 +185,7 @@ export function InstrumentSearch({
       <div
         className={
           hero
-            ? "flex h-[58px] items-center gap-3.5 rounded-[14px] bg-input px-5 focus-within:bg-[#14171B] focus-within:ring-4 focus-within:ring-[#8E9CE0]/10"
+            ? "flex h-[58px] items-center gap-3.5 rounded-[14px] bg-input px-5 focus-within:bg-[#14171B] focus-within:ring-4 focus-within:ring-link/10"
             : "flex h-[38px] items-center gap-[11px] rounded-[10px] bg-input px-3 focus-within:bg-[#14171B]"
         }
       >
@@ -206,8 +206,8 @@ export function InstrumentSearch({
           autoFocus={autoFocus}
           className={
             hero
-              ? "flex-1 bg-transparent text-[17px] text-[#ECECE8] outline-none placeholder:text-dim"
-              : "flex-1 bg-transparent text-[13.5px] text-[#ECECE8] outline-none placeholder:text-dim"
+              ? "flex-1 bg-transparent text-[17px] text-foreground outline-none placeholder:text-dim"
+              : "flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-dim"
           }
           autoComplete="off"
           spellCheck={false}
@@ -225,14 +225,14 @@ export function InstrumentSearch({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-50 mt-1.5 max-h-[340px] w-full overflow-auto rounded-[12px] border border-[#1A1E24] bg-[#111316] py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          className="absolute z-50 mt-1.5 max-h-[340px] w-full overflow-auto rounded-[12px] border border-[#1A1E24] bg-card py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
         >
           {loading && results.length === 0 ? (
-            <li className="px-3.5 py-2.5 text-[13px] text-[#6C727B]">Searching…</li>
+            <li className="px-3.5 py-2.5 text-[13px] text-subtle">Searching…</li>
           ) : error && results.length === 0 ? (
-            <li className="px-3.5 py-2.5 text-[13px] text-[#6C727B]">{error}</li>
+            <li className="px-3.5 py-2.5 text-[13px] text-subtle">{error}</li>
           ) : results.length === 0 ? (
-            <li className="px-3.5 py-2.5 text-[13px] text-[#6C727B]">No company matches that name.</li>
+            <li className="px-3.5 py-2.5 text-[13px] text-subtle">No company matches that name.</li>
           ) : (
             results.map((match, index) => {
               const active = index === activeIndex;
@@ -245,14 +245,14 @@ export function InstrumentSearch({
                     onClick={() => go(match.symbol)}
                     className={`flex w-full items-center gap-3 px-3 py-2 text-left ${active ? "bg-[#191C21]" : ""}`}
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#191C21] text-[12px] font-semibold text-[#BDC3CB]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#191C21] text-[12px] font-semibold text-secondary">
                       {match.name[0]?.toUpperCase()}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] text-[#ECECE8]">
+                      <span className="block truncate text-[13.5px] text-foreground">
                         <Highlight text={match.name} query={query} />
                       </span>
-                      <span className="mt-0.5 block truncate text-[12px] text-[#6C727B]">
+                      <span className="mt-0.5 block truncate text-[12px] text-subtle">
                         {match.exchange ? `${match.exchange} · ` : ""}
                         <Highlight text={match.symbol} query={query} />
                       </span>

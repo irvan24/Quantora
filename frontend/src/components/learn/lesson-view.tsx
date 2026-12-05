@@ -30,7 +30,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
         <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">
           {lesson.durationMinutes} min read
         </div>
-        <h1 className="mt-3 text-[34px] font-light tracking-[-0.02em] text-[#ECECE8] leading-tight">
+        <h1 className="mt-3 text-[34px] font-light tracking-[-0.02em] text-foreground leading-tight">
           {lesson.title}
         </h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">{lesson.subtitle}</p>
@@ -39,7 +39,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
       <div className="flex flex-col gap-9">
         {lesson.sections.map((section) => (
           <section key={section.heading}>
-            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[#ECECE8]">{section.heading}</h2>
+            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-foreground">{section.heading}</h2>
             <div className="mt-3 flex flex-col gap-3">
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="text-[15px] leading-[1.65] text-muted">

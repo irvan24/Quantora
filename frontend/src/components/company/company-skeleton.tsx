@@ -1,9 +1,8 @@
 const TABS = ["Overview", "Financials", "Valuation", "Research", "Thesis"];
 
 /**
- * Shared loading placeholder for every company tab (Overview, Financials, Valuation,
- * Research, Thesis). The identity header shape is identical across all five, so one
- * skeleton covers them instead of duplicating the same blocks five times.
+ * Placeholder for the whole company workspace while the profile loads: the identity header and
+ * tabs are the same on every tab, followed by the generic content blocks.
  */
 export function CompanySkeleton() {
   return (
@@ -27,17 +26,25 @@ export function CompanySkeleton() {
         </div>
       </div>
 
-      <div className="flex gap-7 border-b border-[#16191D] pb-3">
+      <div className="flex gap-7 border-b border-hairline pb-3">
         {TABS.map((tab) => (
           <div key={tab} className="h-4 w-16 rounded bg-card" />
         ))}
       </div>
 
+      <CompanyContentSkeleton />
+    </div>
+  );
+}
+
+/** Content blocks only, for a tab whose own data is still loading under a loaded header. */
+export function CompanyContentSkeleton() {
+  return (
+    <div className="flex animate-pulse flex-col gap-7" aria-busy="true" aria-live="polite">
       <div className="flex flex-wrap items-stretch gap-5">
         <div className="h-[280px] flex-[2_1_480px] rounded-2xl bg-card" />
         <div className="h-[280px] flex-[1_1_320px] rounded-2xl bg-card" />
       </div>
-
       <div className="h-[160px] rounded-2xl bg-card" />
     </div>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { ArrowIcon } from "@/components/icons";
 import { type AuthUser, displayName } from "@/lib/auth";
@@ -9,39 +8,24 @@ import { homeModel, type HomeModel } from "@/lib/home";
 import { asLessonTopic, isLessonCompleted, lessonPath } from "@/lib/learn";
 import { getOnboarding, type InvestmentKnowledge } from "@/lib/onboarding";
 import { getThesisSummary } from "@/lib/theses";
+import { useApiQuery } from "@/lib/use-api-query";
 
 export function HomeDashboard({ user }: { user: AuthUser }) {
-  const [model, setModel] = useState<HomeModel | null>(null);
-  const [thesisCount, setThesisCount] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const [profile, summary] = await Promise.all([
-          getOnboarding(),
-          getThesisSummary().catch(() => ({ count: 0, needingReview: 0 })),
-        ]);
-        if (!cancelled) {
-          setModel(homeModel(profile));
-          setThesisCount(summary.count);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not load your plan.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const home = useApiQuery(
+    "home",
+    async (signal) => {
+      const [profile, summary] = await Promise.all([
+        getOnboarding(signal),
+        getThesisSummary(signal).catch(() => ({ count: 0, needingReview: 0 })),
+      ]);
+      return { model: homeModel(profile), thesisCount: summary.count };
+    },
+    "Could not load your plan.",
+  );
+  const model: HomeModel | null = home.data?.model ?? null;
+  const thesisCount = home.data?.thesisCount ?? 0;
+  const error = home.error;
+  const loading = home.loading;
 
   const today = new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
@@ -63,7 +47,7 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
       <div className="flex flex-col gap-[22px]">
         <div>
           <div className="text-xs font-medium tracking-[0.09em] text-dim uppercase">{today}</div>
-          <h1 className="mt-3 text-[34px] font-light tracking-[-0.02em] text-[#ECECE8] leading-[1.15]">
+          <h1 className="mt-3 text-[34px] font-light tracking-[-0.02em] text-foreground leading-[1.15]">
             Welcome, {displayName(user)}.
           </h1>
           <p className="mt-[11px] text-[15.5px] text-muted">
@@ -118,7 +102,7 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
             </div>
           ) : firstLesson ? (
             <>
-              <h2 className="mt-[18px] text-[27px] font-medium tracking-[-0.015em] text-[#ECECE8]">
+              <h2 className="mt-[18px] text-[27px] font-medium tracking-[-0.015em] text-foreground">
                 {firstLesson.title}
               </h2>
               <p className="mt-[11px] max-w-[58ch] text-[15px] leading-relaxed text-muted">{firstLesson.body}</p>
@@ -161,7 +145,7 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
 
         <section className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl bg-card px-[26px] pt-[26px] pb-6">
           <div className="flex items-baseline gap-3">
-            <h3 className="text-[15.5px] font-semibold text-[#ECECE8]">Thesis health</h3>
+            <h3 className="text-[15.5px] font-semibold text-foreground">Thesis health</h3>
             <span className="text-[12.5px] text-dim">No theses yet</span>
           </div>
           <div className="mt-[22px] flex justify-center">
@@ -193,7 +177,7 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
       <div className="flex flex-wrap items-stretch gap-5">
         <section className="flex min-w-0 flex-[1_1_580px] flex-col rounded-2xl bg-card px-[30px] pt-6 pb-[22px]">
           <div className="flex flex-wrap items-center gap-3.5">
-            <h3 className="text-[15.5px] font-semibold text-[#ECECE8]">Your holdings</h3>
+            <h3 className="text-[15.5px] font-semibold text-foreground">Your holdings</h3>
             <span className="text-[12.5px] text-dim">Nothing tracked yet</span>
           </div>
           <div className="mt-[18px] flex flex-col items-center gap-3.5 border-y border-[#191C20] py-[34px] text-center">
@@ -221,7 +205,7 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
         </section>
 
         <section className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl bg-card px-[26px] pt-6 pb-[22px]">
-          <h3 className="text-[15.5px] font-semibold text-[#ECECE8]">Upcoming</h3>
+          <h3 className="text-[15.5px] font-semibold text-foreground">Upcoming</h3>
           <EmptyBlock
             title="Nothing scheduled"
             body="Contribution dates, thesis reviews and earnings will appear here once you have something to track."
@@ -234,7 +218,7 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
 
       <div className="flex flex-wrap items-stretch gap-5">
         <section className="flex min-w-0 flex-[1_1_580px] flex-col rounded-2xl border border-[#171A1E] bg-card-alt px-[30px] pt-6 pb-[22px]">
-          <h3 className="text-[15.5px] font-semibold text-[#ECECE8]">Your learning path</h3>
+          <h3 className="text-[15.5px] font-semibold text-foreground">Your learning path</h3>
           {loading ? null : firstLesson ? (
             <>
               <div className="mt-[18px] flex flex-wrap items-center gap-3.5">
@@ -245,10 +229,10 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
                     : "Not started"}
                 </span>
               </div>
-              <div className="mt-3 h-[3px] rounded-sm bg-[#1E2228]" />
+              <div className="mt-3 h-[3px] rounded-sm bg-edge" />
               <div className="mt-6 border-t border-[#191C20] pt-5">
                 <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">First lesson</div>
-                <div className="mt-3 text-[17px] font-medium tracking-[-0.01em] text-[#ECECE8]">{firstLesson.title}</div>
+                <div className="mt-3 text-[17px] font-medium tracking-[-0.01em] text-foreground">{firstLesson.title}</div>
                 <p className="mt-[9px] max-w-[52ch] text-sm leading-relaxed text-muted">{firstLesson.body}</p>
               </div>
             </>
@@ -261,11 +245,11 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
         </section>
 
         <section className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl border border-[#171A1E] bg-card-alt px-[26px] pt-6 pb-[22px]">
-          <h3 className="text-[15.5px] font-semibold text-[#ECECE8]">Research</h3>
+          <h3 className="text-[15.5px] font-semibold text-foreground">Research</h3>
           <div className="mt-[18px] text-sm text-muted">Nothing started yet.</div>
           <div className="mt-3.5 flex gap-[5px]">
             {Array.from({ length: 5 }).map((_, index) => (
-              <div key={index} className="h-[3px] flex-1 rounded-sm bg-[#1E2228]" />
+              <div key={index} className="h-[3px] flex-1 rounded-sm bg-edge" />
             ))}
           </div>
           <div className="mt-[22px] border-t border-[#191C20] pt-[18px]">
@@ -317,7 +301,7 @@ function StatCard({
       <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">{label}</div>
       <div className="mt-[13px] flex items-baseline gap-[9px]">
         {dot ? <span className="mt-1 h-[7px] w-[7px] shrink-0 rounded-full bg-[#56A177]" /> : null}
-        <span className={`text-[19px] font-normal tracking-[-0.01em] ${empty ? "text-dim" : "text-[#ECECE8]"}`}>
+        <span className={`text-[19px] font-normal tracking-[-0.01em] ${empty ? "text-dim" : "text-foreground"}`}>
           {value || "Not set yet"}
         </span>
       </div>
@@ -360,7 +344,7 @@ function LessonRow({
 function EmptyBlock({ title, body }: { title: string; body: string }) {
   return (
     <div className="mt-[18px] rounded-xl border border-dashed border-[#232830] px-4 py-5">
-      <div className="text-[15px] font-medium text-[#ECECE8]">{title}</div>
+      <div className="text-[15px] font-medium text-foreground">{title}</div>
       <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{body}</p>
     </div>
   );

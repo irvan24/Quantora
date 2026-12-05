@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface OnboardingProfileRepository extends JpaRepository<OnboardingProfile, Long> {
 
     Optional<OnboardingProfile> findByUserId(Long userId);
+
+    void deleteAllByUserId(Long userId);
 }

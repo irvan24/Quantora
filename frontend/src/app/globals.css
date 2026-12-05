@@ -11,10 +11,17 @@
   --color-panel: #0c0e10;
   --color-card: #111316;
   --color-card-alt: #0f1114;
+  /* Text greys, lightest to darkest: foreground, secondary, muted, dim, soft, subtle, faint. */
+  --color-secondary: #bdc3cb;
   --color-muted: #9ba1a9;
   --color-dim: #8a9199;
+  --color-soft: #7c828b;
+  --color-subtle: #6c727b;
   --color-faint: #5e646d;
+  /* Borders and dividers. */
   --color-line: #15181c;
+  --color-hairline: #16191d;
+  --color-edge: #1e2228;
   --color-input: #101215;
   --color-accent: #4b57a8;
   --color-accent-hover: #5a67bc;

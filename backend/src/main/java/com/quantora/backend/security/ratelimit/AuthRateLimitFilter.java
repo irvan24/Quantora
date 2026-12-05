@@ -30,10 +30,10 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(AuthRateLimitFilter.class);
     private static final String AUTH_PATH_PREFIX = "/api/auth/";
 
-    private final InMemoryRateLimiter rateLimiter;
+    private final RateLimiter rateLimiter;
     private final int authRequestsPerIp;
 
-    public AuthRateLimitFilter(InMemoryRateLimiter rateLimiter, ApiSecurityProperties properties) {
+    public AuthRateLimitFilter(RateLimiter rateLimiter, ApiSecurityProperties properties) {
         this.rateLimiter = rateLimiter;
         this.authRequestsPerIp = properties.rateLimit().authRequestsPerIp();
     }

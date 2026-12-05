@@ -1,6 +1,8 @@
 package com.quantora.backend.reflect.repository;
 
 import com.quantora.backend.reflect.entity.InvestmentThesis;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -10,7 +12,13 @@ public interface InvestmentThesisRepository extends JpaRepository<InvestmentThes
 
     List<InvestmentThesis> findAllByUserIdOrderByCreatedAtDesc(Long userId);
 
+    Page<InvestmentThesis> findAllByUserId(Long userId, Pageable pageable);
+
+    Page<InvestmentThesis> findAllByUserIdAndSymbol(Long userId, String symbol, Pageable pageable);
+
     Optional<InvestmentThesis> findByIdAndUserId(Long id, Long userId);
 
     long countByUserId(Long userId);
+
+    void deleteAllByUserId(Long userId);
 }

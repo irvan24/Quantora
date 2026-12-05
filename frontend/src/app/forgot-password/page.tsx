@@ -33,8 +33,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#1E2228] bg-card p-8">
-        <h1 className="text-2xl font-light text-[#ECECE8]">Reset password</h1>
+      <div className="w-full max-w-md rounded-2xl border border-edge bg-card p-8">
+        <h1 className="text-2xl font-light text-foreground">Reset password</h1>
         <p className="mt-2 text-sm text-muted">Enter your email. We never confirm whether it exists.</p>
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
           <input
@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-11 rounded-[10px] border border-[#1E2228] bg-input px-3.5 text-sm text-[#ECECE8]"
+            className="h-11 rounded-[10px] border border-edge bg-input px-3.5 text-sm text-foreground"
             placeholder="Email"
           />
           {error ? <p className="text-[13px] text-[#D7A3A3]">{error}</p> : null}

@@ -1,6 +1,8 @@
 # --- Environment & secrets ---
 .env
 .env.*
+ai-service/.env
+ai-service/**/.env
 # Machine-local Spring Boot overrides (picked up from the working directory)
 backend/config/
 
@@ -40,6 +42,14 @@ logs/
 # --- Docker (local overrides) ---
 docker-compose.override.yml
 docker-compose.*.local.yml
+
+# --- Python / AI service ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
 
 # --- Frontend (when added) ---
 node_modules/

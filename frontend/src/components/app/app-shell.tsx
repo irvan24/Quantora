@@ -1,21 +1,20 @@
 "use client";
 
 import { Menu } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/app/app-header";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { AskQuantora } from "@/components/app/ask-quantora";
 import { useAuth } from "@/components/auth/auth-provider";
 
-export function AppShell({
-  children,
-  hideHeader = false,
-}: {
-  children: React.ReactNode;
-  hideHeader?: boolean;
-}) {
+/** Pages that use the full width and only show the mobile menu button instead of the header. */
+const HEADERLESS_SECTIONS = ["/journal", "/plan", "/learn"];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const hideHeader = HEADERLESS_SECTIONS.some((section) => pathname === section || pathname.startsWith(`${section}/`));
   const { user, ready } = useAuth();
   const [askOpen, setAskOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -38,7 +37,7 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-[#ECECE8]">
+    <div className="flex min-h-screen bg-background text-foreground">
       <div className="hidden lg:block">
         <AppSidebar onAsk={() => setAskOpen((open) => !open)} />
       </div>
@@ -68,7 +67,7 @@ export function AppShell({
           <div className="flex items-center border-b border-line px-4 py-3 lg:hidden">
             <button
               type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-dim hover:text-[#ECECE8]"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-dim hover:text-foreground"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
             >

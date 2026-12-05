@@ -1,37 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Check, Clock, Euro, ListChecks, Pencil, PieChart, Target, User } from "lucide-react";
 import { getOnboarding } from "@/lib/onboarding";
 import { ALLOCATION_BUCKETS, RULE_EXAMPLES, TONE_COLOR, allocationTotal, planView } from "@/lib/plan";
+import { useApiQuery } from "@/lib/use-api-query";
 
 export function PlanView() {
-  const [view, setView] = useState<ReturnType<typeof planView> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const plan = useApiQuery("plan", async (signal) => planView(await getOnboarding(signal)), "Could not load your plan.");
+  const view = plan.data ?? null;
   const [showExamples, setShowExamples] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const profile = await getOnboarding();
-        if (!cancelled) {
-          setView(planView(profile));
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not load your plan.");
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (error) {
-    return <p className="px-6 py-16 text-[13px] text-[#D7A3A3] sm:px-11">{error}</p>;
+  if (plan.error && !view) {
+    return <p className="px-6 py-16 text-[13px] text-[#D7A3A3] sm:px-11">{plan.error}</p>;
   }
   if (!view) {
     return <PlanSkeleton />;
@@ -41,9 +23,9 @@ export function PlanView() {
     <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-[52px] px-4 py-10 sm:px-11 sm:py-[46px]">
       <div className="flex flex-wrap items-start gap-8">
         <div className="min-w-0 flex-[1_1_420px]">
-          <h1 className="text-[38px] font-light tracking-[-0.025em] leading-tight text-[#ECECE8]">My Plan</h1>
+          <h1 className="text-[38px] font-light tracking-[-0.025em] leading-tight text-foreground">My Plan</h1>
           <p className="mt-3 text-[17px] text-[#CDD2D8]">Your investing framework.</p>
-          <p className="mt-2 max-w-[52ch] text-[14.5px] leading-relaxed text-[#8A9199]">
+          <p className="mt-2 max-w-[52ch] text-[14.5px] leading-relaxed text-dim">
             A clear view of your goals, your approach and the rules you want to follow over time.
           </p>
         </div>
@@ -69,7 +51,7 @@ export function PlanView() {
         </div>
         <div className="relative">
           <div className="text-[10.5px] font-semibold tracking-[0.18em] text-link uppercase">Your strategy</div>
-          <h2 className="mt-5 max-w-[22ch] text-[33px] font-normal tracking-[-0.02em] leading-snug text-[#ECECE8]">
+          <h2 className="mt-5 max-w-[22ch] text-[33px] font-normal tracking-[-0.02em] leading-snug text-foreground">
             {view.goalTitle}
           </h2>
           <p className="mt-3.5 max-w-[46ch] text-[15px] leading-relaxed text-muted">{view.goalBlurb}</p>
@@ -84,8 +66,8 @@ export function PlanView() {
 
       <section>
         <div className="flex flex-wrap items-baseline gap-4 border-b border-[#191C20] pb-4">
-          <h3 className="text-[10.5px] font-semibold tracking-[0.18em] text-[#8A9199] uppercase">Financial foundation</h3>
-          <span className="min-w-0 flex-[1_1_260px] text-[13.5px] text-[#8A9199]">
+          <h3 className="text-[10.5px] font-semibold tracking-[0.18em] text-dim uppercase">Financial foundation</h3>
+          <span className="min-w-0 flex-[1_1_260px] text-[13.5px] text-dim">
             The basics you want in place before investing consistently.
           </span>
           <Link href="/plan/edit#foundation" className="text-[13px] font-medium text-link hover:text-link-hover">
@@ -100,7 +82,7 @@ export function PlanView() {
               href="/learn"
               className="block min-w-0 flex-[1_1_280px] rounded-xl border border-[#171A1E] bg-card-alt px-[18px] py-4 hover:bg-[#121418]"
             >
-              <div className="text-[10px] font-semibold tracking-[0.16em] text-[#8A9199] uppercase">Worth understanding</div>
+              <div className="text-[10px] font-semibold tracking-[0.16em] text-dim uppercase">Worth understanding</div>
               <div className="mt-2 text-[13.5px] leading-relaxed text-[#DDDDD8]">
                 Why emergency savings matter before investing.
               </div>
@@ -112,8 +94,8 @@ export function PlanView() {
 
       <div className="flex flex-wrap items-stretch gap-5">
         <section className="flex min-w-0 flex-[1_1_440px] flex-col rounded-[18px] bg-card px-[30px] pt-7 pb-[26px]">
-          <h3 className="text-[19px] font-medium tracking-[-0.01em] text-[#ECECE8]">Your target allocation</h3>
-          <p className="mt-2.5 max-w-[46ch] text-[13.5px] leading-relaxed text-[#8A9199]">
+          <h3 className="text-[19px] font-medium tracking-[-0.01em] text-foreground">Your target allocation</h3>
+          <p className="mt-2.5 max-w-[46ch] text-[13.5px] leading-relaxed text-dim">
             How you want to divide your investments across asset types.
           </p>
           {view.allocation ? (
@@ -122,15 +104,15 @@ export function PlanView() {
                 const value = view.allocation?.[bucket.key] ?? 0;
                 return (
                   <div key={bucket.key} className="flex flex-wrap items-center gap-4">
-                    <div className="min-w-0 flex-[1_1_160px] text-sm text-[#ECECE8]">{bucket.label}</div>
-                    <div className="h-1 min-w-0 flex-[1_1_120px] overflow-hidden rounded-sm bg-[#1E2228]">
+                    <div className="min-w-0 flex-[1_1_160px] text-sm text-foreground">{bucket.label}</div>
+                    <div className="h-1 min-w-0 flex-[1_1_120px] overflow-hidden rounded-sm bg-edge">
                       <div className="h-full rounded-sm bg-cta" style={{ width: `${Math.min(100, value)}%` }} />
                     </div>
-                    <div className="w-12 text-right text-sm font-medium text-[#ECECE8]">{value}%</div>
+                    <div className="w-12 text-right text-sm font-medium text-foreground">{value}%</div>
                   </div>
                 );
               })}
-              <div className="pt-2 text-[12.5px] text-[#8A9199]">Total {allocationTotal(view.allocation)}%</div>
+              <div className="pt-2 text-[12.5px] text-dim">Total {allocationTotal(view.allocation)}%</div>
             </div>
           ) : (
             <EmptyPanel
@@ -146,14 +128,14 @@ export function PlanView() {
 
         <section className="flex min-w-0 flex-[1_1_440px] flex-col rounded-[18px] bg-card px-[30px] pt-7 pb-[26px]">
           <div className="flex flex-wrap items-baseline gap-3">
-            <h3 className="text-[19px] font-medium tracking-[-0.01em] text-[#ECECE8]">Your rules</h3>
+            <h3 className="text-[19px] font-medium tracking-[-0.01em] text-foreground">Your rules</h3>
             {view.rules.length > 0 ? (
-              <span className="text-[12.5px] text-[#8A9199]">
+              <span className="text-[12.5px] text-dim">
                 {view.rules.length} {view.rules.length === 1 ? "rule" : "rules"}
               </span>
             ) : null}
           </div>
-          <p className="mt-2.5 max-w-[46ch] text-[13.5px] leading-relaxed text-[#8A9199]">
+          <p className="mt-2.5 max-w-[46ch] text-[13.5px] leading-relaxed text-dim">
             Personal rules keep your decisions consistent over time.
           </p>
           {view.rules.length > 0 ? (
@@ -179,12 +161,12 @@ export function PlanView() {
               />
               {showExamples ? (
                 <div className="mt-5 rounded-xl border border-[#171A1E] bg-card-alt px-5 py-[18px]">
-                  <div className="text-[10px] font-semibold tracking-[0.16em] text-[#8A9199] uppercase">
+                  <div className="text-[10px] font-semibold tracking-[0.16em] text-dim uppercase">
                     Examples from other investors
                   </div>
                   <div className="mt-3.5 flex flex-wrap gap-2">
                     {RULE_EXAMPLES.slice(0, 4).map((example) => (
-                      <span key={example} className="rounded-lg bg-[#161A1F] px-3 py-2 text-[13px] text-[#BDC3CB]">
+                      <span key={example} className="rounded-lg bg-[#161A1F] px-3 py-2 text-[13px] text-secondary">
                         {example}
                       </span>
                     ))}
@@ -201,12 +183,12 @@ export function PlanView() {
 
       <div className="flex flex-wrap items-stretch gap-5">
         <section className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl border border-[#171A1E] bg-card-alt px-[26px] pt-6 pb-[22px]">
-          <h3 className="text-[15.5px] font-semibold text-[#ECECE8]">Contributions</h3>
+          <h3 className="text-[15.5px] font-semibold text-foreground">Contributions</h3>
           <div className="mt-5 flex flex-wrap gap-6">
             <MiniStat label="Target" value={view.contributionTarget} />
             <MiniStat label="This month" value="Not tracked yet" muted />
           </div>
-          <p className="mt-[22px] border-t border-[#191C20] pt-[18px] text-[13px] leading-relaxed text-[#8A9199]">
+          <p className="mt-[22px] border-t border-[#191C20] pt-[18px] text-[13px] leading-relaxed text-dim">
             Start recording investments to track your contribution progress.
           </p>
           <div className="mt-auto pt-[18px]">
@@ -216,21 +198,21 @@ export function PlanView() {
 
         <section className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl border border-[#171A1E] bg-card-alt px-[26px] pt-6 pb-[22px]">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 className="text-[15.5px] font-semibold text-[#ECECE8]">Plan review</h3>
+            <h3 className="text-[15.5px] font-semibold text-foreground">Plan review</h3>
             {view.upToDate ? (
-              <span className="flex items-center gap-1.5 text-[12.5px] text-[#8A9199]">
+              <span className="flex items-center gap-1.5 text-[12.5px] text-dim">
                 <Check size={13} strokeWidth={2} color="#56A177" aria-hidden="true" />
                 Plan up to date
               </span>
             ) : (
-              <span className="text-[12.5px] text-[#8A9199]">Needs a review</span>
+              <span className="text-[12.5px] text-dim">Needs a review</span>
             )}
           </div>
           <div className="mt-5 flex flex-wrap gap-6">
             <MiniStat label="Last reviewed" value={view.lastReviewed ?? "Not reviewed yet"} />
             <MiniStat label="Next review" value={view.nextReview} />
           </div>
-          <p className="mt-[22px] border-t border-[#191C20] pt-[18px] text-[13px] leading-relaxed text-[#8A9199]">
+          <p className="mt-[22px] border-t border-[#191C20] pt-[18px] text-[13px] leading-relaxed text-dim">
             Your goals can change. Review your plan periodically to make sure it still reflects what you want.
           </p>
           <div className="mt-auto pt-[18px]">
@@ -282,9 +264,9 @@ function Metric({
     <div className="min-w-0 flex-[1_1_180px] bg-[rgba(20,22,26,.92)] px-5 py-[18px]">
       <div className="flex items-center gap-2">
         <MetricIcon name={icon} />
-        <span className="text-[10.5px] font-semibold tracking-[0.14em] text-[#8A9199] uppercase">{label}</span>
+        <span className="text-[10.5px] font-semibold tracking-[0.14em] text-dim uppercase">{label}</span>
       </div>
-      <div className="mt-3 text-[16.5px] font-medium text-[#ECECE8]">{value}</div>
+      <div className="mt-3 text-[16.5px] font-medium text-foreground">{value}</div>
     </div>
   );
 }
@@ -312,13 +294,13 @@ function FoundationStat({
 }) {
   return (
     <div className="min-w-0 flex-[1_1_200px]">
-      <div className="text-[12.5px] text-[#8A9199]">{label}</div>
+      <div className="text-[12.5px] text-dim">{label}</div>
       <div className="mt-2.5 flex items-center gap-2.5">
         <span
           className="h-1.5 w-1.5 shrink-0 rounded-full"
           style={{ background: item ? TONE_COLOR[item.tone] : "#6F7680" }}
         />
-        <span className="text-base font-medium text-[#ECECE8]">{item?.label ?? "Not set yet"}</span>
+        <span className="text-base font-medium text-foreground">{item?.label ?? "Not set yet"}</span>
       </div>
     </div>
   );
@@ -347,8 +329,8 @@ function EmptyPanel({
         <ListChecks size={46} strokeWidth={1.4} color="#3A4256" aria-hidden="true" />
       )}
       <div>
-        <div className="text-[15.5px] font-medium text-[#ECECE8]">{title}</div>
-        <p className="mx-auto mt-2 max-w-[42ch] text-[13.5px] leading-relaxed text-[#8A9199]">{body}</p>
+        <div className="text-[15.5px] font-medium text-foreground">{title}</div>
+        <p className="mx-auto mt-2 max-w-[42ch] text-[13.5px] leading-relaxed text-dim">{body}</p>
       </div>
       <div className="mt-1 flex flex-wrap justify-center gap-2.5">
         <Link
@@ -360,7 +342,7 @@ function EmptyPanel({
         {secondary ? (
           <Link
             href={secondary.href}
-            className="flex h-10 items-center rounded-[10px] border border-[#23272E] px-4 text-[13.5px] font-medium text-[#BDC3CB] hover:bg-[#14171B] hover:text-white"
+            className="flex h-10 items-center rounded-[10px] border border-[#23272E] px-4 text-[13.5px] font-medium text-secondary hover:bg-[#14171B] hover:text-white"
           >
             {secondary.label}
           </Link>
@@ -369,7 +351,7 @@ function EmptyPanel({
           <button
             type="button"
             onClick={secondaryAction.onClick}
-            className="flex h-10 items-center rounded-[10px] border border-[#23272E] px-4 text-[13.5px] font-medium text-[#BDC3CB] hover:bg-[#14171B] hover:text-white"
+            className="flex h-10 items-center rounded-[10px] border border-[#23272E] px-4 text-[13.5px] font-medium text-secondary hover:bg-[#14171B] hover:text-white"
           >
             {secondaryAction.label}
           </button>
@@ -382,8 +364,8 @@ function EmptyPanel({
 function MiniStat({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
   return (
     <div className="min-w-0 flex-[1_1_120px]">
-      <div className="text-[10.5px] font-semibold tracking-[0.16em] text-[#8A9199] uppercase">{label}</div>
-      <div className={`mt-2.5 text-[19px] tracking-[-0.01em] ${muted ? "text-[#6F7680]" : "text-[#ECECE8]"}`}>{value}</div>
+      <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">{label}</div>
+      <div className={`mt-2.5 text-[19px] tracking-[-0.01em] ${muted ? "text-[#6F7680]" : "text-foreground"}`}>{value}</div>
     </div>
   );
 }
@@ -392,7 +374,7 @@ function TextLink({ href, children, muted }: { href: string; children: React.Rea
   return (
     <Link
       href={href}
-      className={`flex items-center gap-2 text-[13px] font-medium ${muted ? "text-[#8A9199] hover:text-link" : "text-link hover:text-link-hover"}`}
+      className={`flex items-center gap-2 text-[13px] font-medium ${muted ? "text-dim hover:text-link" : "text-link hover:text-link-hover"}`}
     >
       {children}
       <ArrowRight size={13} strokeWidth={1.9} aria-hidden="true" />

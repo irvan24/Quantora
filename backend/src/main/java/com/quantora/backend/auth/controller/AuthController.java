@@ -2,15 +2,14 @@ package com.quantora.backend.auth.controller;
 
 import com.quantora.backend.auth.dto.AuthResponse;
 import com.quantora.backend.auth.dto.ForgotPasswordRequest;
-import com.quantora.backend.auth.dto.ForgotPasswordResponse;
 import com.quantora.backend.auth.dto.LoginRequest;
 import com.quantora.backend.auth.dto.RefreshRequest;
 import com.quantora.backend.auth.dto.RegisterRequest;
 import com.quantora.backend.auth.dto.ResetPasswordRequest;
 import com.quantora.backend.auth.dto.UserResponse;
-import com.quantora.backend.auth.exception.UnauthorizedException;
+import com.quantora.backend.common.exception.UnauthorizedException;
 import com.quantora.backend.auth.security.AuthCookieService;
-import com.quantora.backend.auth.security.UserPrincipal;
+import com.quantora.backend.auth.security.CurrentUserId;
 import com.quantora.backend.auth.service.AuthService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,7 +17,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -87,11 +85,8 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public UserResponse me(@AuthenticationPrincipal UserPrincipal principal) {
-        if (principal == null) {
-            throw new UnauthorizedException();
-        }
-        return authService.getCurrentUser(principal.getId());
+    public UserResponse me(@CurrentUserId Long userId) {
+        return authService.getCurrentUser(userId);
     }
 
     private static String resolveRefreshToken(RefreshRequest request, HttpServletRequest httpRequest) {

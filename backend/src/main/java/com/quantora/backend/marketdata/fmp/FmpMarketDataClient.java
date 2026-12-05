@@ -1,6 +1,6 @@
 package com.quantora.backend.marketdata.fmp;
 
-import com.quantora.backend.auth.exception.TooManyRequestsException;
+import com.quantora.backend.common.exception.TooManyRequestsException;
 import com.quantora.backend.marketdata.MarketDataClient;
 import com.quantora.backend.marketdata.MarketDataUnavailableException;
 import com.quantora.backend.marketdata.model.CompanyProfile;

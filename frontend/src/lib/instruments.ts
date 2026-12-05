@@ -164,12 +164,12 @@ export function instrumentFullFinancialsPath(symbol: string) {
   return `${instrumentFinancialsPath(symbol)}/full`;
 }
 
-export async function getInstrument(symbol: string) {
-  return api<CompanyProfile>(`/api/instruments/${encodeURIComponent(symbol)}`);
+export async function getInstrument(symbol: string, signal?: AbortSignal) {
+  return api<CompanyProfile>(`/api/instruments/${encodeURIComponent(symbol)}`, { signal });
 }
 
-export async function getInstrumentPrices(symbol: string) {
-  return api<PricePoint[]>(`/api/instruments/${encodeURIComponent(symbol)}/prices`);
+export async function getInstrumentPrices(symbol: string, signal?: AbortSignal) {
+  return api<PricePoint[]>(`/api/instruments/${encodeURIComponent(symbol)}/prices`, { signal });
 }
 
 export async function getCompanyStatements(symbol: string, period: StatementPeriod = "ANNUAL", signal?: AbortSignal) {
