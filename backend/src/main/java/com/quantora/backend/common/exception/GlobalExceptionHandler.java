@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -73,7 +75,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleUnreadableBody(HttpMessageNotReadableException ex) {
         Throwable rootCause = ex.getMostSpecificCause();
         if (rootCause instanceof RequestBodyTooLargeException) {
-            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("message", "Request body too large"));
+            return json(HttpStatus.PAYLOAD_TOO_LARGE, Map.of("message", "Request body too large"));
         }
         if (rootCause instanceof InvalidFormatException invalidFormat
                 && invalidFormat.getTargetType() != null
@@ -85,9 +87,9 @@ public class GlobalExceptionHandler {
                     field = pathField;
                 }
             }
-            return ResponseEntity.badRequest().body(validationBody(Map.of(field, "Invalid value")));
+            return json(HttpStatus.BAD_REQUEST, validationBody(Map.of(field, "Invalid value")));
         }
-        return ResponseEntity.badRequest().body(Map.of("message", "Invalid request body"));
+        return json(HttpStatus.BAD_REQUEST, Map.of("message", "Invalid request body"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -102,7 +104,7 @@ public class GlobalExceptionHandler {
         ex.getBindingResult().getGlobalErrors().forEach(error ->
                 fieldErrors.putIfAbsent(error.getObjectName(), error.getDefaultMessage())
         );
-        return ResponseEntity.badRequest().body(validationBody(fieldErrors));
+        return json(HttpStatus.BAD_REQUEST, validationBody(fieldErrors));
     }
 
     /**
@@ -114,14 +116,19 @@ public class GlobalExceptionHandler {
         if (ex instanceof ErrorResponse errorResponse) {
             HttpStatus status = HttpStatus.resolve(errorResponse.getStatusCode().value());
             String text = status == null ? "Request failed" : status.getReasonPhrase();
-            return ResponseEntity.status(errorResponse.getStatusCode()).body(Map.of("message", text));
+            return json(errorResponse.getStatusCode(), Map.of("message", text));
         }
         log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
         return message(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error");
     }
 
     private static ResponseEntity<Map<String, String>> message(HttpStatus status, String text) {
-        return ResponseEntity.status(status).body(Map.of("message", text));
+        return json(status, Map.of("message", text));
+    }
+
+    private static <T> ResponseEntity<T> json(HttpStatusCode status, T body) {
+        // Streaming endpoints still use the standard JSON contract before committing a stream.
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(body);
     }
 
     private static Map<String, Object> validationBody(Map<String, String> errors) {

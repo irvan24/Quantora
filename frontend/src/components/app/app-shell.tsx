@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/app/app-header";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { AskQuantora } from "@/components/app/ask-quantora";
+import { SAPIO_AI_PATH } from "@/components/sapio-ai/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 
 /** Pages that use the full width and only show the mobile menu button instead of the header. */
@@ -14,6 +15,7 @@ const HEADERLESS_SECTIONS = ["/journal", "/plan", "/learn"];
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const compact = pathname === SAPIO_AI_PATH || pathname.startsWith(`${SAPIO_AI_PATH}/`);
   const hideHeader = HEADERLESS_SECTIONS.some((section) => pathname === section || pathname.startsWith(`${section}/`));
   const { user, ready } = useAuth();
   const [askOpen, setAskOpen] = useState(false);
@@ -37,13 +39,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      <div className="hidden lg:block">
-        <AppSidebar onAsk={() => setAskOpen((open) => !open)} />
+    <div className={`flex bg-background text-foreground ${compact ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
+      <div className={`sticky top-0 hidden h-dvh shrink-0 ${compact ? "md:block" : "lg:block"}`}>
+        <AppSidebar compact={compact} onAsk={() => setAskOpen((open) => !open)} />
       </div>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-30 lg:hidden">
+        <div className={`fixed inset-0 z-30 ${compact ? "md:hidden" : "lg:hidden"}`}>
           <button
             type="button"
             className="absolute inset-0 bg-black/50"
@@ -63,7 +65,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <main className="flex min-w-0 flex-1 flex-col">
-        {hideHeader ? (
+        {compact ? (
+          <div className="flex items-center gap-3 border-b border-line px-3 py-2 md:hidden">
+            <button
+              type="button"
+              className="grid size-10 place-items-center rounded-lg text-muted hover:text-foreground"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu size={18} aria-hidden="true" />
+            </button>
+            <span className="text-sm font-semibold">Sapio AI</span>
+          </div>
+        ) : hideHeader ? (
           <div className="flex items-center border-b border-line px-4 py-3 lg:hidden">
             <button
               type="button"

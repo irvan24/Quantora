@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import Markdown from "react-markdown";
+import { IncompleteStreamError, readSapioEvents } from "../src/lib/sapio-sse.ts";
+import { canSend, httpFailure, mergeMessages, sapioScope } from "../src/lib/sapio-state.ts";
+import { sapioMarkdownOptions } from "../src/lib/sapio-markdown.ts";
+
+const conversationId = "16d95365-e89f-4e15-95f5-a92ec938391f";
+const userMessageId = "16d95365-e89f-4e15-95f5-a92ec938392f";
+const clientMessageId = "16d95365-e89f-4e15-95f5-a92ec938393f";
+const assistantMessageId = "16d95365-e89f-4e15-95f5-a92ec938394f";
+const accepted = { conversationId, userMessageId, clientMessageId, title: "Synthèse" };
+const done = { conversationId, assistantMessageId, replayed: false };
+const encode = (text) => new TextEncoder().encode(text);
+const frame = (type, data) => `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`;
+
+function body(bytesChunks) {
+  return new ReadableStream({
+    start(controller) {
+      for (const bytes of bytesChunks) controller.enqueue(bytes);
+      controller.close();
+    },
+  });
+}
+
+async function collect(stream) {
+  const values = [];
+  for await (const event of readSapioEvents(stream)) values.push(event);
+  return values;
+}
+
+test("decodes UTF-8 and CRLF split byte by byte, including comments and multiline data", async () => {
+  const text = frame("accepted", accepted)
+    + ': keepalive\n\nevent: delta\ndata: {\ndata: "text":"café 🟢"}\n\n' + frame("done", done);
+  const bytes = encode(text.replaceAll("\n", "\r\n"));
+  const events = await collect(body(Array.from(bytes, (byte) => Uint8Array.of(byte))));
+  assert.deepEqual(events, [
+    { type: "accepted", ...accepted }, { type: "delta", text: "café 🟢" }, { type: "done", ...done },
+  ]);
+});
+
+test("yields before the response is closed and cancels the reader when the caller leaves", async () => {
+  let canceled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(encode(frame("accepted", accepted) + frame("delta", { text: "first" }))); },
+    cancel() { canceled = true; },
+  });
+  const reader = readSapioEvents(stream);
+  assert.equal((await reader.next()).value.type, "accepted");
+  assert.deepEqual((await reader.next()).value, { type: "delta", text: "first" });
+  await reader.return();
+  assert.equal(canceled, true);
+  assert.equal(stream.locked, false);
+});
+
+test("recognizes terminal errors and completed replays without deltas", async () => {
+  const error = { code: "GENERATION_TIMEOUT", detail: "Please retry.", retryable: true };
+  for (const terminal of [{ type: "error", ...error }, { type: "done", ...done, replayed: true }]) {
+    const { type, ...data } = terminal;
+    const values = await collect(body([encode(frame("accepted", accepted) + frame(type, data))]));
+    assert.deepEqual(values, [{ type: "accepted", ...accepted }, terminal]);
+  }
+});
+
+test("rejects malformed, prematurely terminated and cross-conversation streams", async () => {
+  for (const text of [
+    frame("accepted", accepted), frame("delta", { text: "unexpected" }),
+    frame("accepted", accepted) + "event: delta\ndata: {broken}\n\n",
+    frame("accepted", accepted) + frame("done", { ...done, conversationId: userMessageId }),
+    frame("accepted", accepted) + frame("done", done).slice(0, -2),
+  ]) {
+    const bytes = body([encode(text)]);
+    await assert.rejects(collect(bytes), IncompleteStreamError);
+    assert.equal(bytes.locked, false);
+  }
+});
+
+test("reconciles an optimistic user message and avoids duplicates after reload", () => {
+  const local = { id: clientMessageId, clientMessageId, content: "Question", role: "USER", pending: true };
+  const saved = { ...local, id: userMessageId, sequenceNumber: 8, pending: false };
+  const answer = { id: assistantMessageId, sequenceNumber: 9, role: "ASSISTANT", content: "Response" };
+  const merged = mergeMessages([local], [answer, saved]);
+  assert.deepEqual(merged, [saved, answer]);
+  assert.deepEqual(mergeMessages(merged, [saved, answer]), [saved, answer]);
+});
+
+test("validates composer input, route scope and safe HTTP recovery", () => {
+  assert.equal(canSend(" \t\n "), false);
+  assert.equal(canSend("x".repeat(8000)), true);
+  assert.equal(canSend("🟢".repeat(4001)), false);
+  assert.equal(canSend("foo\0bar"), false);
+  assert.equal(sapioScope("/sapio-ai"), null);
+  assert.equal(sapioScope(`/sapio-ai/${conversationId}`), conversationId);
+  assert.equal(sapioScope("/home"), undefined);
+  assert.equal(httpFailure(404).retryable, false);
+  assert.equal(httpFailure(409).retryable, true);
+});
+
+test("renders tables and code but discards model HTML, remote images and unsafe links", () => {
+  const content = "# Title\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n"
+    + "```js\n<script>insideCode()</script>\n```\n\n"
+    + '<script>bad()</script>\n\n[Bad](javascript:alert%281%29) [Good](https://example.test)\n\n![Tracker](https://example.test/i)';
+  const markup = renderToStaticMarkup(createElement(Markdown, sapioMarkdownOptions, content));
+  assert.match(markup, /<h1>Title<\/h1>/);
+  assert.match(markup, /<table>/);
+  assert.match(markup, /&lt;script&gt;insideCode/);
+  assert.match(markup, /href="https:\/\/example\.test"/);
+  assert.doesNotMatch(markup, /<script|javascript:|<img|bad\(\)/);
+});

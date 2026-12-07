@@ -73,3 +73,65 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
+
+.sapio-markdown > * + * {
+  margin-top: 0.75em;
+}
+
+.sapio-markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.sapio-markdown h1 { font-size: 1.4em; }
+.sapio-markdown h2 { font-size: 1.25em; }
+.sapio-markdown h3 { font-size: 1.1em; }
+
+.sapio-markdown ul { list-style: disc; }
+.sapio-markdown ol { list-style: decimal; }
+
+.sapio-markdown :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.sapio-markdown blockquote {
+  border-inline-start: 2px solid var(--color-link);
+  padding-inline-start: 0.9em;
+  color: var(--color-secondary);
+}
+
+.sapio-markdown a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sapio-markdown pre {
+  overflow: auto;
+  border: 1px solid var(--color-hairline);
+  border-radius: 0.65rem;
+  background: var(--color-card);
+  padding: 0.9em;
+  tab-size: 4;
+}
+
+.sapio-markdown :not(pre) > code {
+  border-radius: 0.25rem;
+  background: var(--color-card);
+  padding: 0.1em 0.35em;
+}
+
+.sapio-markdown table {
+  width: max-content;
+  max-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  text-align: left;
+}
+
+.sapio-markdown :is(th, td) {
+  border: 1px solid var(--color-edge);
+  padding: 0.4em 0.7em;
+}
+
+.sapio-markdown th { background: var(--color-card); }

@@ -3,6 +3,9 @@
 .env.*
 ai-service/.env
 ai-service/**/.env
+!/.env.example
+!/frontend/.env.example
+!/ai-service/.env.example
 # Machine-local Spring Boot overrides (picked up from the working directory)
 backend/config/
 
@@ -50,6 +53,19 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+.pytest_cache/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.dump
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.ckpt
+.ollama/
 
 # --- Frontend (when added) ---
 node_modules/

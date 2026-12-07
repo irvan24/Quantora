@@ -24,4 +24,10 @@ public class ActiveUsers {
                 .filter(user -> user.getDeletedAt() == null)
                 .orElseThrow(UnauthorizedException::new);
     }
+
+    /** Must be called in a transaction when creation needs to serialize with account cleanup. */
+    public User requireForUpdate(Long userId) {
+        return userRepository.findForUpdateByIdAndDeletedAtIsNull(userId)
+                .orElseThrow(UnauthorizedException::new);
+    }
 }

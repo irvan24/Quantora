@@ -53,6 +53,12 @@ cors:
   allowed-origin-patterns: ${CORS_ALLOWED_ORIGINS}
 
 quantora:
+  ai:
+    base-url: ${AI_SERVICE_BASE_URL:http://127.0.0.1:18000}
+    connect-timeout: ${AI_SERVICE_CONNECT_TIMEOUT:3s}
+    generation-timeout: ${AI_SERVICE_GENERATION_TIMEOUT:310s}
+    context-message-limit: ${AI_CONTEXT_MESSAGE_LIMIT:20}
+    context-character-budget: ${AI_CONTEXT_CHARACTER_BUDGET:24000}
   auth:
     cookies:
       enabled: ${AUTH_COOKIES_ENABLED:false}

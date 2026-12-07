@@ -1,0 +1,76 @@
+import { api, apiResponse } from "@/lib/auth";
+import { readSapioEvents } from "@/lib/sapio-sse";
+
+const conversationsPath = "/api/conversations";
+const messagePageSize = 25;
+
+export type Page<T> = {
+  items: T[];
+  page: number;
+  size: number;
+  totalItems: number;
+  totalPages: number;
+  hasNext: boolean;
+};
+
+export type Conversation = { id: string; title: string; createdAt: string; updatedAt: string };
+export type Message = {
+  id: string;
+  conversationId: string;
+  role: "USER" | "ASSISTANT";
+  content: string;
+  createdAt: string;
+  sequenceNumber: number;
+  clientMessageId: string | null;
+};
+
+export class StreamHttpError extends Error {
+  constructor(public readonly status: number) {
+    super("Message submission failed.");
+  }
+}
+
+export function getConversations(page: number, query: string, signal?: AbortSignal) {
+  const params = new URLSearchParams({ page: String(page), size: "20" });
+  if (query.trim()) params.set("q", query.trim());
+  return api<Page<Conversation>>(`${conversationsPath}?${params}`, { signal });
+}
+
+export function getConversation(id: string, signal?: AbortSignal) {
+  return api<Conversation>(`${conversationsPath}/${encodeURIComponent(id)}`, { signal });
+}
+
+export function renameConversation(id: string, title: string) {
+  return api<Conversation>(`${conversationsPath}/${encodeURIComponent(id)}`, {
+    method: "PATCH", body: JSON.stringify({ title }),
+  });
+}
+
+export function deleteConversation(id: string) {
+  return api<void>(`${conversationsPath}/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export function getMessagePage(id: string, page: number, signal?: AbortSignal) {
+  return api<Page<Message>>(`${conversationsPath}/${encodeURIComponent(id)}/messages?page=${page}&size=${messagePageSize}`, { signal });
+}
+
+export async function getLatestMessages(id: string, signal: AbortSignal) {
+  const first = await getMessagePage(id, 0, signal);
+  return first.hasNext ? getMessagePage(id, first.totalPages - 1, signal) : first;
+}
+
+export async function openSubmission(input: { conversationId?: string; clientMessageId: string; content: string },
+                                     signal: AbortSignal) {
+  const response = await apiResponse(`${conversationsPath}/messages/stream`, {
+    method: "POST",
+    body: JSON.stringify(input),
+    headers: { Accept: "text/event-stream" },
+    signal,
+  });
+  const mediaType = response.headers.get("content-type")?.split(";", 1)[0].trim();
+  if (!response.ok || mediaType !== "text/event-stream" || !response.body) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new StreamHttpError(response.ok ? 502 : response.status);
+  }
+  return readSapioEvents(response.body);
+}
