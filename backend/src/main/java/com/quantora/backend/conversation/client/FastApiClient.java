@@ -43,6 +43,7 @@ public class FastApiClient implements AutoCloseable {
 
     public enum Problem {
         AI_SERVICE_UNAVAILABLE("The AI service is temporarily unavailable", true),
+        CONTEXT_BUDGET_EXCEEDED("The message exceeds the AI context limit. Shorten it and try again.", false),
         GENERATION_TIMEOUT("The response took too long to generate", true),
         UPSTREAM_ERROR("The AI service could not generate a response", true),
         INVALID_UPSTREAM_RESPONSE("The AI service returned an invalid response", true),
@@ -289,6 +290,7 @@ public class FastApiClient implements AutoCloseable {
 
     private static Problem mapStatus(int status) {
         return switch (status) {
+            case 422 -> Problem.CONTEXT_BUDGET_EXCEEDED;
             case 503 -> Problem.AI_SERVICE_UNAVAILABLE;
             case 504 -> Problem.GENERATION_TIMEOUT;
             default -> Problem.UPSTREAM_ERROR;

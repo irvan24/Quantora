@@ -128,20 +128,9 @@ public class GenerationTransactions {
     private List<ContextMessage> context(Long userId, UUID conversationId, Message current) {
         List<Message> recent = messages.findByConversationIdAndConversationUserIdAndSequenceNumberLessThanEqualOrderBySequenceNumberDesc(
                 conversationId, userId, current.getSequenceNumber(), PageRequest.of(0, properties.contextMessageLimit()));
-        List<ContextMessage> selected = new ArrayList<>();
-        int remaining = properties.contextCharacterBudget() - current.getContent().length();
-        selected.add(toContext(current));
-        for (Message message : recent) {
-            if (message.getSequenceNumber() == current.getSequenceNumber()) {
-                continue;
-            }
-            if (message.getContent().length() > remaining) {
-                break;
-            }
-            selected.add(toContext(message));
-            remaining -= message.getContent().length();
-        }
-        // Avoid starting the prompt in the middle of an assistant turn.
+        List<ContextMessage> selected = new ArrayList<>(recent.size());
+        recent.forEach(message -> selected.add(toContext(message)));
+        // The database page may begin in the middle of a turn. FastAPI applies the model token budget.
         while (selected.size() > 1 && selected.getLast().role().equals("assistant")) {
             selected.removeLast();
         }

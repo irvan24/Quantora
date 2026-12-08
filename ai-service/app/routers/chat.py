@@ -9,15 +9,19 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.types import Receive, Scope, Send
 
 from app.core.telemetry import GenerationMetrics, correlation_id
+from app.core.tracing import chat_trace
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.chat_service import ChatService, GenerationTimeoutError, OllamaUnavailableError
+from app.services.context_service import ContextBudgetError
 
 router = APIRouter(tags=["Chat"])
-chat_service = ChatService()
+chat_service = ChatService(enable_tools=True)
 STREAM_QUEUE_SIZE = 16
 
 
 def _chat_error(exc: Exception) -> tuple[int, str]:
+    if isinstance(exc, ContextBudgetError):
+        return status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)
     if isinstance(exc, OllamaUnavailableError):
         return status.HTTP_503_SERVICE_UNAVAILABLE, "Ollama is unavailable"
     if isinstance(exc, GenerationTimeoutError):
@@ -30,7 +34,8 @@ async def chat(request: ChatRequest, response: Response, x_request_id: str | Non
     metrics = GenerationMetrics.begin(correlation_id(x_request_id), False, request.messages)
     headers = {"X-Request-ID": metrics.request_id}
     try:
-        result = await chat_service.generate_response(request.messages, metrics)
+        with chat_trace(metrics.request_id, "/chat"):
+            result = await chat_service.generate_response(request.messages, metrics)
         metrics.outcome = "completed"
         response.headers.update(headers)
         return ChatResponse(response=result)
@@ -80,14 +85,15 @@ class ChatStreamResponse(StreamingResponse):
 
         async def generate() -> None:
             try:
-                async with aclosing(self.deltas) as deltas:
-                    try:
-                        # Keep the upstream deadline enforceable while waiting for queue space.
-                        async with asyncio.timeout(self.max_seconds):
-                            async for delta in deltas:
-                                await pending.put(delta)
-                    except TimeoutError:
-                        raise GenerationTimeoutError from None
+                with chat_trace(self.metrics.request_id, "/chat/stream"):
+                    async with aclosing(self.deltas) as deltas:
+                        try:
+                            # Keep the upstream deadline enforceable while waiting for queue space.
+                            async with asyncio.timeout(self.max_seconds):
+                                async for delta in deltas:
+                                    await pending.put(delta)
+                        except TimeoutError:
+                            raise GenerationTimeoutError from None
             except Exception as exc:
                 self.metrics.failure(_chat_error(exc)[0])
                 await pending.put(exc)

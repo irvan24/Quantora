@@ -122,18 +122,16 @@ at 100,000 UTF-16 code units.
 | `AI_SERVICE_CONNECT_TIMEOUT` | `3s` | Connection timeout |
 | `AI_SERVICE_GENERATION_TIMEOUT` | `310s` | Overall Spring deadline, including the wait for FastAPI headers |
 | `AI_CONTEXT_MESSAGE_LIMIT` | `20` | Maximum recent persisted messages considered |
-| `AI_CONTEXT_CHARACTER_BUDGET` | `24000` | Context content budget in UTF-16 code units |
 
 Keep the Spring deadline above FastAPI's hard streaming limit
 (`LLM_STREAM_MAX_SECONDS`, 300 seconds by default) so FastAPI can report
 a timeout first. FastAPI also stops a stream after `LLM_TIMEOUT_SECONDS`
 without text (60 seconds by default).
 
-Spring reads a bounded chronological suffix ending at the submitted user
-message. The current message appears exactly once, even when it exceeds a
-smaller configured context budget. An orphaned assistant reply at the
-beginning of a truncated suffix is omitted. This budget estimates text size,
-not model tokens or prompt overhead. A retry of an older failed submission
+Spring sends a bounded chronological suffix ending at the submitted user
+message. An orphaned assistant reply at the beginning is omitted. FastAPI
+applies the Qwen3 token budget to this candidate history. A FastAPI HTTP 422
+becomes a non-retryable `CONTEXT_BUDGET_EXCEEDED` SSE error after `accepted`. A retry of an older failed submission
 uses its original history boundary. A completed answer is appended when it
 is committed.
 

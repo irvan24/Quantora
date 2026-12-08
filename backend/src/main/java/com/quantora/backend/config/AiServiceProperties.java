@@ -7,7 +7,7 @@ import java.time.Duration;
 
 @ConfigurationProperties(prefix = "quantora.ai")
 public record AiServiceProperties(URI baseUrl, Duration connectTimeout, Duration generationTimeout,
-                                  int contextMessageLimit, int contextCharacterBudget) {
+                                  int contextMessageLimit) {
 
     public AiServiceProperties {
         if (baseUrl == null || baseUrl.getHost() == null || baseUrl.getUserInfo() != null
@@ -18,8 +18,7 @@ public record AiServiceProperties(URI baseUrl, Duration connectTimeout, Duration
         if (!validTimeout(connectTimeout) || !validTimeout(generationTimeout)) {
             throw new IllegalArgumentException("AI timeouts must be positive and at most one hour");
         }
-        if (contextMessageLimit < 1 || contextMessageLimit > 200
-                || contextCharacterBudget < 1 || contextCharacterBudget > 1_000_000) {
+        if (contextMessageLimit < 1 || contextMessageLimit > 200) {
             throw new IllegalArgumentException("AI context limits are out of range");
         }
     }

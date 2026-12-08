@@ -1,5 +1,6 @@
 import asyncio
 import json
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import httpx
@@ -47,7 +48,7 @@ def test_invalid_messages(client, monkeypatch, messages, location):
     generate.assert_not_awaited()
 
 
-def mock_ollama(monkeypatch, handler):
+def mock_ollama(monkeypatch, handler, *, enable_tools=False):
     transport = httpx.MockTransport(handler)
     model = chat_service.ChatOllama
 
@@ -55,7 +56,10 @@ def mock_ollama(monkeypatch, handler):
         return model(async_client_kwargs={**async_client_kwargs, "transport": transport}, **kwargs)
 
     monkeypatch.setattr(chat_service, "ChatOllama", fake_model)
-    service = chat_service.ChatService()
+    service = chat_service.ChatService(enable_tools=enable_tools)
+    service.context.tokenizer = SimpleNamespace(
+        encode=lambda prompt, **_: SimpleNamespace(ids=range((len(prompt) + 3) // 4))
+    )
     monkeypatch.setattr(chat_router, "chat_service", service)
     return service
 
@@ -70,6 +74,7 @@ def test_chat_preserves_history(client, monkeypatch):
     def reply(request):
         assert request.url.path == "/api/chat"
         payload = json.loads(request.content)
+        assert payload["think"] is False
         assert payload["messages"][0]["role"] == "system"
         assert [
             {"role": message["role"], "content": message["content"]}
@@ -79,7 +84,7 @@ def test_chat_preserves_history(client, monkeypatch):
             200,
             json={
                 "model": "qwen3:8b",
-                "message": {"role": "assistant", "content": "Suite."},
+                "message": {"role": "assistant", "content": "Suite.", "thinking": "secret-thought"},
                 "done": True,
             },
         )
@@ -383,6 +388,8 @@ def test_stream_logs_provider_metrics_without_logging_content(client, monkeypatc
     assert response.headers["X-Request-ID"] == request_id
     log = next(json.loads(record.message) for record in caplog.records if record.name == "uvicorn.error.sapio_ai")
     assert (log["request_id"], log["prompt_tokens"], log["generated_tokens"]) == (request_id, 123, 8)
+    assert log["selected_messages"] == 1
+    assert log["prompt_token_delta"] == 123 - log["estimated_prompt_tokens"]
     assert log["tokens_per_second"] == 20
     assert log["token_source"] == "ollama"
     assert log["outcome"] == "completed" and log["ttft_ms"] >= 0
@@ -458,3 +465,212 @@ def test_full_stream_queue_releases_ollama(monkeypatch, wait_for_deadline):
         assert stream.closed
 
     asyncio.run(verify())
+
+
+@pytest.mark.parametrize("endpoint", ["/chat", "/chat/stream"])
+def test_context_budget_rejects_oversized_input_before_ollama(client, monkeypatch, endpoint):
+    def unreachable(_):
+        pytest.fail("Ollama should not be called")
+
+    service = mock_ollama(monkeypatch, unreachable)
+    response = client.post(endpoint, json={"messages": [
+        {"role": "user", "content": "x" * (4 * service.context.prompt_budget)},
+    ]})
+    assert response.status_code == 422
+    assert "Shorten it" in response.json()["detail"]
+    assert "xxx" not in response.text
+
+
+@pytest.mark.parametrize("endpoint", ["/chat", "/chat/stream"])
+def test_generation_sends_only_fitting_turns_with_provider_limits(client, monkeypatch, endpoint):
+    messages = [
+        {"role": "user", "content": "Old question"},
+        {"role": "assistant", "content": "old reply " * 3200},
+        {"role": "user", "content": "Latest question"},
+    ]
+
+    def reply(request):
+        payload = json.loads(request.content)
+        assert payload["think"] is False
+        assert [msg["role"] for msg in payload["messages"]] == ["system", "user"]
+        assert payload["messages"][-1]["content"] == "Latest question"
+        assert payload["options"]["num_ctx"] == 8192
+        assert payload["options"]["num_predict"] == 1024
+        return httpx.Response(200, content=ollama_chunk("OK") + ollama_chunk(done=True))
+
+    service = mock_ollama(monkeypatch, reply)
+
+    def encode(prompt, *, add_special_tokens):
+        assert not add_special_tokens
+        assert "Latest question /no_think<|im_end|>" in prompt
+        assert prompt.endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n")
+        return SimpleNamespace(ids=range((len(prompt) + 3) // 4))
+
+    service.context.tokenizer = SimpleNamespace(encode=encode)
+    response = client.post(endpoint, json={"messages": messages})
+    assert response.status_code == 200
+    assert "OK" in response.text
+
+
+def ollama_tool_call(name, args, *, text=""):
+    return json.dumps({
+        "model": "qwen3:8b", "done": False,
+        "message": {"role": "assistant", "content": text,
+                    "tool_calls": [{"function": {"name": name, "arguments": args}}]},
+    }).encode() + b"\n"
+
+
+@pytest.mark.parametrize("endpoint", ["/chat", "/chat/stream"])
+def test_calculator_loop_uses_authoritative_value_and_hides_intermediate_output(client, monkeypatch, endpoint):
+    payloads = []
+
+    def reply(request):
+        payload = json.loads(request.content)
+        payloads.append(payload)
+        assert payload["think"] is False
+        assert payload["options"]["num_ctx"] == 8192
+        assert payload["options"]["num_predict"] == 1024
+        assert len(payload["tools"]) == 5
+        if len(payloads) == 1:
+            return httpx.Response(200, content=ollama_tool_call(
+                "calculate_percentage_growth", {"amount": 5000, "percentage": 12}, text="private draft"
+            ) + ollama_chunk(done=True))
+        assert [msg["role"] for msg in payload["messages"][-2:]] == ["assistant", "tool"]
+        assert not payload["messages"][-2].get("content")
+        assert json.loads(payload["messages"][-1]["content"])["value"] == "5600.00"
+        return httpx.Response(200, content=ollama_chunk("wrong result 5500") + ollama_chunk(done=True))
+
+    mock_ollama(monkeypatch, reply, enable_tools=True)
+    response = client.post(endpoint, json={"messages": [{"role": "user", "content": "Increase 5000 by 12%."}]})
+    assert response.status_code == 200 and len(payloads) == 2
+    assert "5600.00" in response.text
+    for secret in ("private draft", "wrong result", "5500", "assumptions", "tool_call_id"):
+        assert secret not in response.text
+    if endpoint.endswith("/stream"):
+        assert sse_events(response) == [("delta", {"text": "Final amount: 5600.00 (original unit)"}), ("done", {})]
+
+
+def test_non_advisory_request_does_not_dispatch_tools(client, monkeypatch):
+    def unexpected(_):
+        pytest.fail("Explicit trade advice should not be sent upstream")
+
+    mock_ollama(monkeypatch, unexpected, enable_tools=True)
+    response = client.post("/chat", json={"messages": [{"role": "user", "content": "Should I buy Apple?"}]})
+    assert response.status_code == 200 and "can’t recommend" in response.json()["response"]
+
+
+def test_tool_budget_refuses_large_batch_without_executing(client, monkeypatch):
+    calls = [
+        {"function": {"name": "calculate_percentage_growth", "arguments": {"amount": n, "percentage": 12}}}
+        for n in range(6)
+    ]
+    content = json.dumps({"model": "qwen3:8b", "done": True,
+                          "message": {"role": "assistant", "content": "", "tool_calls": calls}}).encode() + b"\n"
+    service = mock_ollama(monkeypatch, lambda _: httpx.Response(200, content=content), enable_tools=True)
+    execute = AsyncMock()
+    monkeypatch.setattr(service.tools, "execute", execute)
+    response = client.post("/chat", json={"messages": MESSAGES})
+    assert response.status_code == 200 and "clarify" in response.json()["response"]
+    execute.assert_not_awaited()
+
+
+def test_tool_transcript_does_not_trigger_overflowing_followup(client, monkeypatch):
+    count = 0
+
+    def reply(_):
+        nonlocal count
+        count += 1
+        return httpx.Response(200, content=ollama_tool_call(
+            "calculate_percentage_growth", {"amount": 5000, "percentage": 12}
+        ) + ollama_chunk(done=True))
+
+    service = mock_ollama(monkeypatch, reply, enable_tools=True)
+    service.context.prompt_budget = 3600
+    original = service.tools.execute
+
+    async def execute(*args):
+        reply, result = await original(*args)
+        reply.content += "x" * 8000
+        return reply, result
+
+    monkeypatch.setattr(service.tools, "execute", execute)
+    response = client.post("/chat", json={"messages": MESSAGES})
+    assert response.status_code == 200 and "5600.00" in response.text and count == 1
+
+
+@pytest.mark.parametrize("question,answer", [
+    ("What is a bond coupon?", "It is interest paid on a bond."),
+    ("Calculate my growth without the base.", "What is the initial amount and rate?"),
+])
+def test_tools_enabled_preserve_safe_no_tool_answers(client, monkeypatch, question, answer):
+    mock_ollama(monkeypatch, lambda _: httpx.Response(
+        200, content=ollama_chunk(answer) + ollama_chunk(done=True)
+    ), enable_tools=True)
+    response = client.post("/chat/stream", json={"messages": [{"role": "user", "content": question}]})
+    assert sse_events(response) == [("delta", {"text": answer}), ("done", {})]
+
+
+def test_tool_loop_executes_multiple_allowed_calls(client, monkeypatch):
+    rounds = 0
+
+    def reply(_):
+        nonlocal rounds
+        rounds += 1
+        if rounds == 1:
+            content = ollama_tool_call("calculate_percentage_growth", {"amount": 100, "percentage": 10})
+            content += ollama_tool_call("calculate_roi", {"initial_investment": 100, "final_net_value": 120})
+            return httpx.Response(200, content=content + ollama_chunk(done=True))
+        return httpx.Response(200, content=ollama_chunk("Final narrative") + ollama_chunk(done=True))
+
+    mock_ollama(monkeypatch, reply, enable_tools=True)
+    response = client.post("/chat", json={"messages": MESSAGES})
+    assert response.status_code == 200 and rounds == 2
+    assert "110.00" in response.text and "20.0000 %" in response.text
+
+
+@pytest.mark.parametrize("endpoint", ["/chat", "/chat/stream"])
+def test_tool_loop_deadline_cancels_provider(client, monkeypatch, endpoint):
+    cancelled = False
+
+    async def stalled(_):
+        nonlocal cancelled
+        try:
+            await asyncio.Future()
+        finally:
+            cancelled = True
+
+    service = mock_ollama(monkeypatch, stalled, enable_tools=True)
+    service.timeout_seconds = 0.1
+    response = client.post(endpoint, json={"messages": MESSAGES})
+    assert response.status_code == 504
+    assert cancelled
+
+
+def test_tool_callbacks_are_children_of_chat_workflow(client, monkeypatch):
+    from langchain_core.callbacks import BaseCallbackHandler
+
+    class TraceRecorder(BaseCallbackHandler):
+        root = None
+        tool_parent = None
+
+        def on_chain_start(self, serialized, inputs, *, run_id, parent_run_id=None, **kwargs):
+            if parent_run_id is None:
+                self.root = run_id
+
+        def on_tool_start(self, serialized, input_str, *, parent_run_id=None, **kwargs):
+            self.tool_parent = parent_run_id
+
+    trace = TraceRecorder()
+    rounds = 0
+
+    def reply(_):
+        nonlocal rounds
+        rounds += 1
+        chunk = (ollama_tool_call("calculate_percentage_growth", {"amount": 100, "percentage": 10})
+                 if rounds == 1 else ollama_chunk("Final narrative"))
+        return httpx.Response(200, content=chunk + ollama_chunk(done=True))
+
+    service = mock_ollama(monkeypatch, reply, enable_tools=True)
+    service.tool_workflow = service.tool_workflow.with_config({"callbacks": [trace]})
+    assert client.post("/chat/stream", json={"messages": MESSAGES}).status_code == 200
+    assert trace.root is not None and trace.tool_parent == trace.root

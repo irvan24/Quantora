@@ -1,16 +1,22 @@
 import asyncio
+import json
+import re
 from collections.abc import AsyncGenerator, Iterator
 from contextlib import aclosing, asynccontextmanager, contextmanager
 from contextvars import ContextVar
 
 import httpx
 from langchain_ollama import ChatOllama
+from langchain_core.messages import AIMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables import RunnableLambda
 
 from app.core.config import settings
 from app.core.telemetry import GenerationMetrics
-from app.prompts.chats import SYSTEM_PROMPT
+from app.prompts.chats import SYSTEM_PROMPT, TOOL_USAGE_PROMPT
 from app.schemas.chat import ChatMessage
+from app.services.context_service import ContextService
+from app.services.tool_service import ToolService
 
 
 class OllamaUnavailableError(Exception):
@@ -46,7 +52,8 @@ async def _close_upstream_on_exit():
 
 class ChatService:
 
-    def __init__(self):
+    def __init__(self, *, reasoning: bool = False, enable_tools: bool = False):
+        self.context = ContextService(settings)
         self.timeout_seconds = settings.llm_timeout_seconds
         self.stream_max_seconds = settings.llm_stream_max_seconds
         self.llm = ChatOllama(
@@ -55,6 +62,7 @@ class ChatService:
             base_url=settings.ollama_base_url,
             num_ctx=settings.llm_context_window,
             num_predict=settings.llm_max_output_tokens,
+            reasoning=reasoning,
             async_client_kwargs={"event_hooks": {"response": [_capture_response]}},
         )
         # Initialiser le prompt
@@ -63,8 +71,13 @@ class ChatService:
             MessagesPlaceholder("history"),
         ])
         self.chain = self.prompt | self.llm
-        # Read provider metadata internally. Only message text is yielded to SSE.
-        self.stream_chain = self.prompt | self.llm.bind(reasoning=False)
+        self.tools = ToolService() if enable_tools else None
+        if self.tools:
+            self.tool_chain = ChatPromptTemplate.from_messages([
+                ("system", SYSTEM_PROMPT + TOOL_USAGE_PROMPT),
+                MessagesPlaceholder("history"),
+            ]) | self.llm.bind_tools(self.tools.schemas)
+            self.tool_workflow = RunnableLambda(self._tool_response, name="calculator_chat")
 
     @staticmethod
     def _format_history(messages: list[ChatMessage]) -> dict[str, list[tuple[str, str]]]:
@@ -74,6 +87,117 @@ class ChatService:
                 for message in messages
             ]
         }
+
+    async def _prepare_history(self, messages: list[ChatMessage], metrics: GenerationMetrics):
+        prepared = await asyncio.to_thread(self.context.prepare, messages, reasoning=self.llm.reasoning)
+        metrics.estimated_prompt_tokens = prepared.estimated_prompt_tokens
+        metrics.selected_messages = len(prepared.messages)
+        return self._format_history(prepared.messages)
+
+    async def _tool_response(self, request):
+        messages, metrics = request
+        last_user = next((message.content for message in reversed(messages) if message.role == "user"), "")
+        french = bool(re.search(r"\b(?:je|quel|quelle|combien|calcule|calculez|hausse|évolution)\b", last_user, re.I))
+        if re.search(r"^\s*(?:should i (?:buy|sell|hold|invest)|dois-je (?:acheter|vendre|investir|conserver))\b",
+                     last_user, re.I):
+            return [("Je ne peux pas recommander une décision d’investissement. Je peux expliquer des critères de comparaison objectifs."
+                     if french else "I can’t recommend an investment decision. I can explain objective comparison criteria.")]
+
+        clarification = ("Pouvez-vous préciser les chiffres et le calcul attendu ?"
+                         if french else "Could you clarify the figures and the calculation you want?")
+        tools = self.tools
+        assert tools is not None
+        # Ollama's Qwen template embeds function JSON plus a Tools preamble. Reserve
+        # extra space for Go JSON formatting and template wrappers on every round.
+        tokenizer = await asyncio.to_thread(lambda: self.context.tokenizer)
+
+        def tokens(text):
+            return len(tokenizer.encode(text, add_special_tokens=False).ids)
+
+        reserved = tokens(TOOL_USAGE_PROMPT + json.dumps(tools.schemas, ensure_ascii=True)) + 256
+        prepared = await asyncio.to_thread(self.context.prepare, messages, reasoning=self.llm.reasoning,
+                                           reserved_tokens=reserved)
+        history = self._format_history(prepared.messages)["history"]
+        base_tokens = prepared.estimated_prompt_tokens + reserved
+        metrics.selected_messages = len(prepared.messages)
+        seen = set()
+        results = []
+        calls_made = 0
+        rounds = 0
+        valid_batch = True
+        while True:
+            metrics.estimated_prompt_tokens = base_tokens
+            metrics.inference_rounds += 1
+            response = None
+            fragments = []
+            async with _close_upstream_on_exit(), aclosing(self.tool_chain.astream({"history": history})) as stream:
+                async for chunk in stream:
+                    response = chunk if response is None else response + chunk
+                    if chunk.text:
+                        fragments.append(chunk.text)
+            if response is None:
+                break
+            metrics.provider(response.response_metadata)
+            base_tokens = max(base_tokens, metrics.prompt_tokens or 0)
+            calls = response.tool_calls
+            if response.invalid_tool_calls:
+                metrics.tool_limit = "malformed_call"
+                valid_batch = False
+                break
+            if not calls:
+                if results:
+                    break
+                text = "".join(fragments)
+                if text.strip() and not re.search(r"</?(?:think|tool_call|tool_response)\b", text, re.I):
+                    return fragments
+                break
+            if rounds >= settings.llm_max_tool_rounds or calls_made + len(calls) > settings.llm_max_tool_calls:
+                metrics.tool_limit = "execution_budget"
+                break
+            ids = [call.get("id") for call in calls]
+            if any(not identifier for identifier in ids) or len(set(ids)) != len(ids):
+                metrics.tool_limit = "malformed_call"
+                valid_batch = False
+                break
+            rounds += 1
+            calls_made += len(calls)
+            valid_batch = True
+            history.append(AIMessage(content="", tool_calls=calls))
+            base_tokens += tokens(json.dumps(calls, ensure_ascii=True)) + 128
+            for call in calls:
+                reply, result = await tools.execute(call, seen, metrics)
+                history.append(reply)
+                base_tokens += tokens(reply.content) + 128
+                if result.get("error") == "duplicate_call":
+                    metrics.tool_limit = "duplicate_call"
+                elif "error" in result:
+                    valid_batch = False
+                else:
+                    results.append((call["name"], result))
+            if metrics.tool_limit == "duplicate_call":
+                break
+            if base_tokens > self.context.prompt_budget:
+                metrics.tool_limit = "context_budget"
+                break
+        if results and valid_batch:
+            return [self._render_results(results, french)]
+        return [clarification]
+
+    @staticmethod
+    def _render_results(results, french):
+        labels = {
+            "calculate_percentage_growth": ("Montant final", "Final amount"),
+            "calculate_percentage_change": ("Variation totale", "Total change"),
+            "calculate_compound_growth": ("Montant composé", "Compounded amount"),
+            "calculate_cagr": ("Taux de croissance annuel composé", "Compound annual growth rate"),
+            "calculate_roi": ("Rendement total net", "Total net return"),
+        }
+        lines = []
+        for name, result in results:
+            value = result["value"].replace(".", ",") if french else result["value"]
+            unit = " %" if result["unit"] == "%" else (" (unité de départ)" if french else " (original unit)")
+            lines.append(f"{labels[name][0 if french else 1]}: {value}{unit}")
+        return "\n".join(lines)
 
     @staticmethod
     @contextmanager
@@ -88,7 +212,10 @@ class ChatService:
     async def generate_response(self, messages: list[ChatMessage], metrics: GenerationMetrics) -> str:
         with self._translate_ollama_errors():
             async with asyncio.timeout(self.timeout_seconds):
-                message = await self.chain.ainvoke(self._format_history(messages))
+                if self.tools:
+                    return "".join(await self.tool_workflow.ainvoke((messages, metrics)))
+                history = await self._prepare_history(messages, metrics)
+                message = await self.chain.ainvoke(history)
                 metrics.provider(message.response_metadata)
                 return message.text
 
@@ -98,7 +225,16 @@ class ChatService:
         hard_deadline = started_at + self.stream_max_seconds
         idle_deadline = started_at + self.timeout_seconds
         with self._translate_ollama_errors():
-            async with _close_upstream_on_exit(), aclosing(self.stream_chain.astream(self._format_history(messages))) as chunks:
+            if self.tools:
+                async with asyncio.timeout_at(min(hard_deadline, idle_deadline)):
+                    fragments = await self.tool_workflow.ainvoke((messages, metrics))
+                for fragment in fragments:
+                    metrics.first_text()
+                    yield fragment
+                return
+            async with asyncio.timeout_at(min(hard_deadline, idle_deadline)):
+                history = await self._prepare_history(messages, metrics)
+            async with _close_upstream_on_exit(), aclosing(self.chain.astream(history)) as chunks:
                 while True:
                     deadline = min(hard_deadline, idle_deadline)
                     if loop.time() >= deadline:

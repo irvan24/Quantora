@@ -83,7 +83,6 @@ class ConversationStreamingTest extends ApiTestSupport {
         registry.add("quantora.ai.base-url", () -> "http://127.0.0.1:" + UPSTREAM.getAddress().getPort());
         registry.add("quantora.ai.generation-timeout", () -> "4s");
         registry.add("quantora.ai.context-message-limit", () -> 4);
-        registry.add("quantora.ai.context-character-budget", () -> 35);
     }
 
     @BeforeEach
@@ -194,11 +193,18 @@ class ConversationStreamingTest extends ApiTestSupport {
                 """));
         assertJsonError(owner, input(null, key, "Now?"), 409);
 
-        String oversizedContext = "x".repeat(36);
-        events(owner, input(conversation, UUID.randomUUID(), oversizedContext));
-        assertThat(objectMapper.readTree(CONTEXT.get()).path("messages")).hasSize(1);
-        assertThat(objectMapper.readTree(CONTEXT.get()).path("messages").get(0).path("content").asString())
-                .isEqualTo(oversizedContext);
+    }
+
+    @Test
+    void reportsOversizedContextWithoutPersistingAnAssistantMessage() throws Exception {
+        Session owner = register(uniqueEmail("stream-context-limit"));
+        BEHAVIOR.set(exchange -> exchange.sendResponseHeaders(422, -1));
+        List<Event> streamed = events(owner, input(null, UUID.randomUUID(), "Question"));
+
+        assertThat(streamed).extracting(Event::name).containsExactly("accepted", "error");
+        assertThat(streamed.getLast().data().path("code").asString()).isEqualTo("CONTEXT_BUDGET_EXCEEDED");
+        assertThat(streamed.getLast().data().path("retryable").asBoolean()).isFalse();
+        assertThat(messageCount(id(streamed.getFirst(), "conversationId"))).isEqualTo(1);
     }
 
     @Test

@@ -58,7 +58,6 @@ quantora:
     connect-timeout: ${AI_SERVICE_CONNECT_TIMEOUT:3s}
     generation-timeout: ${AI_SERVICE_GENERATION_TIMEOUT:310s}
     context-message-limit: ${AI_CONTEXT_MESSAGE_LIMIT:20}
-    context-character-budget: ${AI_CONTEXT_CHARACTER_BUDGET:24000}
   auth:
     cookies:
       enabled: ${AUTH_COOKIES_ENABLED:false}

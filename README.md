@@ -16,7 +16,9 @@ native Ollama. On Apple Silicon keep Ollama native.
    Install the model with `ollama pull qwen3:8b`. Ollama listens on 11434 by default.
 3. In `ai-service`, create a venv with `python3.13 -m venv .venv`, install with
    `.venv/bin/python -m pip install -r requirements.txt`, and optionally copy
-   that directory's `.env.example` to `.env`. Start FastAPI with
+   that directory's `.env.example` to `.env`. FastAPI downloads the pinned Qwen3
+   tokenizer on first chat use. See the [AI service instructions](ai-service/README.md)
+   for preloading it on a machine that will run offline. Start FastAPI with
    `.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 18000`.
    Check `curl -fsS http://127.0.0.1:18000/ready`.
 4. In `backend`, export `SPRING_PROFILES_ACTIVE=dev`,
@@ -44,3 +46,11 @@ Run `./mvnw test` from `backend`, `npm ci`, `npm test`, `npm run lint`,
 Python environment. Frontend builds need network access for the configured
 fonts. The Python tests mock Ollama. Keep local `.env` files, database data,
 model weights, build output and dependency directories out of version control.
+
+## Sapio AI reliability
+
+The [AI Reliability Policy](AI_RELIABILITY_POLICY.md) defines the
+non-advisory contract, current implementation gaps and release roadmap.
+
+The [AI Usage & Monetization Policy](AI_USAGE_MONETIZATION_POLICY.md) covers
+provisional plans, resource budgets and economic scenarios.

@@ -81,6 +81,8 @@ coverage/
 .claude/
 *.md
 !README.md
+!/AI_RELIABILITY_POLICY.md
+!/AI_USAGE_MONETIZATION_POLICY.md
 !frontend/README.md
 !frontend/AGENTS.md
 !frontend/CLAUDE.md
@@ -89,3 +91,6 @@ coverage/
 deploy/
 docker-compose.prod.yml
 backups/
+
+# Local Sapio AI evaluation reports
+/ai-service/app/evaluations/results/

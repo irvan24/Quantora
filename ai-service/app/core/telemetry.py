@@ -29,9 +29,17 @@ class GenerationMetrics:
     outcome: str = "cancelled"
     error_code: str | None = None
     provider_reason: str | None = None
+    estimated_prompt_tokens: int | None = None
+    selected_messages: int | None = None
     prompt_tokens: int | None = None
     generated_tokens: int | None = None
     tokens_per_second: float | None = None
+
+    tool_events: list[dict] = field(default_factory=list)
+    inference_rounds: int = 0
+    tool_limit: str | None = None
+    prompt_tokens_total: int | None = None
+    generated_tokens_total: int | None = None
 
     @classmethod
     def begin(cls, request_id: str, streaming: bool, messages: list[ChatMessage]):
@@ -52,12 +60,16 @@ class GenerationMetrics:
             self.provider_reason = reason if reason in ("stop", "length", "load", "unload") else "other"
         self.prompt_tokens = count("prompt_eval_count")
         self.generated_tokens = count("eval_count")
+        for name, value in (("prompt_tokens_total", self.prompt_tokens), ("generated_tokens_total", self.generated_tokens)):
+            if value is not None:
+                setattr(self, name, (getattr(self, name) or 0) + value)
         duration = count("eval_duration")
         if self.generated_tokens is not None and duration:
             self.tokens_per_second = round(self.generated_tokens * 1_000_000_000 / duration, 2)
 
     def failure(self, status: int):
         self.outcome, self.error_code = {
+            422: ("error", "CONTEXT_BUDGET_EXCEEDED"),
             503: ("error", "AI_SERVICE_UNAVAILABLE"),
             504: ("timeout", "GENERATION_TIMEOUT"),
         }.get(status, ("error", "INTERNAL_ERROR"))
@@ -69,7 +81,19 @@ class GenerationMetrics:
             "context_utf16_units": self.context_utf16_units, "ttft_ms": self.first_text_ms,
             "duration_ms": round((monotonic() - self.started) * 1000, 2),
             "outcome": self.outcome, "error_code": self.error_code, "provider_completion_reason": self.provider_reason,
+            "estimated_prompt_tokens": self.estimated_prompt_tokens,
+            "selected_messages": self.selected_messages,
+            "prompt_token_delta": (
+                self.prompt_tokens - self.estimated_prompt_tokens
+                if self.prompt_tokens is not None and self.estimated_prompt_tokens is not None else None
+            ),
             "prompt_tokens": self.prompt_tokens, "generated_tokens": self.generated_tokens,
+            "inference_rounds": self.inference_rounds,
+            "tool_calls": len(self.tool_events),
+            "tool_events": self.tool_events,
+            "tool_limit": self.tool_limit,
+            "prompt_tokens_total": self.prompt_tokens_total,
+            "generated_tokens_total": self.generated_tokens_total,
             "tokens_per_second": self.tokens_per_second,
             "token_source": "ollama" if self.prompt_tokens is not None or self.generated_tokens is not None else None,
         }))
