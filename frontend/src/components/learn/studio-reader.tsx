@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth/auth-provider";
+import { platformContextFor, stagePlatformQuestion } from "@/lib/sapio-platform";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Circle, PanelLeft } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Markdown from "react-markdown";
@@ -41,6 +44,8 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
   module: LearnModule; lesson: StudioLesson; previousPath?: string; nextPath?: string;
 }) {
   const { summary, terms, questions } = lesson;
+  const { user } = useAuth();
+  const pathname = usePathname();
   const index = module.lessons.findIndex(({ id }) => id === summary.id);
   const query = useLearnProgress(true);
   const saved = query.data?.find(({ lessonId }) => lessonId === summary.id);
@@ -156,6 +161,9 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
         <nav className={styles.nav} aria-label="Lesson controls">
           <Link href={modulePath(module)}><ArrowLeft size={17} aria-hidden="true" /> <span>{module.title}</span></Link>
           <span className={styles.position}>Lesson {index + 1} of {module.lessons.length}</span>
+          <Link href="/sapio-ai" className="shrink-0 text-link" onClick={() => {
+            if (user) stagePlatformQuestion(user.id, "", platformContextFor(pathname));
+          }}>Ask Sapio</Link>
           <button type="button" aria-label="Lesson sidebar" aria-controls="lesson-sidebar" aria-expanded={sidebar}
             onClick={() => setSidebarOverride(!sidebar)}><PanelLeft size={18} aria-hidden="true" /></button>
         </nav>

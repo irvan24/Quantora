@@ -1,5 +1,6 @@
 import { api, apiResponse } from "@/lib/auth";
-import { readSapioEvents } from "@/lib/sapio-sse";
+import type { PlatformContext } from "@/lib/sapio-platform";
+import { readSapioEvents, type PlatformComponent, type SapioCitation } from "@/lib/sapio-sse";
 
 const conversationsPath = "/api/conversations";
 const messagePageSize = 25;
@@ -22,6 +23,8 @@ export type Message = {
   createdAt: string;
   sequenceNumber: number;
   clientMessageId: string | null;
+  components?: PlatformComponent[];
+  citations?: SapioCitation[];
 };
 
 export class StreamHttpError extends Error {
@@ -59,7 +62,7 @@ export async function getLatestMessages(id: string, signal: AbortSignal) {
   return first.hasNext ? getMessagePage(id, first.totalPages - 1, signal) : first;
 }
 
-export async function openSubmission(input: { conversationId?: string; clientMessageId: string; content: string },
+export async function openSubmission(input: { conversationId?: string; clientMessageId: string; content: string; platformContext?: PlatformContext },
                                      signal: AbortSignal) {
   const response = await apiResponse(`${conversationsPath}/messages/stream`, {
     method: "POST",

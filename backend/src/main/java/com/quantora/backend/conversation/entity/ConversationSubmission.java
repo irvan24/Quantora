@@ -64,8 +64,12 @@ public class ConversationSubmission {
     @Column(name = "lease_until")
     private Instant leaseUntil;
 
+    @Column(name = "platform_context_fingerprint", updatable = false, length = 64)
+    private String platformContextFingerprint;
+
     public ConversationSubmission(Long userId, Conversation conversation, UUID clientMessageId, Message userMessage,
-                                  boolean startedConversation) {
+                                  boolean startedConversation, String platformContextFingerprint) {
+        this.platformContextFingerprint = platformContextFingerprint;
         this.userId = userId;
         this.conversation = conversation;
         this.clientMessageId = clientMessageId;

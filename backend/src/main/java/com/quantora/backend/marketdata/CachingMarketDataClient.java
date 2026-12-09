@@ -37,6 +37,42 @@ public class CachingMarketDataClient implements MarketDataClient {
     private final ConcurrentHashMap<String, LogoCache> logos = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Failure> failures = new ConcurrentHashMap<>();
 
+    private final ConcurrentHashMap<String, FinancialRead.Batch<InstrumentMatch>> listings = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, FinancialRead.Batch<FinancialRead.Identity>> identities = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, FinancialRead.Batch<FinancialRead.Fact>> facts = new ConcurrentHashMap<>();
+
+    @Override
+    public FinancialRead.Batch<InstrumentMatch> searchListings(String query) {
+        return financial(listings, "listing:" + query.toLowerCase(Locale.ROOT), () -> delegate.searchListings(query));
+    }
+
+    @Override
+    public FinancialRead.Batch<FinancialRead.Identity> fetchIdentity(String symbol) {
+        return financial(identities, "identity:" + symbol, () -> delegate.fetchIdentity(symbol));
+    }
+
+    @Override
+    public FinancialRead.Batch<FinancialRead.Fact> fetchFacts(String symbol, StatementPeriod period,
+                                                              FinancialRead.Metric metric) {
+        return financial(facts, "fact:" + symbol + ":" + period + ":" + metric,
+                () -> delegate.fetchFacts(symbol, period, metric));
+    }
+
+    private <T> FinancialRead.Batch<T> financial(
+            ConcurrentHashMap<String, FinancialRead.Batch<T>> cache, String key,
+            Supplier<FinancialRead.Batch<T>> load) {
+        if (cache.size() >= 2048 && !cache.containsKey(key)) {
+            return guarded(key, load);
+        }
+        return cache.compute(key, (k, cached) -> {
+            if (cached != null && cached.retrievedAt().plus(cached.rows().isEmpty() ? MISS_TTL : hitTtl)
+                    .isAfter(Instant.now())) {
+                return cached;
+            }
+            return guarded(key, load);
+        });
+    }
+
     public CachingMarketDataClient(MarketDataClient delegate, Duration hitTtl) {
         this.delegate = delegate;
         this.hitTtl = hitTtl.isZero() || hitTtl.isNegative() ? Duration.ofHours(6) : hitTtl;

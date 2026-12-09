@@ -1,13 +1,31 @@
+from contextlib import asynccontextmanager
+
 import httpx
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.clients.financial_client import financial_client
 from app.core.config import settings
 from app.routers.chat import router as chat_router
+from app.tools.web_search import parallel_provider
+from app.services.trusted_sources import trusted_sources
 
-app = FastAPI(title="Sapio AI service", description="API for Sapio AI service")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    trusted_sources()
+    await financial_client.open()
+    try:
+        async with parallel_provider.lifespan():
+            yield
+    finally:
+        await financial_client.close()
+
+
+app = FastAPI(title="Sapio AI service", description="API for Sapio AI service", lifespan=lifespan)
+
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(_request: Request, exc: RequestValidationError):

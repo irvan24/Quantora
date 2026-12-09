@@ -2,6 +2,7 @@ package com.quantora.backend.marketdata.fmp;
 
 import com.quantora.backend.common.exception.TooManyRequestsException;
 import com.quantora.backend.marketdata.MarketDataClient;
+import com.quantora.backend.marketdata.FinancialRead;
 import com.quantora.backend.marketdata.MarketDataUnavailableException;
 import com.quantora.backend.marketdata.model.CompanyProfile;
 import com.quantora.backend.marketdata.model.CompanyStatements;
@@ -14,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -44,6 +47,87 @@ public class FmpMarketDataClient implements MarketDataClient {
         this.restClient = restClient;
         this.apiKey = apiKey;
         this.objectMapper = objectMapper;
+    }
+
+    private final java.util.concurrent.Semaphore inFlight = new java.util.concurrent.Semaphore(12);
+    private int requests;
+    private long blockedUntil = System.nanoTime();
+    private long windowStarted = System.nanoTime();
+    private int requestsPerMinute = 240;
+
+    public FmpMarketDataClient withRequestLimit(int limit) {
+        if (limit < 1) throw new IllegalArgumentException("Invalid FMP request limit");
+        requestsPerMinute = limit;
+        return this;
+    }
+
+    private synchronized void countRequest() {
+        long now = System.nanoTime();
+        if (now - windowStarted >= java.util.concurrent.TimeUnit.MINUTES.toNanos(1)) {
+            windowStarted = now;
+            requests = 0;
+        }
+        if (now - blockedUntil < 0 || requests >= requestsPerMinute) throw new TooManyRequestsException();
+        requests++;
+    }
+
+    private synchronized void backOff() {
+        blockedUntil = System.nanoTime() + java.util.concurrent.TimeUnit.MINUTES.toNanos(1);
+    }
+
+    @Override
+    public FinancialRead.Batch<InstrumentMatch> searchListings(String query) {
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var names = executor.submit(() -> getJson(true, "/search-name", "query", query, "limit", "10"));
+            var symbols = executor.submit(() -> getJson(true, "/search-symbol", "query", query, "limit", "10"));
+            return batch(FmpCompanyMapper.matches(get(names).orElseThrow(), get(symbols).orElseThrow(), query, 10, true));
+        }
+    }
+
+    @Override
+    public FinancialRead.Batch<FinancialRead.Identity> fetchIdentity(String symbol) {
+        var rows = strict("/profile", "symbol", symbol).stream()
+                .filter(row -> symbol.equals(FmpJson.text(row, "symbol")))
+                .map(row -> new FinancialRead.Identity(symbol, FmpJson.text(row, "companyName"),
+                        FmpJson.text(row, "exchangeShortName", "exchange"), FmpJson.text(row, "currency"),
+                        FmpJson.text(row, "sector"), FmpJson.text(row, "industry"),
+                        bounded(FmpJson.text(row, "description"))))
+                .toList();
+        return batch(rows);
+    }
+
+    @Override
+    public FinancialRead.Batch<FinancialRead.Fact> fetchFacts(
+            String symbol, StatementPeriod period, FinancialRead.Metric metric) {
+        var rows = strict(metric.endpoint, "symbol", symbol, "period", period.providerValue(), "limit", "10")
+                .stream()
+                .filter(row -> symbol.equals(FmpJson.text(row, "symbol")))
+                .filter(row -> {
+                    String label = FmpJson.text(row, "period");
+                    return period.providerValue().equals("annual") ? "FY".equals(label)
+                            : label != null && label.matches("Q[1-4]");
+                })
+                .map(row -> {
+                    JsonNode node = row.path(metric.field);
+                    String value = node.isNumber() ? node.decimalValue().toPlainString() : null;
+                    return new FinancialRead.Fact(metric.name(), value, FmpJson.text(row, "reportedCurrency"),
+                            "currency", 1, FmpJson.text(row, "fiscalYear"), FmpJson.text(row, "period"),
+                            FmpJson.text(row, "date"), FmpJson.text(row, "filingDate", "fillingDate"),
+                            "provider_reported", value == null ? "missing_metric" : "available");
+                }).toList();
+        return batch(rows);
+    }
+
+    private List<JsonNode> strict(String path, String... query) {
+        return FmpCompanyMapper.asList(getJson(true, path, query).orElseThrow());
+    }
+
+    private static <T> FinancialRead.Batch<T> batch(List<T> rows) {
+        return new FinancialRead.Batch<>("FMP", Instant.now(), rows);
+    }
+
+    private static String bounded(String description) {
+        return description == null ? null : description.substring(0, Math.min(800, description.length()));
     }
 
     @Override
@@ -186,7 +270,13 @@ public class FmpMarketDataClient implements MarketDataClient {
     }
 
     private Optional<JsonNode> getJson(String path, String... extraQuery) {
+        return getJson(false, path, extraQuery);
+    }
+
+    private Optional<JsonNode> getJson(boolean strict, String path, String... extraQuery) {
+        if (!inFlight.tryAcquire()) throw new TooManyRequestsException();
         try {
+            countRequest();
             return restClient.get()
                     .uri(uriBuilder -> {
                         uriBuilder.path(path).queryParam("apikey", apiKey);
@@ -202,22 +292,38 @@ public class FmpMarketDataClient implements MarketDataClient {
                             throw new MarketDataUnavailableException();
                         }
                         if (status.value() == 429) {
+                            backOff();
                             throw new TooManyRequestsException();
                         }
                         if (status.isError()) {
                             log.warn("market-data.provider-http status={} path={}", status.value(), path);
+                            if (strict) throw new MarketDataUnavailableException();
                             return Optional.empty();
                         }
                         try {
-                            return Optional.ofNullable(objectMapper.readTree(response.getBody().readAllBytes()));
-                        } catch (IOException ex) {
-                            throw new MarketDataUnavailableException(ex);
+                            byte[] bytes = strict ? response.getBody().readNBytes(524_289)
+                                    : response.getBody().readAllBytes();
+                            if (strict && bytes.length > 524_288) throw new MarketDataUnavailableException();
+                            JsonNode payload = strict
+                                    ? objectMapper.reader().with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+                                            .readTree(bytes)
+                                    : objectMapper.readTree(bytes);
+                            if (strict && (payload == null || !payload.isArray()
+                                    || FmpCompanyMapper.asList(payload).stream().anyMatch(row ->
+                                    !row.isObject() || row.has("Error Message") || row.has("error")))) {
+                                throw new MarketDataUnavailableException();
+                            }
+                            return Optional.ofNullable(payload);
+                        } catch (IOException | JacksonException ex) {
+                            throw new MarketDataUnavailableException();
                         }
                     });
         } catch (MarketDataUnavailableException | TooManyRequestsException ex) {
             throw ex;
         } catch (RestClientException ex) {
-            throw new MarketDataUnavailableException(ex);
+            throw new MarketDataUnavailableException();
+        } finally {
+            inFlight.release();
         }
     }
 }

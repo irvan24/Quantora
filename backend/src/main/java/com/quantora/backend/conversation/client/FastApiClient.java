@@ -1,6 +1,9 @@
 package com.quantora.backend.conversation.client;
 
 import com.quantora.backend.config.AiServiceProperties;
+import com.quantora.backend.conversation.dto.CitationMetadata;
+import com.quantora.backend.platform.PlatformRegistry;
+import com.quantora.backend.marketdata.internal.FinancialReadGrants;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -38,7 +41,7 @@ public class FastApiClient implements AutoCloseable {
 
     public sealed interface Event permits Delta, Done, Failure {}
     public record Delta(String text) implements Event {}
-    public record Done() implements Event {}
+    public record Done(JsonNode citations) implements Event {}
     public record Failure(Problem problem) implements Event {}
 
     public enum Problem {
@@ -72,9 +75,11 @@ public class FastApiClient implements AutoCloseable {
     private final long generationNanos;
     private final HttpRequest.Builder requestTemplate;
     private final ObjectMapper json;
+    private final FinancialReadGrants financialGrants;
 
-    public FastApiClient(AiServiceProperties properties, ObjectMapper json) {
+    public FastApiClient(AiServiceProperties properties, ObjectMapper json, FinancialReadGrants financialGrants) {
         this.json = json;
+        this.financialGrants = financialGrants;
         // Uvicorn's HTTP/1.1 server does not accept a clear-text HTTP/2 upgrade.
         this.http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(properties.connectTimeout()).build();
@@ -90,9 +95,21 @@ public class FastApiClient implements AutoCloseable {
     }
 
     public Stream open(List<ContextMessage> context, UUID requestId) {
-        HttpRequest request = requestTemplate.copy().header("X-Request-ID", requestId.toString()).POST(HttpRequest.BodyPublishers.ofString(
-                json.writeValueAsString(Map.of("messages", context)))).build();
-        return new Stream(request);
+        return open(context, requestId, null);
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page) {
+        String payload = json.writeValueAsString(page == null ? Map.of("messages", context)
+                : Map.of("messages", context, "platform_reference", page));
+        String grant = financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos));
+        var request = requestTemplate.copy().header("X-Request-ID", requestId.toString());
+        if (grant != null) request.header("X-Financial-Grant", grant);
+        try {
+            return new Stream(request.POST(HttpRequest.BodyPublishers.ofString(payload)).build(), grant);
+        } catch (RuntimeException ex) {
+            financialGrants.revoke(grant);
+            throw ex;
+        }
     }
 
     @Override
@@ -107,9 +124,11 @@ public class FastApiClient implements AutoCloseable {
         private final AtomicBoolean closed = new AtomicBoolean();
         private final AtomicReference<InputStream> body = new AtomicReference<>();
         private final Thread worker;
+        private final String financialGrant;
         private final ScheduledFuture<?> deadline;
 
-        private Stream(HttpRequest request) {
+        private Stream(HttpRequest request, String financialGrant) {
+            this.financialGrant = financialGrant;
             worker = Thread.ofVirtual().name("sapio-ai-upstream").start(() -> read(request));
             // Also stop upstream reads if the servlet thread is blocked on a slow client.
             deadline = deadlines.schedule(this::cancelRead, generationNanos, TimeUnit.NANOSECONDS);
@@ -150,6 +169,8 @@ public class FastApiClient implements AutoCloseable {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException ex) {
                 offer(new Failure(Problem.INTERNAL_ERROR));
+            } finally {
+                financialGrants.revoke(financialGrant);
             }
         }
 
@@ -175,6 +196,7 @@ public class FastApiClient implements AutoCloseable {
             if (!closed.compareAndSet(false, true)) {
                 return;
             }
+            financialGrants.revoke(financialGrant);
             worker.interrupt();
             InputStream input = body.getAndSet(null);
             if (input != null) {
@@ -273,10 +295,10 @@ public class FastApiClient implements AutoCloseable {
                 yield new Delta(node.path("text").asString());
             }
             case "done" -> {
-                if (!node.isEmpty()) {
-                    throw new BadStreamException();
-                }
-                yield new Done();
+                if (node.isEmpty()) yield new Done(null);
+                var citations = node.path("citations");
+                if (node.size() != 1 || !CitationMetadata.valid(citations)) throw new BadStreamException();
+                yield new Done(citations.isEmpty() ? null : citations);
             }
             case "error" -> {
                 if (!node.path("status").isIntegralNumber() || !node.path("detail").isString()) {

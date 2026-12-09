@@ -132,3 +132,14 @@ de verdicts. L’import ajoute les notes et recalcule les métriques par mode.
 Le taux sur les réponses évaluées exclut les erreurs et les réponses en
 attente. Le taux de réussite sur toutes les tentatives les inclut dans le
 dénominateur.
+
+## Stabilité des citations avec Qwen3 8B
+
+Depuis `ai-service/`, avec Ollama et le modèle Qwen3 8B local :
+
+```sh
+LANGSMITH_TRACING=false python -m app.evaluations.citation_stability > /tmp/sapio-citation-ab.jsonl
+LANGSMITH_TRACING=false python -m app.evaluations.citation_stability --recovery-probe
+```
+
+Le corpus `datasets/citation_stability.json` contient 15 cas synthétiques. Le runner compare les identifiants longs et les alias courts sur les mêmes données et avec les mêmes paramètres d’inférence. Les deux cas FMP exercent le rendu déterministe, et les deux cas ordinaires utilisent la génération existante. Les sorties brutes du corpus synthétique permettent la revue manuelle. Le score automatique vérifie le protocole et quelques attentes simples. Examiner chaque réponse acceptée dans le contexte des extraits pour juger la fidélité sémantique. Le test de correction est indépendant du chat et tente seulement de déplacer une référence déjà autorisée, sans modifier la formulation ni ajouter de preuve.

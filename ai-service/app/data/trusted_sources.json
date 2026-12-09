@@ -111,6 +111,7 @@
     },
     {
       "id": "sec-edgar",
+      "web_retrieval": true,
       "name": "SEC EDGAR",
       "website": "https://www.sec.gov/search-filings",
       "hosts": [
@@ -158,6 +159,7 @@
     },
     {
       "id": "fred",
+      "web_retrieval": true,
       "name": "FRED",
       "website": "https://fred.stlouisfed.org/",
       "hosts": [
@@ -181,6 +183,7 @@
     },
     {
       "id": "bea",
+      "web_retrieval": true,
       "name": "Bureau of Economic Analysis",
       "website": "https://www.bea.gov/",
       "hosts": [
@@ -205,6 +208,7 @@
     },
     {
       "id": "ecb",
+      "web_retrieval": true,
       "name": "European Central Bank",
       "website": "https://www.ecb.europa.eu/",
       "hosts": [
@@ -231,6 +235,7 @@
     },
     {
       "id": "insee",
+      "web_retrieval": true,
       "name": "INSEE",
       "website": "https://www.insee.fr/",
       "hosts": [
@@ -255,6 +260,7 @@
     },
     {
       "id": "amf",
+      "web_retrieval": true,
       "name": "Autorité des marchés financiers",
       "website": "https://www.amf-france.org/fr",
       "hosts": [
@@ -304,6 +310,7 @@
     },
     {
       "id": "investor-gov",
+      "web_retrieval": true,
       "name": "Investor.gov",
       "website": "https://www.investor.gov/",
       "hosts": [
@@ -328,6 +335,7 @@
     },
     {
       "id": "service-public",
+      "web_retrieval": true,
       "name": "Service Public",
       "website": "https://www.service-public.gouv.fr/",
       "hosts": [
@@ -354,6 +362,7 @@
     },
     {
       "id": "impots-gouv",
+      "web_retrieval": true,
       "name": "Direction générale des Finances publiques",
       "website": "https://www.impots.gouv.fr/",
       "hosts": [

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { getConversation, getLatestMessages, getMessagePage, openSubmission, StreamHttpError } from "@/lib/sapio-api";
 import { fingerprint, readPending, removePending, savePending, type PendingSubmission } from "@/lib/sapio-retry";
+import { takePlatformQuestion, type PlatformContext } from "@/lib/sapio-platform";
 import { IncompleteStreamError, isUuid } from "@/lib/sapio-sse";
 import { canSend, httpFailure, mergeMessages, sapioPath, sapioScope, type DisplayMessage } from "@/lib/sapio-state";
 
@@ -38,6 +39,7 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [olderProblem, setOlderProblem] = useState(false);
   const scope = useRef<string | null | undefined>(undefined);
+  const incomingContext = useRef<PlatformContext | undefined>(undefined);
   const active = useRef<Run | null>(null);
   const loading = useRef<AbortController | null>(null);
   const older = useRef<AbortController | null>(null);
@@ -83,7 +85,9 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
     setLoadingOlder(false);
     setOlderProblem(false);
     setThread(emptyThread(target));
-    setDraft("");
+    const handoff = target === null ? takePlatformQuestion(userId) : undefined;
+    incomingContext.current = handoff?.context;
+    setDraft(handoff?.draft ?? "");
     setLive(null);
     const saved = readPending(userId, target);
     setRecovery(saved ? { detail: "The last response was interrupted or not confirmed.", pending: saved } : null);
@@ -139,6 +143,8 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
     const run = { scope: scope.current, controller: new AbortController() };
     const originalScope = run.scope;
     const clientMessageId = previous?.clientMessageId ?? crypto.randomUUID();
+    const platformContext = previous ? previous.platformContext : incomingContext.current;
+    incomingContext.current = undefined;
     let pending = previous;
     let accepted = Boolean(previous?.userMessageId);
     let responseText = "";
@@ -169,10 +175,10 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
         setDraft(content);
         return;
       }
-      pending = previous ?? { clientMessageId, conversationId: run.scope, fingerprint: hash, startedAt: Date.now() };
+      pending = previous ?? { clientMessageId, conversationId: run.scope, fingerprint: hash, startedAt: Date.now(), platformContext };
       savePending(userId, pending);
       const events = await openSubmission({
-        ...(run.scope ? { conversationId: run.scope } : {}), clientMessageId, content,
+        ...(run.scope ? { conversationId: run.scope } : {}), clientMessageId, content, platformContext,
       }, run.controller.signal);
 
       for await (const event of events) {
@@ -204,7 +210,7 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
         } else if (event.type === "done") {
           removePending(userId, run.scope, clientMessageId);
           if (!event.replayed) {
-            const answer: DisplayMessage = { id: event.assistantMessageId, role: "ASSISTANT", content: responseText };
+            const answer: DisplayMessage = { id: event.assistantMessageId, role: "ASSISTANT", content: responseText, components: event.components, citations: event.citations };
             setThread((state) => ({ ...state, messages: mergeMessages(state.messages, [answer]) }));
           }
           // Reconcile assigned sequence numbers, or load the prior answer on a completed replay.

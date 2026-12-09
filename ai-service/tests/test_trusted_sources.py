@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from app.services.financial_provenance import attach_financial_provenance
 from app.services.trusted_sources import Category, TrustedSources, trusted_sources
 
 REGISTRY = Path(__file__).parents[1] / "app" / "data" / "trusted_sources.json"
@@ -78,3 +79,11 @@ def test_investor_relations_requires_individually_verified_host_and_matching_iss
     assert sources.validate_source_url(url, source_id="company-ir", issuer_id="demo")
     assert not sources.validate_source_url(url, issuer_id="another")
     assert not sources.validate_source_url(url)
+
+
+def test_provenance_keeps_unknown_timestamp_and_provider_explicit():
+    result = {"provider": "unregistered", "data": {"facts": []}, "retrievedAt": "2026-12-09"}
+    enriched = attach_financial_provenance(result)
+    assert enriched["sourceId"] is None
+    assert enriched["originalPublisher"] is None
+    assert enriched["retrievedAt"] is None

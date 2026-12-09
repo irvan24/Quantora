@@ -28,8 +28,11 @@ public class ConversationService {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
     private final ActiveUsers activeUsers;
+    private final tools.jackson.databind.ObjectMapper json;
 
-    public ConversationService(ConversationRepository conversations, MessageRepository messages, ActiveUsers activeUsers) {
+    public ConversationService(ConversationRepository conversations, MessageRepository messages, ActiveUsers activeUsers,
+                               tools.jackson.databind.ObjectMapper json) {
+        this.json = json;
         this.conversations = conversations;
         this.messages = messages;
         this.activeUsers = activeUsers;
@@ -73,7 +76,7 @@ public class ConversationService {
         activeUsers.require(userId);
         requireOwned(userId, conversationId);
         return PageResponse.of(messages.findAllByConversationIdAndConversationUserId(conversationId, userId, pageable),
-                MessageResponse::from);
+                message -> MessageResponse.from(message, json));
     }
 
     @Transactional
@@ -87,17 +90,28 @@ public class ConversationService {
                 if (!message.getContent().equals(content)) {
                     throw new ConflictException("Client message ID already used for different content");
                 }
-                return MessageResponse.from(message);
+                return MessageResponse.from(message, json);
             }
         }
-        return append(conversation, MessageRole.USER, content, clientMessageId);
+        return append(conversation, MessageRole.USER, content, clientMessageId, null, null);
     }
 
     @Transactional
     public MessageResponse appendAssistantMessage(Long userId, UUID conversationId, String content) {
+        return appendAssistantMessage(userId, conversationId, content, null);
+    }
+
+    @Transactional
+    public MessageResponse appendAssistantMessage(Long userId, UUID conversationId, String content, String platformResources) {
+        return appendAssistantMessage(userId, conversationId, content, platformResources, null);
+    }
+
+    @Transactional
+    public MessageResponse appendAssistantMessage(Long userId, UUID conversationId, String content,
+                                                  String platformResources, String citationMetadata) {
         Conversation conversation = lockOwned(userId, conversationId);
         validateContent(content);
-        return append(conversation, MessageRole.ASSISTANT, content, null);
+        return append(conversation, MessageRole.ASSISTANT, content, null, platformResources, citationMetadata);
     }
 
     @EventListener
@@ -107,12 +121,12 @@ public class ConversationService {
         conversations.deleteOwnedConversations(event.userId());
     }
 
-    private MessageResponse append(Conversation conversation, MessageRole role, String content, UUID clientMessageId) {
+    private MessageResponse append(Conversation conversation, MessageRole role, String content, UUID clientMessageId, String platformResources, String citationMetadata) {
         // The parent row lock serializes sequence allocation and idempotent retries.
         long sequence = messages.lastSequenceNumber(conversation.getId()) + 1;
-        Message message = messages.save(new Message(conversation, role, content, sequence, clientMessageId));
+        Message message = messages.save(new Message(conversation, role, content, sequence, clientMessageId, platformResources, citationMetadata));
         conversation.markActivity(message.getCreatedAt());
-        return MessageResponse.from(message);
+        return MessageResponse.from(message, json);
     }
 
     private static void validateContent(String content) {

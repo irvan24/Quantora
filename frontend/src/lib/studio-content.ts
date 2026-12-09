@@ -10,7 +10,8 @@ type Metadata = Omit<LessonSummary, "concepts" | "questionCount" | "description"
   status: string; module: string; glossaryTerms: string[];
 };
 
-const root = path.resolve(process.cwd(), "../content-studio");
+const publishedRoot = process.env.SAPIO_PLATFORM_CONTENT_ROOT;
+const root = path.resolve(process.cwd(), publishedRoot || "../content-studio");
 const preview = process.env.NODE_ENV === "development" && process.env.LEARN_DRAFT_PREVIEW === "true";
 const read = (file: string) => readFile(file, "utf8");
 async function json<T>(file: string): Promise<T> {
@@ -27,20 +28,24 @@ export const loadStudio = cache(async () => {
   const lessons = new Map<string, StudioLesson>();
   const terms: Term[] = [];
   // Editorial drafts are read only by the explicitly enabled local dev server.
-  if (!preview) return { subjects, modules, lessons, terms };
-  const glossary = await json<{ terms: Term[] }>(path.join(root, "glossary/terms.json"));
-  const byId = new Map(glossary.terms.map((term) => [term.id, term]));
+  if (!preview && !publishedRoot) return { subjects, modules, lessons, terms };
+  const visible = (status: string) => status === "published" || (preview && ["draft", "review", "approved"].includes(status));
+  const glossary = await json<{ terms: (Term & { reviewStatus: string })[] }>(path.join(root, "glossary/terms.json"));
+  const availableTerms = glossary.terms.filter((term) => preview || ["approved", "published"].includes(term.reviewStatus));
+  const byId = new Map(availableTerms.map((term) => [term.id, term]));
   const courses = path.join(root, "courses");
   for (const level of await readdir(courses, { withFileTypes: true })) {
     if (!level.isDirectory()) continue;
-    const subject = await json<LearnSubject>(path.join(courses, level.name, "subject.json"));
+    const subject = await json<LearnSubject & { status: string }>(path.join(courses, level.name, "subject.json"));
     if (subject.id !== level.name) throw new Error("Invalid subject identifier");
-    subjects.push(subject);
+    if (!visible(subject.status)) continue;
+    const priorCount = modules.length;
     for (const directory of await readdir(path.join(courses, level.name), { withFileTypes: true })) {
       if (!directory.isDirectory()) continue;
       const base = path.join(courses, level.name, directory.name);
       const manifest = await json<Manifest>(path.join(base, "module.json"));
       if (manifest.id !== directory.name || manifest.level !== level.name) throw new Error("Invalid course manifest");
+      if (!visible(manifest.status)) continue;
       const course: LearnModule = {
         id: manifest.id, level: manifest.level, title: manifest.title, status: manifest.status,
         description: introduction(await read(path.join(base, manifest.overview))), lessons: [],
@@ -48,6 +53,7 @@ export const loadStudio = cache(async () => {
       };
       for (const entry of manifest.lessons) {
         const metadata = await json<Metadata>(path.join(base, entry.metadata));
+        if (!visible(metadata.status)) continue;
         const lessonDir = path.join(base, entry.slug);
         const quiz = await json<{ lessonId: string; questions: StudioLesson["questions"] }>(path.join(lessonDir, "quiz.json"));
         if (metadata.id !== entry.id || metadata.slug !== entry.slug || metadata.module !== manifest.id ||
@@ -57,9 +63,9 @@ export const loadStudio = cache(async () => {
         }
         const lessonTerms = metadata.glossaryTerms.map((id) => {
           const term = byId.get(id);
-          if (!term) throw new Error(`Unknown glossary term ${id}`);
-          return term;
-        });
+          if (!term && preview) throw new Error(`Unknown glossary term ${id}`);
+          return term ? [term] : [];
+        }).flat();
         const source = await read(path.join(lessonDir, "lesson.md"));
         const visuals: StudioLesson["visuals"] = {};
         const markdown = source.replace(/^# .+\r?\n/, "").split(/^## Knowledge check\s*$/m)[0]
@@ -82,12 +88,13 @@ export const loadStudio = cache(async () => {
           sources: await json<StudioLesson["sources"]>(path.join(lessonDir, "sources.json")),
         });
       }
-      modules.push(course);
+      if (course.lessons.length) modules.push(course);
     }
+    if (modules.length > priorCount) subjects.push(subject);
   }
   subjects.sort((a, b) => a.order - b.order);
   const subjectOrder = new Map(subjects.map((subject) => [subject.id, subject.order]));
   modules.sort((a, b) => subjectOrder.get(a.level)! - subjectOrder.get(b.level)! || a.order - b.order);
-  terms.push(...glossary.terms);
+  if (modules.length) terms.push(...availableTerms);
   return { subjects, modules, lessons, terms };
 });

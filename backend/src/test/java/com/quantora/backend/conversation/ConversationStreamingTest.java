@@ -62,6 +62,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ConversationStreamingTest extends ApiTestSupport {
 
+    private static final String FINANCIAL_KEY = "test-service-key-for-fixture-only";
     private static final String PATH = "/api/conversations/messages/stream";
     private static final AtomicReference<Upstream> BEHAVIOR = new AtomicReference<>();
     private static final AtomicReference<String> CONTEXT = new AtomicReference<>();
@@ -83,6 +84,8 @@ class ConversationStreamingTest extends ApiTestSupport {
         registry.add("quantora.ai.base-url", () -> "http://127.0.0.1:" + UPSTREAM.getAddress().getPort());
         registry.add("quantora.ai.generation-timeout", () -> "4s");
         registry.add("quantora.ai.context-message-limit", () -> 4);
+        registry.add("SAPIO_FINANCIAL_TOOLS_ENABLED", () -> true);
+        registry.add("SAPIO_FINANCIAL_SERVICE_KEY", () -> FINANCIAL_KEY);
     }
 
     @BeforeEach
@@ -119,6 +122,36 @@ class ConversationStreamingTest extends ApiTestSupport {
         assertThat(response.body()).contains("event: done");
         String requestId = response.headers().firstValue("X-Request-ID").orElseThrow();
         assertThat(UUID.fromString(requestId).toString()).isEqualTo(UPSTREAM_REQUEST_ID.get());
+    }
+
+    @Test
+    void financialCallbackIsAuthorizedDuringStreamAndRevokedAfterCompletion() throws Exception {
+        Session owner = register(uniqueEmail("stream-financial-grant"));
+        var attempt = new AtomicReference<HttpRequest.Builder>();
+        var status = new AtomicInteger();
+        BEHAVIOR.set(exchange -> {
+            var callback = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/internal/ai/financial/profile"))
+                    .timeout(Duration.ofSeconds(2))
+                    .header("Content-Type", "application/json")
+                    .header("X-Request-ID", exchange.getRequestHeaders().getFirst("X-Request-ID"))
+                    .header("X-Financial-Service-Key", FINANCIAL_KEY)
+                    .header("X-Financial-Grant", exchange.getRequestHeaders().getFirst("X-Financial-Grant"))
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"symbol\":\"DEMO\"}"));
+            attempt.set(callback);
+            status.set(CLIENT.send(callback.copy().header("X-Financial-Sequence", "1").build(),
+                    HttpResponse.BodyHandlers.discarding()).statusCode());
+            try (var out = stream(exchange)) {
+                write(out, "event: delta\ndata: {\"text\":\"Fixture\"}\n\nevent: done\ndata: {}\n\n");
+            }
+        });
+        var response = CLIENT.send(request(owner, input(null, UUID.randomUUID(), "Question")),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(response.body()).contains("event: done");
+        assertThat(status.get()).isEqualTo(503); // The stub provider has no financial projections.
+        var late = CLIENT.send(attempt.get().copy().header("X-Financial-Sequence", "2").build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(late.statusCode()).isEqualTo(403);
+        assertThat(late.body()).contains("not_authorized");
     }
 
     @Test
@@ -170,6 +203,78 @@ class ConversationStreamingTest extends ApiTestSupport {
         mockMvc.perform(get("/api/conversations/" + conversationId + "/messages").with(bearer(owner.accessToken())))
                 .andExpect(jsonPath("$.items[1].content").value("First answer"));
         assertJsonError(owner, input(null, key, "Different content"), 409);
+    }
+
+    @Test
+    void persistsPlatformComponentsAndReplaysWithoutCallingFastApi() throws Exception {
+        Session owner = register(uniqueEmail("platform"));
+        var request = input(null, UUID.randomUUID(), "What can you do?");
+        var frames = events(owner, request);
+        assertThat(frames).extracting(Event::name).containsExactly("accepted", "delta", "done");
+        var done = frames.getLast();
+        var conversation = id(done, "conversationId");
+        assertThat(done.data().path("components").path(0).path("resourceId").asString()).isEqualTo("learn");
+        var replay = events(owner, request);
+        assertThat(replay).extracting(Event::name).containsExactly("accepted", "done");
+        assertThat(id(replay.getLast(), "assistantMessageId")).isEqualTo(id(done, "assistantMessageId"));
+        assertThat(replay.getLast().data().path("replayed").asBoolean()).isTrue();
+        assertThat(CALLS.get()).isZero();
+        assertThat(messageCount(conversation)).isEqualTo(2);
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
+                .andExpect(jsonPath("$.items[1].components[0].resourceId").value("learn"))
+                .andExpect(jsonPath("$.items[1].components[1].resourceId").value("research"));
+    }
+
+    @Test
+    void persistsCitationsForTheOwnerAndReplaysWithoutDuplication() throws Exception {
+        Session owner = register(uniqueEmail("citations"));
+        Session other = register(uniqueEmail("citations-other"));
+        var request = input(null, UUID.randomUUID(), "Cite the public company filing");
+        BEHAVIOR.set(exchange -> {
+            try (var out = stream(exchange)) {
+                write(out, "event: delta\ndata: {\"text\":\"A fact. [1](#sapio-cite-1)\"}\n\n");
+                write(out, """
+                        event: done
+                        data: {"citations":[{"number":1,"sourceId":"sec-edgar","sourceName":"SEC EDGAR","provider":"parallel","type":"sec_filing_document","title":"Filing","url":"https://www.sec.gov/Archives/test.htm"}]}
+
+                        """);
+            }
+        });
+        var frames = events(owner, request);
+        assertThat(frames).extracting(Event::name).containsExactly("accepted", "delta", "done");
+        var done = frames.getLast();
+        var conversation = id(done, "conversationId");
+        assertThat(done.data().path("citations").path(0).path("number").asInt()).isEqualTo(1);
+        var replay = events(owner, request);
+        assertThat(id(replay.getLast(), "assistantMessageId")).isEqualTo(id(done, "assistantMessageId"));
+        assertThat(CALLS.get()).isEqualTo(1);
+        assertThat(messageCount(conversation)).isEqualTo(2);
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
+                .andExpect(jsonPath("$.items[1].citations[0].sourceId").value("sec-edgar"));
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(other.accessToken())))
+                .andExpect(status().isNotFound());
+        conversations.delete(userId(owner), conversation);
+        assertThat(messageCount(conversation)).isZero();
+    }
+
+    @Test
+    void rejectsCitationsWithUnsafeUrlsOrMissingMarkersBeforePersistence() throws Exception {
+        Session owner = register(uniqueEmail("unsafe-citations"));
+        for (String url : List.of("https://www.sec.gov@evil.test/", "https://www.sec.gov/test")) {
+            BEHAVIOR.set(exchange -> {
+                try (var out = stream(exchange)) {
+                    write(out, "event: delta\ndata: {\"text\":\"Answer without a citation marker\"}\n\n");
+                    write(out, """
+                            event: done
+                            data: {"citations":[{"number":1,"sourceId":"sec-edgar","sourceName":"SEC","provider":"parallel","type":"web_publication","title":"Filing","url":"%s"}]}
+
+                            """.formatted(url));
+                }
+            });
+            var frames = events(owner, input(null, UUID.randomUUID(), "Cite a public filing"));
+            assertThat(frames.getLast().name()).isEqualTo("error");
+            assertThat(messageCount(id(frames.getFirst(), "conversationId"))).isEqualTo(1);
+        }
     }
 
     @Test

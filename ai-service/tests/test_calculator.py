@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from app.core.telemetry import GenerationMetrics
 from app.services.tool_service import ToolService
 
 
@@ -19,7 +20,7 @@ from app.services.tool_service import ToolService
 ])
 def test_decimal_tools(name, args, expected):
     service = ToolService()
-    metrics = SimpleNamespace(tool_events=[])
+    metrics = GenerationMetrics("test", False, 0, 0)
     reply, result = asyncio.run(service.execute(
         {"name": f"calculate_{name}", "args": args, "id": "test-call"}, set(), metrics,
     ))
@@ -43,7 +44,7 @@ def test_decimal_tools(name, args, expected):
 def test_bounds_and_unknown_tool(name, args, error):
     service = ToolService()
     reply, result = asyncio.run(service.execute({"name": name, "args": args, "id": "id"}, set(),
-                                                SimpleNamespace(tool_events=[])))
+                                                GenerationMetrics("test", False, 0, 0)))
     assert result == {"error": error}
     assert reply.status == "error"
 
@@ -57,7 +58,7 @@ def test_duplicate_is_rejected_and_execution_failure_is_redacted(monkeypatch):
         args=tool.args, args_schema=tool.args_schema, ainvoke=failed,
     ))
     seen = set()
-    metrics = SimpleNamespace(tool_events=[])
+    metrics = GenerationMetrics("test", False, 0, 0)
     payload = {"name": name, "args": {"amount": 10, "percentage": 12}, "id": "id"}
     assert asyncio.run(service.execute(payload, seen, metrics))[1] == {"error":"execution_failed"}
     assert asyncio.run(service.execute(payload, seen, metrics))[1] == {"error":"duplicate_call"}

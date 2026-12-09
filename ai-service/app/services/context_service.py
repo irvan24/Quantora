@@ -35,7 +35,7 @@ class ContextService:
         path = hf_hub_download(TOKENIZER_REPO, "tokenizer.json", revision=TOKENIZER_REVISION)
         return Tokenizer.from_file(path)
 
-    def prepare(self, messages: list[ChatMessage], *, reasoning: bool | None, reserved_tokens: int = 0) -> PreparedContext:
+    def prepare(self, messages: list[ChatMessage], *, reasoning: bool | None, reserved_tokens: int = 0, system_suffix: str = "") -> PreparedContext:
         user_starts = [index for index, message in enumerate(messages) if message.role == "user"]
         if not user_starts:
             raise ContextBudgetError("At least one user message is required")
@@ -45,7 +45,7 @@ class ContextService:
             tokenizer = self.tokenizer
 
         def count(candidate: list[ChatMessage]) -> int:
-            prompt = self.format_prompt(candidate, reasoning=reasoning)
+            prompt = self.format_prompt(candidate, reasoning=reasoning, system_suffix=system_suffix)
             return len(tokenizer.encode(prompt, add_special_tokens=False).ids)
 
         budget = self.prompt_budget - reserved_tokens
@@ -68,11 +68,11 @@ class ContextService:
         return PreparedContext(selected, tokens)
 
     @staticmethod
-    def format_prompt(messages: list[ChatMessage], *, reasoning: bool | None) -> str:
+    def format_prompt(messages: list[ChatMessage], *, reasoning: bool | None, system_suffix: str = "") -> str:
         # Mirror the Ollama qwen3 chat template for system/user/assistant text.
         # Ollama defaults to thinking when the client omits the option.
         latest_user = max(i for i, message in enumerate(messages) if message.role == "user")
-        chunks = [f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n"]
+        chunks = [f"<|im_start|>system\n{SYSTEM_PROMPT}{system_suffix}<|im_end|>\n"]
         for index, message in enumerate(messages):
             last = index == len(messages) - 1
             suffix = ""

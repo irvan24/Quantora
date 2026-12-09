@@ -260,3 +260,86 @@ SSE. Les outils et inférences héritent du contexte de trace LangSmith
 local lorsque celui-ci est configuré. Les journaux d’exécution contiennent
 les noms autorisés, statuts, durées et compteurs agrégés, sans paramètres
 ni montants.
+
+## Optional financial tools
+
+The three financial tools call the private Spring API described in the
+[backend README](../backend/README.md#internal-sapio-ai-financial-reads).
+Set `FINANCIAL_API_BASE_URL` to Spring's private base URL and provide the
+same `SAPIO_FINANCIAL_SERVICE_KEY` to both services via their environments.
+Spring must opt in with `SAPIO_FINANCIAL_TOOLS_ENABLED=true`. Keep both
+services and their internal headers private. Use fixtures until the data
+license and deployment controls have been approved.
+
+A Spring-issued grant enables financial tools for the current generation.
+Standalone chat and evaluations can still run without a grant. Both FastAPI
+routes share the tool loop and the lifespan-managed HTTP client. Financial
+reads have a 15-second deadline by default, four pooled connections, and a
+16 KiB response limit. The enclosing generation deadline also cancels the
+Python request. Spring and FMP may still complete an admitted upstream call.
+
+The existing three rounds, five tool calls, 8,192 context tokens and 1,024
+output tokens still apply. The schema and tool instructions are reserved before
+history selection. Each call and tool result is counted before another
+inference round. The existing tool loop buffers output until it can render
+verified facts and calculator results, so extra inference rounds can
+increase time to first text on the SSE endpoint. JSON and SSE event shapes
+are unchanged.
+
+Financial results carry structured source, retrieval time, listing, currency,
+period and value through the current tool execution. An ambiguous search
+asks the user to select a listing. Financial percentage change requires two
+retrieved observations with equal listing, metric, currency, unit, scale and
+period type, a known fiscal year and dates in chronological order. The
+calculator still requires a positive base and its existing input bounds.
+Historical financial values are labeled as provider-reported and the separate
+percentage change is calculated locally. Financial evidence is scoped to one
+generation and currently has no durable structured citation storage.
+
+## Trusted Sources Registry
+
+`app/data/trusted_sources.json` is the versioned source policy. FastAPI loads and validates it on startup. `TrustedSources` supports lookup by ID, category and jurisdiction, URL classification, usage constraints, operational availability and evidence requirements. Registry lookup uses local data and does not consult the model or the network.
+
+Add a source by verifying its official website, entering every permitted hostname explicitly and recording the verification date, jurisdiction, category-specific authority, retrieval method, limitations and applicable usage constraints. Source priority depends on the category. For US GDP, BEA precedes FRED and FRED series need originating-publisher attribution. For company statements, official filings take evidential precedence while FMP may be retrieved first through the existing Spring integration. A registered source can be suggested as a resource. It counts as consulted only after retrieval and use for a specific claim.
+
+Investor Relations domains require an individually reviewed exact host and verified issuer ID. The initial issuer allowlist is empty. Sapios Learn availability requires a published version with explicit editorial approval. Content Studio remains responsible for course-level source records and publication decisions. The generic registry API only evaluates the supplied publication metadata and does not ingest courses.
+
+Successful Spring financial reads keep the provider name and attach a registered `sourceId` for FMP. Facts inherit that provenance and receive a deterministic `evidenceId` for the retrieved observation. They retain the listing, metric, period, currency, unit and value. `retrievedAt` describes retrieval and is distinct from reporting dates and fiscal periods. An absent or invalid timestamp and an unknown original publisher are represented as null. No SEC filing link is inferred from FMP data. These metadata are internal groundwork for a future citation contract.
+
+Host classification requires HTTPS and an exact listed ASCII hostname, including explicit subdomains. It rejects credentials, explicit ports, unknown IDNs and lookalikes. Future fetchers must separately control DNS resolution and destination IPs, block private and link-local networks, revalidate every redirect hop, restrict paths where appropriate and treat fetched content as untrusted. A domain match identifies a source and conveys no authorization to retrieve or redistribute. Verify FMP, Reuters and other applicable terms for the actual product use before enabling retrieval or display. See [FMP terms](https://site.financialmodelingprep.com/terms-of-service) and [Reuters licensing](https://www.reutersconnect.com/about-us).
+
+## Parallel web tools (local development)
+
+Install `requirements.txt`, keep `PARALLEL_API_KEY` in your local environment, and run from `ai-service/`:
+
+```sh
+PARALLEL_WEB_ENABLED=true python -m uvicorn app.main:app --env-file ../.env --port 18000
+```
+
+Omit `--env-file ../.env` if the key is already exported or lives in `ai-service/.env`. Try asking for an official Apple 10-K risk factor via `/chat` or `/chat/stream`. Mocked tests run with `python -m pytest -q tests/test_parallel_web.py`. For a live check, use a single public question and inspect the redacted `tool_events` in the generation log.
+
+Qwen selects tools locally. Search ranks registry sources by category and jurisdiction and supplies bounded excerpts. Extract accepts one evidence ID from the same generation. Parallel returns excerpts only. The client checks the exact returned URL, preserves original and canonical URLs and distinguishes the SEC accession, publication date, retrieval time and extracted item's parent evidence ID. Retrieved passages are untrusted, transient tool data. The answer can include registry-validated links; structured claim-level citations are future work.
+
+The opt-in development limits are two distinct Fast searches, five results per search, one single-URL extract, four concurrent requests per process and zero SDK retries, under existing generation deadlines. `PARALLEL_TIMEOUT_SECONDS` bounds queue wait and each API operation together. Whole evidence items are removed when they exceed the 900-token per-response limit, 1,800-token cumulative cap or remaining prompt budget. The published list price implies at most $0.003 per generation at these limits; telemetry records estimated cost per initiated attempt separately from billed usage. This is not a durable spending cap. [Parallel pricing](https://docs.parallel.ai/getting-started/pricing)
+
+Remote fetches and redirects are performed by Parallel. Sapio AI validates URLs before dispatch and rejects extract results that return a different URL; the response does not attest to intermediate redirects. Keep this integration opt-in for development pending provider redirect guarantees, tests of indirect prompt injection, approval of retention and redistribution terms, and account-level spending controls. Send public research topics only. There is no shared document cache. [Parallel Customer Terms](https://parallel.ai/customer-terms) · [Parallel DPA](https://parallel.ai/legal/dpa)
+
+## Structured citations
+
+Financial observations and web evidence use the same assistant citation contract. For web-backed answers, Qwen supplies one claim per line with a short label such as `[E1]` from its request-local tool context. The service validates the references, groups sources by canonical document URL, and replaces raw IDs with numbered links. Invalid references and unsupported formatting produce an abstention. Validation establishes provenance and visibility, not semantic entailment. Financial statements and calculations attach sources deterministically. FMP observations have provider and period metadata without a fabricated filing URL. Rows expose the calculation method when used as operands.
+
+Both chat endpoints return optional `citations`. SSE carries the complete array in `done`; deltas contain only display-safe markers. Tool-backed answers are buffered before validation, so first text arrives after synthesis. The Spring web API stores metadata alongside the assistant message with Flyway V16. The normal conversation ownership, retry and deletion lifecycle protects the citations. Retrieved excerpts, raw evidence identifiers and full documents are excluded from persisted metadata. The browser renders numbered preview buttons and an expandable Sources list using safe Markdown.
+
+Run the citation regression tests with `python -m pytest -q tests/test_citations.py tests/test_parallel_web.py tests/test_financial_tools.py`. Use the Parallel local setup above to test a filing citation. For example, from a private development service:
+
+```sh
+curl -N http://127.0.0.1:18000/chat/stream \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Find Apple’s latest SEC 10-K and summarize one disclosed Item 1A risk."}]}'
+```
+
+Source metadata remains subject to access, retention and redistribution review. The development workflow does not attest to Parallel’s intermediate redirects or guarantee claim-level factual accuracy. Do not retain excerpts until source terms and storage rights have been confirmed.
+
+### Development validation
+
+With Qwen3 8B, the citation instructions added 105 estimated prompt tokens. In the first live run, both Apple Search and Extract completed and both evidence items fit, but the model output failed citation validation; the API abstained. The first US GDP trial also abstained after a single successful search. A bounded Apple recheck with an explicit one-sentence answer successfully delivered a validated SEC citation through SSE. The data-center risk in that answer was checked against Apple’s Item 1A. At the published list price, the five Parallel attempts across these trials cost an estimated $0.005. This small run did not establish general model adherence. [SEC filing](https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm) · [Parallel pricing](https://docs.parallel.ai/getting-started/pricing)

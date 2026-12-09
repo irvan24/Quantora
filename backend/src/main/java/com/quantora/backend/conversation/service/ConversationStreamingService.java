@@ -5,6 +5,10 @@ import com.quantora.backend.config.AiServiceProperties;
 import com.quantora.backend.conversation.client.FastApiClient;
 import com.quantora.backend.conversation.client.FastApiClient.Problem;
 import com.quantora.backend.conversation.dto.SubmitMessageRequest;
+import com.quantora.backend.conversation.dto.CitationMetadata;
+import com.quantora.backend.platform.PlatformComponent;
+import com.quantora.backend.platform.PlatformRegistry;
+import com.quantora.backend.platform.PlatformRouter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -30,13 +35,18 @@ public class ConversationStreamingService {
     private final FastApiClient client;
     private final AiServiceProperties properties;
     private final ObjectMapper json;
+    private final PlatformRegistry registry;
+    private final PlatformRouter router;
 
     public ConversationStreamingService(GenerationTransactions transactions, FastApiClient client,
-                                        AiServiceProperties properties, ObjectMapper json) {
+                                        AiServiceProperties properties, ObjectMapper json,
+                                        PlatformRegistry registry, PlatformRouter router) {
         this.transactions = transactions;
         this.client = client;
         this.properties = properties;
         this.json = json;
+        this.registry = registry;
+        this.router = router;
     }
 
     public void stream(Long userId, SubmitMessageRequest request, HttpServletResponse response) {
@@ -58,6 +68,10 @@ public class ConversationStreamingService {
             fields.put("ttft_ms", metrics.firstTextMs);
             fields.put("duration_ms", elapsedMillis(metrics.started));
             fields.put("outcome", metrics.outcome);
+            fields.put("routing", metrics.routing);
+            fields.put("inference", metrics.inference);
+            fields.put("platform_context", metrics.platformContext);
+            fields.put("platform_components", metrics.components);
             fields.put("error_code", metrics.errorCode);
             log.info("{}", json.writeValueAsString(fields));
         }
@@ -93,7 +107,23 @@ public class ConversationStreamingService {
                 return;
             }
 
-            var result = relay(response, generation, metrics);
+            var page = registry.validateContext(userId, request.platformContext());
+            metrics.platformContext = request.platformContext() == null ? "absent" : page == null ? "unavailable" : "validated";
+            var direct = router.route(request.content(), page);
+            List<String> resources = direct == null ? List.of() : direct.components();
+            var components = PlatformComponent.decode(String.join(",", resources));
+            metrics.components = components.size();
+            StreamResult result;
+            if (direct == null) {
+                metrics.routing = "llm";
+                metrics.inference = true;
+                result = relay(response, generation.context(), page, metrics);
+            } else {
+                metrics.routing = direct.category();
+                metrics.firstTextMs = elapsedMillis(metrics.started);
+                event(response, "delta", Map.of("text", direct.text()));
+                result = new StreamResult(direct.text(), null);
+            }
             if (result.problem() != null) {
                 release(generation);
                 settled = true;
@@ -104,7 +134,11 @@ public class ConversationStreamingService {
 
             UUID assistantMessageId;
             try {
-                assistantMessageId = transactions.complete(userId, generation, result.answer());
+                String resourceIds = components.isEmpty() ? null : String.join(",", resources);
+                assistantMessageId = result.citations() != null
+                        ? transactions.complete(userId, generation, result.answer(), resourceIds, result.citations().toString())
+                        : resourceIds == null ? transactions.complete(userId, generation, result.answer())
+                        : transactions.complete(userId, generation, result.answer(), resourceIds);
             } catch (RuntimeException ex) {
                 log.warn("Assistant response could not be committed");
                 release(generation);
@@ -115,8 +149,13 @@ public class ConversationStreamingService {
             }
             settled = true;
             metrics.outcome = "completed";
-            event(response, "done", Map.of("conversationId", generation.conversationId(),
-                    "assistantMessageId", assistantMessageId, "replayed", false));
+            var done = new LinkedHashMap<String, Object>();
+            done.put("conversationId", generation.conversationId());
+            done.put("assistantMessageId", assistantMessageId);
+            done.put("replayed", false);
+            if (!components.isEmpty()) done.put("components", components);
+            if (result.citations() != null) done.put("citations", result.citations());
+            event(response, "done", done);
         } catch (IOException ignored) {
             metrics.outcome = "cancelled";
             // A write failure signals that the caller has disconnected.
@@ -151,11 +190,11 @@ public class ConversationStreamingService {
         }
     }
 
-    private StreamResult relay(HttpServletResponse response, GenerationTransactions.Generation generation,
-                               StreamMetrics metrics) throws IOException, InterruptedException {
+    private StreamResult relay(HttpServletResponse response, List<FastApiClient.ContextMessage> context,
+                               PlatformRegistry.Page page, StreamMetrics metrics) throws IOException, InterruptedException {
         StringBuilder answer = new StringBuilder();
         long deadline = System.nanoTime() + properties.generationTimeout().toNanos();
-        try (FastApiClient.Stream stream = client.open(generation.context(), metrics.id)) {
+        try (FastApiClient.Stream stream = client.open(context, metrics.id, page)) {
             while (true) {
                 long remaining = deadline - System.nanoTime();
                 if (remaining <= 0) {
@@ -178,9 +217,10 @@ public class ConversationStreamingService {
                         answer.append(delta.text());
                         event(response, "delta", Map.of("text", delta.text()));
                     }
-                    case FastApiClient.Done ignored -> {
-                        return answer.toString().isBlank() ? new StreamResult(null, Problem.INVALID_UPSTREAM_RESPONSE)
-                                : new StreamResult(answer.toString(), null);
+                    case FastApiClient.Done done -> {
+                        return answer.toString().isBlank() || !CitationMetadata.matchesAnswer(answer.toString(), done.citations())
+                                ? new StreamResult(null, Problem.INVALID_UPSTREAM_RESPONSE)
+                                : new StreamResult(answer.toString(), null, done.citations());
                     }
                     case FastApiClient.Failure failure -> {
                         return new StreamResult(null, failure.problem());
@@ -202,6 +242,10 @@ public class ConversationStreamingService {
         private Long firstTextMs;
         private String outcome = "cancelled";
         private String errorCode;
+        private String routing;
+        private boolean inference;
+        private String platformContext;
+        private int components;
 
         private void failure(Problem problem) {
             outcome = problem == Problem.GENERATION_TIMEOUT ? "timeout" : "error";
@@ -209,7 +253,11 @@ public class ConversationStreamingService {
         }
     }
 
-    private record StreamResult(String answer, Problem problem) {}
+    private record StreamResult(String answer, Problem problem, tools.jackson.databind.JsonNode citations) {
+        private StreamResult(String answer, Problem problem) {
+            this(answer, problem, null);
+        }
+    }
 
     private void error(HttpServletResponse response, Problem problem) throws IOException {
         event(response, "error", Map.of("code", problem.name(), "detail", problem.detail(), "retryable", problem.retryable()));

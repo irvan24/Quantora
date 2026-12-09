@@ -10,6 +10,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class InstrumentLookupTest extends ApiTestSupport {
 
     @Test
+    void internalFinancialProfileRejectsBrowserCredentials() throws Exception {
+        Session session = register(uniqueEmail("internal-financial"));
+        mockMvc.perform(jsonPost("/internal/ai/financial/profile", java.util.Map.of("symbol", "AAPL"))
+                        .with(bearer(session.accessToken())))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("not_authorized"));
+    }
+
+    @Test
     void companyLookupRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/instruments/AAPL"))
                 .andExpect(status().isUnauthorized());

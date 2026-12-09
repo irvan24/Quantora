@@ -1,3 +1,5 @@
+import type { PlatformComponent, SapioCitation } from "@/lib/sapio-sse";
+
 export type DisplayMessage = {
   id: string;
   role: "USER" | "ASSISTANT";
@@ -5,6 +7,8 @@ export type DisplayMessage = {
   sequenceNumber?: number;
   clientMessageId?: string | null;
   pending?: boolean;
+  components?: PlatformComponent[];
+  citations?: SapioCitation[];
 };
 
 export function mergeMessages(current: DisplayMessage[], incoming: DisplayMessage[]): DisplayMessage[] {

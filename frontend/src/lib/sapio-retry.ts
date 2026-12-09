@@ -1,3 +1,4 @@
+import type { PlatformContext } from "@/lib/sapio-platform";
 import { isUuid } from "@/lib/sapio-sse";
 
 const RETRY_TTL = 24 * 60 * 60 * 1000;
@@ -8,6 +9,7 @@ export type PendingSubmission = {
   userMessageId?: string;
   fingerprint: string;
   startedAt: number;
+  platformContext?: PlatformContext;
 };
 
 function key(userId: number, conversationId: string | null) {

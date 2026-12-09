@@ -15,6 +15,14 @@ class Settings(BaseSettings):
     llm_max_tool_rounds: int = Field(default=3, ge=1, le=10)
     llm_max_tool_calls: int = Field(default=5, ge=1, le=20)
 
+    financial_api_base_url: str | None = None
+    sapio_financial_service_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+    financial_api_timeout_seconds: float = Field(default=15.0, gt=0, le=30)
+
+    parallel_web_enabled: bool = False
+    parallel_api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+    parallel_timeout_seconds: float = Field(default=12.0, gt=0, le=60)
+
     langsmith_tracing: bool = False
     langsmith_endpoint: str = "https://api.smith.langchain.com"
     langsmith_agent_id: str = "sapio-ai"

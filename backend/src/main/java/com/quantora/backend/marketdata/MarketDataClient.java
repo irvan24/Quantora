@@ -16,6 +16,19 @@ import java.util.Optional;
  */
 public interface MarketDataClient {
 
+    default FinancialRead.Batch<InstrumentMatch> searchListings(String query) {
+        throw new MarketDataUnavailableException();
+    }
+
+    default FinancialRead.Batch<FinancialRead.Identity> fetchIdentity(String symbol) {
+        throw new MarketDataUnavailableException();
+    }
+
+    default FinancialRead.Batch<FinancialRead.Fact> fetchFacts(
+            String symbol, StatementPeriod period, FinancialRead.Metric metric) {
+        throw new MarketDataUnavailableException();
+    }
+
     Optional<CompanyProfile> fetchCompany(String symbol);
 
     default List<PricePoint> fetchPrices(String symbol) {

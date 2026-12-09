@@ -109,3 +109,28 @@ test("renders tables and code but discards model HTML, remote images and unsafe 
   assert.match(markup, /href="https:\/\/example\.test"/);
   assert.doesNotMatch(markup, /<script|javascript:|<img|bad\(\)/);
 });
+
+test("keeps typed platform components on done and drops unsafe identifiers", async () => {
+  const valid = { type: "learning_card", resourceId: "learn:understanding-investing" };
+  const events = await collect(body([encode(frame("accepted", accepted)
+    + frame("done", { ...done, components: [
+      valid, valid,
+      { type: "feature_card", resourceId: "https://example.test" },
+      { type: "company_card", resourceId: "research" },
+    ] }))]));
+  assert.deepEqual(events.at(-1), { type: "done", ...done, components: [valid] });
+});
+
+test("citations stay attached to the completed message across split SSE chunks", async () => {
+  const citations = [{
+    number: 1, sourceId: "sec-edgar", sourceName: "SEC EDGAR", type: "sec_filing_document",
+    provider: "parallel", title: "<img src=x onerror=alert(1)>", url: "https://www.sec.gov/Archives/test.htm",
+  }];
+  const output = frame("accepted", accepted) + frame("delta", { text: "Fact. [1](#sapio-cite-1)" }) +
+    frame("done", { ...done, citations });
+  const result = await collect(body(Array.from(encode(output), (byte) => Uint8Array.of(byte))));
+  assert.deepEqual(result.at(-1), { type: "done", ...done, citations });
+  const unsafe = [{ ...citations[0], url: "https://www.sec.gov@evil.test" }];
+  const rejected = await collect(body([encode(frame("accepted", accepted) + frame("done", { ...done, citations: unsafe }))]));
+  assert.deepEqual(rejected.at(-1), { type: "done", ...done });
+});

@@ -193,3 +193,81 @@ FastAPI, sans inclure le rendu navigateur. Une reprise déjà terminée est
 journalisée avec `outcome=replayed` et sans appel Ollama. Les compteurs de
 tokens mesurés sont dans le log FastAPI. Aucun compteur de tokens n’est
 extrapolé depuis la taille du texte.
+
+## Internal Sapio AI financial reads
+
+Spring remains the only holder of FMP credentials and the only service
+that contacts FMP. The opt-in internal API uses the existing FMP adapter
+and cache decorator with separate keys for strict projections. The public
+instrument API retains its existing composite and fallback behavior.
+
+| Private POST route | JSON fields |
+| --- | --- |
+| `/internal/ai/financial/search` | `query` (2–64 chars), optional exact `exchange`, optional `limit` (1–5, default 5) |
+| `/internal/ai/financial/profile` | Exact `symbol`, optional `exchange`; includes identity, sector, industry and bounded description |
+| `/internal/ai/financial/statements` | Exact `symbol`, optional `exchange`, `period` (`annual` or `quarterly`), one `metric`, optional `fiscalYear`, optional `limit` (1–3, default 3) |
+
+All reads require `X-Financial-Service-Key`, `X-Financial-Grant`,
+`X-Request-ID`, and the advancing `X-Financial-Sequence` header.
+Use a random secret of at least 32 bytes, held in process environments or
+a secret manager. The per-attempt grant is randomly generated, bound to
+Spring's request ID and generation deadline, revoked when the relay closes,
+and allows up to five reads. Each sequence is accepted once. Grant state
+lives in the Spring process that opened the generation. Use a single private
+Spring instance for this setup or arrange affinity before scaling it.
+Never forward these headers through public proxies. Keep Spring's internal
+interface and FastAPI off the public network and use protected transport
+between hosts. Browser credentials alone cannot authorize an internal read.
+
+The JSON response is `{status, provider, retrievedAt, data}` with source time
+taken when Spring fetched the batch. Search reports `ambiguous_listing` for
+multiple matching candidates, even when the response limit hides some.
+Statements carry an exact listing and row-level provenance attributes.
+Reported amounts are decimal strings in original reporting currency, at
+scale 1. No currency conversion or implicit millions. The allowlist is
+`revenue`, `net_income`, `total_assets`, `total_liabilities`,
+`operating_cash_flow` and `capital_expenditure`. The latter preserves
+the provider's sign. Each maps to its corresponding directly supplied FMP
+statement field. Statement dates and fiscal labels come from the provider.
+A missing fiscal year or filing date is null. A missing numeric value is
+null with `missing_metric`, while a reported zero is `"0"`. Ratios are
+outside this API. Calculator percent results use percentage points
+(`25` means 25%). No automatic annual, quarterly or TTM substitution.
+
+Errors use `{error}`. This includes `not_found` (404), `ambiguous_listing`
+and `ambiguous_period` (409), `invalid_input` and `invalid_period_or_metric`
+(400), `not_authorized` (403), `rate_limited` (429) and
+`provider_unavailable` (503). Successful searches can report no candidates,
+and statement responses can report missing metrics. `stale_data` means the
+snapshot was retrieved over 24 hours earlier, a guard when using long
+cache TTLs. Retrieval time gives no guarantee about whether a filing is
+the latest restatement.
+
+The opt-in enables Spring virtual threads so the outbound conversation relay
+does not consume the fixed platform-worker pool needed for the return read.
+There are four concurrent financial callbacks, a separate per-provider cap
+of 12 in-flight JSON requests, and a configurable per-process FMP fixed-window
+limit (`FMP_REQUESTS_PER_MINUTE`, 240 by default). Actual JSON requests
+count, including public instrument requests and their existing fallbacks;
+cache hits do not. An upstream 429 triggers a one-minute FMP cooldown.
+Financial callbacks go directly to the cache and provider, without entering
+the chat service or its database transactions. A cold lightweight profile
+uses one FMP call instead of six for the existing composite profile. A cold
+statement request uses up to one identity call and one statement call for
+the metric's dataset. Repeat reads can cost zero provider calls.
+
+Keep the feature off for public traffic until FMP usage rights for AI,
+attribution, caching, retained chat responses, redistribution and derived
+outputs are confirmed. Confirm the provider's actual request limits and
+test concurrency, deployed routing, cancellation and authorization before
+production. The local limiter is per JVM and requires no billing ledger.
+
+## Sapio AI platform navigation and page context
+
+Spring owns the feature registry and resolves Learn resources from the Content Studio metadata. For local draft preview, run Spring with the `dev` profile and set `LEARN_DRAFT_PREVIEW=true` on both Spring and the Next.js dev server. The standard local checkout can use the sibling `content-studio` directory. For deployment, mount the same read-only editorial snapshot in both runtimes and set `SAPIO_PLATFORM_CONTENT_ROOT` to its absolute path in each. The snapshot must contain published subjects, modules and lessons. Missing or unpublished content is unavailable. Company context requires `SAPIO_FINANCIAL_TOOLS_ENABLED=true` and an exact listing from the configured provider.
+
+An optional `platformContext` on `POST /api/conversations/messages/stream` describes the originating page. Spring checks the resource and the authenticated user before forwarding minimal page metadata to the private FastAPI service. A thesis reference verifies ownership without transmitting the thesis text. Keep FastAPI on the internal network.
+
+The existing SSE `accepted`, `delta`, `done` and `error` events retain their meanings. `done` may also carry `components` for its `assistantMessageId`, for example `[{"type":"learning_card","resourceId":"learn:understanding-investing"}]`. Supported types are `learning_card`, `feature_card`, `company_card` and `suggested_action`. Completed assistant messages persist the references and expose them in conversation history, which also restores cards on an idempotent replay. Next.js resolves each reference with authenticated `GET /api/platform/resource?id=…` and hides resources that return 404. Persisted references contain no navigation URL or private research data.
+
+Spring records routing, whether inference was used, elapsed duration and component count. FastAPI keeps its existing inference and provider-token telemetry. Registry lookups and rejected contexts do not log supplied identifiers or message text.

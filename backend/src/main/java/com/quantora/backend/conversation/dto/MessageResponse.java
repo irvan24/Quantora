@@ -1,10 +1,16 @@
 package com.quantora.backend.conversation.dto;
 
+import com.quantora.backend.platform.PlatformComponent;
 import com.quantora.backend.conversation.entity.Message;
 import com.quantora.backend.conversation.entity.MessageRole;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.time.Instant;
 import java.util.UUID;
+import java.util.List;
 
 public record MessageResponse(
         UUID id,
@@ -13,10 +19,14 @@ public record MessageResponse(
         String content,
         Instant createdAt,
         long sequenceNumber,
-        UUID clientMessageId
+        UUID clientMessageId,
+        List<PlatformComponent> components,
+        @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode citations
 ) {
-    public static MessageResponse from(Message message) {
+    public static MessageResponse from(Message message, ObjectMapper json) {
         return new MessageResponse(message.getId(), message.getConversation().getId(), message.getRole(),
-                message.getContent(), message.getCreatedAt(), message.getSequenceNumber(), message.getClientMessageId());
+                message.getContent(), message.getCreatedAt(), message.getSequenceNumber(), message.getClientMessageId(),
+                PlatformComponent.decode(message.getPlatformResources()),
+                message.getCitationMetadata() == null ? null : json.readTree(message.getCitationMetadata()));
     }
 }

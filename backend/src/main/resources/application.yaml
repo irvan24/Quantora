@@ -4,6 +4,9 @@
 # instead of silently loading application-dev.yaml.
 # Local development: SPRING_PROFILES_ACTIVE=dev
 spring:
+  threads:
+    virtual:
+      enabled: ${SAPIO_FINANCIAL_TOOLS_ENABLED:false}
   application:
     name: quantora-backend
 

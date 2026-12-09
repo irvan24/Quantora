@@ -1,0 +1,98 @@
+import pytest
+
+from app.core.telemetry import GenerationMetrics
+from app.services.citations import publish_citations, validate_web_text, web_metadata
+
+FIRST = "web:" + "1" * 24
+SECOND = "web:" + "2" * 24
+THIRD = "web:" + "3" * 24
+
+
+def marker(identifier):
+    return f"[[cite:{identifier}]]"
+
+
+def metadata(url):
+    return dict(sourceId="bea", sourceName="BEA", title="GDP release", type="web_publication",
+                provider="parallel", url=url)
+
+
+def test_same_document_is_grouped_and_sources_are_numbered_at_first_mention():
+    evidence = {FIRST: metadata("https://www.bea.gov/a"), SECOND: metadata("https://www.bea.gov/a"),
+                THIRD: metadata("https://www.bea.gov/b")}
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    result = f"One. {marker(SECOND)} {marker(FIRST)} {marker(THIRD)}\nTwo. {marker(FIRST)}"
+    assert validate_web_text(result, evidence, metrics) == result
+    assert publish_citations(result, evidence, metrics) == (
+        "One. [1](#sapio-cite-1) [2](#sapio-cite-2)\nTwo. [1](#sapio-cite-1)")
+    assert [citation.number for citation in metrics.citations] == [1, 2]
+
+
+@pytest.mark.parametrize("text", [
+    "Claim. [[cite:unknown]]",
+    f"Claim. {marker(SECOND)}",
+    f"Claim. {marker(FIRST)}\nUnsupported other claim.",
+    f"Claim. {marker(FIRST)} https://example.test/",
+    f"<script>bad</script> {marker(FIRST)}",
+    f"Claim. {marker(FIRST)} [[cite:web:bad]]",
+])
+def test_unavailable_evidence_invalid_syntax_and_model_links_fail_closed(text):
+    metrics = GenerationMetrics("mock", True, 0, 0)
+    assert validate_web_text(text, {FIRST: metadata("https://www.bea.gov/a")}, metrics) is None
+    assert metrics.citation_stats["abstained"] is True
+
+
+def test_metadata_checks_source_and_preserves_unknown_dates():
+    evidence = {"canonical_url": "https://www.bea.gov/a", "provider": "parallel", "source_id": "bea",
+                "title": "Synthetic", "excerpts": ["example"], "evidence_id": FIRST}
+    assert web_metadata(evidence)["publicationDate"] is None
+    assert "excerpts" not in web_metadata(evidence)
+    assert web_metadata({**evidence, "source_id": "sec-edgar"}) is None
+    assert web_metadata({**evidence, "canonical_url": "https://www.bea.gov.example.test/a"}) is None
+
+
+def test_normalizes_reference_on_following_line_and_final_period():
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    evidence = {FIRST: metadata("https://www.bea.gov/a")}
+    assert validate_web_text(f"Claim.\n{marker(FIRST)}", evidence, metrics) == f"Claim. {marker(FIRST)}"
+    assert validate_web_text(f"Claim {marker(FIRST)}.", evidence, metrics) == f"Claim. {marker(FIRST)}"
+
+
+def test_financial_calculation_groups_input_observations_without_fabricated_link():
+    from app.services.citations import financial_metadata
+
+    ids = ["fmp:" + char * 64 for char in "ab"]
+    rows = [{"evidenceId": identifier, "status": "available", "metric": "revenue", "fiscalPeriod": "FY",
+             "fiscalYear": str(year), "periodEnd": f"{year}-12-31", "currency": "USD", "unit": "currency"}
+            for identifier, year in zip(ids, [2024, 2025])]
+    records = [{"sourceId": "fmp", "provider": "FMP", "status": "available", "retrievedAt": "2026-01-03T00:00:00Z",
+                "data": {"symbol": "DEMO", "facts": rows}}]
+    evidence = financial_metadata(records, [("calculate_percentage_change", {"evidence": rows})])
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    assert publish_citations("Revenue change: 25%. " + " ".join(map(marker, ids)), evidence, metrics).endswith(
+        "[1](#sapio-cite-1)")
+    assert len(metrics.citations) == 1
+    assert metrics.citations[0].url is None
+    assert [row.reportingPeriod for row in metrics.citations[0].observations] == ["FY 2024", "FY 2025"]
+    assert all(row.methodology for row in metrics.citations[0].observations)
+
+
+def test_short_aliases_are_request_local_and_resolve_only_visible_evidence():
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    evidence = {FIRST: metadata("https://www.bea.gov/a")}
+    assert validate_web_text("Claim. [E1]", evidence, metrics, {"E1": FIRST}) == f"Claim. {marker(FIRST)}"
+    assert validate_web_text("Claim. [E1]", evidence, metrics, {"E1": SECOND}) is None
+    assert validate_web_text("Claim. [E2]", evidence, metrics, {"E1": FIRST}) is None
+    assert validate_web_text(f"Claim. {marker(FIRST)}", evidence, metrics, {"E1": FIRST}) is None
+
+
+def test_metrics_distinguish_abstention_malformed_and_unknown_alias():
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    evidence = {FIRST: metadata("https://www.bea.gov/a")}
+    for text, reason in [
+        ("INSUFFICIENT_EVIDENCE", "model_abstained"),
+        ("Claim. [E01]", "malformed_reference"),
+        ("Claim. [E99]", "unknown_reference"),
+    ]:
+        assert validate_web_text(text, evidence, metrics, {"E1": FIRST}) is None
+        assert metrics.citation_stats["reason"] == reason

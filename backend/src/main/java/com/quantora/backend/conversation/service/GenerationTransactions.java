@@ -86,7 +86,7 @@ public class GenerationTransactions {
             UUID messageId = conversationService.appendUserMessage(userId, conversation.getId(), request.content(),
                     request.clientMessageId()).id();
             submission = new ConversationSubmission(userId, conversation, request.clientMessageId(),
-                    messages.getReferenceById(messageId), request.conversationId() == null);
+                    messages.getReferenceById(messageId), request.conversationId() == null, request.contextFingerprint());
         }
         submission.start(now.plus(properties.generationTimeout()).plusSeconds(15));
         submissions.save(submission);
@@ -95,6 +95,16 @@ public class GenerationTransactions {
 
     @Transactional
     public UUID complete(Long userId, Generation generation, String answer) {
+        return complete(userId, generation, answer, null);
+    }
+
+    @Transactional
+    public UUID complete(Long userId, Generation generation, String answer, String platformResources) {
+        return complete(userId, generation, answer, platformResources, null);
+    }
+
+    @Transactional
+    public UUID complete(Long userId, Generation generation, String answer, String platformResources, String citationMetadata) {
         lock(userId, generation.conversationId());
         ConversationSubmission submission = submissions.findById(generation.submissionId())
                 .orElseThrow(() -> new NotFoundException("Submission not found"));
@@ -102,7 +112,7 @@ public class GenerationTransactions {
                 || !submission.getLeaseUntil().isAfter(Instant.now())) {
             throw new ConflictException("Generation attempt expired");
         }
-        UUID assistantId = conversationService.appendAssistantMessage(userId, generation.conversationId(), answer).id();
+        UUID assistantId = conversationService.appendAssistantMessage(userId, generation.conversationId(), answer, platformResources, citationMetadata).id();
         submission.complete(assistantId);
         return assistantId;
     }
@@ -115,7 +125,8 @@ public class GenerationTransactions {
     private static void checkRetry(ConversationSubmission submission, SubmitMessageRequest request) {
         boolean sameConversation = request.conversationId() == null ? submission.isStartedConversation()
                 : request.conversationId().equals(submission.getConversation().getId());
-        if (!sameConversation || !submission.getUserMessage().getContent().equals(request.content())) {
+        if (!sameConversation || !submission.getUserMessage().getContent().equals(request.content())
+                || !java.util.Objects.equals(submission.getPlatformContextFingerprint(), request.contextFingerprint())) {
             throw new ConflictException("Client message ID already used for a different submission");
         }
     }

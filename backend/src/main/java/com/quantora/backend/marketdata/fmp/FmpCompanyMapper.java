@@ -38,12 +38,17 @@ final class FmpCompanyMapper {
     }
 
     static List<InstrumentMatch> matches(JsonNode names, JsonNode symbols, String query, int limit) {
+        return matches(names, symbols, query, limit, false);
+    }
+
+    static List<InstrumentMatch> matches(JsonNode names, JsonNode symbols, String query, int limit,
+                                         boolean preserveListings) {
         Map<String, InstrumentMatch> unique = new LinkedHashMap<>();
         for (JsonNode node : asList(names)) {
-            putMatch(unique, node);
+            putMatch(unique, node, preserveListings);
         }
         for (JsonNode node : asList(symbols)) {
-            putMatch(unique, node);
+            putMatch(unique, node, preserveListings);
         }
         String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         List<InstrumentMatch> ranked = unique.values().stream()
@@ -53,6 +58,9 @@ final class FmpCompanyMapper {
                         .thenComparingInt(match -> match.symbol().indexOf('.') >= 0 ? 1 : 0)
                         .thenComparing(InstrumentMatch::symbol))
                 .toList();
+        if (preserveListings) {
+            return ranked.stream().limit(limit).toList();
+        }
         Map<String, InstrumentMatch> byIssuer = new LinkedHashMap<>();
         for (InstrumentMatch match : ranked) {
             byIssuer.putIfAbsent(issuerKey(match.name()), match);
@@ -353,10 +361,10 @@ final class FmpCompanyMapper {
         return first != null ? first : second;
     }
 
-    private static void putMatch(Map<String, InstrumentMatch> unique, JsonNode node) {
+    private static void putMatch(Map<String, InstrumentMatch> unique, JsonNode node, boolean preserveListings) {
         InstrumentMatch match = match(node);
         if (match != null) {
-            unique.putIfAbsent(match.symbol(), match);
+            unique.putIfAbsent(preserveListings ? match.symbol() + ":" + match.exchange() : match.symbol(), match);
         }
     }
 

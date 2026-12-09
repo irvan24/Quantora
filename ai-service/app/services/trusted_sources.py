@@ -80,6 +80,7 @@ class Source(RegistryModel):
     attribution: NonEmpty
     operational_first: tuple[Category, ...] = ()
     verified_on: date | None
+    web_retrieval: bool = False
     issuer_hosts: tuple[IssuerHost, ...] = ()
 
     @model_validator(mode="after")

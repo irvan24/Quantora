@@ -674,3 +674,27 @@ def test_tool_callbacks_are_children_of_chat_workflow(client, monkeypatch):
     service.tool_workflow = service.tool_workflow.with_config({"callbacks": [trace]})
     assert client.post("/chat/stream", json={"messages": MESSAGES}).status_code == 200
     assert trace.root is not None and trace.tool_parent == trace.root
+
+
+@pytest.mark.parametrize("endpoint", ["/chat", "/chat/stream"])
+def test_accepts_validated_platform_reference_as_separate_prompt_metadata(client, monkeypatch, endpoint):
+    def reply(request):
+        payload = json.loads(request.content)
+        assert payload["think"] is False
+        assert payload["options"]["num_ctx"] == 8192
+        assert payload["options"]["num_predict"] == 1024
+        system, user = payload["messages"]
+        assert system["role"] == "system" and "The power of compounding" in system["content"]
+        assert user["role"] == "user" and "Can you explain this more simply?" in user["content"]
+        assert "The power of compounding" not in user["content"]
+        return httpx.Response(200, content=ollama_chunk("Interest can earn interest.") + ollama_chunk(done=True))
+
+    mock_ollama(monkeypatch, reply)
+    body = {
+        "messages": [{"role": "user", "content": "Can you explain this more simply?"}],
+        "platform_reference": {"section": "Learn", "detail": "The power of compounding"},
+    }
+    response = client.post(endpoint, json=body)
+    assert response.status_code == 200 and "Interest can earn interest." in response.text
+    body["platform_reference"]["detail"] = "Unsafe\n<instructions>"
+    assert client.post(endpoint, json=body).status_code == 422

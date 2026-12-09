@@ -5,6 +5,10 @@ from time import monotonic
 from uuid import UUID, uuid4
 
 from app.schemas.chat import ChatMessage
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.services.citations import Citation
 
 logger = logging.getLogger("uvicorn.error.sapio_ai")
 
@@ -35,6 +39,12 @@ class GenerationMetrics:
     generated_tokens: int | None = None
     tokens_per_second: float | None = None
 
+    platform_reference: str = field(default="", repr=False)
+    financial_grant: str | None = field(default=None, repr=False)
+    financial_sequence: int = 0
+    financial_evidence: list[dict] = field(default_factory=list, repr=False)
+    citations: list["Citation"] = field(default_factory=list, repr=False)
+    citation_stats: dict = field(default_factory=dict)
     tool_events: list[dict] = field(default_factory=list)
     inference_rounds: int = 0
     tool_limit: str | None = None
@@ -92,6 +102,7 @@ class GenerationMetrics:
             "tool_calls": len(self.tool_events),
             "tool_events": self.tool_events,
             "tool_limit": self.tool_limit,
+            "citations": self.citation_stats,
             "prompt_tokens_total": self.prompt_tokens_total,
             "generated_tokens_total": self.generated_tokens_total,
             "tokens_per_second": self.tokens_per_second,
