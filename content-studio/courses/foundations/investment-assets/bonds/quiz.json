@@ -1,0 +1,69 @@
+{
+  "lessonId": "foundations-006",
+  "version": 1,
+  "questions": [
+    {
+      "id": "foundations-006-q01",
+      "objective": "Bonds",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A bond records a borrowing agreement."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A bond records a borrowing agreement."
+    },
+    {
+      "id": "foundations-006-q02",
+      "objective": "Bonds",
+      "prompt": "What annual coupon is promised on €1,000 face value at 4%?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€40"
+        },
+        {
+          "id": "b",
+          "text": "€38"
+        },
+        {
+          "id": "c",
+          "text": "€950"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The coupon applies to face value, even if the purchase price differs."
+    },
+    {
+      "id": "foundations-006-q03",
+      "objective": "Bonds",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "The stated coupon rate does not describe the overall return for every purchase price."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The stated coupon rate does not describe the overall return for every purchase price."
+    }
+  ]
+}

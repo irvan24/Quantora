@@ -1,0 +1,27 @@
+{
+  "id": "foundations-007",
+  "slug": "etfs-and-index-funds",
+  "title": "ETFs & index funds",
+  "level": "beginner",
+  "module": "investment-assets",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "foundations-006"
+  ],
+  "topics": [
+    "fund"
+  ],
+  "sources": [
+    "fund"
+  ],
+  "glossaryTerms": [
+    "fund"
+  ],
+  "visualPlaceholders": [
+    "foundations-007-visual-01"
+  ],
+  "interactiveComponents": []
+}

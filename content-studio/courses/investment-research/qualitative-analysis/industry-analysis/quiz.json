@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-038",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-038-q01",
+      "objective": "Industry analysis",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Industry analysis asks who competes for the same customer, how suppliers and customers influence terms, and how easily rivals or substitutes can enter."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Industry analysis asks who competes for the same customer, how suppliers and customers influence terms, and how easily rivals or substitutes can enter."
+    },
+    {
+      "id": "investment-research-038-q02",
+      "objective": "Industry analysis",
+      "prompt": "What could suggest the gain came from a temporary industry shortage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The company files a routine report"
+        },
+        {
+          "id": "b",
+          "text": "The currency label changes"
+        },
+        {
+          "id": "c",
+          "text": "Prices reverse after supply normalizes"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A reversal after supply returns is evidence for a temporary industry effect."
+    },
+    {
+      "id": "investment-research-038-q03",
+      "objective": "Industry analysis",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Separate an industry-wide cycle from a change specific to one company."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Separate an industry-wide cycle from a change specific to one company."
+    }
+  ]
+}

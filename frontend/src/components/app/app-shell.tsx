@@ -16,6 +16,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const compact = pathname === SAPIO_AI_PATH || pathname.startsWith(`${SAPIO_AI_PATH}/`);
+  const immersiveLesson = pathname.startsWith("/learn/") && pathname.split("/").filter(Boolean).length === 4;
   const hideHeader = HEADERLESS_SECTIONS.some((section) => pathname === section || pathname.startsWith(`${section}/`));
   const { user, ready } = useAuth();
   const [askOpen, setAskOpen] = useState(false);
@@ -40,11 +41,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`flex bg-background text-foreground ${compact ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
-      <div className={`sticky top-0 hidden h-dvh shrink-0 ${compact ? "md:block" : "lg:block"}`}>
+      {!immersiveLesson && <div className={`sticky top-0 hidden h-dvh shrink-0 ${compact ? "md:block" : "lg:block"}`}>
         <AppSidebar compact={compact} onAsk={() => setAskOpen((open) => !open)} />
-      </div>
+      </div>}
 
-      {menuOpen && (
+      {!immersiveLesson && menuOpen && (
         <div className={`fixed inset-0 z-30 ${compact ? "md:hidden" : "lg:hidden"}`}>
           <button
             type="button"
@@ -65,7 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <main className="flex min-w-0 flex-1 flex-col">
-        {compact ? (
+        {immersiveLesson ? null : compact ? (
           <div className="flex items-center gap-3 border-b border-line px-3 py-2 md:hidden">
             <button
               type="button"

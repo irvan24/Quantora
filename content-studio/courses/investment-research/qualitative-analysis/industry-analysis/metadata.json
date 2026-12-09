@@ -1,0 +1,28 @@
+{
+  "id": "investment-research-038",
+  "slug": "industry-analysis",
+  "title": "Industry analysis",
+  "level": "intermediate",
+  "module": "qualitative-analysis",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "investment-research-037"
+  ],
+  "topics": [
+    "margin"
+  ],
+  "sources": [
+    "filing",
+    "hbs-forces"
+  ],
+  "glossaryTerms": [
+    "margin"
+  ],
+  "visualPlaceholders": [
+    "investment-research-038-visual-01"
+  ],
+  "interactiveComponents": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "financial-analysis-013",
+  "slug": "business-models",
+  "title": "Business models",
+  "level": "beginner",
+  "module": "understanding-businesses",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [],
+  "topics": [
+    "business-model"
+  ],
+  "sources": [
+    "filing"
+  ],
+  "glossaryTerms": [
+    "business-model"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-013-visual-01"
+  ],
+  "interactiveComponents": []
+}

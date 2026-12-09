@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-047",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-047-q01",
+      "objective": "Challenging your assumptions",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An assumption is a condition a conclusion relies on."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "An assumption is a condition a conclusion relies on."
+    },
+    {
+      "id": "investment-research-047-q02",
+      "objective": "Challenging your assumptions",
+      "prompt": "What could distinguish lasting demand from purchases brought forward?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The current price cut by itself"
+        },
+        {
+          "id": "b",
+          "text": "One strong sales day"
+        },
+        {
+          "id": "c",
+          "text": "Later volumes and repeat order timing"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Future purchasing patterns differ under the two explanations."
+    },
+    {
+      "id": "investment-research-047-q03",
+      "objective": "Challenging your assumptions",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A result can fit more than one story; seek evidence that would differ between them."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A result can fit more than one story; seek evidence that would differ between them."
+    }
+  ]
+}

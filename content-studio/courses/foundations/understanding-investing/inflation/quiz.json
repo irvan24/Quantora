@@ -1,0 +1,90 @@
+{
+  "lessonId": "foundations-004",
+  "version": 2,
+  "questions": [
+    {
+      "id": "foundations-004-q01",
+      "objective": "Define inflation",
+      "prompt": "A single shop raises its sandwich price. What can you conclude?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That sandwich costs more at that shop"
+        },
+        {
+          "id": "b",
+          "text": "The whole economy has the same inflation rate as the sandwich"
+        },
+        {
+          "id": "c",
+          "text": "Every household now faces the same price increase"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The one price is an observation about that product. Inflation is a broader measure and household spending patterns differ."
+    },
+    {
+      "id": "foundations-004-q02",
+      "objective": "Calculate a price change",
+      "prompt": "A fictional basket rises from €20 to €21. By what percentage did its cost rise?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1%"
+        },
+        {
+          "id": "b",
+          "text": "5%"
+        },
+        {
+          "id": "c",
+          "text": "21%"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The increase is €1 on the starting cost of €20. Dividing 1 by 20 gives 5%. The euro increase and final price are different quantities."
+    },
+    {
+      "id": "foundations-004-q03",
+      "objective": "Compare nominal and real changes",
+      "prompt": "A balance grows from €100 to €103 while a matching basket rises from €20 to €21. What happens to purchasing power for that basket?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It grows because the balance is larger"
+        },
+        {
+          "id": "b",
+          "text": "It is unchanged"
+        },
+        {
+          "id": "c",
+          "text": "It falls because the balance buys fewer baskets"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "At first €100 buys five baskets. Afterward €103 ÷ €21 is about 4.90 baskets. The balance grew more slowly than the price."
+    },
+    {
+      "id": "foundations-004-q04",
+      "objective": "Interpret an inflation rate",
+      "prompt": "Annual inflation falls from 5% to 2%. What does the positive 2% describe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The price level is still rising year over year, at a slower rate"
+        },
+        {
+          "id": "b",
+          "text": "The general price level fell by 3%"
+        },
+        {
+          "id": "c",
+          "text": "The general price level returned to its earlier value"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The rate decreased by three percentage points, but the latest annual rate still indicates a higher price level than a year earlier."
+    }
+  ]
+}

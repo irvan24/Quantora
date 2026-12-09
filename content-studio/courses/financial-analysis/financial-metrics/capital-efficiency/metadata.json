@@ -1,0 +1,28 @@
+{
+  "id": "financial-analysis-023",
+  "slug": "capital-efficiency",
+  "title": "Capital efficiency",
+  "level": "intermediate",
+  "module": "financial-metrics",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [
+    "financial-analysis-022"
+  ],
+  "topics": [
+    "capital"
+  ],
+  "sources": [
+    "ratios",
+    "nyu-roic"
+  ],
+  "glossaryTerms": [
+    "capital"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-023-visual-01"
+  ],
+  "interactiveComponents": []
+}

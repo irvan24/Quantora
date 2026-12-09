@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fees",
+    "publisher": "Investor.gov",
+    "title": "Mutual Fund and ETF Fees and Expenses",
+    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/mutual-fund-and-etf-fees-and-expenses-investor-bulletin",
+    "locator": "Impact of fund fees and expenses",
+    "accessedOn": "2026-12-09",
+    "editionOrDate": null,
+    "jurisdiction": "United States publisher",
+    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
+    "reuseDecision": "Reference only",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "sipc",
+    "publisher": "SIPC",
+    "title": "What SIPC Protects",
+    "url": "https://www.sipc.org/for-investors/what-sipc-protects",
+    "locator": "Protection of missing assets versus market losses",
+    "accessedOn": "2026-12-09",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "Original explanatory prose; reproduction permissions not relied on.",
+    "reuseDecision": "Reference only",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "irs-409",
+    "publisher": "Internal Revenue Service",
+    "title": "Topic no. 409, Capital Gains and Losses",
+    "url": "https://www.irs.gov/taxtopics/tc409",
+    "locator": "US federal capital gains and losses; no rate presented",
+    "accessedOn": "2026-12-09",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "Original explanatory prose; reproduction permissions not relied on.",
+    "reuseDecision": "Reference only",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-029",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-029-q01",
+      "objective": "Price-to-earnings ratio",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The price-to-earnings ratio compares the share price with earnings per share for a specified period."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The price-to-earnings ratio compares the share price with earnings per share for a specified period."
+    },
+    {
+      "id": "valuation-029-q02",
+      "objective": "Price-to-earnings ratio",
+      "prompt": "What is the price-to-earnings ratio when price is €24 and annual earnings per share are €2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "24 times"
+        },
+        {
+          "id": "b",
+          "text": "48 times"
+        },
+        {
+          "id": "c",
+          "text": "12 times"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Divide the price per share by the matching period’s earnings per share."
+    },
+    {
+      "id": "valuation-029-q03",
+      "objective": "Price-to-earnings ratio",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A smaller ratio may reflect lower expected growth, greater risk or unusual earnings."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A smaller ratio may reflect lower expected growth, greater risk or unusual earnings."
+    }
+  ]
+}

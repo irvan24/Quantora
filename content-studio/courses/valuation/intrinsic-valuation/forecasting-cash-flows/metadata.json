@@ -1,0 +1,28 @@
+{
+  "id": "valuation-034",
+  "slug": "forecasting-cash-flows",
+  "title": "Forecasting cash flows",
+  "level": "advanced",
+  "module": "intrinsic-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [
+    "valuation-033"
+  ],
+  "topics": [
+    "free-cash-flow"
+  ],
+  "sources": [
+    "dcf",
+    "nyu-fcff"
+  ],
+  "glossaryTerms": [
+    "free-cash-flow"
+  ],
+  "visualPlaceholders": [
+    "valuation-034-visual-01"
+  ],
+  "interactiveComponents": []
+}

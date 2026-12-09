@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-040",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-040-q01",
+      "objective": "Macroeconomic factors",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Macroeconomic factors affect many firms at once."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Macroeconomic factors affect many firms at once."
+    },
+    {
+      "id": "investment-research-040-q02",
+      "objective": "Macroeconomic factors",
+      "prompt": "How much does yearly interest rise in the example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€50"
+        },
+        {
+          "id": "b",
+          "text": "€10"
+        },
+        {
+          "id": "c",
+          "text": "€100"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A one percentage point increase on €1,000 adds €10."
+    },
+    {
+      "id": "investment-research-040-q03",
+      "objective": "Macroeconomic factors",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "One economic change can have opposite effects on different firms or on different parts of the same firm."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "One economic change can have opposite effects on different firms or on different parts of the same firm."
+    }
+  ]
+}

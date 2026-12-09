@@ -1,0 +1,27 @@
+{
+  "id": "foundations-006",
+  "slug": "bonds",
+  "title": "Bonds",
+  "level": "beginner",
+  "module": "investment-assets",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "foundations-005"
+  ],
+  "topics": [
+    "bond"
+  ],
+  "sources": [
+    "risk"
+  ],
+  "glossaryTerms": [
+    "bond"
+  ],
+  "visualPlaceholders": [
+    "foundations-006-visual-01"
+  ],
+  "interactiveComponents": []
+}

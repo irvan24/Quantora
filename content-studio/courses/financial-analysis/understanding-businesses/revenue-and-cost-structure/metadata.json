@@ -1,0 +1,27 @@
+{
+  "id": "financial-analysis-014",
+  "slug": "revenue-and-cost-structure",
+  "title": "Revenue & cost structure",
+  "level": "beginner",
+  "module": "understanding-businesses",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "financial-analysis-013"
+  ],
+  "topics": [
+    "revenue"
+  ],
+  "sources": [
+    "statements"
+  ],
+  "glossaryTerms": [
+    "revenue"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-014-visual-01"
+  ],
+  "interactiveComponents": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "financial-analysis-016",
+  "slug": "financial-reports",
+  "title": "Financial reports",
+  "level": "beginner",
+  "module": "understanding-businesses",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "financial-analysis-015"
+  ],
+  "topics": [
+    "financial-statement"
+  ],
+  "sources": [
+    "filing"
+  ],
+  "glossaryTerms": [
+    "financial-statement"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-016-visual-01"
+  ],
+  "interactiveComponents": []
+}

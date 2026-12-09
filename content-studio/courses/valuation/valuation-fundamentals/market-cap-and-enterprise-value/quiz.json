@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-026",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-026-q01",
+      "objective": "Market cap & enterprise value",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Market capitalization is share price multiplied by outstanding shares."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Market capitalization is share price multiplied by outstanding shares."
+    },
+    {
+      "id": "valuation-026-q02",
+      "objective": "Market cap & enterprise value",
+      "prompt": "What is simplified enterprise value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€120"
+        },
+        {
+          "id": "b",
+          "text": "€170"
+        },
+        {
+          "id": "c",
+          "text": "€140"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Add €35 of debt to €120 equity market value, then subtract €15 excess cash."
+    },
+    {
+      "id": "valuation-026-q03",
+      "objective": "Market cap & enterprise value",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A full enterprise value may need other adjustments, including interests held by outside owners of subsidiaries."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A full enterprise value may need other adjustments, including interests held by outside owners of subsidiaries."
+    }
+  ]
+}

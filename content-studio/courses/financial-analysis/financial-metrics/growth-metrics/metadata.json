@@ -1,0 +1,27 @@
+{
+  "id": "financial-analysis-022",
+  "slug": "growth-metrics",
+  "title": "Growth metrics",
+  "level": "intermediate",
+  "module": "financial-metrics",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [
+    "financial-analysis-021"
+  ],
+  "topics": [
+    "revenue"
+  ],
+  "sources": [
+    "statements"
+  ],
+  "glossaryTerms": [
+    "revenue"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-022-visual-01"
+  ],
+  "interactiveComponents": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "building-an-investment-thesis",
+  "title": "Building an Investment Thesis",
+  "level": "investment-research",
+  "difficulty": "Advanced",
+  "order": 3,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Turn evidence into testable explanations with scenarios and revision criteria."
+  ],
+  "lessons": [
+    {
+      "id": "investment-research-045",
+      "slug": "what-is-an-investment-thesis",
+      "metadata": "what-is-an-investment-thesis/metadata.json"
+    },
+    {
+      "id": "investment-research-046",
+      "slug": "bull-base-and-bear-scenarios",
+      "metadata": "bull-base-and-bear-scenarios/metadata.json"
+    },
+    {
+      "id": "investment-research-047",
+      "slug": "challenging-your-assumptions",
+      "metadata": "challenging-your-assumptions/metadata.json"
+    },
+    {
+      "id": "investment-research-048",
+      "slug": "monitoring-your-research",
+      "metadata": "monitoring-your-research/metadata.json"
+    }
+  ]
+}

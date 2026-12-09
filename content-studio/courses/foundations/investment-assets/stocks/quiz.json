@@ -1,0 +1,69 @@
+{
+  "lessonId": "foundations-005",
+  "version": 1,
+  "questions": [
+    {
+      "id": "foundations-005-q01",
+      "objective": "Stocks",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A stock gives its owner a residual interest in a business."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A stock gives its owner a residual interest in a business."
+    },
+    {
+      "id": "foundations-005-q02",
+      "objective": "Stocks",
+      "prompt": "After the company issues another 100 shares, what does one share represent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1%"
+        },
+        {
+          "id": "b",
+          "text": "2%"
+        },
+        {
+          "id": "c",
+          "text": "0.5%"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The company now has 200 equal shares. One divided by 200 is 0.5%."
+    },
+    {
+      "id": "foundations-005-q03",
+      "objective": "Stocks",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A rising number of shares can reduce ownership per share even when the business grows."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A rising number of shares can reduce ownership per share even when the business grows."
+    }
+  ]
+}

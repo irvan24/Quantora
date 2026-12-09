@@ -1,0 +1,51 @@
+[
+  {
+    "id": "sec-investing",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Introduction to Investing",
+    "url": "https://www.investor.gov/introduction-investing",
+    "locator": "Saving and Investing; definition and sources of return",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": null,
+    "jurisdiction": "US publisher; general concepts",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information and excludes seals, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "I1",
+      "I3"
+    ]
+  },
+  {
+    "id": "sec-risk",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "What is Risk?",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
+    "locator": "Business Risk; Volatility Risk; Interest Rate Risk",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": null,
+    "jurisdiction": "US publisher; no regulatory claims imported",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information and excludes seals, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "I2"
+    ]
+  },
+  {
+    "id": "amf-bonds",
+    "publisher": "Autorité des marchés financiers",
+    "title": "Comprendre les obligations avant d’investir",
+    "url": "https://www.amf-france.org/sites/institutionnel/files/pdf/59281/fr/Comprendre_les_obligations_avant_d%27investir.pdf?1667416770=#page=3",
+    "locator": "PDF, pp. 1–3; bond description, market resale and default",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": "2018-10-18",
+    "jurisdiction": "France; only generic bond mechanics used",
+    "licenseOrTerms": "Reference only. Site reproduction policy lists attribution and medium conditions; check the conditions again before reuse. https://www.amf-france.org/fr/mentions-legales-et-editoriales",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "I2"
+    ]
+  }
+]

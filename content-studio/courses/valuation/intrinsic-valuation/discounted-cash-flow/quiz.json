@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-033",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-033-q01",
+      "objective": "Discounted cash flow",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Discounted cash flow adds the present values of future forecast cash flows."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Discounted cash flow adds the present values of future forecast cash flows."
+    },
+    {
+      "id": "valuation-033-q02",
+      "objective": "Discounted cash flow",
+      "prompt": "What is the present value of the two hypothetical project payouts together?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€200"
+        },
+        {
+          "id": "b",
+          "text": "€231"
+        },
+        {
+          "id": "c",
+          "text": "€210"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "At 10%, each payment discounts to €100."
+    },
+    {
+      "id": "valuation-033-q03",
+      "objective": "Discounted cash flow",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "The forecast and the chosen rate both affect the outcome; the computed total is conditional."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The forecast and the chosen rate both affect the outcome; the computed total is conditional."
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, Check } from "lucide-react";
 import { OptionCard, OptionChip } from "@/components/onboarding/option-card";
 import { useAuth } from "@/components/auth/auth-provider";
+import { patchSessionUser } from "@/lib/auth";
 import {
   APPROACH_OPTIONS,
   CONTRIB_OPTIONS,
@@ -88,15 +89,6 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
     };
   }, [handleAuthError, updateUser]);
 
-  const persist = useCallback(
-    async (nextAnswers: OnboardingAnswers) => {
-      const profile = await saveOnboarding(nextAnswers);
-      updateUser({ onboardingCompleted: profile.completed });
-      return profile;
-    },
-    [updateUser]
-  );
-
   const goNext = useCallback(async () => {
     if (!canContinue(step, answers) || saving) {
       return;
@@ -105,7 +97,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
     setSaving(true);
     try {
       if (step >= 1) {
-        await persist(answers);
+        await saveOnboarding(answers);
       }
       setStep((current) => Math.min(current + 1, 8));
     } catch (err) {
@@ -113,7 +105,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
     } finally {
       setSaving(false);
     }
-  }, [answers, handleAuthError, persist, saving, step]);
+  }, [answers, handleAuthError, saving, step]);
 
   const goBack = useCallback(() => {
     setError(null);
@@ -149,9 +141,15 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
     setError(null);
     setSaving(true);
     try {
-      const profile = await persist(answers);
-      updateUser({ onboardingCompleted: profile.completed });
-      router.replace("/home");
+      const profile = await saveOnboarding(answers);
+      if (!profile.completed) {
+        setError("Some answers are still missing. Complete them before opening your dashboard.");
+        setStep(resumeStep(answersFromResponse(profile), false));
+        setSaving(false);
+        return;
+      }
+      patchSessionUser({ onboardingCompleted: true });
+      window.location.replace("/home");
     } catch (err) {
       await handleAuthError(err, "Could not save your plan.");
       setSaving(false);

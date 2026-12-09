@@ -1,25 +1,19 @@
-"use client";
-
-import Link from "next/link";
-import { useParams } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { LessonView } from "@/components/learn/lesson-view";
 import { getLesson } from "@/lib/learn";
+import { loadStudio } from "@/lib/studio-content";
+import { studioLessonPath } from "@/lib/studio-types";
 
-export default function LessonPage() {
-  const params = useParams();
-  const topic = typeof params.topic === "string" ? params.topic : "";
-  const lesson = getLesson(topic);
-
-  if (!lesson) {
-    return (
-      <div className="px-8 py-16">
-        <h1 className="text-xl text-foreground">Lesson not found</h1>
-        <Link href="/learn" className="mt-4 inline-block text-sm text-link hover:text-link-hover">
-          Back to Learn
-        </Link>
-      </div>
-    );
+export default async function LessonPage({ params }: { params: Promise<{ topic: string }> }) {
+  const { topic } = await params;
+  if (topic === "COMPOUND_INTEREST") {
+    const { modules } = await loadStudio();
+    for (const course of modules) {
+      const lesson = course.lessons.find(({ slug }) => slug === "compound-interest");
+      if (lesson) redirect(studioLessonPath(course, lesson));
+    }
   }
-
+  const lesson = getLesson(topic);
+  if (!lesson) notFound();
   return <LessonView lesson={lesson} />;
 }

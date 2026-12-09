@@ -1,0 +1,888 @@
+{
+  "version": 1,
+  "language": "en",
+  "status": "draft",
+  "terms": [
+    {
+      "id": "interest",
+      "displayName": "Interest",
+      "definition": "Money paid for the use of money. A borrower may pay it on a loan, and a bank may pay it on savings.",
+      "relatedTerms": [
+        "bond",
+        "simple-interest",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I1",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "amf-bonds",
+          "claimId": "I2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "asset",
+      "displayName": "Asset",
+      "definition": "Something with financial value that a person or organisation owns.",
+      "relatedTerms": [
+        "share",
+        "bond",
+        "capital"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "capital",
+      "displayName": "Capital",
+      "definition": "In this module, the money initially put into an investment.",
+      "relatedTerms": [
+        "asset",
+        "principal",
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I1",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "openstax-finance",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "return",
+      "displayName": "Return",
+      "definition": "The gain or loss on an investment over a period, including any income it paid. It can be expressed as a percentage of the starting amount.",
+      "example": "A €100 investment that pays €2 and ends at €105 has a 7% return before fees and taxes.",
+      "relatedTerms": [
+        "capital",
+        "dividend",
+        "nominal-return",
+        "real-return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "share",
+      "displayName": "Share",
+      "definition": "A unit of ownership in a company. Also called a stock.",
+      "relatedTerms": [
+        "asset",
+        "dividend",
+        "primary-market",
+        "secondary-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-risk",
+          "claimId": "I2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dividend",
+      "displayName": "Dividend",
+      "definition": "A payment a company may make to its shareholders. It is not guaranteed.",
+      "relatedTerms": [
+        "share",
+        "return",
+        "reinvestment"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I3",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-risk",
+          "claimId": "I2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "bond",
+      "displayName": "Bond",
+      "definition": "An investment that represents a loan to an organisation. The borrower promises repayments under the bond’s terms and may fail to pay.",
+      "relatedTerms": [
+        "interest",
+        "issuer",
+        "asset"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-risk",
+          "claimId": "I2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "amf-bonds",
+          "claimId": "I2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "issuer",
+      "displayName": "Issuer",
+      "definition": "The company or other organisation that creates and issues a share or bond. For a bond, the issuer is the borrower.",
+      "relatedTerms": [
+        "bond",
+        "share",
+        "primary-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "amf-bonds",
+          "claimId": "I2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "financial-market",
+      "displayName": "Financial market",
+      "definition": "A system where investments such as shares and bonds are issued or traded.",
+      "relatedTerms": [
+        "primary-market",
+        "secondary-market",
+        "exchange"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "primary-market",
+      "displayName": "Primary market",
+      "definition": "The market where buyers purchase newly issued shares or bonds.",
+      "relatedTerms": [
+        "financial-market",
+        "issuer",
+        "secondary-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "secondary-market",
+      "displayName": "Secondary market",
+      "definition": "The market where investors trade shares or bonds that have already been issued.",
+      "relatedTerms": [
+        "financial-market",
+        "primary-market",
+        "exchange"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "broker",
+      "displayName": "Broker",
+      "definition": "A person or firm that handles requests to buy or sell investments on behalf of clients.",
+      "relatedTerms": [
+        "order",
+        "exchange",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "order",
+      "displayName": "Order",
+      "definition": "A request to buy or sell an investment, usually with details such as the quantity.",
+      "relatedTerms": [
+        "broker",
+        "exchange",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "exchange",
+      "displayName": "Exchange",
+      "definition": "An organised trading venue where buy and sell orders can meet under agreed rules.",
+      "relatedTerms": [
+        "financial-market",
+        "broker",
+        "order"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "execution-price",
+      "displayName": "Execution price",
+      "definition": "The price at which a trade actually takes place.",
+      "relatedTerms": [
+        "order",
+        "bid",
+        "ask"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "bid",
+      "displayName": "Bid",
+      "definition": "A quoted buying price. The best bid is the highest buying price shown in a given market.",
+      "relatedTerms": [
+        "ask",
+        "spread",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-bid-ask",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "ask",
+      "displayName": "Ask",
+      "definition": "A quoted selling price. The best ask is the lowest selling price shown in a given market.",
+      "relatedTerms": [
+        "bid",
+        "spread",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-bid-ask",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "spread",
+      "displayName": "Spread",
+      "definition": "The difference between the best ask and best bid in the same quote.",
+      "example": "An ask of €12.10 and a bid of €11.90 give a spread of €0.20 per share.",
+      "relatedTerms": [
+        "bid",
+        "ask",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-bid-ask",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "principal",
+      "displayName": "Principal",
+      "definition": "The starting amount before interest is added. In the compounding example, it is the original deposit.",
+      "relatedTerms": [
+        "capital",
+        "interest",
+        "simple-interest",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "investor-gov",
+          "claimId": "C1",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "openstax-finance",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "simple-interest",
+      "displayName": "Simple interest",
+      "definition": "Interest calculated on the original amount only, even after earlier interest has been paid.",
+      "relatedTerms": [
+        "interest",
+        "principal",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "investor-gov",
+          "claimId": "C3",
+          "relationship": "basis-for-derivation"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "compound-interest",
+      "displayName": "Compound interest",
+      "definition": "Interest calculated on the starting amount plus interest already credited and left in the balance.",
+      "relatedTerms": [
+        "interest",
+        "principal",
+        "simple-interest",
+        "reinvestment"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "investor-gov",
+          "claimId": "C1",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "openstax-finance",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "reinvestment",
+      "displayName": "Reinvestment",
+      "definition": "Keeping earnings invested or putting them back into an investment so they can earn a return or lose value too.",
+      "relatedTerms": [
+        "return",
+        "dividend",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "investor-gov",
+          "claimId": "C1",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I1",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "purchasing-power",
+      "displayName": "Purchasing power",
+      "definition": "How much you can buy with a given amount of money.",
+      "relatedTerms": [
+        "inflation",
+        "consumer-price-index",
+        "real-return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "ecb-inflation",
+          "claimId": "P3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "inflation",
+      "displayName": "Inflation",
+      "definition": "An increase in prices across a broad range of goods and services over time.",
+      "relatedTerms": [
+        "purchasing-power",
+        "consumer-price-index",
+        "real-return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "ecb-inflation",
+          "claimId": "P1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "consumer-price-index",
+      "displayName": "Consumer price index",
+      "definition": "A measure of how prices change for a representative set of household purchases.",
+      "relatedTerms": [
+        "inflation",
+        "purchasing-power"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "ecb-inflation",
+          "claimId": "P2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "fred-cpi",
+          "claimId": "P2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "nominal-return",
+      "displayName": "Nominal return",
+      "definition": "The gain or loss on an investment before adjusting for changes in prices.",
+      "relatedTerms": [
+        "return",
+        "real-return",
+        "inflation"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I3",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "ecb-inflation",
+          "claimId": "P3",
+          "relationship": "basis-for-derivation"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "real-return",
+      "displayName": "Real return",
+      "definition": "A return adjusted for price changes, showing how much purchasing power rose or fell.",
+      "example": "If money grows 3% and prices rise 5% over the same period, the real return is about −1.9%.",
+      "relatedTerms": [
+        "return",
+        "nominal-return",
+        "purchasing-power",
+        "inflation"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I3",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "ecb-inflation",
+          "claimId": "P3",
+          "relationship": "basis-for-derivation"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "fund",
+      "displayName": "Fund",
+      "definition": "A pool of assets managed for many investors.",
+      "relatedTerms": [
+        "asset",
+        "share"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "fund",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "diversification",
+      "displayName": "Diversification",
+      "definition": "Spreading exposure across investments that may react differently to the same event.",
+      "relatedTerms": [
+        "asset",
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-010",
+          "sourceId": "invest",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "portfolio",
+      "displayName": "Portfolio",
+      "definition": "A collection of investments considered together.",
+      "relatedTerms": [
+        "asset",
+        "diversification"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-011",
+          "sourceId": "invest",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "business-model",
+      "displayName": "Business model",
+      "definition": "The way a business creates something customers pay for and earns money from it.",
+      "relatedTerms": [
+        "revenue",
+        "margin"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-013",
+          "sourceId": "filing",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "revenue",
+      "displayName": "Revenue",
+      "definition": "Income from ordinary sales or services under the applicable reporting rules.",
+      "relatedTerms": [
+        "margin",
+        "net-income"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-014",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "equity",
+      "displayName": "Equity",
+      "definition": "The residual interest after liabilities are deducted from assets. In a company it belongs to its owners.",
+      "relatedTerms": [
+        "share",
+        "asset"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-015",
+          "sourceId": "ifrs",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "financial-statement",
+      "displayName": "Financial statement",
+      "definition": "A structured report of an organization’s financial position, performance or cash movements.",
+      "relatedTerms": [
+        "revenue",
+        "equity",
+        "cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-016",
+          "sourceId": "filing",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "net-income",
+      "displayName": "Net income",
+      "definition": "The profit left after all recognized expenses, including tax, have been deducted.",
+      "relatedTerms": [
+        "revenue",
+        "margin"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-017",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "cash-flow",
+      "displayName": "Cash flow",
+      "definition": "Money moving into or out of a business over a period.",
+      "relatedTerms": [
+        "financial-statement",
+        "free-cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-019",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "margin",
+      "displayName": "Margin",
+      "definition": "A stated profit measure divided by revenue.",
+      "relatedTerms": [
+        "revenue",
+        "net-income"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-021",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "free-cash-flow",
+      "displayName": "Free cash flow",
+      "definition": "Cash remaining under a stated convention. One version subtracts capital spending from operating cash flow.",
+      "relatedTerms": [
+        "cash-flow",
+        "enterprise-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "enterprise-value",
+      "displayName": "Enterprise value",
+      "definition": "A measure of the value attributed to company operations. A simple estimate adds debt to market equity value and subtracts excess cash.",
+      "relatedTerms": [
+        "equity",
+        "free-cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-026",
+          "sourceId": "multiples",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "present-value",
+      "displayName": "Present value",
+      "definition": "The value today of a future amount using a stated discount rate.",
+      "relatedTerms": [
+        "discount-rate",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-027",
+          "sourceId": "tvm",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "discount-rate",
+      "displayName": "Discount rate",
+      "definition": "The rate used to translate a future amount into a value today.",
+      "relatedTerms": [
+        "present-value",
+        "terminal-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-028",
+          "sourceId": "wacc",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "terminal-value",
+      "displayName": "Terminal value",
+      "definition": "The estimated value at the end of the explicit forecast for cash flows beyond that point.",
+      "relatedTerms": [
+        "present-value",
+        "discount-rate"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-035",
+          "sourceId": "terminal",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    }
+  ]
+}

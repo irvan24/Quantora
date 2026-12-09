@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-042",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-042-q01",
+      "objective": "Reading an annual report",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Start by identifying the reporting period, company and document type."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Start by identifying the reporting period, company and document type."
+    },
+    {
+      "id": "investment-research-042-q02",
+      "objective": "Reading an annual report",
+      "prompt": "Where can you look for additional context on receivables?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The notes and cash flow statement"
+        },
+        {
+          "id": "b",
+          "text": "Only the stock ticker"
+        },
+        {
+          "id": "c",
+          "text": "Only the annual report cover"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The notes may show receivable details, and cash flows can reveal payment timing."
+    },
+    {
+      "id": "investment-research-042-q03",
+      "objective": "Reading an annual report",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "An annual report contains several views of the business, and the same number can need context from another section."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "An annual report contains several views of the business, and the same number can need context from another section."
+    }
+  ]
+}

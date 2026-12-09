@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-018",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-018-q01",
+      "objective": "Balance sheet",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A balance sheet is a snapshot of assets, liabilities and equity at a reporting date."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A balance sheet is a snapshot of assets, liabilities and equity at a reporting date."
+    },
+    {
+      "id": "financial-analysis-018-q02",
+      "objective": "Balance sheet",
+      "prompt": "What is book equity for €180 of assets and €110 of liabilities?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€70"
+        },
+        {
+          "id": "b",
+          "text": "€110"
+        },
+        {
+          "id": "c",
+          "text": "€290"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Book equity is the residual of assets minus liabilities."
+    },
+    {
+      "id": "financial-analysis-018-q03",
+      "objective": "Balance sheet",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Book equity is an accounting residual, not the quoted price of all shares."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Book equity is an accounting residual, not the quoted price of all shares."
+    }
+  ]
+}

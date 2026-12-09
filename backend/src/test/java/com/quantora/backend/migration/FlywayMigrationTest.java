@@ -6,6 +6,7 @@ import com.quantora.backend.conversation.dto.SubmitMessageRequest;
 import com.quantora.backend.conversation.service.ConversationService;
 import com.quantora.backend.conversation.service.GenerationTransactions;
 import com.quantora.backend.common.exception.ConflictException;
+import com.quantora.backend.learn.LearnProgressController;
 import com.quantora.backend.user.entity.Role;
 import com.quantora.backend.user.entity.User;
 import com.quantora.backend.user.repository.UserRepository;
@@ -58,6 +59,7 @@ class FlywayMigrationTest {
     private Flyway flyway;
 
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private LearnProgressController learnProgress;
     @Autowired private ConversationService conversations;
     @Autowired private UserRepository users;
     @Autowired private GenerationTransactions generations;
@@ -71,6 +73,26 @@ class FlywayMigrationTest {
         assertThat(Arrays.stream(applied).allMatch(info -> info.getState().isApplied() && !info.getState().isFailed())).isTrue();
         assertThat(flyway.info().current().getVersion().getVersion())
                 .isEqualTo(Arrays.stream(flyway.info().all()).reduce((first, last) -> last).orElseThrow().getVersion().getVersion());
+    }
+
+    @Test
+    void lessonProgressIsPrivateAndCompletionSurvivesLaterCheckpoints() {
+        Long owner = createUser();
+        Long other = createUser();
+        String lesson = "foundations-001";
+        assertThat(learnProgress.list(owner)).isEmpty();
+
+        var checkpoint = learnProgress.save(owner, new LearnProgressController.Update(lesson, 35, false));
+        assertThat(checkpoint.position()).isEqualTo(35);
+        assertThat(checkpoint.completed()).isFalse();
+        assertThat(learnProgress.list(other)).isEmpty();
+
+        learnProgress.save(owner, new LearnProgressController.Update(lesson, 100, true));
+        learnProgress.save(owner, new LearnProgressController.Update(lesson, 65, false));
+        assertThat(learnProgress.list(owner)).singleElement().satisfies(progress -> {
+            assertThat(progress.completed()).isTrue();
+            assertThat(progress.position()).isEqualTo(65);
+        });
     }
 
     @Test

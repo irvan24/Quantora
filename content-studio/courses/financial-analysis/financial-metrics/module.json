@@ -1,0 +1,36 @@
+{
+  "id": "financial-metrics",
+  "title": "Financial Metrics",
+  "level": "financial-analysis",
+  "difficulty": "Intermediate",
+  "order": 3,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Interpret profitability, growth, capital use and cash generation with consistent definitions."
+  ],
+  "lessons": [
+    {
+      "id": "financial-analysis-021",
+      "slug": "profitability-and-margins",
+      "metadata": "profitability-and-margins/metadata.json"
+    },
+    {
+      "id": "financial-analysis-022",
+      "slug": "growth-metrics",
+      "metadata": "growth-metrics/metadata.json"
+    },
+    {
+      "id": "financial-analysis-023",
+      "slug": "capital-efficiency",
+      "metadata": "capital-efficiency/metadata.json"
+    },
+    {
+      "id": "financial-analysis-024",
+      "slug": "debt-liquidity-and-free-cash-flow",
+      "metadata": "debt-liquidity-and-free-cash-flow/metadata.json"
+    }
+  ]
+}

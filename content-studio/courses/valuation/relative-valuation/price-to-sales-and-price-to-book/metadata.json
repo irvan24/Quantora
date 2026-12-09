@@ -1,0 +1,27 @@
+{
+  "id": "valuation-030",
+  "slug": "price-to-sales-and-price-to-book",
+  "title": "Price-to-sales & price-to-book",
+  "level": "intermediate",
+  "module": "relative-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "valuation-029"
+  ],
+  "topics": [
+    "revenue"
+  ],
+  "sources": [
+    "multiples"
+  ],
+  "glossaryTerms": [
+    "revenue"
+  ],
+  "visualPlaceholders": [
+    "valuation-030-visual-01"
+  ],
+  "interactiveComponents": []
+}

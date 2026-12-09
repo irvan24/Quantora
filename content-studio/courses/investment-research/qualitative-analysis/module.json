@@ -1,0 +1,36 @@
+{
+  "id": "qualitative-analysis",
+  "title": "Qualitative Analysis",
+  "level": "investment-research",
+  "difficulty": "Intermediate",
+  "order": 1,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Evaluate business advantages, industry structure, governance and economic exposure."
+  ],
+  "lessons": [
+    {
+      "id": "investment-research-037",
+      "slug": "competitive-advantages",
+      "metadata": "competitive-advantages/metadata.json"
+    },
+    {
+      "id": "investment-research-038",
+      "slug": "industry-analysis",
+      "metadata": "industry-analysis/metadata.json"
+    },
+    {
+      "id": "investment-research-039",
+      "slug": "management-and-governance",
+      "metadata": "management-and-governance/metadata.json"
+    },
+    {
+      "id": "investment-research-040",
+      "slug": "macroeconomic-factors",
+      "metadata": "macroeconomic-factors/metadata.json"
+    }
+  ]
+}

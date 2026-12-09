@@ -1,0 +1,27 @@
+{
+  "id": "investment-research-044",
+  "slug": "behavioral-finance",
+  "title": "Behavioral finance",
+  "level": "intermediate",
+  "module": "research-methodology",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "investment-research-043"
+  ],
+  "topics": [
+    "return"
+  ],
+  "sources": [
+    "behavior"
+  ],
+  "glossaryTerms": [
+    "return"
+  ],
+  "visualPlaceholders": [
+    "investment-research-044-visual-01"
+  ],
+  "interactiveComponents": []
+}

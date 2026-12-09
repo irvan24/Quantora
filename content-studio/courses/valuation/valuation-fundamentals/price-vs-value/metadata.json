@@ -1,0 +1,25 @@
+{
+  "id": "valuation-025",
+  "slug": "price-vs-value",
+  "title": "Price vs. value",
+  "level": "intermediate",
+  "module": "valuation-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [],
+  "topics": [
+    "share"
+  ],
+  "sources": [
+    "dcf"
+  ],
+  "glossaryTerms": [
+    "share"
+  ],
+  "visualPlaceholders": [
+    "valuation-025-visual-01"
+  ],
+  "interactiveComponents": []
+}

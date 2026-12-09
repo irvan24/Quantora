@@ -1,0 +1,69 @@
+{
+  "lessonId": "foundations-008",
+  "version": 1,
+  "questions": [
+    {
+      "id": "foundations-008-q01",
+      "objective": "Understanding asset classes",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An asset class groups assets by common financial characteristics."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "An asset class groups assets by common financial characteristics."
+    },
+    {
+      "id": "foundations-008-q02",
+      "objective": "Understanding asset classes",
+      "prompt": "Which gives the best clue about a fund’s asset exposure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether its name contains the word fund"
+        },
+        {
+          "id": "b",
+          "text": "The exchange where the fund trades"
+        },
+        {
+          "id": "c",
+          "text": "The investments it holds"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A vehicle may hold shares, debt or other classes. Read its holdings for exposure."
+    },
+    {
+      "id": "foundations-008-q03",
+      "objective": "Understanding asset classes",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "The name of a vehicle tells you less about risk than the assets it holds."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The name of a vehicle tells you less about risk than the assets it holds."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "foundations-012",
+  "slug": "fees-taxes-and-investor-protection",
+  "title": "Fees, taxes & investor protection",
+  "level": "beginner",
+  "module": "risk-and-portfolio-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [
+    "foundations-011"
+  ],
+  "topics": [
+    "return"
+  ],
+  "sources": [
+    "fees",
+    "sipc",
+    "irs-409"
+  ],
+  "glossaryTerms": [
+    "return"
+  ],
+  "visualPlaceholders": [
+    "foundations-012-visual-01"
+  ],
+  "interactiveComponents": []
+}

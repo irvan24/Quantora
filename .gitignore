@@ -83,6 +83,7 @@ coverage/
 !README.md
 !/AI_RELIABILITY_POLICY.md
 !/AI_USAGE_MONETIZATION_POLICY.md
+!/content-studio/**/*.md
 !frontend/README.md
 !frontend/AGENTS.md
 !frontend/CLAUDE.md

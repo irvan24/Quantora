@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-025",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-025-q01",
+      "objective": "Price vs. value",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Price is what an asset trades for."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Price is what an asset trades for."
+    },
+    {
+      "id": "valuation-025-q02",
+      "objective": "Price vs. value",
+      "prompt": "Which number is directly observed in the example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The €18 estimate"
+        },
+        {
+          "id": "b",
+          "text": "The €20 trade price"
+        },
+        {
+          "id": "c",
+          "text": "The €24 estimate"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The trade price comes from the market. The other two values come from models."
+    },
+    {
+      "id": "valuation-025-q03",
+      "objective": "Price vs. value",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A difference between a price and a model estimate does not establish that either one has to change."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A difference between a price and a model estimate does not establish that either one has to change."
+    }
+  ]
+}

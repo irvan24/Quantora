@@ -1,0 +1,18 @@
+[
+  {
+    "id": "tvm",
+    "publisher": "OpenStax",
+    "title": "Principles of Finance, §7.2",
+    "url": "https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics",
+    "locator": "Present value, interest rates and time",
+    "accessedOn": "2026-12-09",
+    "editionOrDate": null,
+    "jurisdiction": null,
+    "licenseOrTerms": "CC BY-NC-SA 4.0, subject to T&Cs and third-party credits; citation only.",
+    "reuseDecision": "Reference only",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  }
+]

@@ -49,7 +49,7 @@ export function LearnCatalog() {
         </div>
       </section>
 
-      <section>
+      <section id="foundations">
         <h2 className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">Foundations</h2>
         <div className="mt-4 flex flex-col gap-2">
           {foundationLessons.map((lesson) => (

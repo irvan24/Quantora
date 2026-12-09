@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-014",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-014-q01",
+      "objective": "Revenue & cost structure",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Revenue is income from ordinary sales or services under the applicable recognition rules."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Revenue is income from ordinary sales or services under the applicable recognition rules."
+    },
+    {
+      "id": "financial-analysis-014-q02",
+      "objective": "Revenue & cost structure",
+      "prompt": "What is the simplified operating profit of the workshop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€1,500"
+        },
+        {
+          "id": "b",
+          "text": "€2,500"
+        },
+        {
+          "id": "c",
+          "text": "€500"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Sales of €4,000 minus €1,500 variable costs and €2,000 fixed costs leave €500."
+    },
+    {
+      "id": "financial-analysis-014-q03",
+      "objective": "Revenue & cost structure",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Fixed costs may change when the business moves beyond its existing capacity."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Fixed costs may change when the business moves beyond its existing capacity."
+    }
+  ]
+}

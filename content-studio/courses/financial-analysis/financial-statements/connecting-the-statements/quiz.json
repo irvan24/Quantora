@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-020",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-020-q01",
+      "objective": "Connecting the statements",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A transaction can affect multiple statements at different times."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A transaction can affect multiple statements at different times."
+    },
+    {
+      "id": "financial-analysis-020-q02",
+      "objective": "Connecting the statements",
+      "prompt": "What changes when the customer finally pays?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Revenue is recognized a second time"
+        },
+        {
+          "id": "b",
+          "text": "Cash remains unchanged"
+        },
+        {
+          "id": "c",
+          "text": "Cash rises and receivables fall"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Collection exchanges a receivable for cash after revenue was recognized at delivery."
+    },
+    {
+      "id": "financial-analysis-020-q03",
+      "objective": "Connecting the statements",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Recording both delivery and collection as revenue would count the same sale twice."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Recording both delivery and collection as revenue would count the same sale twice."
+    }
+  ]
+}

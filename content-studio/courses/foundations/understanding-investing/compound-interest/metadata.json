@@ -1,0 +1,34 @@
+{
+  "id": "foundations-003",
+  "slug": "compound-interest",
+  "title": "The power of compounding",
+  "level": "beginner",
+  "module": "understanding-investing",
+  "language": "en",
+  "estimatedMinutes": 3,
+  "version": 2,
+  "status": "draft",
+  "prerequisites": [
+    "foundations-001"
+  ],
+  "topics": [
+    "compound-interest",
+    "time-value-of-money",
+    "reinvestment"
+  ],
+  "sources": [
+    "investor-gov",
+    "openstax-finance"
+  ],
+  "visualPlaceholders": [
+    "foundations-003-visual-01"
+  ],
+  "interactiveComponents": [],
+  "glossaryTerms": [
+    "interest",
+    "principal",
+    "simple-interest",
+    "compound-interest",
+    "reinvestment"
+  ]
+}

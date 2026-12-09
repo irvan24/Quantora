@@ -1,0 +1,52 @@
+[
+  {
+    "id": "openstax-markets",
+    "publisher": "OpenStax — Rice University",
+    "title": "Principles of Finance — 1.5 Markets and Participants",
+    "url": "https://openstax.org/books/principles-finance/pages/1-5-markets-and-participants",
+    "locator": "Primary and Secondary Markets; direction of cash flows and participant roles",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": "First edition, 2022",
+    "jurisdiction": "US examples; general mechanics only",
+    "licenseOrTerms": "CC BY-NC-SA 4.0, with separate media credits and commercial reuse restrictions in the edition preface. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "M1",
+      "M2"
+    ]
+  },
+  {
+    "id": "sec-execution",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Executing an Order",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/executing-order",
+    "locator": "Trade Execution: What Every Investor Should Know; Where and How Your Order Is Executed",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": null,
+    "jurisdiction": "US market examples; no routing rules imported",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information and excludes seals, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "M2",
+      "M3"
+    ]
+  },
+  {
+    "id": "sec-bid-ask",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Bid Price/Ask Price",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/glossary/ask-price",
+    "locator": "Glossary entry and spread definition",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": null,
+    "jurisdiction": "US publisher; general concepts",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information and excludes seals, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "M3"
+    ]
+  }
+]
