@@ -13,6 +13,22 @@ TRAILING_REFERENCES = re.compile(r"(?:\s*\[\[cite:web:[0-9a-f]{24}\]\])+\s*$")
 UNSAFE_WEB = re.compile(r"https?://|www\.|[<>]|\[|\]|\x00", re.I)
 ALIAS_REFERENCE = re.compile(r"\[(E[1-9][0-9]?)\]")
 ALIAS_TRAILING = re.compile(r"(?:\s*\[E[1-9][0-9]?\])+\s*$")
+STRUCTURAL_HEADINGS = frozenset({
+    "summary", "overview", "key points", "risk factors", "item 1a. risk factors", "sources",
+    "sources and references", "financial statements", "limitations",
+    "résumé", "vue d’ensemble", "points clés", "facteurs de risque", "sources et références", "limites",
+})
+MARKDOWN_HEADING = re.compile(r"^(?:#{1,6}\s+(.+?)(?:\s+#+)?|\*\*(.+?)\*\*)$")
+
+
+def _structural_heading(line: str) -> bool:
+    match = MARKDOWN_HEADING.fullmatch(line)
+    if match is None:
+        return False
+    label = (match[1] or match[2]).strip().removeprefix("**").removesuffix("**").strip()
+    return label.rstrip(":").casefold() in STRUCTURAL_HEADINGS
+
+
 CITATION_PROMPT = """
 For web facts, write one plain-text claim per line. End each line with the supplied
 cite label in brackets, for example [E1] or [E1] [E2]. No headings or URLs.
@@ -75,14 +91,19 @@ def validate_web_text(text: str, evidence: dict[str, dict], metrics,
     found = reference.findall(text)
     metrics.citation_stats["generated"] = len(found)
     lines: list[str] = []
+    previous_line = False
     for line in text.splitlines():
         line = line.strip()
         if not line:
+            previous_line = False
             continue
-        if lines and trailing.fullmatch(line):
+        if previous_line and re.fullmatch(r"=+|-+", line) and not lines[-1].startswith("#"):
+            lines[-1] = ("# " if line.startswith("=") else "## ") + lines[-1]
+        elif lines and trailing.fullmatch(line):
             lines[-1] += " " + line
         else:
             lines.append(line)
+        previous_line = True
     issue = None
     if not found:
         if text.strip() == "INSUFFICIENT_EVIDENCE":
@@ -95,6 +116,8 @@ def validate_web_text(text: str, evidence: dict[str, dict], metrics,
     if any(item not in evidence for item in resolved):
         issue = "unknown_reference"
     for index, line in enumerate(lines):
+        if _structural_heading(line):
+            continue
         match = trailing.search(line)
         if match is None and line[-1:] in ".!?":
             terminal = line[-1]

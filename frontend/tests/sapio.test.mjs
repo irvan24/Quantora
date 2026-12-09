@@ -134,3 +134,11 @@ test("citations stay attached to the completed message across split SSE chunks",
   const rejected = await collect(body([encode(frame("accepted", accepted) + frame("done", { ...done, citations: unsafe }))]));
   assert.deepEqual(rejected.at(-1), { type: "done", ...done });
 });
+
+test("citations preserve approved FRED series filters and reject arbitrary query destinations", async () => {
+  const { safeCitationUrl } = await import("../src/lib/sapio-sse.ts");
+  const filtered = "https://fred.stlouisfed.org/series/GDP?units=pc1&cosd=2025-01-01";
+  assert.equal(safeCitationUrl(filtered), filtered);
+  assert.equal(safeCitationUrl("https://fred.stlouisfed.org/series/GDP?next=evil.test"), undefined);
+  assert.equal(safeCitationUrl("https://www.sec.gov/Archives/test.htm?units=pc1"), undefined);
+});

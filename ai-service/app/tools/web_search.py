@@ -61,6 +61,11 @@ class Evidence(BaseModel):
     parent_evidence_id: str | None = None
 
 
+TRACKING_PARAMETERS = frozenset({"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+                                  "utm_id", "gclid", "fbclid"})
+FRED_SERIES_FILTER = re.compile(r"(?:cosd|coed|fq|units)=[a-zA-Z0-9._-]{1,48}")
+
+
 def public_url(url: str) -> tuple[str, str] | None:
     if len(url) > 384:
         return None
@@ -68,9 +73,22 @@ def public_url(url: str) -> tuple[str, str] | None:
     if source is None or not source.web_retrieval:
         return None
     parts = urlsplit(url)
-    if parts.query or parts.path.startswith("//") or not re.fullmatch(r"[a-zA-Z0-9/_.~+-]*", parts.path):
+    path = parts.path or "/"
+    if (path.startswith("//") or any(part in {".", ".."} for part in path.split("/"))
+            or not re.fullmatch(r"[a-zA-Z0-9/_.~+-]*", path)):
         return None
-    return urlunsplit(("https", parts.hostname, parts.path or "/", "", "")), source.id
+    if parts.hostname == "www.bea.gov" and path == "/data/gDP/gross-domestic-product":
+        path = "/data/gdp/gross-domestic-product"
+    query = []
+    for parameter in parts.query.split("&") if parts.query else ():
+        key = parameter.partition("=")[0]
+        if key.casefold() in TRACKING_PARAMETERS:
+            continue
+        if (parts.hostname != "fred.stlouisfed.org" or not re.fullmatch(r"/series/[a-zA-Z0-9_.-]+", path)
+                or not FRED_SERIES_FILTER.fullmatch(parameter)):
+            return None
+        query.append(parameter)
+    return urlunsplit(("https", parts.hostname, path, "&".join(query), "")), source.id
 
 
 def _publication_date(value: str | None) -> date | None:

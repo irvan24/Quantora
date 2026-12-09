@@ -143,3 +143,7 @@ LANGSMITH_TRACING=false python -m app.evaluations.citation_stability --recovery-
 ```
 
 Le corpus `datasets/citation_stability.json` contient 15 cas synthétiques. Le runner compare les identifiants longs et les alias courts sur les mêmes données et avec les mêmes paramètres d’inférence. Les deux cas FMP exercent le rendu déterministe, et les deux cas ordinaires utilisent la génération existante. Les sorties brutes du corpus synthétique permettent la revue manuelle. Le score automatique vérifie le protocole et quelques attentes simples. Examiner chaque réponse acceptée dans le contexte des extraits pour juger la fidélité sémantique. Le test de correction est indépendant du chat et tente seulement de déplacer une référence déjà autorisée, sans modifier la formulation ni ajouter de preuve.
+
+## Future production model selection
+
+`datasets/production_model_selection.json` preserves release-gate cases for filings, GDP rate interpretation, financial observations, source-to-claim attribution, missing evidence and headings. Run these separately from the fixed alias comparison. Review semantic support manually and treat materially misleading financial interpretations as critical failures.

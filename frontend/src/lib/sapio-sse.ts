@@ -39,9 +39,11 @@ function citationText(value: unknown): value is string {
 
 export function safeCitationUrl(value: unknown): string | undefined {
   if (!citationText(value)) return;
-  if (!/^https:\/\/(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*(?:\/[a-zA-Z0-9/_.~+-]*)?$/.test(value)) return;
+  if (!/^https:\/\/(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*(?:\/[a-zA-Z0-9/_.~+-]*)?(?:\?[a-zA-Z0-9&=_.-]+)?$/.test(value)) return;
   try {
     const url = new URL(value);
+    if (url.search && (url.hostname !== "fred.stlouisfed.org" || !/^\/series\/[a-zA-Z0-9_.-]+$/.test(url.pathname)
+        || url.search.slice(1).split("&").some((part) => !/^(?:cosd|coed|fq|units)=[a-zA-Z0-9._-]{1,48}$/.test(part)))) return;
     if (url.protocol === "https:" && !url.username && !url.password && !url.port) return url.href;
   } catch {
     return;

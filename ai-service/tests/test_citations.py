@@ -96,3 +96,18 @@ def test_metrics_distinguish_abstention_malformed_and_unknown_alias():
     ]:
         assert validate_web_text(text, evidence, metrics, {"E1": FIRST}) is None
         assert metrics.citation_stats["reason"] == reason
+
+
+def test_structural_headings_are_allowed_but_factual_headings_require_evidence():
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    evidence = {FIRST: metadata("https://www.bea.gov/a")}
+    aliases = {"E1": FIRST}
+    assert validate_web_text("## Risk Factors\nClaim. [E1]", evidence, metrics, aliases) == (
+        f"## Risk Factors\nClaim. {marker(FIRST)}")
+    assert validate_web_text("**Résumé**\nClaim. [E1]", evidence, metrics, aliases)
+    assert validate_web_text("Risk Factors\n---\nClaim. [E1]", evidence, metrics, aliases)
+    assert validate_web_text("GDP rose 4.3%\n---\nClaim. [E1]", evidence, metrics, aliases) is None
+    assert validate_web_text("## GDP rose 4.3%\nClaim. [E1]", evidence, metrics, aliases) is None
+    assert validate_web_text("## GDP rose 4.3% [E1]", evidence, metrics, aliases)
+    assert validate_web_text("## Risk Factors\nClaim. [E2]", evidence, metrics, aliases) is None
+    assert validate_web_text("## Risk Factors", evidence, metrics, aliases) is None

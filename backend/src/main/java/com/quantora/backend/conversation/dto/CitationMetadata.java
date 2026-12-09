@@ -71,7 +71,9 @@ public final class CitationMetadata {
             String host = uri.getHost();
             return "https".equals(uri.getScheme()) && host != null
                     && host.matches("(?:[a-z0-9-]+\\.)+[a-z][a-z0-9-]*") && host.equals(uri.getRawAuthority())
-                    && uri.getRawQuery() == null && uri.getRawFragment() == null;
+                    && uri.getRawFragment() == null && (uri.getRawQuery() == null
+                    || ("fred.stlouisfed.org".equals(host) && uri.getRawPath().matches("/series/[a-zA-Z0-9_.-]+")
+                    && uri.getRawQuery().matches("(?:cosd|coed|fq|units)=[a-zA-Z0-9._-]{1,48}(?:&(?:cosd|coed|fq|units)=[a-zA-Z0-9._-]{1,48})*")));
         } catch (IllegalArgumentException ex) {
             return false;
         }

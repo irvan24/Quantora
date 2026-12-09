@@ -286,3 +286,17 @@ def test_invalid_search_arguments_cannot_fall_back_to_unverified_answer(client, 
         assert len(calls) == 2
     finally:
         asyncio.run(http.close())
+
+
+def test_source_url_canonicalization_preserves_meaningful_filters_and_document_identity():
+    from app.tools.web_search import public_url
+
+    bea = "https://www.bea.gov/data/gdp/gross-domestic-product"
+    assert public_url(bea.replace("/gdp/", "/gDP/") + "?utm_source=example#top") == (bea, "bea")
+    assert public_url(BEA) != public_url(BEA + "/")
+    assert public_url(BEA) != public_url(BEA.replace("/gdp", "/GDP"))
+    assert public_url(FRED + "?units=pc1&utm_medium=feed#chart") == (FRED + "?units=pc1", "fred")
+    assert public_url(FRED + "?units=pc1") != public_url(FRED + "?units=chg")
+    assert public_url(FRED + "?coed=2025-01-01&cosd=2024-01-01") != public_url(
+        FRED + "?cosd=2024-01-01&coed=2025-01-01")
+    assert public_url(FRED + "?redirect=evil.test") is None
