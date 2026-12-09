@@ -1,0 +1,424 @@
+{
+  "version": 1,
+  "evidence_rules": {
+    "company_financial_statements": {
+      "required": [
+        "listing",
+        "metric",
+        "fiscal_period",
+        "reporting_currency",
+        "unit",
+        "source"
+      ],
+      "freshness": "Match the requested period; check amendments or effective dates as applicable."
+    },
+    "company_disclosures": {
+      "required": [
+        "issuer",
+        "publication_date",
+        "source"
+      ],
+      "freshness": "Match the requested period; check amendments or effective dates as applicable."
+    },
+    "financial_market_data": {
+      "required": [
+        "listing",
+        "market_timestamp",
+        "currency",
+        "source"
+      ],
+      "freshness": "Use a market timestamp and the requested quote delay."
+    },
+    "macroeconomics": {
+      "required": [
+        "observation_period",
+        "publication_date",
+        "series",
+        "original_publisher"
+      ],
+      "freshness": "Check the latest release and revisions when the request asks for current data."
+    },
+    "monetary_policy": {
+      "required": [
+        "jurisdiction",
+        "applicable_date",
+        "publication_date"
+      ],
+      "freshness": "Match the requested period; check amendments or effective dates as applicable."
+    },
+    "accounting_standards": {
+      "required": [
+        "standard",
+        "applicable_date"
+      ],
+      "freshness": "Match the requested period; check amendments or effective dates as applicable."
+    },
+    "financial_regulation": {
+      "required": [
+        "jurisdiction",
+        "applicable_date"
+      ],
+      "freshness": "Match the requested period; check amendments or effective dates as applicable."
+    },
+    "taxation": {
+      "required": [
+        "jurisdiction",
+        "applicable_date"
+      ],
+      "freshness": "Match the requested period; check amendments or effective dates as applicable."
+    },
+    "financial_education": {
+      "required": [
+        "version",
+        "approval_status"
+      ],
+      "freshness": "Use the reviewed edition; internal material requires explicit approval and publication."
+    },
+    "financial_news": {
+      "required": [
+        "publication_date",
+        "publisher"
+      ],
+      "freshness": "Match the requested period; check amendments or effective dates as applicable."
+    }
+  },
+  "sources": [
+    {
+      "id": "fmp",
+      "name": "Financial Modeling Prep",
+      "website": "https://site.financialmodelingprep.com/developer/docs",
+      "hosts": [
+        "site.financialmodelingprep.com",
+        "financialmodelingprep.com"
+      ],
+      "jurisdiction": "global",
+      "languages": [
+        "en"
+      ],
+      "authority": {
+        "company_financial_statements": "structured_provider",
+        "financial_market_data": "structured_provider"
+      },
+      "retrieval": "spring_financial_tools",
+      "availability": "conditional",
+      "usage_constraints": "Commercial display, redistribution and AI use require confirmation under the applicable agreement.",
+      "limitations": "Only existing Spring reads are integrated; market quotes are not exposed by these tools. Provider normalization can differ from filings.",
+      "attribution": "Credit FMP as retrieval provider and identify the original publisher separately when verified.",
+      "operational_first": [
+        "company_financial_statements"
+      ],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "sec-edgar",
+      "name": "SEC EDGAR",
+      "website": "https://www.sec.gov/search-filings",
+      "hosts": [
+        "sec.gov",
+        "www.sec.gov",
+        "data.sec.gov"
+      ],
+      "jurisdiction": "US",
+      "languages": [
+        "en"
+      ],
+      "authority": {
+        "company_financial_statements": "primary",
+        "company_disclosures": "primary"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Authority is limited to the listed categories.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "company-ir",
+      "name": "Company Investor Relations",
+      "website": null,
+      "hosts": [],
+      "jurisdiction": "global",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "authority": {
+        "company_financial_statements": "primary",
+        "company_disclosures": "primary"
+      },
+      "retrieval": "verified_issuer",
+      "availability": "conditional",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Register exact hosts individually with a verified issuer identity. Issuer communications may present management’s perspective.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": null
+    },
+    {
+      "id": "fred",
+      "name": "FRED",
+      "website": "https://fred.stlouisfed.org/",
+      "hosts": [
+        "fred.stlouisfed.org",
+        "api.stlouisfed.org"
+      ],
+      "jurisdiction": "US",
+      "languages": [
+        "en"
+      ],
+      "authority": {
+        "macroeconomics": "structured_provider"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Many series are provided by third parties. Check release vintages, series-level rights and the originating agency.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "bea",
+      "name": "Bureau of Economic Analysis",
+      "website": "https://www.bea.gov/",
+      "hosts": [
+        "bea.gov",
+        "www.bea.gov",
+        "apps.bea.gov"
+      ],
+      "jurisdiction": "US",
+      "languages": [
+        "en"
+      ],
+      "authority": {
+        "macroeconomics": "primary"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Authoritative for US national accounts, including GDP. Preliminary estimates may be revised.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "ecb",
+      "name": "European Central Bank",
+      "website": "https://www.ecb.europa.eu/",
+      "hosts": [
+        "ecb.europa.eu",
+        "www.ecb.europa.eu",
+        "data.ecb.europa.eu"
+      ],
+      "jurisdiction": "EU",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "authority": {
+        "monetary_policy": "primary",
+        "macroeconomics": "primary"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Monetary-policy authority for the euro area. Check coverage of each statistical series.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "insee",
+      "name": "INSEE",
+      "website": "https://www.insee.fr/",
+      "hosts": [
+        "insee.fr",
+        "www.insee.fr"
+      ],
+      "jurisdiction": "FR",
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "authority": {
+        "macroeconomics": "primary"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Primary for French inflation and national statistics. Respect series scope and methodology.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "amf",
+      "name": "Autorité des marchés financiers",
+      "website": "https://www.amf-france.org/fr",
+      "hosts": [
+        "amf-france.org",
+        "www.amf-france.org",
+        "bdif.amf-france.org"
+      ],
+      "jurisdiction": "FR",
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "authority": {
+        "financial_regulation": "primary",
+        "financial_education": "educational"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Authority is limited to the listed categories.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "ifrs",
+      "name": "IFRS Foundation",
+      "website": "https://www.ifrs.org/",
+      "hosts": [
+        "ifrs.org",
+        "www.ifrs.org"
+      ],
+      "jurisdiction": "global",
+      "languages": [
+        "en"
+      ],
+      "authority": {
+        "accounting_standards": "primary"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check copyright, subscription and reproduction restrictions before reusing standards.",
+      "limitations": "Authority is limited to the listed categories.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "investor-gov",
+      "name": "Investor.gov",
+      "website": "https://www.investor.gov/",
+      "hosts": [
+        "investor.gov",
+        "www.investor.gov"
+      ],
+      "jurisdiction": "US",
+      "languages": [
+        "en",
+        "es"
+      ],
+      "authority": {
+        "financial_education": "educational"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Authority is limited to the listed categories.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "service-public",
+      "name": "Service Public",
+      "website": "https://www.service-public.gouv.fr/",
+      "hosts": [
+        "service-public.gouv.fr",
+        "www.service-public.gouv.fr",
+        "service-public.fr",
+        "www.service-public.fr"
+      ],
+      "jurisdiction": "FR",
+      "languages": [
+        "fr"
+      ],
+      "authority": {
+        "financial_regulation": "secondary",
+        "taxation": "secondary"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Official administrative guidance. Use applicable legal or primary administrative sources for disputed rules.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "impots-gouv",
+      "name": "Direction générale des Finances publiques",
+      "website": "https://www.impots.gouv.fr/",
+      "hosts": [
+        "impots.gouv.fr",
+        "www.impots.gouv.fr",
+        "bofip.impots.gouv.fr"
+      ],
+      "jurisdiction": "FR",
+      "languages": [
+        "fr"
+      ],
+      "authority": {
+        "taxation": "primary"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Check the applicable content and reuse terms before storing or redistributing.",
+      "limitations": "Authority is limited to the listed categories.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "reuters",
+      "name": "Reuters",
+      "website": "https://reutersagency.com/about/",
+      "hosts": [
+        "reuters.com",
+        "www.reuters.com",
+        "reutersagency.com"
+      ],
+      "jurisdiction": "global",
+      "languages": [
+        "en"
+      ],
+      "authority": {
+        "financial_news": "secondary"
+      },
+      "retrieval": "reference",
+      "availability": "registered",
+      "usage_constraints": "Confirm the licensing agreement before accessing, storing or republishing content.",
+      "limitations": "Prefer original releases for material figures and official decisions.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": "2026-12-09"
+    },
+    {
+      "id": "sapios-learn",
+      "name": "Sapios Learn",
+      "website": null,
+      "hosts": [],
+      "jurisdiction": "global",
+      "languages": [
+        "en"
+      ],
+      "authority": {
+        "financial_education": "educational"
+      },
+      "retrieval": "published_content",
+      "availability": "conditional",
+      "usage_constraints": "Apply Content Studio rights review and publication scope.",
+      "limitations": "Requires versioned published content with explicit editorial approval. Content Studio owns item-level sources and editorial metadata.",
+      "attribution": "Record the original publisher and exact document or series.",
+      "operational_first": [],
+      "verified_on": null
+    }
+  ]
+}
