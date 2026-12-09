@@ -2,22 +2,18 @@
 
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Info } from "lucide-react";
-import { CompanyIdentity } from "@/components/company/company-identity";
-import { CompanySkeleton } from "@/components/company/company-skeleton";
+import { useCompany } from "@/components/company/company-context";
 import {
   formatPrice,
   getCompanyStatements,
-  getInstrument,
   instrumentFullFinancialsPath,
-  instrumentPath,
-  type CompanyProfile,
   type CompanyStatements,
   type StatementLine,
   type StatementPeriod,
 } from "@/lib/instruments";
+import { useApiQuery } from "@/lib/use-api-query";
 
 const INFO: Record<string, { title: string; text: string }> = {
   opInc: { title: "Operating income", text: "Profit from the core business, before interest and taxes." },
@@ -39,62 +35,23 @@ type RowDef = {
   outflow?: boolean;
 };
 
-export function CompanyFinancials({ symbol }: { symbol: string }) {
-  const router = useRouter();
-  const [company, setCompany] = useState<CompanyProfile | null>(null);
-  const [annual, setAnnual] = useState<CompanyStatements | null>(null);
+export function CompanyFinancials() {
+  const company = useCompany();
+  const annualQuery = useApiQuery(
+    `statements:${company.symbol}:ANNUAL`,
+    (signal) => getCompanyStatements(company.symbol, "ANNUAL", signal),
+    "Could not load filings.",
+  );
+  const annual = annualQuery.data ?? null;
+  const filingsError = annualQuery.error;
   const [quarterly, setQuarterly] = useState<CompanyStatements | null>(null);
   const [period, setPeriod] = useState<StatementPeriod>("ANNUAL");
   const [range, setRange] = useState(5);
-  const [error, setError] = useState<string | null>(null);
-  const [filingsError, setFilingsError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [full, setFull] = useState<Record<string, boolean>>({});
   const [active, setActive] = useState("fin-perf");
   const [info, setInfo] = useState<{ key: string; x: number; y: number } | null>(null);
   const [switching, setSwitching] = useState(false);
   const [quarterlyNote, setQuarterlyNote] = useState<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    (async () => {
-      setLoading(true);
-      setError(null);
-      setFilingsError(null);
-      setAnnual(null);
-      setQuarterly(null);
-      try {
-        const profile = await getInstrument(symbol);
-        if (controller.signal.aborted) {
-          return;
-        }
-        if (profile.symbol && profile.symbol.toUpperCase() !== symbol.trim().toUpperCase()) {
-          router.replace(`${instrumentPath(profile.symbol)}/financials`);
-        }
-        setCompany(profile);
-        setLoading(false);
-        try {
-          const year = await getCompanyStatements(profile.symbol, "ANNUAL", controller.signal);
-          if (controller.signal.aborted) {
-            return;
-          }
-          setAnnual(year);
-        } catch (err) {
-          if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
-            return;
-          }
-          setFilingsError(err instanceof Error ? err.message : "Could not load filings.");
-        }
-      } catch (err) {
-        if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
-          return;
-        }
-        setError(err instanceof Error ? err.message : "Could not load this company.");
-        setLoading(false);
-      }
-    })();
-    return () => controller.abort();
-  }, [symbol, router]);
 
   useEffect(() => {
     function onScroll() {
@@ -119,45 +76,20 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
   const count = Math.min(range, available);
   const slice = lines.slice(-count);
   const newest = [...slice].reverse();
-  const currency = statements?.currency ?? company?.currency ?? "USD";
-  const displayName = company?.name.replace(/\s+Inc\.?$/i, "").trim() || company?.name || "";
+  const currency = statements?.currency ?? company.currency ?? "USD";
+  const displayName = company.name.replace(/\s+Inc\.?$/i, "").trim() || company.name;
   const lag = usingQuarterly && lines.length >= 8 ? 4 : 1;
   const deltaLabel = usingQuarterly && lag === 1 ? "QoQ" : "YoY";
   const canTen = available > 5;
   const unit = usingQuarterly ? "fiscal quarters" : "fiscal years";
 
-  if (loading) {
-    return <CompanySkeleton />;
-  }
-
-  if (error || !company) {
-    return (
-      <div className="px-4 py-10 sm:px-10 sm:py-14">
-        <h1 className="text-[28px] font-light tracking-tight text-[#ECECE8]">Company not found</h1>
-        <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-muted">
-          {error ?? "We could not find that company."} Search the company name and pick the main listing.
-        </p>
-      </div>
-    );
-  }
-
   const filingsReady = annual != null || filingsError != null;
   if (!filingsReady) {
-    return (
-      <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-7 px-4 pb-12 pt-3 sm:px-10">
-        <CompanyIdentity company={company} tab="financials" />
-        <p className="text-[15px] text-dim">Loading filings…</p>
-      </div>
-    );
+    return <p className="text-[15px] text-dim">Loading filings…</p>;
   }
 
   if (filingsError || slice.length < 1) {
-    return (
-      <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-7 px-4 pb-12 pt-3 sm:px-10">
-        <CompanyIdentity company={company} tab="financials" />
-        <p className="text-[15px] text-dim">{filingsError ?? "No filed financials yet for this company."}</p>
-      </div>
-    );
+    return <p className="text-[15px] text-dim">{filingsError ?? "No filed financials yet for this company."}</p>;
   }
 
   const last = slice[slice.length - 1];
@@ -279,9 +211,6 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
   ] as const;
 
   async function showQuarterly() {
-    if (!company) {
-      return;
-    }
     if (quarterly) {
       setPeriod("QUARTERLY");
       setQuarterlyNote(null);
@@ -313,13 +242,12 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-7 px-4 pb-12 pt-3 sm:px-10">
-      <CompanyIdentity company={company} tab="financials" />
+    <>
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
         <div className="min-w-0 flex-[1_1_360px]">
-          <h2 className="text-[22px] font-normal tracking-[-0.015em] text-[#ECECE8]">Financials</h2>
-          <p className="mt-1.5 text-sm text-[#8A9199]">Explore {displayName}’s financial performance and how it has evolved over time.</p>
+          <h2 className="text-[22px] font-normal tracking-[-0.015em] text-foreground">Financials</h2>
+          <p className="mt-1.5 text-sm text-dim">Explore {displayName}’s financial performance and how it has evolved over time.</p>
           <Link href={instrumentFullFinancialsPath(company.symbol)} className="mt-2 inline-flex text-[13px] font-medium text-link hover:text-link-hover">
             Full financial data
           </Link>
@@ -350,13 +278,13 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
             </Seg>
           ) : null}
         </div>
-        {quarterlyNote ? <p className="w-full text-[13px] text-[#8A9199]">{quarterlyNote}</p> : null}
+        {quarterlyNote ? <p className="w-full text-[13px] text-dim">{quarterlyNote}</p> : null}
       </div>
 
       <section className="-mt-2 flex flex-col gap-3">
         <div className="flex items-baseline gap-2.5">
-          <h3 className="text-[15px] font-semibold text-[#ECECE8]">Financial highlights</h3>
-          <span className="text-[12.5px] text-[#6C727B]">
+          <h3 className="text-[15px] font-semibold text-foreground">Financial highlights</h3>
+          <span className="text-[12.5px] text-subtle">
             {usingQuarterly
               ? `${last.label}${prev ? ` vs. ${prev.label}` : ""}`
               : `fiscal ${last.label}${prev ? ` vs. ${prev.label}` : ""}`}
@@ -365,10 +293,10 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] overflow-hidden rounded-2xl bg-card">
           {highlights.map((item) => (
             <div key={item.label} className="px-5 py-[18px] shadow-[1px_0_0_#191C20,0_1px_0_#191C20]">
-              <div className="text-[12.5px] text-[#7C828B]">{item.label}</div>
-              <div className="mt-2 text-[21px] font-normal tracking-[-0.01em] text-[#ECECE8]">{item.value}</div>
+              <div className="text-[12.5px] text-soft">{item.label}</div>
+              <div className="mt-2 text-[21px] font-normal tracking-[-0.01em] text-foreground">{item.value}</div>
               {item.yoy != null ? (
-                <div className={`mt-1.5 text-[12.5px] font-medium ${item.stock ? "text-[#8A9199]" : item.yoy >= 0 ? "text-[#7FAE92]" : "text-[#C98A84]"}`}>
+                <div className={`mt-1.5 text-[12.5px] font-medium ${item.stock ? "text-dim" : item.yoy >= 0 ? "text-[#7FAE92]" : "text-[#C98A84]"}`}>
                   {signedPct(item.yoy)} {deltaLabel}
                 </div>
               ) : null}
@@ -384,7 +312,7 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
               key={id}
               type="button"
               onClick={() => go(id)}
-              className={`h-[30px] rounded-lg px-3 text-[13px] ${active === id ? "bg-[#16191D] font-semibold text-[#ECECE8]" : "font-medium text-[#7C828B] hover:text-[#ECECE8]"}`}
+              className={`h-[30px] rounded-lg px-3 text-[13px] ${active === id ? "bg-hairline font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}
             >
               {label}
             </button>
@@ -394,22 +322,22 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
 
       <section id="fin-perf" className="scroll-mt-16 rounded-2xl bg-card px-7 py-6">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h3 className="text-[15px] font-semibold text-[#ECECE8]">Financial performance</h3>
-          <span className="text-[12.5px] text-[#6C727B]">is the business growing and generating cash?</span>
-          <span className="ml-auto text-xs text-[#6C727B]">{currency}</span>
+          <h3 className="text-[15px] font-semibold text-foreground">Financial performance</h3>
+          <span className="text-[12.5px] text-subtle">is the business growing and generating cash?</span>
+          <span className="ml-auto text-xs text-subtle">{currency}</span>
         </div>
         <div className="mt-[22px] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-10 gap-y-7">
           {perf.map((item) => (
             <div key={item.label}>
               <div className="flex items-baseline gap-2.5">
-                <span className="text-[13px] text-[#9BA1A9]">{item.label}</span>
-                <span className="ml-auto text-xs text-[#6C727B]">{item.trend}</span>
+                <span className="text-[13px] text-muted">{item.label}</span>
+                <span className="ml-auto text-xs text-subtle">{item.trend}</span>
               </div>
-              <div className="mt-1.5 text-[22px] font-normal tracking-[-0.01em] text-[#ECECE8]">{item.latest}</div>
+              <div className="mt-1.5 text-[22px] font-normal tracking-[-0.01em] text-foreground">{item.latest}</div>
               <div className={`mt-4 flex h-[120px] items-end ${count > 5 ? "gap-1.5" : "gap-2.5"}`}>
                 {item.bars.map((bar, index) => (
                   <div key={bar.label} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5">
-                    <span className="text-center text-[10.5px] whitespace-nowrap text-[#7C828B]">{bar.value}</span>
+                    <span className="text-center text-[10.5px] whitespace-nowrap text-soft">{bar.value}</span>
                     <div
                       className="rounded-t-[3px]"
                       style={{
@@ -422,7 +350,7 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
               </div>
               <div className={`mt-2 flex ${count > 5 ? "gap-1.5" : "gap-2.5"}`}>
                 {item.bars.map((bar) => (
-                  <span key={bar.label} className="min-w-0 flex-1 text-center text-[10.5px] whitespace-nowrap text-[#6C727B]">
+                  <span key={bar.label} className="min-w-0 flex-1 text-center text-[10.5px] whitespace-nowrap text-subtle">
                     {bar.label}
                   </span>
                 ))}
@@ -474,21 +402,21 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
 
       <section id="fin-mg" className="scroll-mt-16 rounded-2xl bg-card px-7 py-[22px]">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h3 className="text-[15px] font-semibold text-[#ECECE8]">Margins</h3>
-          <span className="text-[12.5px] text-[#6C727B]">share of revenue kept at each level</span>
+          <h3 className="text-[15px] font-semibold text-foreground">Margins</h3>
+          <span className="text-[12.5px] text-subtle">share of revenue kept at each level</span>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5">
           {marginSeries.map((series) => {
             const latest = series.pick(lastE);
             return (
-              <div key={series.label} className="flex items-center gap-2 text-[13px] text-[#9BA1A9]">
+              <div key={series.label} className="flex items-center gap-2 text-[13px] text-muted">
                 <span className="h-0.5 w-2.5 rounded-sm" style={{ background: series.color }} />
                 {series.label}
-                <span className="font-medium text-[#ECECE8]">{latest != null ? `${latest.toFixed(1)}%` : "—"}</span>
+                <span className="font-medium text-foreground">{latest != null ? `${latest.toFixed(1)}%` : "—"}</span>
                 {series.info ? (
                   <button
                     type="button"
-                    className="text-[#5E646D] hover:text-link"
+                    className="text-faint hover:text-link"
                     onMouseEnter={(event) => setInfo({ key: series.info!, x: event.currentTarget.getBoundingClientRect().right + 10, y: event.currentTarget.getBoundingClientRect().top - 8 })}
                     onMouseLeave={() => setInfo(null)}
                     aria-label={series.label}
@@ -524,11 +452,11 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
               return d ? <path key={series.label} d={d} fill="none" stroke={series.color} strokeWidth="1.75" strokeLinejoin="round" /> : null;
             })}
           </svg>
-          <div className="absolute top-0.5 right-0 text-[11.5px] text-[#6C727B]">{mMax}%</div>
-          <div className="absolute top-[102px] right-0 text-[11.5px] text-[#6C727B]">{Math.round((mMax + mMin) / 2)}%</div>
-          <div className="absolute top-[202px] right-0 text-[11.5px] text-[#6C727B]">{mMin}%</div>
+          <div className="absolute top-0.5 right-0 text-[11.5px] text-subtle">{mMax}%</div>
+          <div className="absolute top-[102px] right-0 text-[11.5px] text-subtle">{Math.round((mMax + mMin) / 2)}%</div>
+          <div className="absolute top-[202px] right-0 text-[11.5px] text-subtle">{mMin}%</div>
         </div>
-        <div className="mt-2.5 flex justify-between pr-11 text-[11px] text-[#6C727B]">
+        <div className="mt-2.5 flex justify-between pr-11 text-[11px] text-subtle">
           {slice.map((line) => (
             <span key={line.label}>{line.shortLabel || line.label}</span>
           ))}
@@ -537,8 +465,8 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
 
       <section className="rounded-2xl bg-card px-4 pt-6 pb-3.5">
         <div className="flex flex-wrap items-baseline gap-3 px-3">
-          <h3 className="text-[15px] font-semibold text-[#ECECE8]">Growth</h3>
-          <span className="text-[12.5px] text-[#6C727B]">
+          <h3 className="text-[15px] font-semibold text-foreground">Growth</h3>
+          <span className="text-[12.5px] text-subtle">
             {usingQuarterly
               ? lag === 4
                 ? "change vs. the same quarter a year earlier"
@@ -548,18 +476,18 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
         </div>
         <div className="mt-3.5 overflow-x-auto">
           <div style={{ minWidth: 210 + newest.length * 78 }}>
-            <div className="grid items-end border-b border-[#1E2228] px-3 pb-2.5" style={{ gridTemplateColumns: columns }}>
+            <div className="grid items-end border-b border-edge px-3 pb-2.5" style={{ gridTemplateColumns: columns }}>
               <span />
               {newest.map((line, index) => (
-                <span key={line.label} className={`text-right text-xs whitespace-nowrap ${index === 0 ? "font-semibold text-[#BDC3CB]" : "font-medium text-[#6C727B]"}`}>
+                <span key={line.label} className={`text-right text-xs whitespace-nowrap ${index === 0 ? "font-semibold text-secondary" : "font-medium text-subtle"}`}>
                   {line.label}
                 </span>
               ))}
             </div>
             {growthRows.map(([label, pick]) => (
               <div key={label} className="grid items-center border-t border-[#15181B] px-3 py-2.5" style={{ gridTemplateColumns: columns }}>
-                <span className="text-sm text-[#9BA1A9]">{label}</span>
-                {newest.map((line, index) => {
+                <span className="text-sm text-muted">{label}</span>
+                {newest.map((line) => {
                   const source = lines;
                   const position = source.findIndex((item) => item.label === line.label && item.date === line.date);
                   const earlier = position >= lag ? enrich(source[position - lag]) : null;
@@ -568,7 +496,7 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
                     <span key={line.label} className="flex justify-end">
                       <span
                         className={`min-w-[62px] rounded-md px-2 py-0.5 text-right text-[13px] font-medium ${
-                          value == null ? "text-[#5E646D]" : value >= 0 ? "bg-[rgba(86,161,119,0.08)] text-[#8DBA9F]" : "bg-[rgba(193,96,90,0.10)] text-[#D19A94]"
+                          value == null ? "text-faint" : value >= 0 ? "bg-[rgba(86,161,119,0.08)] text-[#8DBA9F]" : "bg-[rgba(193,96,90,0.10)] text-[#D19A94]"
                         }`}
                       >
                         {value == null ? "—" : signedPct(value)}
@@ -582,7 +510,7 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
         </div>
       </section>
 
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-[#6C727B]">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-subtle">
         <span>Quantora shows the filings as reported. It doesn’t rate or score the company.</span>
         <span className="ml-auto">
           Delayed third-party data · {unit} · {currency}
@@ -594,11 +522,11 @@ export function CompanyFinancials({ symbol }: { symbol: string }) {
           className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-[#1A1D22] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
           style={{ left: Math.min(info!.x, typeof window === "undefined" ? info!.x : window.innerWidth - 270), top: info!.y }}
         >
-          <div className="text-[12.5px] font-semibold text-[#ECECE8]">{infoCard.title}</div>
-          <div className="mt-1 text-[12.5px] leading-snug text-[#9BA1A9]">{infoCard.text}</div>
+          <div className="text-[12.5px] font-semibold text-foreground">{infoCard.title}</div>
+          <div className="mt-1 text-[12.5px] leading-snug text-muted">{infoCard.text}</div>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -632,13 +560,13 @@ function StatementTable({
   return (
     <section id={id} className="scroll-mt-16 rounded-2xl bg-card px-4 pt-6 pb-3.5">
       <div className="flex flex-wrap items-baseline gap-3 px-3">
-        <h3 className="text-[15px] font-semibold text-[#ECECE8]">{title}</h3>
-        <span className="text-[12.5px] text-[#6C727B]">{subtitle}</span>
+        <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
+        <span className="text-[12.5px] text-subtle">{subtitle}</span>
         {hasDetail ? (
           <button
             type="button"
             onClick={onToggle}
-            className="ml-auto flex h-[30px] items-center rounded-lg bg-[#16191D] px-3 text-[12.5px] font-medium text-[#BDC3CB] hover:bg-[#1C2027] hover:text-[#ECECE8]"
+            className="ml-auto flex h-[30px] items-center rounded-lg bg-hairline px-3 text-[12.5px] font-medium text-secondary hover:bg-[#1C2027] hover:text-foreground"
           >
             {expanded ? "Show key lines" : "Show full statement"}
           </button>
@@ -646,31 +574,31 @@ function StatementTable({
       </div>
       <div className="mt-3.5 overflow-x-auto">
         <div style={{ minWidth: 210 + newest.length * 78 }}>
-          <div className="grid items-end border-b border-[#1E2228] px-3 pb-2.5" style={{ gridTemplateColumns: columns }}>
+          <div className="grid items-end border-b border-edge px-3 pb-2.5" style={{ gridTemplateColumns: columns }}>
             <span />
             {newest.map((line, index) => (
-              <span key={line.date || line.label} className={`text-right text-xs whitespace-nowrap ${index === 0 ? "font-semibold text-[#BDC3CB]" : "font-medium text-[#6C727B]"}`}>
+              <span key={line.date || line.label} className={`text-right text-xs whitespace-nowrap ${index === 0 ? "font-semibold text-secondary" : "font-medium text-subtle"}`}>
                 {line.label}
               </span>
             ))}
           </div>
           {visible.map((row) =>
             row.group && !row.pick ? (
-              <div key={`group-${row.group}`} className="px-3 pt-[18px] pb-1.5 text-[11px] font-semibold tracking-[0.14em] text-[#6C727B] uppercase">
+              <div key={`group-${row.group}`} className="px-3 pt-[18px] pb-1.5 text-[11px] font-semibold tracking-[0.14em] text-subtle uppercase">
                 {row.group}
               </div>
             ) : (
             <div
               key={row.label}
-              className={`grid items-center px-3 ${row.emphasize === 2 ? "my-1 rounded-[9px] bg-[rgba(91,106,203,0.09)] py-2.5" : row.emphasize ? "border-t border-[#1E2228] py-2.5" : "border-t border-[#15181B] py-2"}`}
+              className={`grid items-center px-3 ${row.emphasize === 2 ? "my-1 rounded-[9px] bg-[rgba(91,106,203,0.09)] py-2.5" : row.emphasize ? "border-t border-edge py-2.5" : "border-t border-[#15181B] py-2"}`}
               style={{ gridTemplateColumns: columns }}
             >
-              <span className={`sticky left-0 flex min-w-0 items-center gap-1.5 bg-card text-sm ${row.emphasize ? "font-semibold text-[#ECECE8]" : "text-[#9BA1A9]"}`}>
+              <span className={`sticky left-0 flex min-w-0 items-center gap-1.5 bg-card text-sm ${row.emphasize ? "font-semibold text-foreground" : "text-muted"}`}>
                 {row.label}
                 {row.info ? (
                   <button
                     type="button"
-                    className="text-[#5E646D] hover:text-link"
+                    className="text-faint hover:text-link"
                     onMouseEnter={(event) => onInfo(row.info!, event)}
                     onMouseLeave={onHideInfo}
                     aria-label={row.label}
@@ -687,7 +615,7 @@ function StatementTable({
                 return (
                   <span
                     key={line.date || line.label}
-                    className={`text-right text-[13.5px] whitespace-nowrap ${row.emphasize ? "font-semibold text-[#ECECE8]" : index === 0 ? "text-[#ECECE8]" : "text-[#C9CBC6]"}`}
+                    className={`text-right text-[13.5px] whitespace-nowrap ${row.emphasize ? "font-semibold text-foreground" : index === 0 ? "text-foreground" : "text-[#C9CBC6]"}`}
                   >
                     {formatted}
                   </span>
@@ -711,7 +639,7 @@ function SegBtn({ active, onClick, children }: { active: boolean; onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className={`h-7 rounded-[7px] px-3 text-[12.5px] ${active ? "bg-[#1B1F25] font-semibold text-[#ECECE8]" : "font-medium text-[#7C828B] hover:text-[#ECECE8]"}`}
+      className={`h-7 rounded-[7px] px-3 text-[12.5px] ${active ? "bg-[#1B1F25] font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}
     >
       {children}
     </button>

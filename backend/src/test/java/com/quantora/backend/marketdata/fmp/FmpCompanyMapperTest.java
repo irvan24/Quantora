@@ -195,4 +195,30 @@ class FmpCompanyMapperTest {
         assertThat(latest.balance().cashAndInvestments()).isEqualByComparingTo("156");
         assertThat(latest.cashFlow().freeCashFlow()).isEqualByComparingTo("108.6");
     }
+
+    @Test
+    void priceSeriesUsesOneFieldAndNeverMixesRawWithAdjustedCloses() {
+        var payload = mapper.readTree("""
+                [
+                  {"date": "2026-01-02", "close": 100.0, "adjClose": 50.0},
+                  {"date": "2026-01-05", "adjClose": 51.0},
+                  {"date": "2026-01-06", "close": 104.0}
+                ]
+                """);
+
+        var points = FmpCompanyMapper.prices(payload);
+
+        assertThat(points).extracting(point -> point.date().toString()).containsExactly("2026-01-02", "2026-01-06");
+        assertThat(points).extracting(point -> point.close()).containsExactly(new BigDecimal("100.0"), new BigDecimal("104.0"));
+    }
+
+    @Test
+    void lightEndpointPriceFieldIsUsedWhenThereIsNoClose() {
+        var payload = mapper.readTree("""
+                [{"date": "2026-01-02", "price": 42.5}, {"date": "2026-01-03", "price": 43.0}]
+                """);
+
+        assertThat(FmpCompanyMapper.prices(payload)).extracting(point -> point.close())
+                .containsExactly(new BigDecimal("42.5"), new BigDecimal("43.0"));
+    }
 }

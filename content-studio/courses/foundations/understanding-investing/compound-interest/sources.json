@@ -1,0 +1,35 @@
+[
+  {
+    "id": "investor-gov",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Compound Interest",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest",
+    "locator": "Glossary definition, principal and accumulated interest",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": null,
+    "jurisdiction": "US publisher; general concepts",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information and excludes seals, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C3"
+    ]
+  },
+  {
+    "id": "openstax-finance",
+    "publisher": "OpenStax — Rice University",
+    "title": "Principles of Finance — 7.2 Time Value of Money (TVM) Basics",
+    "url": "https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics",
+    "locator": "How Time Impacts Compounding; How the Interest Rate Impacts Compounding",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": "First edition, 2022",
+    "jurisdiction": "General concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0, with separate media credits and commercial reuse restrictions in the edition preface. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ]
+  }
+]

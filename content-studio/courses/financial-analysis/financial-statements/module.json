@@ -1,0 +1,36 @@
+{
+  "id": "financial-statements",
+  "title": "Financial Statements",
+  "level": "financial-analysis",
+  "difficulty": "Intermediate",
+  "order": 2,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Read the three main statements and connect profit to cash and financial position."
+  ],
+  "lessons": [
+    {
+      "id": "financial-analysis-017",
+      "slug": "income-statement",
+      "metadata": "income-statement/metadata.json"
+    },
+    {
+      "id": "financial-analysis-018",
+      "slug": "balance-sheet",
+      "metadata": "balance-sheet/metadata.json"
+    },
+    {
+      "id": "financial-analysis-019",
+      "slug": "cash-flow-statement",
+      "metadata": "cash-flow-statement/metadata.json"
+    },
+    {
+      "id": "financial-analysis-020",
+      "slug": "connecting-the-statements",
+      "metadata": "connecting-the-statements/metadata.json"
+    }
+  ]
+}

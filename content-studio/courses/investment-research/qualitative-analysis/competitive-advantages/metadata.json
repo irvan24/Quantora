@@ -1,0 +1,25 @@
+{
+  "id": "investment-research-037",
+  "slug": "competitive-advantages",
+  "title": "Competitive advantages",
+  "level": "intermediate",
+  "module": "qualitative-analysis",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [],
+  "topics": [
+    "business-model"
+  ],
+  "sources": [
+    "filing"
+  ],
+  "glossaryTerms": [
+    "business-model"
+  ],
+  "visualPlaceholders": [
+    "investment-research-037-visual-01"
+  ],
+  "interactiveComponents": []
+}

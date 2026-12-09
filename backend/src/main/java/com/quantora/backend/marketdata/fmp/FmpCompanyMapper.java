@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -31,17 +32,23 @@ import java.util.TreeSet;
 final class FmpCompanyMapper {
 
     private static final Set<String> IGNORED_EXCHANGES = Set.of("CRYPTO", "FOREX", "CCC", "COMMODITY");
+    private static final List<String> PRICE_FIELDS = List.of("close", "price", "adjClose");
 
     private FmpCompanyMapper() {
     }
 
     static List<InstrumentMatch> matches(JsonNode names, JsonNode symbols, String query, int limit) {
+        return matches(names, symbols, query, limit, false);
+    }
+
+    static List<InstrumentMatch> matches(JsonNode names, JsonNode symbols, String query, int limit,
+                                         boolean preserveListings) {
         Map<String, InstrumentMatch> unique = new LinkedHashMap<>();
         for (JsonNode node : asList(names)) {
-            putMatch(unique, node);
+            putMatch(unique, node, preserveListings);
         }
         for (JsonNode node : asList(symbols)) {
-            putMatch(unique, node);
+            putMatch(unique, node, preserveListings);
         }
         String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         List<InstrumentMatch> ranked = unique.values().stream()
@@ -51,6 +58,9 @@ final class FmpCompanyMapper {
                         .thenComparingInt(match -> match.symbol().indexOf('.') >= 0 ? 1 : 0)
                         .thenComparing(InstrumentMatch::symbol))
                 .toList();
+        if (preserveListings) {
+            return ranked.stream().limit(limit).toList();
+        }
         Map<String, InstrumentMatch> byIssuer = new LinkedHashMap<>();
         for (InstrumentMatch match : ranked) {
             byIssuer.putIfAbsent(issuerKey(match.name()), match);
@@ -98,18 +108,30 @@ final class FmpCompanyMapper {
         );
     }
 
+    /**
+     * One field for the whole series: a per-row fallback could mix raw and split-adjusted
+     * closes. Rows without the chosen field are skipped rather than filled from another one.
+     */
     static List<PricePoint> prices(JsonNode payload) {
+        List<JsonNode> rows = asList(payload);
+        String field = PRICE_FIELDS.stream()
+                .filter(candidate -> rows.stream().anyMatch(node -> FmpJson.decimal(node, candidate) != null))
+                .findFirst()
+                .orElse(null);
+        if (field == null) {
+            return List.of();
+        }
         List<PricePoint> points = new ArrayList<>();
-        for (JsonNode node : asList(payload)) {
+        for (JsonNode node : rows) {
             String date = FmpJson.text(node, "date");
-            BigDecimal close = FmpJson.decimal(node, "close", "price", "adjClose");
+            BigDecimal close = FmpJson.decimal(node, field);
             if (date == null || close == null) {
                 continue;
             }
             try {
                 points.add(new PricePoint(LocalDate.parse(date), close));
-            } catch (Exception ignored) {
-                // skip malformed rows
+            } catch (DateTimeParseException ignored) {
+                // skip rows with a malformed date
             }
         }
         points.sort(Comparator.comparing(PricePoint::date));
@@ -255,10 +277,9 @@ final class FmpCompanyMapper {
     private static Integer yearOf(JsonNode node) {
         String calendar = FmpJson.text(node, "calendarYear");
         if (calendar != null) {
-            try {
-                return Integer.parseInt(calendar.replaceAll("[^0-9]", "").substring(0, Math.min(4, calendar.replaceAll("[^0-9]", "").length())));
-            } catch (Exception ignored) {
-                // fall through to date
+            String digits = calendar.replaceAll("[^0-9]", "");
+            if (digits.length() >= 4) {
+                return Integer.parseInt(digits.substring(0, 4));
             }
         }
         String date = FmpJson.text(node, "date");
@@ -340,10 +361,10 @@ final class FmpCompanyMapper {
         return first != null ? first : second;
     }
 
-    private static void putMatch(Map<String, InstrumentMatch> unique, JsonNode node) {
+    private static void putMatch(Map<String, InstrumentMatch> unique, JsonNode node, boolean preserveListings) {
         InstrumentMatch match = match(node);
         if (match != null) {
-            unique.putIfAbsent(match.symbol(), match);
+            unique.putIfAbsent(preserveListings ? match.symbol() + ":" + match.exchange() : match.symbol(), match);
         }
     }
 

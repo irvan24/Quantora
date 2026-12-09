@@ -1,12 +1,16 @@
 package com.quantora.backend.marketdata;
 
-public class MarketDataUnavailableException extends RuntimeException {
+import com.quantora.backend.common.exception.ServiceUnavailableException;
+
+public class MarketDataUnavailableException extends ServiceUnavailableException {
+
+    private static final String MESSAGE = "Company data is temporarily unavailable. Try again shortly.";
 
     public MarketDataUnavailableException() {
-        super("Company data is temporarily unavailable. Try again shortly.");
+        super(MESSAGE);
     }
 
     public MarketDataUnavailableException(Throwable cause) {
-        super("Company data is temporarily unavailable. Try again shortly.", cause);
+        super(MESSAGE, cause);
     }
 }

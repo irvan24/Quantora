@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-013",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-013-q01",
+      "objective": "Business models",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A business model describes who pays a company, what customers receive, and which resources are needed to deliver it."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A business model describes who pays a company, what customers receive, and which resources are needed to deliver it."
+    },
+    {
+      "id": "financial-analysis-013-q02",
+      "objective": "Business models",
+      "prompt": "What additional driver matters for the subscription example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The number of repair visits only"
+        },
+        {
+          "id": "b",
+          "text": "How long customers stay"
+        },
+        {
+          "id": "c",
+          "text": "The age of the stock exchange"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A recurring model depends on retention as well as sales to new customers."
+    },
+    {
+      "id": "financial-analysis-013-q03",
+      "objective": "Business models",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Similar revenue totals can come from very different customer behavior and cost structures."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Similar revenue totals can come from very different customer behavior and cost structures."
+    }
+  ]
+}

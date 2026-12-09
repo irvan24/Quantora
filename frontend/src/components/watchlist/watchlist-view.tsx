@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, RefreshCw, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
+import { ErrorState } from "@/components/ui/error-state";
 import { instrumentPath } from "@/lib/instruments";
-import { formatRelativeTime } from "@/lib/research";
+import { formatRelativeTime } from "@/lib/format";
 import { useResearchWorkspace, type WorkspaceCompany } from "@/lib/research-workspace";
 
 export function WatchlistView() {
@@ -15,13 +16,13 @@ export function WatchlistView() {
   }
 
   if (workspace.error) {
-    return <ErrorState message={workspace.error} onRetry={workspace.reload} />;
+    return <ErrorState title="Could not load your watchlist" message={workspace.error} onRetry={workspace.reload} width="max-w-[920px]" />;
   }
 
   return (
     <div className="mx-auto flex w-full max-w-[920px] flex-col gap-7 px-4 py-10 sm:px-10">
       <div>
-        <h1 className="text-[28px] font-light tracking-tight text-[#ECECE8]">Watchlist</h1>
+        <h1 className="text-[28px] font-light tracking-tight text-foreground">Watchlist</h1>
         <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">
           Companies you want to follow or research later.
         </p>
@@ -30,7 +31,7 @@ export function WatchlistView() {
       {workspace.watchlistError ? (
         <div className="flex items-center gap-3 rounded-xl border border-[#3A2A2A] bg-[#1A1212] px-4 py-2.5 text-[13px] text-[#D7A3A3]">
           <span className="flex-1">{workspace.watchlistError}</span>
-          <button type="button" onClick={workspace.dismissWatchlistError} className="text-[#D7A3A3] hover:text-[#ECECE8]">
+          <button type="button" onClick={workspace.dismissWatchlistError} className="text-[#D7A3A3] hover:text-foreground">
             <X size={13} strokeWidth={2.2} />
           </button>
         </div>
@@ -74,23 +75,6 @@ function WatchlistSkeleton() {
   );
 }
 
-function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[920px] flex-col items-center gap-4 px-4 py-24 text-center sm:px-10">
-      <h1 className="text-[22px] font-normal tracking-[-0.01em] text-[#ECECE8]">Could not load your watchlist</h1>
-      <p className="max-w-md text-[14.5px] leading-relaxed text-muted">{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="flex h-[38px] items-center gap-2 rounded-[10px] bg-[#16191D] px-4 text-[13.5px] font-medium text-[#BDC3CB] hover:bg-[#1C2027] hover:text-[#ECECE8]"
-      >
-        <RefreshCw size={14} strokeWidth={1.9} />
-        Try again
-      </button>
-    </div>
-  );
-}
-
 function WatchlistRow({
   company,
   onRemove,
@@ -117,7 +101,7 @@ function WatchlistRow({
         </div>
         <span className="min-w-0">
           <span className="flex items-baseline gap-2">
-            <span className="truncate text-[14.5px] font-medium text-[#ECECE8]">{company.name}</span>
+            <span className="truncate text-[14.5px] font-medium text-foreground">{company.name}</span>
             <span className="text-xs font-semibold tracking-[0.02em] text-faint">{company.symbol}</span>
           </span>
           <span className="mt-0.5 block text-xs text-faint">
@@ -128,7 +112,7 @@ function WatchlistRow({
       </Link>
       <Link
         href={company.nextHref}
-        className="hidden h-[32px] items-center rounded-[8px] px-3 text-[13px] font-semibold text-link hover:bg-[#16191D] hover:text-link-hover sm:flex"
+        className="hidden h-[32px] items-center rounded-[8px] px-3 text-[13px] font-semibold text-link hover:bg-hairline hover:text-link-hover sm:flex"
       >
         {company.hasThesis ? "Open thesis" : "Continue"}
       </Link>
@@ -138,7 +122,7 @@ function WatchlistRow({
         disabled={busy}
         title="Remove from watchlist"
         aria-label="Remove from watchlist"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-faint hover:bg-[#16191D] hover:text-[#ECECE8] disabled:opacity-50"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-faint hover:bg-hairline hover:text-foreground disabled:opacity-50"
       >
         <X size={13} strokeWidth={2.2} />
       </button>

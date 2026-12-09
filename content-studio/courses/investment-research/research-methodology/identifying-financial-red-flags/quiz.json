@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-043",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-043-q01",
+      "objective": "Identifying financial red flags",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A red flag is a signal to investigate, such as a growing gap between reported profit and cash or a repeatedly changing metric definition."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A red flag is a signal to investigate, such as a growing gap between reported profit and cash or a repeatedly changing metric definition."
+    },
+    {
+      "id": "investment-research-043-q02",
+      "objective": "Identifying financial red flags",
+      "prompt": "What is justified by the divergence between profit and operating cash flow?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Declare misconduct immediately"
+        },
+        {
+          "id": "b",
+          "text": "Investigate working-capital changes"
+        },
+        {
+          "id": "c",
+          "text": "Assume cash flow equals profit"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The divergence is a signal with several possible explanations."
+    },
+    {
+      "id": "investment-research-043-q03",
+      "objective": "Identifying financial red flags",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A warning sign generates a testable question, not a verdict."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A warning sign generates a testable question, not a verdict."
+    }
+  ]
+}

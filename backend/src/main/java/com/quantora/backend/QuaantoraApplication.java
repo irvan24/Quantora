@@ -1,5 +1,6 @@
 package com.quantora.backend;
 
+import com.quantora.backend.config.AiServiceProperties;
 import com.quantora.backend.config.ApiSecurityProperties;
 import com.quantora.backend.config.AuthCookieProperties;
 import com.quantora.backend.config.CorsProperties;
@@ -18,6 +19,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         JwtProperties.class,
         CorsProperties.class,
         ApiSecurityProperties.class,
+        AiServiceProperties.class,
         AuthCookieProperties.class,
         PasswordResetProperties.class,
         MarketDataProperties.class,

@@ -1,0 +1,69 @@
+{
+  "lessonId": "foundations-007",
+  "version": 1,
+  "questions": [
+    {
+      "id": "foundations-007-q01",
+      "objective": "ETFs & index funds",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A pooled fund holds investments for many people."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A pooled fund holds investments for many people."
+    },
+    {
+      "id": "foundations-007-q02",
+      "objective": "ETFs & index funds",
+      "prompt": "Which describes an index ETF?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every fund that trades on an exchange"
+        },
+        {
+          "id": "b",
+          "text": "An exchange-traded fund that aims to follow an index"
+        },
+        {
+          "id": "c",
+          "text": "A bank account that pays fixed interest"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Exchange trading describes the vehicle. Index tracking describes the strategy."
+    },
+    {
+      "id": "foundations-007-q03",
+      "objective": "ETFs & index funds",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Trading as an ETF and tracking an index are separate features."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Trading as an ETF and tracking an index are separate features."
+    }
+  ]
+}

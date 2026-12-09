@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-031",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-031-q01",
+      "objective": "EV/EBITDA & EV/Revenue",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "These multiples compare enterprise value with operating measures."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "These multiples compare enterprise value with operating measures."
+    },
+    {
+      "id": "valuation-031-q02",
+      "objective": "EV/EBITDA & EV/Revenue",
+      "prompt": "What is EV/EBITDA for enterprise value of €180 and EBITDA of €30?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.5 times"
+        },
+        {
+          "id": "b",
+          "text": "6 times"
+        },
+        {
+          "id": "c",
+          "text": "4 times"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Divide €180 enterprise value by €30 EBITDA."
+    },
+    {
+      "id": "valuation-031-q03",
+      "objective": "EV/EBITDA & EV/Revenue",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A multiple denominated in EBITDA does not say how much cash is available to owners."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A multiple denominated in EBITDA does not say how much cash is available to owners."
+    }
+  ]
+}

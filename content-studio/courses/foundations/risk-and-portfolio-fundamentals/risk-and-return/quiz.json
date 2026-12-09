@@ -1,0 +1,69 @@
+{
+  "lessonId": "foundations-009",
+  "version": 1,
+  "questions": [
+    {
+      "id": "foundations-009-q01",
+      "objective": "Risk & return",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Risk is uncertainty about an outcome and includes the possibility of loss."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Risk is uncertainty about an outcome and includes the possibility of loss."
+    },
+    {
+      "id": "foundations-009-q02",
+      "objective": "Risk & return",
+      "prompt": "Which asset has a wider spread of hypothetical outcomes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "B, which can end at €70 or €130"
+        },
+        {
+          "id": "b",
+          "text": "A, which can end at €95 or €105"
+        },
+        {
+          "id": "c",
+          "text": "Neither, because both average €100"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Matching averages do not imply matching ranges."
+    },
+    {
+      "id": "foundations-009-q03",
+      "objective": "Risk & return",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "More uncertainty does not guarantee a higher realized return."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "More uncertainty does not guarantee a higher realized return."
+    }
+  ]
+}

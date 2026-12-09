@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, Check } from "lucide-react";
 import { OptionCard, OptionChip } from "@/components/onboarding/option-card";
 import { useAuth } from "@/components/auth/auth-provider";
+import { patchSessionUser } from "@/lib/auth";
 import {
   APPROACH_OPTIONS,
   CONTRIB_OPTIONS,
@@ -86,16 +87,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const persist = useCallback(
-    async (nextAnswers: OnboardingAnswers) => {
-      const profile = await saveOnboarding(nextAnswers);
-      updateUser({ onboardingCompleted: profile.completed });
-      return profile;
-    },
-    [updateUser]
-  );
+  }, [handleAuthError, updateUser]);
 
   const goNext = useCallback(async () => {
     if (!canContinue(step, answers) || saving) {
@@ -105,7 +97,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
     setSaving(true);
     try {
       if (step >= 1) {
-        await persist(answers);
+        await saveOnboarding(answers);
       }
       setStep((current) => Math.min(current + 1, 8));
     } catch (err) {
@@ -113,7 +105,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
     } finally {
       setSaving(false);
     }
-  }, [answers, handleAuthError, persist, saving, step]);
+  }, [answers, handleAuthError, saving, step]);
 
   const goBack = useCallback(() => {
     setError(null);
@@ -149,9 +141,15 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
     setError(null);
     setSaving(true);
     try {
-      const profile = await persist(answers);
-      updateUser({ onboardingCompleted: profile.completed });
-      router.replace("/home");
+      const profile = await saveOnboarding(answers);
+      if (!profile.completed) {
+        setError("Some answers are still missing. Complete them before opening your dashboard.");
+        setStep(resumeStep(answersFromResponse(profile), false));
+        setSaving(false);
+        return;
+      }
+      patchSessionUser({ onboardingCompleted: true });
+      window.location.replace("/home");
     } catch (err) {
       await handleAuthError(err, "Could not save your plan.");
       setSaving(false);
@@ -247,7 +245,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
                   ))}
                 </div>
               </div>
-              <div className="mt-[34px] border-t border-[#1E2228] pt-[30px]">
+              <div className="mt-[34px] border-t border-edge pt-[30px]">
                 <div className="text-[11px] font-semibold tracking-[0.16em] text-[#949BA5]">HIGH-INTEREST DEBT</div>
                 <div className="mt-3 text-[16.5px] font-medium text-[#F2F3F5]">
                   Do you currently have high-interest debt?
@@ -300,7 +298,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
                 ))}
               </div>
               {answers.contributionPlan === "REGULARLY" && !answers.amountSkipped ? (
-                <div className="mt-[22px] border-t border-[#1E2228] pt-[26px]">
+                <div className="mt-[22px] border-t border-edge pt-[26px]">
                   <div className="text-[16.5px] font-medium text-[#F2F3F5]">How much would you like to invest?</div>
                   <div className="mt-4 flex flex-wrap items-center gap-2.5">
                     <label className="flex h-12 items-center gap-2.5 rounded-[10px] border border-[#292D33] bg-[#14171B] px-4 focus-within:border-[#4A5270]">
@@ -384,7 +382,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
                 ))}
               </div>
               {answers.experience ? (
-                <div className="mt-7 border-t border-[#1E2228] pt-[26px]">
+                <div className="mt-7 border-t border-edge pt-[26px]">
                   <div className="flex flex-wrap items-baseline gap-2.5">
                     <div className="text-[16.5px] font-medium text-[#F2F3F5]">What do you already understand?</div>
                     <div className="text-[12.5px] text-[#949BA5]">Optional</div>
@@ -459,7 +457,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
               <button
                 type="button"
                 disabled
-                className="ml-auto cursor-not-allowed rounded-full border border-[#23272D] bg-[#181B20] px-[26px] py-[13px] text-[14.5px] font-semibold text-[#5E646D]"
+                className="ml-auto cursor-not-allowed rounded-full border border-[#23272D] bg-[#181B20] px-[26px] py-[13px] text-[14.5px] font-semibold text-faint"
               >
                 Continue →
               </button>
@@ -501,7 +499,7 @@ function WelcomeStep({ firstName, onStart }: { firstName: string; onStart: () =>
       <p className="mt-4 max-w-[520px] text-[15px] leading-[1.65] text-[#949BA5]">
         A few questions will help Quantora adapt your learning, research and investment process to you.
       </p>
-      <div className="my-11 flex flex-wrap items-center gap-3.5 border-y border-[#1E2228] py-[26px]">
+      <div className="my-11 flex flex-wrap items-center gap-3.5 border-y border-edge py-[26px]">
         {["Plan", "Learn", "Research", "Thesis", "Review"].map((item, index) => (
           <span key={item} className="flex items-center gap-3.5">
             {index > 0 ? <span className="h-px w-[22px] bg-[#292D33]" /> : null}
@@ -607,7 +605,7 @@ function PlanSummary({
 
 function SummaryRow({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
   return (
-    <div className={`flex gap-5 py-[11px] ${last ? "" : "border-b border-[#1E2228]"}`}>
+    <div className={`flex gap-5 py-[11px] ${last ? "" : "border-b border-edge"}`}>
       <span className="w-[130px] shrink-0 text-[13.5px] text-[#949BA5]">{label}</span>
       <span className="text-[14.5px] text-[#F2F3F5]">{value}</span>
     </div>

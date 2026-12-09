@@ -1,13 +1,13 @@
 package com.quantora.backend.reflect.service;
 
-import com.quantora.backend.auth.exception.UnauthorizedException;
+import com.quantora.backend.common.exception.NotFoundException;
 import com.quantora.backend.reflect.dto.ThesisReviewRequest;
 import com.quantora.backend.reflect.dto.ThesisReviewResponse;
 import com.quantora.backend.reflect.entity.InvestmentThesis;
 import com.quantora.backend.reflect.entity.ThesisReview;
 import com.quantora.backend.reflect.repository.InvestmentThesisRepository;
 import com.quantora.backend.reflect.repository.ThesisReviewRepository;
-import com.quantora.backend.user.repository.UserRepository;
+import com.quantora.backend.user.service.ActiveUsers;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,16 +18,16 @@ public class ThesisReviewService {
 
     private final ThesisReviewRepository reviewRepository;
     private final InvestmentThesisRepository thesisRepository;
-    private final UserRepository userRepository;
+    private final ActiveUsers activeUsers;
 
     public ThesisReviewService(
             ThesisReviewRepository reviewRepository,
             InvestmentThesisRepository thesisRepository,
-            UserRepository userRepository
+            ActiveUsers activeUsers
     ) {
         this.reviewRepository = reviewRepository;
         this.thesisRepository = thesisRepository;
-        this.userRepository = userRepository;
+        this.activeUsers = activeUsers;
     }
 
     @Transactional(readOnly = true)
@@ -42,6 +42,7 @@ public class ThesisReviewService {
     @Transactional
     public ThesisReviewResponse create(Long userId, Long thesisId, ThesisReviewRequest request) {
         InvestmentThesis thesis = requireOwnedThesis(userId, thesisId);
+        thesis.setStatus(ThesisReviewPolicy.afterReview(thesis.getStatus(), request.verdict()));
         ThesisReview review = ThesisReview.builder()
                 .thesis(thesis)
                 .verdict(request.verdict())
@@ -51,14 +52,9 @@ public class ThesisReviewService {
     }
 
     private InvestmentThesis requireOwnedThesis(Long userId, Long thesisId) {
-        requireActiveUser(userId);
+        activeUsers.require(userId);
         return thesisRepository.findByIdAndUserId(thesisId, userId)
-                .orElseThrow(UnauthorizedException::new);
+                .orElseThrow(() -> new NotFoundException("Thesis not found"));
     }
 
-    private void requireActiveUser(Long userId) {
-        userRepository.findById(userId)
-                .filter(user -> user.getDeletedAt() == null)
-                .orElseThrow(UnauthorizedException::new);
-    }
 }

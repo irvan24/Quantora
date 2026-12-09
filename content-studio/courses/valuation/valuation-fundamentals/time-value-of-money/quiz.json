@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-027",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-027-q01",
+      "objective": "Time value of money",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Present value translates a future payment into an equivalent amount today under a specified discount rate."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Present value translates a future payment into an equivalent amount today under a specified discount rate."
+    },
+    {
+      "id": "valuation-027-q02",
+      "objective": "Time value of money",
+      "prompt": "What is the present value of €105 in one year at 5%?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€100"
+        },
+        {
+          "id": "b",
+          "text": "€105"
+        },
+        {
+          "id": "c",
+          "text": "€110.25"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Discount one year by dividing €105 by 1.05."
+    },
+    {
+      "id": "valuation-027-q03",
+      "objective": "Time value of money",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A discount rate is a model input and does not guarantee that the payment will arrive."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A discount rate is a model input and does not guarantee that the payment will arrive."
+    }
+  ]
+}

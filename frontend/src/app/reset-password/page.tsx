@@ -32,8 +32,8 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-[#1E2228] bg-card p-8">
-      <h1 className="text-2xl font-light text-[#ECECE8]">Choose a new password</h1>
+    <div className="w-full max-w-md rounded-2xl border border-edge bg-card p-8">
+      <h1 className="text-2xl font-light text-foreground">Choose a new password</h1>
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
         <input
           type="password"
@@ -41,7 +41,7 @@ function ResetPasswordForm() {
           minLength={8}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="h-11 rounded-[10px] border border-[#1E2228] bg-input px-3.5 text-sm text-[#ECECE8]"
+          className="h-11 rounded-[10px] border border-edge bg-input px-3.5 text-sm text-foreground"
           placeholder="New password"
         />
         <p className="text-[12px] text-dim">At least 8 characters, with a letter and a number.</p>

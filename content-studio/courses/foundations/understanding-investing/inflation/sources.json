@@ -1,0 +1,40 @@
+[
+  {
+    "id": "ecb-inflation",
+    "publisher": "European Central Bank",
+    "title": "What is inflation?",
+    "url": "https://www.ecb.europa.eu/ecb-and-you/explainers/tell-me-more/html/what_is_inflation.en.html",
+    "locator": "Broad increase in prices; Different people buy different things; Compare the price of the shopping basket from year to year",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": null,
+    "jurisdiction": "Euro area explainer; only general concepts used",
+    "licenseOrTerms": "ECB copyright terms include accurate source attribution and conditions on commercial reuse and framing. https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html",
+    "reuseDecision": "Cite and paraphrase factual concepts only. No text, artwork, datasets or figures reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "P1",
+      "P2",
+      "P3"
+    ]
+  },
+  {
+    "id": "fred-cpi",
+    "publisher": "U.S. Bureau of Labor Statistics via FRED, Federal Reserve Bank of St. Louis",
+    "title": "Consumer Price Index for All Urban Consumers: All Items in U.S. City Average",
+    "url": "https://fred.stlouisfed.org/series/CPIAUCSL",
+    "locator": "Series notes; producer, frequency, seasonal adjustment and index base",
+    "accessedOn": "2026-12-08",
+    "editionOrDate": "Series CPIAUCSL",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "The series carries the FRED tag Public Domain: Citation Requested. The chart also shows a general rights banner. Follow the series-level citation and confirm any figure reuse separately.",
+    "reuseDecision": "Metadata cross-check only. Use no levels, series extract, charts or data values.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "P2"
+    ],
+    "seriesId": "CPIAUCSL",
+    "period": "Monthly series; no observation used",
+    "unit": "Index 1982–1984=100, seasonally adjusted",
+    "currency": null
+  }
+]

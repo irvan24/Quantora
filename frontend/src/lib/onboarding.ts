@@ -213,8 +213,8 @@ export function toRequest(answers: OnboardingAnswers) {
   };
 }
 
-export async function getOnboarding() {
-  return api<OnboardingResponse>("/api/onboarding");
+export async function getOnboarding(signal?: AbortSignal) {
+  return api<OnboardingResponse>("/api/onboarding", { signal });
 }
 
 export async function saveOnboarding(answers: OnboardingAnswers) {

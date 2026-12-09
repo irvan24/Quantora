@@ -1,0 +1,44 @@
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    llm_model: str = "qwen3:8b"
+    llm_temperature: float = 0.3
+    llm_timeout_seconds: float = Field(default=60.0, gt=0, allow_inf_nan=False)
+    llm_stream_max_seconds: float = Field(default=300.0, gt=0, allow_inf_nan=False)
+    llm_context_window: int = Field(default=8192, gt=0)
+    llm_max_output_tokens: int = Field(default=1024, gt=0)
+    llm_context_safety_tokens: int = Field(default=64, ge=0)
+    ollama_base_url: str = "http://localhost:11434"
+
+    llm_max_tool_rounds: int = Field(default=3, ge=1, le=10)
+    llm_max_tool_calls: int = Field(default=5, ge=1, le=20)
+
+    financial_api_base_url: str | None = None
+    sapio_financial_service_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+    financial_api_timeout_seconds: float = Field(default=15.0, gt=0, le=30)
+
+    parallel_web_enabled: bool = False
+    parallel_api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+    parallel_timeout_seconds: float = Field(default=12.0, gt=0, le=60)
+
+    langsmith_tracing: bool = False
+    langsmith_endpoint: str = "https://api.smith.langchain.com"
+    langsmith_agent_id: str = "sapio-ai"
+    langsmith_agent_environment: str = "local"
+    langsmith_api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+
+    @model_validator(mode="after")
+    def validate_context_budget(self):
+        if self.llm_max_output_tokens + self.llm_context_safety_tokens >= self.llm_context_window:
+            raise ValueError("The context window must leave room for the prompt")
+        return self
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8"
+    )
+
+
+settings = Settings()

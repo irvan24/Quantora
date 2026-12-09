@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, RefreshCw, Star, X } from "lucide-react";
+import { ArrowRight, Star, X } from "lucide-react";
 import { InstrumentSearch } from "@/components/app/instrument-search";
+import { ErrorState } from "@/components/ui/error-state";
+import { SectionTitle } from "@/components/ui/section-title";
 import { instrumentPath, instrumentResearchPath } from "@/lib/instruments";
-import { formatRelativeTime } from "@/lib/research";
+import { formatRelativeTime } from "@/lib/format";
 import { useResearchWorkspace, type WorkspaceCompany } from "@/lib/research-workspace";
 
 const STEPS = [
@@ -25,7 +27,7 @@ export function ResearchHome() {
   }
 
   if (workspace.error) {
-    return <ErrorState message={workspace.error} onRetry={workspace.reload} />;
+    return <ErrorState title="Could not load your research" message={workspace.error} onRetry={workspace.reload} />;
   }
 
   return (
@@ -42,10 +44,7 @@ export function ResearchHome() {
         <div className="flex flex-col gap-[52px]">
           {workspace.continueCards.length > 0 ? (
             <section className="flex flex-col gap-4">
-              <div className="flex items-baseline gap-3">
-                <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[#ECECE8]">Continue your research</h2>
-                <span className="text-[12.5px] text-faint">Pick up where you stopped</span>
-              </div>
+              <SectionTitle title="Continue your research" hint="Pick up where you stopped" hintClassName="text-faint" />
               <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5">
                 {workspace.continueCards.map((company) => (
                   <ContinueCard key={company.symbol} company={company} />
@@ -55,10 +54,7 @@ export function ResearchHome() {
           ) : null}
 
           <section className="flex flex-col gap-3.5">
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[#ECECE8]">Your watchlist</h2>
-              <span className="text-[12.5px] text-faint">Companies you want to follow or research later</span>
-            </div>
+            <SectionTitle title="Your watchlist" hint="Companies you want to follow or research later" hintClassName="text-faint" />
             <WatchlistTable workspace={workspace} />
           </section>
 
@@ -125,28 +121,11 @@ function ResearchSkeleton() {
   );
 }
 
-function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col items-center gap-4 px-4 py-24 text-center sm:px-10">
-      <h1 className="text-[22px] font-normal tracking-[-0.01em] text-[#ECECE8]">Could not load your research</h1>
-      <p className="max-w-md text-[14.5px] leading-relaxed text-muted">{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="flex h-[38px] items-center gap-2 rounded-[10px] bg-[#16191D] px-4 text-[13.5px] font-medium text-[#BDC3CB] hover:bg-[#1C2027] hover:text-[#ECECE8]"
-      >
-        <RefreshCw size={14} strokeWidth={1.9} />
-        Try again
-      </button>
-    </div>
-  );
-}
-
 function WatchlistErrorBanner({ message, onDismiss }: { message: string; onDismiss: () => void }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-[#3A2A2A] bg-[#1A1212] px-4 py-2.5 text-[13px] text-[#D7A3A3]">
       <span className="flex-1">{message}</span>
-      <button type="button" onClick={onDismiss} className="text-[#D7A3A3] hover:text-[#ECECE8]">
+      <button type="button" onClick={onDismiss} className="text-[#D7A3A3] hover:text-foreground">
         <X size={13} strokeWidth={2.2} />
       </button>
     </div>
@@ -157,7 +136,7 @@ function EmptyHero() {
   return (
     <section className="flex flex-col items-center gap-[14px] pt-10 pb-2 text-center">
       <div className="text-xs font-semibold tracking-[0.14em] text-faint uppercase">Research</div>
-      <h1 className="max-w-[640px] text-[36px] font-light tracking-[-0.025em] text-[#ECECE8]">
+      <h1 className="max-w-[640px] text-[36px] font-light tracking-[-0.025em] text-foreground">
         Build conviction before you invest.
       </h1>
       <p className="max-w-[500px] text-[15.5px] leading-relaxed text-muted">
@@ -179,7 +158,7 @@ function ActiveHero({
   return (
     <section className="flex flex-col gap-5 pt-2 pb-2">
       <div>
-        <h1 className="text-[28px] font-light tracking-tight text-[#ECECE8]">Research</h1>
+        <h1 className="text-[28px] font-light tracking-tight text-foreground">Research</h1>
         <p className="mt-2 max-w-md text-[14.5px] leading-relaxed text-muted">
           Research companies, build conviction and turn your analysis into an investment thesis.
         </p>
@@ -198,7 +177,7 @@ function ActiveHero({
 function StatLink({ n, label, href, warn }: { n: number; label: string; href: string; warn?: boolean }) {
   return (
     <Link href={href} className="flex items-baseline gap-2.5 hover:opacity-80">
-      <span className="text-[22px] font-light tracking-[-0.01em] text-[#ECECE8]">{n}</span>
+      <span className="text-[22px] font-light tracking-[-0.01em] text-foreground">{n}</span>
       <span className={`text-[12.5px] ${warn ? "text-[#C9B08E]" : "text-dim"}`}>{label}</span>
     </Link>
   );
@@ -209,7 +188,7 @@ function EmptyBody() {
     <div className="flex flex-col gap-16 pt-3">
       <section className="flex flex-col gap-5">
         <div className="flex flex-col items-center gap-1.5 text-center">
-          <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[#ECECE8]">How research works in Quantora</h2>
+          <h2 className="text-[17px] font-medium tracking-[-0.01em] text-foreground">How research works in Quantora</h2>
           <p className="text-[13.5px] text-muted">Six steps, one company at a time. Quantora guides you through each one.</p>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2">
@@ -224,7 +203,7 @@ function EmptyBody() {
                 </span>
                 <span className="h-px flex-1 bg-line" />
               </div>
-              <div className="mt-4 text-[14.5px] font-semibold leading-snug text-[#ECECE8]">{step.title}</div>
+              <div className="mt-4 text-[14.5px] font-semibold leading-snug text-foreground">{step.title}</div>
               <div className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{step.desc}</div>
             </div>
           ))}
@@ -263,7 +242,7 @@ function ContinueCard({ company }: { company: WorkspaceCompany }) {
           {company.initial}
         </div>
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-semibold text-[#ECECE8]">{company.name}</div>
+          <div className="truncate text-[15px] font-semibold text-foreground">{company.name}</div>
           <div className="mt-0.5 text-xs text-faint">
             <span className="font-semibold tracking-[0.02em]">{company.symbol}</span>
             {company.sector ? ` · ${company.sector}` : ""}
@@ -330,7 +309,7 @@ function WatchlistTable({ workspace }: { workspace: ReturnType<typeof useResearc
                 {company.initial}
               </div>
               <span className="flex min-w-0 items-baseline gap-2">
-                <span className="truncate text-sm font-medium text-[#ECECE8]">{company.name}</span>
+                <span className="truncate text-sm font-medium text-foreground">{company.name}</span>
                 <span className="text-xs font-semibold tracking-[0.02em] text-faint">{company.symbol}</span>
               </span>
             </Link>
@@ -339,7 +318,7 @@ function WatchlistTable({ workspace }: { workspace: ReturnType<typeof useResearc
               <span className="w-16">
                 <Segments stageFilled={company.stageFilled} height={10} />
               </span>
-              <span className="text-[13px] text-[#BDC3CB]">{company.stageLabel}</span>
+              <span className="text-[13px] text-secondary">{company.stageLabel}</span>
             </span>
             <span className="text-[13px] text-faint">
               {company.lastActivity ? formatRelativeTime(company.lastActivity) : "—"}
@@ -347,7 +326,7 @@ function WatchlistTable({ workspace }: { workspace: ReturnType<typeof useResearc
             <span className="flex items-center justify-end gap-1">
               <Link
                 href={company.nextHref}
-                className="flex h-[30px] items-center rounded-[8px] px-[11px] text-[13px] font-semibold text-link hover:bg-[#16191D] hover:text-link-hover"
+                className="flex h-[30px] items-center rounded-[8px] px-[11px] text-[13px] font-semibold text-link hover:bg-hairline hover:text-link-hover"
               >
                 {company.hasThesis ? "Open thesis" : "Continue"}
               </Link>
@@ -357,7 +336,7 @@ function WatchlistTable({ workspace }: { workspace: ReturnType<typeof useResearc
                 disabled={pending === company.symbol}
                 title="Remove from watchlist"
                 aria-label="Remove from watchlist"
-                className="flex h-[30px] w-[30px] items-center justify-center rounded-[8px] text-faint hover:bg-[#16191D] hover:text-[#ECECE8] disabled:opacity-50"
+                className="flex h-[30px] w-[30px] items-center justify-center rounded-[8px] text-faint hover:bg-hairline hover:text-foreground disabled:opacity-50"
               >
                 <X size={12} strokeWidth={2.2} />
               </button>
@@ -394,7 +373,7 @@ function DiscoverTile({
       href={instrumentResearchPath(company.symbol)}
       className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 hover:bg-card"
     >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#16191D] text-[13px] font-semibold text-dim">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-hairline text-[13px] font-semibold text-dim">
         {company.initial}
       </div>
       <div className="min-w-0 flex-1">
@@ -410,7 +389,7 @@ function DiscoverTile({
         disabled={busy}
         title="Add to watchlist"
         aria-label="Add to watchlist"
-        className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[8px] text-faint hover:bg-[#16191D] disabled:opacity-50"
+        className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[8px] text-faint hover:bg-hairline disabled:opacity-50"
       >
         <Star size={14} strokeWidth={1.8} />
       </button>

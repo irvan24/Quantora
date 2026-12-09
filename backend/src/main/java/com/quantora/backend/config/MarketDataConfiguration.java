@@ -7,6 +7,7 @@ import com.quantora.backend.marketdata.fmp.FmpMarketDataClient;
 import com.quantora.backend.marketdata.stub.StubMarketDataClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -21,11 +22,12 @@ public class MarketDataConfiguration {
     private static final Logger log = LoggerFactory.getLogger(MarketDataConfiguration.class);
 
     @Bean
-    public MarketDataClient marketDataClient(MarketDataProperties properties, ObjectMapper objectMapper) {
+    public MarketDataClient marketDataClient(MarketDataProperties properties, ObjectMapper objectMapper,
+            @Value("${FMP_REQUESTS_PER_MINUTE:240}") int requestLimit) {
         String provider = properties.provider().trim().toLowerCase();
         MarketDataClient delegate = switch (provider) {
             case "stub" -> new StubMarketDataClient();
-            case "fmp" -> fmpClient(properties, objectMapper);
+            case "fmp" -> fmpClient(properties, objectMapper, requestLimit);
             default -> throw new IllegalStateException(
                     "Unknown market-data provider '" + properties.provider()
                             + "'. Supported values: fmp, stub."
@@ -34,7 +36,7 @@ public class MarketDataConfiguration {
         return new CachingMarketDataClient(delegate, properties.cacheTtl());
     }
 
-    private static MarketDataClient fmpClient(MarketDataProperties properties, ObjectMapper objectMapper) {
+    private static MarketDataClient fmpClient(MarketDataProperties properties, ObjectMapper objectMapper, int requestLimit) {
         if (!properties.fmp().apiKeyConfigured()) {
             log.warn("quantora.market-data: FMP_API_KEY is missing; company lookup is disabled");
             return new UnavailableMarketDataClient();
@@ -46,7 +48,7 @@ public class MarketDataConfiguration {
                 .baseUrl(trimTrailingSlash(properties.fmp().baseUrl()))
                 .requestFactory(factory)
                 .build();
-        return new FmpMarketDataClient(restClient, properties.fmp().apiKey().trim(), objectMapper);
+        return new FmpMarketDataClient(restClient, properties.fmp().apiKey().trim(), objectMapper).withRequestLimit(requestLimit);
     }
 
     private static String trimTrailingSlash(String baseUrl) {

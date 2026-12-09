@@ -1,0 +1,27 @@
+{
+  "id": "investment-research-046",
+  "slug": "bull-base-and-bear-scenarios",
+  "title": "Bull, base & bear scenarios",
+  "level": "advanced",
+  "module": "building-an-investment-thesis",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [
+    "investment-research-045"
+  ],
+  "topics": [
+    "revenue"
+  ],
+  "sources": [
+    "dcf"
+  ],
+  "glossaryTerms": [
+    "revenue"
+  ],
+  "visualPlaceholders": [
+    "investment-research-046-visual-01"
+  ],
+  "interactiveComponents": []
+}

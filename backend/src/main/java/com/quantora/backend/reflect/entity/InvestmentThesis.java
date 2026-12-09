@@ -1,8 +1,11 @@
 package com.quantora.backend.reflect.entity;
 
+import com.quantora.backend.reflect.enums.ThesisStatus;
 import com.quantora.backend.user.entity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -51,6 +54,11 @@ public class InvestmentThesis {
 
     @Column(length = 8000)
     private String points;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private ThesisStatus status = ThesisStatus.ACTIVE;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

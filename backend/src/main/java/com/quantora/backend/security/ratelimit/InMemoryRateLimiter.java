@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * reverse proxy / API gateway or a shared store (Redis) for a global limit.
  */
 @Component
-public class InMemoryRateLimiter {
+public class InMemoryRateLimiter implements RateLimiter {
 
     private static final int EVICTION_INTERVAL_MULTIPLIER = 2;
 
@@ -38,10 +38,7 @@ public class InMemoryRateLimiter {
         this.clock = clock;
     }
 
-    /**
-     * Registers one hit for {@code key} and reports whether it is still within {@code limit}
-     * for the current window.
-     */
+    @Override
     public boolean tryAcquire(String key, int limit) {
         if (!enabled) {
             return true;
@@ -54,6 +51,7 @@ public class InMemoryRateLimiter {
         return counter.hits.incrementAndGet() <= limit;
     }
 
+    @Override
     public long retryAfterSeconds() {
         return Math.max(1, windowMillis / 1000);
     }

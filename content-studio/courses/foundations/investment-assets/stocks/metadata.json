@@ -1,0 +1,25 @@
+{
+  "id": "foundations-005",
+  "slug": "stocks",
+  "title": "Stocks",
+  "level": "beginner",
+  "module": "investment-assets",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [],
+  "topics": [
+    "share"
+  ],
+  "sources": [
+    "risk"
+  ],
+  "glossaryTerms": [
+    "share"
+  ],
+  "visualPlaceholders": [
+    "foundations-005-visual-01"
+  ],
+  "interactiveComponents": []
+}

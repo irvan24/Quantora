@@ -1,0 +1,27 @@
+{
+  "id": "valuation-031",
+  "slug": "ev-ebitda-and-ev-revenue",
+  "title": "EV/EBITDA & EV/Revenue",
+  "level": "intermediate",
+  "module": "relative-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "valuation-030"
+  ],
+  "topics": [
+    "enterprise-value"
+  ],
+  "sources": [
+    "multiples"
+  ],
+  "glossaryTerms": [
+    "enterprise-value"
+  ],
+  "visualPlaceholders": [
+    "valuation-031-visual-01"
+  ],
+  "interactiveComponents": []
+}

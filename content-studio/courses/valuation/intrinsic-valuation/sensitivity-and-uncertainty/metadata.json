@@ -1,0 +1,27 @@
+{
+  "id": "valuation-036",
+  "slug": "sensitivity-and-uncertainty",
+  "title": "Sensitivity & uncertainty",
+  "level": "advanced",
+  "module": "intrinsic-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "valuation-035"
+  ],
+  "topics": [
+    "discount-rate"
+  ],
+  "sources": [
+    "dcf"
+  ],
+  "glossaryTerms": [
+    "discount-rate"
+  ],
+  "visualPlaceholders": [
+    "valuation-036-visual-01"
+  ],
+  "interactiveComponents": []
+}

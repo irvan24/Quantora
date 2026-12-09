@@ -1,4 +1,5 @@
 import { api } from "@/lib/auth";
+import { pageQuery, type Page } from "@/lib/page";
 
 export type JournalEntry = {
   id: number;
@@ -6,8 +7,10 @@ export type JournalEntry = {
   createdAt: string;
 };
 
-export async function listJournalEntries() {
-  return api<JournalEntry[]>("/api/journal");
+export const JOURNAL_PAGE_SIZE = 20;
+
+export async function listJournalEntries(page = 0, signal?: AbortSignal) {
+  return api<Page<JournalEntry>>(`/api/journal?${pageQuery(page, JOURNAL_PAGE_SIZE)}`, { signal });
 }
 
 export async function createJournalEntry(body: string) {

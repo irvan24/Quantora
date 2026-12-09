@@ -1,0 +1,69 @@
+{
+  "lessonId": "foundations-011",
+  "version": 1,
+  "questions": [
+    {
+      "id": "foundations-011-q01",
+      "objective": "Portfolio fundamentals",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A portfolio is a collection of holdings."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A portfolio is a collection of holdings."
+    },
+    {
+      "id": "foundations-011-q02",
+      "objective": "Portfolio fundamentals",
+      "prompt": "What is the first holding’s approximate weight after it reaches €75?",
+      "options": [
+        {
+          "id": "a",
+          "text": "60%"
+        },
+        {
+          "id": "b",
+          "text": "75%"
+        },
+        {
+          "id": "c",
+          "text": "65.2%"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Use €75 divided by the current portfolio total of €115."
+    },
+    {
+      "id": "foundations-011-q03",
+      "objective": "Portfolio fundamentals",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Weights should use current values when describing current exposure."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Weights should use current values when describing current exposure."
+    }
+  ]
+}

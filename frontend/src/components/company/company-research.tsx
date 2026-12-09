@@ -1,23 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { CompanyIdentity } from "@/components/company/company-identity";
-import { CompanySkeleton } from "@/components/company/company-skeleton";
+import { useCompany } from "@/components/company/company-context";
 import {
   formatCompactMoney,
   formatPrice,
   getCompanyStatements,
-  getInstrument,
-  instrumentPath,
   instrumentThesisPath,
   instrumentValuationPath,
   shortSummary,
   type CompanyProfile,
   type StatementLine,
 } from "@/lib/instruments";
+import { getResearchProgress, saveResearchProgress, type ResearchArea } from "@/lib/research";
+import { useApiQuery } from "@/lib/use-api-query";
 
 type AreaId = "business" | "growth" | "profit" | "health" | "valuation" | "risks";
 
@@ -41,66 +39,37 @@ const OPEN_QUESTIONS: { text: string; area: AreaId }[] = [
   { text: "What would have to stay true for this price to make sense?", area: "valuation" },
 ];
 
-export function CompanyResearch({ symbol }: { symbol: string }) {
-  const router = useRouter();
-  const [company, setCompany] = useState<CompanyProfile | null>(null);
-  const [lines, setLines] = useState<StatementLine[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [filingsNote, setFilingsNote] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+export function CompanyResearch() {
+  const company = useCompany();
+  const statements = useApiQuery(
+    `statements:${company.symbol}:ANNUAL`,
+    (signal) => getCompanyStatements(company.symbol, "ANNUAL", signal),
+    "Filings could not be loaded.",
+  );
+  const lines = useMemo(() => statements.data?.lines ?? [], [statements.data]);
+  const filingsNote = statements.error;
+  const progress = useApiQuery(`research-progress:${company.symbol}`, (signal) => loadProgress(company.symbol, signal));
+  const reviewed = (progress.data ?? []).map(toAreaId);
+  const [progressError, setProgressError] = useState<string | null>(null);
   const [area, setArea] = useState<AreaId>("business");
-  const [reviewed, setReviewed] = useState<AreaId[]>([]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    (async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const profile = await getInstrument(symbol);
-        if (controller.signal.aborted) {
-          return;
-        }
-        if (profile.symbol && profile.symbol.toUpperCase() !== symbol.trim().toUpperCase()) {
-          router.replace(`${instrumentPath(profile.symbol)}/research`);
-        }
-        setCompany(profile);
-        setReviewed(readReviewed(profile.symbol));
-        setLoading(false);
-        try {
-          const statements = await getCompanyStatements(profile.symbol, "ANNUAL", controller.signal);
-          if (!controller.signal.aborted) {
-            setLines(statements.lines);
-          }
-        } catch (err) {
-          if (!controller.signal.aborted && !(err instanceof DOMException && err.name === "AbortError")) {
-            setFilingsNote(err instanceof Error ? err.message : "Filings could not be loaded.");
-          }
-        }
-      } catch (err) {
-        if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
-          return;
-        }
-        setError(err instanceof Error ? err.message : "Could not load this company.");
-        setLoading(false);
-      }
-    })();
-    return () => controller.abort();
-  }, [symbol, router]);
-
-  const currency = company?.currency ?? "USD";
-  const areas = useMemo(() => (company ? buildAreas(company, lines, currency) : []), [company, lines, currency]);
+  const currency = company.currency ?? "USD";
+  const areas = useMemo(() => buildAreas(company, lines, currency), [company, lines, currency]);
   const selected = areas.find((item) => item.id === area) ?? areas[0];
-  const sides = useMemo(() => (company ? cases(company, lines, currency) : { bull: [], bear: [] }), [company, lines, currency]);
-  const displayName = company ? company.name.replace(/\s+Inc\.?$/i, "").trim() || company.name : "";
+  const sides = useMemo(() => cases(company, lines, currency), [company, lines, currency]);
+  const displayName = company.name.replace(/\s+Inc\.?$/i, "").trim() || company.name;
 
-  function toggleReviewed(id: AreaId) {
-    if (!company) {
-      return;
-    }
+  async function toggleReviewed(id: AreaId) {
+    const before = progress.data ?? [];
     const next = reviewed.includes(id) ? reviewed.filter((item) => item !== id) : [...reviewed, id];
-    setReviewed(next);
-    writeReviewed(company.symbol, next);
+    progress.setData(() => next.map(toResearchArea));
+    setProgressError(null);
+    try {
+      await saveResearchProgress(company.symbol, next.map(toResearchArea));
+    } catch (err) {
+      progress.setData(() => before);
+      setProgressError(err instanceof Error ? err.message : "Could not save your progress.");
+    }
   }
 
   function openArea(id: AreaId) {
@@ -108,32 +77,24 @@ export function CompanyResearch({ symbol }: { symbol: string }) {
     document.getElementById("research-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  if (loading) {
-    return <CompanySkeleton />;
-  }
-  if (error || !company || !selected) {
-    return (
-      <div className="px-4 py-10 sm:px-10 sm:py-14">
-        <h1 className="text-[28px] font-light tracking-tight text-[#ECECE8]">Company not found</h1>
-        <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-muted">{error ?? "We could not find that company."}</p>
-      </div>
-    );
+  if (!selected) {
+    return null;
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-7 px-4 pb-12 pt-3 sm:px-10">
-      <CompanyIdentity company={company} tab="research" />
+    <>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="min-w-0 flex-[1_1_360px]">
-          <h2 className="text-[22px] font-normal tracking-[-0.015em] text-[#ECECE8]">Research {displayName}</h2>
-          <p className="mt-1.5 max-w-[58ch] text-sm text-[#8A9199]">Six questions. Each one uses the filings, then asks what they still don’t answer.</p>
+          <h2 className="text-[22px] font-normal tracking-[-0.015em] text-foreground">Research {displayName}</h2>
+          <p className="mt-1.5 max-w-[58ch] text-sm text-dim">Six questions. Each one uses the filings, then asks what they still don’t answer.</p>
         </div>
-        <span className="text-[12.5px] text-[#7C828B]">
+        <span className="text-[12.5px] text-soft">
           {reviewed.length} of {areas.length} areas reviewed
         </span>
       </div>
 
-      {filingsNote ? <p className="text-sm text-[#8A9199]">{filingsNote}</p> : null}
+      {filingsNote ? <p className="text-sm text-dim">{filingsNote}</p> : null}
+      {progressError ? <p className="text-sm text-[#D7A3A3]">{progressError}</p> : null}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">
         {areas.map((item) => {
@@ -144,15 +105,15 @@ export function CompanyResearch({ symbol }: { symbol: string }) {
               key={item.id}
               type="button"
               onClick={() => setArea(item.id)}
-              className={`flex min-h-[122px] flex-col rounded-xl px-4 py-3.5 text-left ${active ? "border border-[#2A3040] bg-[#171A1F]" : "border border-transparent bg-card hover:bg-[#15181C]"}`}
+              className={`flex min-h-[122px] flex-col rounded-xl px-4 py-3.5 text-left ${active ? "border border-[#2A3040] bg-[#171A1F]" : "border border-transparent bg-card hover:bg-line"}`}
             >
-              <span className="text-sm font-semibold text-[#ECECE8]">{item.name}</span>
-              <span className="mt-1.5 text-[12.5px] leading-snug text-[#8A9199]">{item.question}</span>
+              <span className="text-sm font-semibold text-foreground">{item.name}</span>
+              <span className="mt-1.5 text-[12.5px] leading-snug text-dim">{item.question}</span>
               <span className="mt-auto flex items-center gap-2.5 pt-3.5">
                 <span className="h-[3px] flex-1 overflow-hidden rounded-sm bg-[#1C1F24]">
-                  <span className="block h-full bg-[#8E9CE0]" style={{ width: done ? "100%" : "0%" }} />
+                  <span className="block h-full bg-link" style={{ width: done ? "100%" : "0%" }} />
                 </span>
-                <span className="text-[11.5px] text-[#6C727B]">{done ? "Reviewed" : "Open"}</span>
+                <span className="text-[11.5px] text-subtle">{done ? "Reviewed" : "Open"}</span>
               </span>
             </button>
           );
@@ -160,16 +121,16 @@ export function CompanyResearch({ symbol }: { symbol: string }) {
       </div>
 
       <section id="research-workspace" className="scroll-mt-6 rounded-2xl bg-card px-5 py-6 sm:px-7">
-        <div className="flex flex-wrap items-end gap-4 border-b border-[#16191D] pb-5">
+        <div className="flex flex-wrap items-end gap-4 border-b border-hairline pb-5">
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold tracking-[0.14em] text-[#6C727B] uppercase">Research area</div>
-            <h3 className="mt-2 text-xl font-normal tracking-[-0.01em] text-[#ECECE8]">{selected.name}</h3>
-            <p className="mt-1 text-sm text-[#9BA1A9]">{selected.question}</p>
+            <div className="text-[11px] font-semibold tracking-[0.14em] text-subtle uppercase">Research area</div>
+            <h3 className="mt-2 text-xl font-normal tracking-[-0.01em] text-foreground">{selected.name}</h3>
+            <p className="mt-1 text-sm text-muted">{selected.question}</p>
           </div>
           <button
             type="button"
             onClick={() => toggleReviewed(selected.id)}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ${reviewed.includes(selected.id) ? "bg-[rgba(91,106,203,0.14)] text-[#AAB5EA]" : "border border-[#1E2228] text-[#7C828B] hover:text-[#ECECE8]"}`}
+            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ${reviewed.includes(selected.id) ? "bg-[rgba(91,106,203,0.14)] text-link-hover" : "border border-edge text-soft hover:text-foreground"}`}
           >
             <Check size={12} strokeWidth={2.4} />
             {reviewed.includes(selected.id) ? "Reviewed" : "Mark as reviewed"}
@@ -181,8 +142,8 @@ export function CompanyResearch({ symbol }: { symbol: string }) {
             <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2">
               {selected.tiles.map((tile) => (
                 <div key={tile.label} className="rounded-[10px] bg-[#0E1013] px-3.5 py-3">
-                  <div className="text-xs text-[#7C828B]">{tile.label}</div>
-                  <div className="mt-1.5 text-[19px] font-light tracking-[-0.01em] text-[#ECECE8]">{tile.value}</div>
+                  <div className="text-xs text-soft">{tile.label}</div>
+                  <div className="mt-1.5 text-[19px] font-light tracking-[-0.01em] text-foreground">{tile.value}</div>
                 </div>
               ))}
             </div>
@@ -198,18 +159,18 @@ export function CompanyResearch({ symbol }: { symbol: string }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-[#8A9199]">Not enough filed history yet to answer this from the numbers.</p>
+            <p className="text-sm text-dim">Not enough filed history yet to answer this from the numbers.</p>
           )}
-          <p className="text-[13.5px] leading-relaxed text-[#9BA1A9]">
-            <span className="mr-2 text-xs font-medium text-[#6C727B]">Still open</span>
+          <p className="text-[13.5px] leading-relaxed text-muted">
+            <span className="mr-2 text-xs font-medium text-subtle">Still open</span>
             {selected.further}
           </p>
         </div>
       </section>
 
       <section className="rounded-2xl bg-card px-5 py-6 sm:px-7">
-        <h3 className="text-[15px] font-semibold text-[#ECECE8]">Challenge the thesis</h3>
-        <p className="mt-1 text-[12.5px] text-[#6C727B]">The strongest evidence on each side. Not a prediction.</p>
+        <h3 className="text-[15px] font-semibold text-foreground">Challenge the thesis</h3>
+        <p className="mt-1 text-[12.5px] text-subtle">The strongest evidence on each side. Not a prediction.</p>
         <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
           <CaseList title="Bull case" note="Evidence that supports a thesis" mark="+" items={sides.bull} onOpen={openArea} />
           <CaseList title="Bear case" note="Evidence that challenges a thesis" mark="−" items={sides.bear} onOpen={openArea} />
@@ -218,7 +179,7 @@ export function CompanyResearch({ symbol }: { symbol: string }) {
 
       <section className="rounded-2xl bg-card px-4 pt-6 pb-2">
         <div className="px-3">
-          <h3 className="text-[15px] font-semibold text-[#ECECE8]">Questions the filings don’t answer</h3>
+          <h3 className="text-[15px] font-semibold text-foreground">Questions the filings don’t answer</h3>
         </div>
         <div className="mt-3">
           {OPEN_QUESTIONS.map((item) => (
@@ -226,10 +187,10 @@ export function CompanyResearch({ symbol }: { symbol: string }) {
               key={item.text}
               type="button"
               onClick={() => openArea(item.area)}
-              className="flex w-full items-center gap-4 border-t border-[#16191D] px-3 py-3.5 text-left hover:bg-[#15181C]"
+              className="flex w-full items-center gap-4 border-t border-hairline px-3 py-3.5 text-left hover:bg-line"
             >
-              <span className="min-w-0 flex-1 text-[14.5px] leading-snug text-[#ECECE8]">{item.text}</span>
-              <span className="rounded-md bg-[#16191D] px-2 py-0.5 text-xs text-[#7C828B]">{areas.find((entry) => entry.id === item.area)?.name}</span>
+              <span className="min-w-0 flex-1 text-[14.5px] leading-snug text-foreground">{item.text}</span>
+              <span className="rounded-md bg-hairline px-2 py-0.5 text-xs text-soft">{areas.find((entry) => entry.id === item.area)?.name}</span>
             </button>
           ))}
         </div>
@@ -237,29 +198,29 @@ export function CompanyResearch({ symbol }: { symbol: string }) {
 
       <section className="flex flex-wrap items-center gap-6 rounded-2xl bg-card px-7 py-6">
         <div className="min-w-0 flex-1">
-          <div className="text-[17px] font-medium text-[#ECECE8]">Ready to write it down?</div>
-          <p className="mt-1 text-sm text-[#8A9199]">A thesis is your reason, plus what would prove you wrong.</p>
-          <p className="mt-3 text-[12.5px] text-[#6C727B]">
+          <div className="text-[17px] font-medium text-foreground">Ready to write it down?</div>
+          <p className="mt-1 text-sm text-dim">A thesis is your reason, plus what would prove you wrong.</p>
+          <p className="mt-3 text-[12.5px] text-subtle">
             {reviewed.length > 0 ? `You’ve reviewed ${reviewed.length} of ${areas.length} areas.` : "You can start with any area."}
           </p>
         </div>
-        <Link href={instrumentThesisPath(company.symbol)} className="inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-[#8E9CE0] px-4 text-sm font-semibold text-[#0A0B0C] hover:bg-[#AAB5EA]">
+        <Link href={instrumentThesisPath(company.symbol)} className="inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-link px-4 text-sm font-semibold text-background hover:bg-link-hover">
           Write a thesis
           <ArrowRight size={14} strokeWidth={2.1} />
         </Link>
       </section>
 
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-[#6C727B]">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-subtle">
         <span>Quantora organises evidence and questions. It doesn’t rate the company or recommend a decision.</span>
         <span className="ml-auto">
-          <Link href={instrumentValuationPath(company.symbol)} className="hover:text-[#BDC3CB]">
+          <Link href={instrumentValuationPath(company.symbol)} className="hover:text-secondary">
             Valuation detail
           </Link>
           {" · "}
           Delayed third-party data · {currency}
         </span>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -278,14 +239,14 @@ function CaseList({
 }) {
   return (
     <div className="rounded-xl bg-[#0E1013] px-5 pt-4 pb-2">
-      <div className="text-sm font-semibold text-[#ECECE8]">{title}</div>
-      <div className="mt-0.5 text-[12.5px] text-[#6C727B]">{note}</div>
-      {items.length === 0 ? <p className="mt-4 border-t border-[#16191D] py-3 text-sm text-[#8A9199]">Nothing in the filings stands out on this side yet.</p> : null}
+      <div className="text-sm font-semibold text-foreground">{title}</div>
+      <div className="mt-0.5 text-[12.5px] text-subtle">{note}</div>
+      {items.length === 0 ? <p className="mt-4 border-t border-hairline py-3 text-sm text-dim">Nothing in the filings stands out on this side yet.</p> : null}
       {items.map((item) => (
-        <div key={item.text} className="flex items-baseline gap-3 border-t border-[#16191D] py-2.5">
-          <span className="w-3 text-[15px] text-[#8A9199]">{mark}</span>
+        <div key={item.text} className="flex items-baseline gap-3 border-t border-hairline py-2.5">
+          <span className="w-3 text-[15px] text-dim">{mark}</span>
           <span className="min-w-0 flex-1 text-sm leading-relaxed text-[#C9CBC6]">{item.text}</span>
-          <button type="button" onClick={() => onOpen(item.area)} className="text-[11.5px] text-[#6C727B] hover:text-[#AAB5EA]">
+          <button type="button" onClick={() => onOpen(item.area)} className="text-[11.5px] text-subtle hover:text-link-hover">
             {labelFor(item.area)}
           </button>
         </div>
@@ -298,7 +259,7 @@ function EvidenceTable({ table }: { table: Table }) {
   const columns = `minmax(140px,1.6fr) repeat(${table.headers.length}, minmax(72px,1fr))`;
   return (
     <div className="overflow-x-auto">
-      <div className="grid border-b border-[#1E2228] pb-2 text-[11.5px] font-medium text-[#6C727B]" style={{ gridTemplateColumns: columns }}>
+      <div className="grid border-b border-edge pb-2 text-[11.5px] font-medium text-subtle" style={{ gridTemplateColumns: columns }}>
         <span />
         {table.headers.map((header) => (
           <span key={header} className="text-right">
@@ -308,9 +269,9 @@ function EvidenceTable({ table }: { table: Table }) {
       </div>
       {table.rows.map((row) => (
         <div key={row.label} className="grid border-b border-[#15181B] py-2 text-[13.5px]" style={{ gridTemplateColumns: columns }}>
-          <span className="text-[#9BA1A9]">{row.label}</span>
+          <span className="text-muted">{row.label}</span>
           {row.cells.map((cell, index) => (
-            <span key={`${row.label}-${index}`} className={`text-right ${index === row.cells.length - 1 ? "font-medium text-[#BDC3CB]" : "text-[#C9CBC6]"}`}>
+            <span key={`${row.label}-${index}`} className={`text-right ${index === row.cells.length - 1 ? "font-medium text-secondary" : "text-[#C9CBC6]"}`}>
               {cell}
             </span>
           ))}
@@ -559,19 +520,56 @@ function labelFor(area: AreaId) {
   return { business: "Business", growth: "Growth", profit: "Profitability", health: "Health", valuation: "Valuation", risks: "Risks" }[area];
 }
 
-function readReviewed(symbol: string): AreaId[] {
+const LEGACY_PROGRESS_KEY = (symbol: string) => `quantora.research.${symbol}`;
+
+/**
+ * Server progress, after a one-time upload of what older versions kept in this browser only.
+ * The browser copy is removed once the server has it.
+ */
+async function loadProgress(symbol: string, signal: AbortSignal): Promise<ResearchArea[]> {
+  const saved = await getResearchProgress(symbol, signal);
+  const legacy = readLegacyProgress(symbol);
+  if (saved.reviewedAreas.length > 0 || legacy.length === 0) {
+    clearLegacyProgress(symbol);
+    return saved.reviewedAreas;
+  }
+  const migrated = await saveResearchProgress(symbol, legacy);
+  clearLegacyProgress(symbol);
+  return migrated.reviewedAreas;
+}
+
+function readLegacyProgress(symbol: string): ResearchArea[] {
   try {
-    const raw = window.localStorage.getItem(`quantora.research.${symbol}`);
-    const parsed = raw ? (JSON.parse(raw) as AreaId[]) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    const raw = window.localStorage.getItem(LEGACY_PROGRESS_KEY(symbol));
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? parsed.filter(isAreaId).map(toResearchArea) : [];
   } catch {
     return [];
   }
 }
 
-function writeReviewed(symbol: string, areas: AreaId[]) {
-  window.localStorage.setItem(`quantora.research.${symbol}`, JSON.stringify(areas));
+function clearLegacyProgress(symbol: string) {
+  try {
+    window.localStorage.removeItem(LEGACY_PROGRESS_KEY(symbol));
+  } catch {
+    // Storage can be unavailable (private mode); the server copy is what counts.
+  }
 }
+
+const AREA_IDS: AreaId[] = ["business", "growth", "profit", "health", "valuation", "risks"];
+
+function isAreaId(value: unknown): value is AreaId {
+  return typeof value === "string" && (AREA_IDS as string[]).includes(value);
+}
+
+function toResearchArea(id: AreaId): ResearchArea {
+  return id.toUpperCase() as ResearchArea;
+}
+
+function toAreaId(area: ResearchArea): AreaId {
+  return area.toLowerCase() as AreaId;
+}
+
 
 function percentOf(numer: number | null | undefined, denom: number | null | undefined) {
   if (numer == null || denom == null || denom === 0) {

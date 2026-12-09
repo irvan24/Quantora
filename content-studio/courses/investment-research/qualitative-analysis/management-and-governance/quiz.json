@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-039",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-039-q01",
+      "objective": "Management & governance",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Governance concerns oversight, incentives and how decisions are made."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Governance concerns oversight, incentives and how decisions are made."
+    },
+    {
+      "id": "investment-research-039-q02",
+      "objective": "Management & governance",
+      "prompt": "What is a sensible question about the bonus plan?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Does rewarding sales alone encourage costs or refunds to be overlooked?"
+        },
+        {
+          "id": "b",
+          "text": "Does the bonus guarantee higher profit?"
+        },
+        {
+          "id": "c",
+          "text": "Does any bonus prove fraud?"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The plan creates a possible incentive to examine using evidence."
+    },
+    {
+      "id": "investment-research-039-q03",
+      "objective": "Management & governance",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "An incentive creates a possible explanation and needs evidence before it becomes a conclusion."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "An incentive creates a possible explanation and needs evidence before it becomes a conclusion."
+    }
+  ]
+}

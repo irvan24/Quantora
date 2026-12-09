@@ -1,0 +1,27 @@
+{
+  "id": "valuation-026",
+  "slug": "market-cap-and-enterprise-value",
+  "title": "Market cap & enterprise value",
+  "level": "intermediate",
+  "module": "valuation-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "valuation-025"
+  ],
+  "topics": [
+    "enterprise-value"
+  ],
+  "sources": [
+    "multiples"
+  ],
+  "glossaryTerms": [
+    "enterprise-value"
+  ],
+  "visualPlaceholders": [
+    "valuation-026-visual-01"
+  ],
+  "interactiveComponents": []
+}

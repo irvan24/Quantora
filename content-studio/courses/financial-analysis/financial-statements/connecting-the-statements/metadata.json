@@ -1,0 +1,27 @@
+{
+  "id": "financial-analysis-020",
+  "slug": "connecting-the-statements",
+  "title": "Connecting the statements",
+  "level": "intermediate",
+  "module": "financial-statements",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "financial-analysis-019"
+  ],
+  "topics": [
+    "cash-flow"
+  ],
+  "sources": [
+    "statements"
+  ],
+  "glossaryTerms": [
+    "cash-flow"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-020-visual-01"
+  ],
+  "interactiveComponents": []
+}

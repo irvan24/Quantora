@@ -1,13 +1,11 @@
 package com.quantora.backend.research.controller;
 
-import com.quantora.backend.auth.exception.UnauthorizedException;
-import com.quantora.backend.auth.security.UserPrincipal;
+import com.quantora.backend.auth.security.CurrentUserId;
 import com.quantora.backend.research.dto.CompanyVisitRequest;
 import com.quantora.backend.research.dto.CompanyVisitResponse;
 import com.quantora.backend.research.service.CompanyVisitService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,23 +26,17 @@ public class CompanyVisitController {
     }
 
     @GetMapping
-    public List<CompanyVisitResponse> list(@AuthenticationPrincipal UserPrincipal principal) {
-        return companyVisitService.list(requireUserId(principal));
+    public List<CompanyVisitResponse> list(@CurrentUserId Long userId) {
+        return companyVisitService.list(userId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CompanyVisitResponse record(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @CurrentUserId Long userId,
             @Valid @RequestBody CompanyVisitRequest request
     ) {
-        return companyVisitService.recordVisit(requireUserId(principal), request.symbol(), request.section());
+        return companyVisitService.recordVisit(userId, request.symbol(), request.section());
     }
 
-    private Long requireUserId(UserPrincipal principal) {
-        if (principal == null) {
-            throw new UnauthorizedException();
-        }
-        return principal.getId();
-    }
 }

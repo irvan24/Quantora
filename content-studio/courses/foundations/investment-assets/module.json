@@ -1,0 +1,36 @@
+{
+  "id": "investment-assets",
+  "title": "Investment Assets",
+  "level": "foundations",
+  "difficulty": "Beginner",
+  "order": 2,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Compare the ownership, lending and pooled investment structures."
+  ],
+  "lessons": [
+    {
+      "id": "foundations-005",
+      "slug": "stocks",
+      "metadata": "stocks/metadata.json"
+    },
+    {
+      "id": "foundations-006",
+      "slug": "bonds",
+      "metadata": "bonds/metadata.json"
+    },
+    {
+      "id": "foundations-007",
+      "slug": "etfs-and-index-funds",
+      "metadata": "etfs-and-index-funds/metadata.json"
+    },
+    {
+      "id": "foundations-008",
+      "slug": "understanding-asset-classes",
+      "metadata": "understanding-asset-classes/metadata.json"
+    }
+  ]
+}

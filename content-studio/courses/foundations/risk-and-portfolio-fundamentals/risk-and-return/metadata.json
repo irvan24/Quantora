@@ -1,0 +1,25 @@
+{
+  "id": "foundations-009",
+  "slug": "risk-and-return",
+  "title": "Risk & return",
+  "level": "beginner",
+  "module": "risk-and-portfolio-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [],
+  "topics": [
+    "return"
+  ],
+  "sources": [
+    "risk"
+  ],
+  "glossaryTerms": [
+    "return"
+  ],
+  "visualPlaceholders": [
+    "foundations-009-visual-01"
+  ],
+  "interactiveComponents": []
+}

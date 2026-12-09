@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-024",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-024-q01",
+      "objective": "Debt, liquidity & free cash flow",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Debt is borrowing, liquidity concerns the ability to meet near-term payments, and free cash flow describes cash left under a specified convention."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Debt is borrowing, liquidity concerns the ability to meet near-term payments, and free cash flow describes cash left under a specified convention."
+    },
+    {
+      "id": "financial-analysis-024-q02",
+      "objective": "Debt, liquidity & free cash flow",
+      "prompt": "What is free cash flow under the operating cash flow minus capex convention?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€25"
+        },
+        {
+          "id": "b",
+          "text": "€45"
+        },
+        {
+          "id": "c",
+          "text": "€115"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Subtract the €45 equipment cash outflow from €70 operating cash flow."
+    },
+    {
+      "id": "financial-analysis-024-q03",
+      "objective": "Debt, liquidity & free cash flow",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Positive free cash flow does not establish that near-term obligations are covered."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Positive free cash flow does not establish that near-term obligations are covered."
+    }
+  ]
+}

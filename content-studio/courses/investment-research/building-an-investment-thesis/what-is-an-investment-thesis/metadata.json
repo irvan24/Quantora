@@ -1,0 +1,25 @@
+{
+  "id": "investment-research-045",
+  "slug": "what-is-an-investment-thesis",
+  "title": "What is an investment thesis?",
+  "level": "advanced",
+  "module": "building-an-investment-thesis",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [],
+  "topics": [
+    "business-model"
+  ],
+  "sources": [
+    "filing"
+  ],
+  "glossaryTerms": [
+    "business-model"
+  ],
+  "visualPlaceholders": [
+    "investment-research-045-visual-01"
+  ],
+  "interactiveComponents": []
+}

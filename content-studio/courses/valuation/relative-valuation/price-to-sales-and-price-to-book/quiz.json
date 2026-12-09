@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-030",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-030-q01",
+      "objective": "Price-to-sales & price-to-book",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Price-to-sales compares equity market value with revenue."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Price-to-sales compares equity market value with revenue."
+    },
+    {
+      "id": "valuation-030-q02",
+      "objective": "Price-to-sales & price-to-book",
+      "prompt": "What is price-to-book if equity market value is €120 and book equity is €60?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 times"
+        },
+        {
+          "id": "b",
+          "text": "1.5 times"
+        },
+        {
+          "id": "c",
+          "text": "0.5 times"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Divide €120 market equity by €60 book equity. 1.5 uses sales."
+    },
+    {
+      "id": "valuation-030-q03",
+      "objective": "Price-to-sales & price-to-book",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "The same sales multiple can describe businesses with very different margins."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The same sales multiple can describe businesses with very different margins."
+    }
+  ]
+}

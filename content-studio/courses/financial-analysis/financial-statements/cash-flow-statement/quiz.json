@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-019",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-019-q01",
+      "objective": "Cash flow statement",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A cash flow statement explains how cash changed during a period."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A cash flow statement explains how cash changed during a period."
+    },
+    {
+      "id": "financial-analysis-019-q02",
+      "objective": "Cash flow statement",
+      "prompt": "What is ending cash after the stated operating, equipment and debt flows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€55"
+        },
+        {
+          "id": "b",
+          "text": "€45"
+        },
+        {
+          "id": "c",
+          "text": "€75"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Start with €30, add €50, subtract €25 and subtract €10."
+    },
+    {
+      "id": "financial-analysis-019-q03",
+      "objective": "Cash flow statement",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Buying equipment uses cash immediately, while its cost may affect profit over several periods."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Buying equipment uses cash immediately, while its cost may affect profit over several periods."
+    }
+  ]
+}

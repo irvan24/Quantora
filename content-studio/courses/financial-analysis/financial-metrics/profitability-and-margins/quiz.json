@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-021",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-021-q01",
+      "objective": "Profitability & margins",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A margin expresses a specified profit measure as a share of revenue."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A margin expresses a specified profit measure as a share of revenue."
+    },
+    {
+      "id": "financial-analysis-021-q02",
+      "objective": "Profitability & margins",
+      "prompt": "What is operating margin in the simplified example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "25%"
+        },
+        {
+          "id": "b",
+          "text": "40%"
+        },
+        {
+          "id": "c",
+          "text": "75%"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Operating profit is €50 after both categories of costs. Divide it by €200 of sales."
+    },
+    {
+      "id": "financial-analysis-021-q03",
+      "objective": "Profitability & margins",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A gross margin and a net margin answer different questions even for the same company."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A gross margin and a net margin answer different questions even for the same company."
+    }
+  ]
+}

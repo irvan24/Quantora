@@ -1,13 +1,19 @@
 package com.quantora.backend.research.service;
 
-import com.quantora.backend.auth.exception.UnauthorizedException;
+import java.util.Set;
+import java.util.EnumSet;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.context.event.EventListener;
+import com.quantora.backend.user.event.AccountDeletedEvent;
+import com.quantora.backend.research.enums.ResearchArea;
+import com.quantora.backend.research.dto.ResearchProgressResponse;
 import com.quantora.backend.instrument.InstrumentSymbols;
 import com.quantora.backend.research.dto.CompanyVisitResponse;
 import com.quantora.backend.research.entity.CompanyVisit;
 import com.quantora.backend.research.enums.ResearchSection;
 import com.quantora.backend.research.repository.CompanyVisitRepository;
 import com.quantora.backend.user.entity.User;
-import com.quantora.backend.user.repository.UserRepository;
+import com.quantora.backend.user.service.ActiveUsers;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,16 +25,16 @@ import java.util.List;
 public class CompanyVisitService {
 
     private final CompanyVisitRepository companyVisitRepository;
-    private final UserRepository userRepository;
+    private final ActiveUsers activeUsers;
 
-    public CompanyVisitService(CompanyVisitRepository companyVisitRepository, UserRepository userRepository) {
+    public CompanyVisitService(CompanyVisitRepository companyVisitRepository, ActiveUsers activeUsers) {
         this.companyVisitRepository = companyVisitRepository;
-        this.userRepository = userRepository;
+        this.activeUsers = activeUsers;
     }
 
     @Transactional(readOnly = true)
     public List<CompanyVisitResponse> list(Long userId) {
-        requireActiveUser(userId);
+        activeUsers.require(userId);
         return companyVisitRepository.findAllByUserIdOrderByLastViewedAtDesc(userId).stream()
                 .map(CompanyVisitResponse::from)
                 .toList();
@@ -42,7 +48,7 @@ public class CompanyVisitService {
      * Hibernate's session unusable for the fallback read that follows.
      */
     public CompanyVisitResponse recordVisit(Long userId, String rawSymbol, ResearchSection section) {
-        User user = requireActiveUser(userId);
+        User user = activeUsers.require(userId);
         String symbol = InstrumentSymbols.normalize(rawSymbol);
         LocalDateTime now = LocalDateTime.now();
 
@@ -73,13 +79,43 @@ public class CompanyVisitService {
 
     @Transactional(readOnly = true)
     public long count(Long userId) {
-        requireActiveUser(userId);
+        activeUsers.require(userId);
         return companyVisitRepository.countByUserId(userId);
     }
 
-    private User requireActiveUser(Long userId) {
-        return userRepository.findById(userId)
-                .filter(u -> u.getDeletedAt() == null)
-                .orElseThrow(UnauthorizedException::new);
+    @Transactional(readOnly = true)
+    public ResearchProgressResponse progress(Long userId, String rawSymbol) {
+        activeUsers.require(userId);
+        String symbol = InstrumentSymbols.normalize(rawSymbol);
+        return companyVisitRepository.findByUserIdAndSymbol(userId, symbol)
+                .map(CompanyVisitService::toProgress)
+                .orElseGet(() -> new ResearchProgressResponse(symbol, List.of()));
+    }
+
+    /**
+     * Not {@code @Transactional}: when the company was never visited, the visit row is created
+     * through {@link #recordVisit}, which handles a racing insert in its own transaction.
+     */
+    public ResearchProgressResponse saveProgress(Long userId, String rawSymbol, Set<ResearchArea> areas) {
+        String symbol = InstrumentSymbols.normalize(rawSymbol);
+        CompanyVisit visit = companyVisitRepository.findByUserIdAndSymbol(userId, symbol).orElse(null);
+        if (visit == null) {
+            recordVisit(userId, symbol, ResearchSection.RESEARCH);
+            visit = companyVisitRepository.findByUserIdAndSymbol(userId, symbol).orElseThrow();
+        } else {
+            activeUsers.require(userId);
+        }
+        visit.setReviewedAreas(areas.isEmpty() ? EnumSet.noneOf(ResearchArea.class) : EnumSet.copyOf(areas));
+        return toProgress(companyVisitRepository.save(visit));
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void onAccountDeleted(AccountDeletedEvent event) {
+        companyVisitRepository.deleteAllByUserId(event.userId());
+    }
+
+    private static ResearchProgressResponse toProgress(CompanyVisit visit) {
+        return new ResearchProgressResponse(visit.getSymbol(), List.copyOf(visit.getReviewedAreas()));
     }
 }

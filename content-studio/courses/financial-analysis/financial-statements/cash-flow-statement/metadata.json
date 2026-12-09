@@ -1,0 +1,27 @@
+{
+  "id": "financial-analysis-019",
+  "slug": "cash-flow-statement",
+  "title": "Cash flow statement",
+  "level": "intermediate",
+  "module": "financial-statements",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "financial-analysis-018"
+  ],
+  "topics": [
+    "cash-flow"
+  ],
+  "sources": [
+    "statements"
+  ],
+  "glossaryTerms": [
+    "cash-flow"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-019-visual-01"
+  ],
+  "interactiveComponents": []
+}

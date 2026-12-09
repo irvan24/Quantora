@@ -1,0 +1,36 @@
+{
+  "id": "research-methodology",
+  "title": "Research Methodology",
+  "level": "investment-research",
+  "difficulty": "Intermediate",
+  "order": 2,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Find original evidence and separate reporting signals from conclusions."
+  ],
+  "lessons": [
+    {
+      "id": "investment-research-041",
+      "slug": "finding-reliable-information",
+      "metadata": "finding-reliable-information/metadata.json"
+    },
+    {
+      "id": "investment-research-042",
+      "slug": "reading-an-annual-report",
+      "metadata": "reading-an-annual-report/metadata.json"
+    },
+    {
+      "id": "investment-research-043",
+      "slug": "identifying-financial-red-flags",
+      "metadata": "identifying-financial-red-flags/metadata.json"
+    },
+    {
+      "id": "investment-research-044",
+      "slug": "behavioral-finance",
+      "metadata": "behavioral-finance/metadata.json"
+    }
+  ]
+}

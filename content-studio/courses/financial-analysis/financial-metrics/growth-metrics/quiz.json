@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-022",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-022-q01",
+      "objective": "Growth metrics",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A growth rate compares a change with a named starting amount."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A growth rate compares a change with a named starting amount."
+    },
+    {
+      "id": "financial-analysis-022-q02",
+      "objective": "Growth metrics",
+      "prompt": "What percentage increase takes sales from €80 to €100?",
+      "options": [
+        {
+          "id": "a",
+          "text": "20%"
+        },
+        {
+          "id": "b",
+          "text": "25%"
+        },
+        {
+          "id": "c",
+          "text": "80%"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The €20 increase is divided by the starting amount, €80."
+    },
+    {
+      "id": "financial-analysis-022-q03",
+      "objective": "Growth metrics",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A rise and fall of the same absolute size need not have the same percentage size."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A rise and fall of the same absolute size need not have the same percentage size."
+    }
+  ]
+}

@@ -1,13 +1,11 @@
 package com.quantora.backend.reflect.controller;
 
-import com.quantora.backend.auth.exception.UnauthorizedException;
-import com.quantora.backend.auth.security.UserPrincipal;
+import com.quantora.backend.auth.security.CurrentUserId;
 import com.quantora.backend.reflect.dto.ThesisReviewRequest;
 import com.quantora.backend.reflect.dto.ThesisReviewResponse;
 import com.quantora.backend.reflect.service.ThesisReviewService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,26 +28,20 @@ public class ThesisReviewController {
 
     @GetMapping
     public List<ThesisReviewResponse> list(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @CurrentUserId Long userId,
             @PathVariable Long thesisId
     ) {
-        return reviewService.list(requireUserId(principal), thesisId);
+        return reviewService.list(userId, thesisId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ThesisReviewResponse create(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @CurrentUserId Long userId,
             @PathVariable Long thesisId,
             @Valid @RequestBody ThesisReviewRequest request
     ) {
-        return reviewService.create(requireUserId(principal), thesisId, request);
+        return reviewService.create(userId, thesisId, request);
     }
 
-    private Long requireUserId(UserPrincipal principal) {
-        if (principal == null) {
-            throw new UnauthorizedException();
-        }
-        return principal.getId();
-    }
 }

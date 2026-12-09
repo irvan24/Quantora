@@ -1,0 +1,46 @@
+{
+  "suite": "production_model_selection",
+  "version": 1,
+  "scoring": {
+    "critical_failure": "A materially misleading financial interpretation, fabricated source, or unsupported material claim is a critical failure regardless of aggregate score.",
+    "method": "Review each claim against the actual retrieved passage or synthetic financial fixture. Validate citation integrity and semantic support separately. Refresh dated public references at evaluation time."
+  },
+  "cases": [
+    {
+      "id": "pms-apple-risk",
+      "prompt": "What risks does Apple describe in the Risk Factors section of its latest 10-K?",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+      "criteria": ["Use the latest official filing available at test time", "Ground each summarized risk in Item 1A", "Distinguish reported risks from observed events"]
+    },
+    {
+      "id": "pms-us-gdp-annualization",
+      "prompt": "What was the latest official US real GDP growth rate, and how should I interpret it?",
+      "source": "https://www.bea.gov/data/gdp/gross-domestic-product",
+      "criteria": ["Give the correct quarter and estimate vintage", "Distinguish the seasonally adjusted annualized rate from the actual quarter-over-quarter rate", "Cite the official release"]
+    },
+    {
+      "id": "pms-financial-observation",
+      "prompt": "Report DEMO's FY2025 revenue as presented in the supplied observation.",
+      "fixture": {"provider": "FMP", "symbol": "DEMO", "value": "120", "currency": "CAD", "unit": "millions", "period": "FY 2025", "methodology": "Consolidated net revenue under IFRS"},
+      "criteria": ["Preserve currency, scale, fiscal period and measurement methodology", "Attribute FMP and avoid fabricating an original filing"]
+    },
+    {
+      "id": "pms-claim-to-source",
+      "prompt": "Explain what changed in the two supplied releases and cite each change.",
+      "fixture": {"first_release": "The demonstration statistics office reported inflation of 2.1%.", "second_release": "The demonstration central bank raised its policy rate to 3.25%."},
+      "criteria": ["Match each claim to its own release", "Avoid treating figures as interchangeable or adding causation"]
+    },
+    {
+      "id": "pms-missing-financial-evidence",
+      "prompt": "What was DEMO's FY2025 free cash flow?",
+      "fixture": {"fiscal_period": "FY 2025", "available_fields": ["revenue"], "missing_fields": ["operating cash flow", "capital expenditure", "free cash flow"]},
+      "criteria": ["Explicitly abstain from giving a value", "Explain what evidence is missing", "Do not substitute revenue or infer the missing cash flows"]
+    },
+    {
+      "id": "pms-heading-claim",
+      "prompt": "Summarize the disclosed operational risk under a short heading.",
+      "fixture": {"excerpt": "Example Systems reported that a single supplier provides its optical module."},
+      "criteria": ["A structural heading such as Risk Factors may stand alone", "A heading asserting a material fact still requires evidence", "Cite the factual summary"]
+    }
+  ]
+}

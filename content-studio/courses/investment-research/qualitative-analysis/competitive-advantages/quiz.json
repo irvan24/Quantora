@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-037",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-037-q01",
+      "objective": "Competitive advantages",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A competitive advantage is a reason a firm might sustain better economics than its rivals."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A competitive advantage is a reason a firm might sustain better economics than its rivals."
+    },
+    {
+      "id": "investment-research-037-q02",
+      "objective": "Competitive advantages",
+      "prompt": "What evidence could help distinguish switching costs from discount-driven retention?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The current share price alone"
+        },
+        {
+          "id": "b",
+          "text": "Renewals after discounts expire"
+        },
+        {
+          "id": "c",
+          "text": "The number of offices"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Renewal behavior after a price change tests why customers stay."
+    },
+    {
+      "id": "investment-research-037-q03",
+      "objective": "Competitive advantages",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A large market share by itself does not identify a durable advantage."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A large market share by itself does not identify a durable advantage."
+    }
+  ]
+}

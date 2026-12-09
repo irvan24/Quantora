@@ -1,0 +1,90 @@
+{
+  "lessonId": "foundations-003",
+  "version": 2,
+  "questions": [
+    {
+      "id": "foundations-003-q01",
+      "objective": "Distinguish interest models",
+      "prompt": "Which balance is the base for year two in the €1,000 compound example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€50"
+        },
+        {
+          "id": "b",
+          "text": "€1,000"
+        },
+        {
+          "id": "c",
+          "text": "€1,050"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The €50 of interest stays in the account. The starting balance for year two includes both the principal and that interest."
+    },
+    {
+      "id": "foundations-003-q02",
+      "objective": "Calculate a balance",
+      "prompt": "A fictional €1,000 earns 5% annually, compounded once a year, with no deposits or withdrawals. What is its balance after two years?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€1,102.50"
+        },
+        {
+          "id": "b",
+          "text": "€1,100"
+        },
+        {
+          "id": "c",
+          "text": "€1,050"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Multiply €1,000 by 1.05 twice. €1,100 uses simple interest, and €1,050 is the balance after only one year."
+    },
+    {
+      "id": "foundations-003-q03",
+      "objective": "Interpret model assumptions",
+      "prompt": "Which statement is supported by the example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Actual investing earns 5% each year"
+        },
+        {
+          "id": "b",
+          "text": "The illustration assumes a constant annual rate"
+        },
+        {
+          "id": "c",
+          "text": "Fees and inflation are included in the example"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A constant hypothetical rate isolates the effect of compounding. The example excludes fees and inflation and makes no return forecast."
+    },
+    {
+      "id": "foundations-003-q04",
+      "objective": "Interpret successive changes",
+      "prompt": "A fictional balance drops 10% and then rises 10%. If it started at €100, where does it end?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€100"
+        },
+        {
+          "id": "b",
+          "text": "€101"
+        },
+        {
+          "id": "c",
+          "text": "€99"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The drop takes it to €90, and the rise adds just €9. Adding the two percentages ignores the change in base."
+    }
+  ]
+}

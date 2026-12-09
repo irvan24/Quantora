@@ -1,0 +1,323 @@
+package com.quantora.backend.conversation.client;
+
+import com.quantora.backend.config.AiServiceProperties;
+import com.quantora.backend.conversation.dto.CitationMetadata;
+import com.quantora.backend.platform.PlatformRegistry;
+import com.quantora.backend.marketdata.internal.FinancialReadGrants;
+import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+
+@Component
+public class FastApiClient implements AutoCloseable {
+
+    private static final int MAX_FRAME_CHARS = 256_000;
+
+    public record ContextMessage(String role, String content) {}
+
+    public sealed interface Event permits Delta, Done, Failure {}
+    public record Delta(String text) implements Event {}
+    public record Done(JsonNode citations) implements Event {}
+    public record Failure(Problem problem) implements Event {}
+
+    public enum Problem {
+        AI_SERVICE_UNAVAILABLE("The AI service is temporarily unavailable", true),
+        CONTEXT_BUDGET_EXCEEDED("The message exceeds the AI context limit. Shorten it and try again.", false),
+        GENERATION_TIMEOUT("The response took too long to generate", true),
+        UPSTREAM_ERROR("The AI service could not generate a response", true),
+        INVALID_UPSTREAM_RESPONSE("The AI service returned an invalid response", true),
+        PERSISTENCE_FAILED("The response could not be saved", true),
+        INTERNAL_ERROR("The response could not be generated", true);
+
+        private final String detail;
+        private final boolean retryable;
+
+        Problem(String detail, boolean retryable) {
+            this.detail = detail;
+            this.retryable = retryable;
+        }
+
+        public String detail() {
+            return detail;
+        }
+
+        public boolean retryable() {
+            return retryable;
+        }
+    }
+
+    private final HttpClient http;
+    private final ScheduledThreadPoolExecutor deadlines;
+    private final long generationNanos;
+    private final HttpRequest.Builder requestTemplate;
+    private final ObjectMapper json;
+    private final FinancialReadGrants financialGrants;
+
+    public FastApiClient(AiServiceProperties properties, ObjectMapper json, FinancialReadGrants financialGrants) {
+        this.json = json;
+        this.financialGrants = financialGrants;
+        // Uvicorn's HTTP/1.1 server does not accept a clear-text HTTP/2 upgrade.
+        this.http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(properties.connectTimeout()).build();
+        this.generationNanos = properties.generationTimeout().toNanos();
+        this.deadlines = new ScheduledThreadPoolExecutor(1,
+                Thread.ofPlatform().daemon().name("sapio-ai-deadline").factory());
+        this.deadlines.setRemoveOnCancelPolicy(true);
+        URI endpoint = URI.create(properties.baseUrl().toString().replaceAll("/+$", "") + "/chat/stream");
+        this.requestTemplate = HttpRequest.newBuilder(endpoint)
+                .header("Accept", "text/event-stream")
+                .header("Content-Type", "application/json")
+                .timeout(properties.generationTimeout());
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId) {
+        return open(context, requestId, null);
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page) {
+        String payload = json.writeValueAsString(page == null ? Map.of("messages", context)
+                : Map.of("messages", context, "platform_reference", page));
+        String grant = financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos));
+        var request = requestTemplate.copy().header("X-Request-ID", requestId.toString());
+        if (grant != null) request.header("X-Financial-Grant", grant);
+        try {
+            return new Stream(request.POST(HttpRequest.BodyPublishers.ofString(payload)).build(), grant);
+        } catch (RuntimeException ex) {
+            financialGrants.revoke(grant);
+            throw ex;
+        }
+    }
+
+    @Override
+    public void close() {
+        deadlines.shutdownNow();
+        http.close();
+    }
+
+    public final class Stream implements AutoCloseable {
+
+        private final ArrayBlockingQueue<Event> events = new ArrayBlockingQueue<>(32);
+        private final AtomicBoolean closed = new AtomicBoolean();
+        private final AtomicReference<InputStream> body = new AtomicReference<>();
+        private final Thread worker;
+        private final String financialGrant;
+        private final ScheduledFuture<?> deadline;
+
+        private Stream(HttpRequest request, String financialGrant) {
+            this.financialGrant = financialGrant;
+            worker = Thread.ofVirtual().name("sapio-ai-upstream").start(() -> read(request));
+            // Also stop upstream reads if the servlet thread is blocked on a slow client.
+            deadline = deadlines.schedule(this::cancelRead, generationNanos, TimeUnit.NANOSECONDS);
+        }
+
+        public Event poll(long timeoutNanos) throws InterruptedException {
+            return events.poll(timeoutNanos, TimeUnit.NANOSECONDS);
+        }
+
+        private void read(HttpRequest request) {
+            try {
+                HttpResponse<InputStream> response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
+                try (InputStream input = response.body()) {
+                    body.set(input);
+                    if (closed.get()) {
+                        return;
+                    }
+                    if (response.statusCode() != 200) {
+                        offer(new Failure(mapStatus(response.statusCode())));
+                        return;
+                    }
+                    String contentType = response.headers().firstValue("Content-Type").orElse("");
+                    if (!contentType.split(";", 2)[0].strip().equalsIgnoreCase("text/event-stream")) {
+                        offer(new Failure(Problem.INVALID_UPSTREAM_RESPONSE));
+                        return;
+                    }
+                    parse(input, this::offer);
+                } finally {
+                    body.set(null);
+                }
+            } catch (HttpTimeoutException ex) {
+                offer(new Failure(Problem.GENERATION_TIMEOUT));
+            } catch (BadStreamException | JacksonException | CharacterCodingException ex) {
+                offer(new Failure(Problem.INVALID_UPSTREAM_RESPONSE));
+            } catch (IOException ex) {
+                offer(new Failure(Problem.AI_SERVICE_UNAVAILABLE));
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            } catch (RuntimeException ex) {
+                offer(new Failure(Problem.INTERNAL_ERROR));
+            } finally {
+                financialGrants.revoke(financialGrant);
+            }
+        }
+
+        private void offer(Event event) {
+            if (closed.get()) {
+                return;
+            }
+            try {
+                events.put(event);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                // A cancelled reader must not enqueue a terminal event.
+            }
+        }
+
+        @Override
+        public void close() {
+            deadline.cancel(false);
+            cancelRead();
+        }
+
+        private void cancelRead() {
+            if (!closed.compareAndSet(false, true)) {
+                return;
+            }
+            financialGrants.revoke(financialGrant);
+            worker.interrupt();
+            InputStream input = body.getAndSet(null);
+            if (input != null) {
+                try {
+                    input.close();
+                } catch (IOException ignored) {
+                    // The exchange is already being cancelled.
+                }
+            }
+        }
+    }
+
+    private void parse(InputStream input, Consumer<Event> emit) throws IOException {
+        var decoder = StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT);
+        var reader = new BufferedReader(new InputStreamReader(input, decoder));
+        String type = null;
+        StringBuilder data = new StringBuilder();
+        boolean hasData = false;
+        int frameLength = 0;
+        for (String line; (line = readLine(reader)) != null; ) {
+            if (line.isEmpty()) {
+                if (type != null || hasData) {
+                    if (type == null || !hasData) {
+                        throw new BadStreamException();
+                    }
+                    Event event = decode(type, data.toString());
+                    emit.accept(event);
+                    if (!(event instanceof Delta)) {
+                        return;
+                    }
+                }
+                type = null;
+                data.setLength(0);
+                hasData = false;
+                frameLength = 0;
+                continue;
+            }
+
+            frameLength += line.length() + 1;
+            if (frameLength > MAX_FRAME_CHARS) {
+                throw new BadStreamException();
+            }
+            int separator = line.indexOf(':');
+            String field = separator < 0 ? line : line.substring(0, separator);
+            String value = separator < 0 ? "" : line.substring(separator + 1);
+            if (value.startsWith(" ")) {
+                value = value.substring(1);
+            }
+            if (field.equals("event")) {
+                type = value;
+            } else if (field.equals("data")) {
+                if (hasData) {
+                    data.append('\n');
+                }
+                data.append(value);
+                hasData = true;
+            }
+        }
+        throw new BadStreamException();
+    }
+
+    private static String readLine(BufferedReader reader) throws IOException {
+        StringBuilder line = new StringBuilder();
+        for (int character; (character = reader.read()) != -1; ) {
+            if (character == '\n') {
+                return line.toString();
+            }
+            if (character == '\r') {
+                reader.mark(1);
+                if (reader.read() != '\n') {
+                    reader.reset();
+                }
+                return line.toString();
+            }
+            if (line.length() >= MAX_FRAME_CHARS) {
+                throw new BadStreamException();
+            }
+            line.append((char) character);
+        }
+        return null;
+    }
+
+    private Event decode(String type, String payload) {
+        JsonNode node = json.readerFor(JsonNode.class)
+                .with(tools.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readValue(payload);
+        if (!node.isObject()) {
+            throw new BadStreamException();
+        }
+        return switch (type) {
+            case "delta" -> {
+                if (!node.path("text").isString()) {
+                    throw new BadStreamException();
+                }
+                yield new Delta(node.path("text").asString());
+            }
+            case "done" -> {
+                if (node.isEmpty()) yield new Done(null);
+                var citations = node.path("citations");
+                if (node.size() != 1 || !CitationMetadata.valid(citations)) throw new BadStreamException();
+                yield new Done(citations.isEmpty() ? null : citations);
+            }
+            case "error" -> {
+                if (!node.path("status").isIntegralNumber() || !node.path("detail").isString()) {
+                    throw new BadStreamException();
+                }
+                yield new Failure(mapStatus(node.path("status").asInt()));
+            }
+            default -> throw new BadStreamException();
+        };
+    }
+
+    private static Problem mapStatus(int status) {
+        return switch (status) {
+            case 422 -> Problem.CONTEXT_BUDGET_EXCEEDED;
+            case 503 -> Problem.AI_SERVICE_UNAVAILABLE;
+            case 504 -> Problem.GENERATION_TIMEOUT;
+            default -> Problem.UPSTREAM_ERROR;
+        };
+    }
+
+    private static final class BadStreamException extends RuntimeException {}
+}

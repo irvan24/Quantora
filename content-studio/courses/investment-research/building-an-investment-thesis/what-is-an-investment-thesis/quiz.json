@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-045",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-045-q01",
+      "objective": "What is an investment thesis?",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A thesis is a written explanation of what might happen and why."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A thesis is a written explanation of what might happen and why."
+    },
+    {
+      "id": "investment-research-045-q02",
+      "objective": "What is an investment thesis?",
+      "prompt": "What makes the retention thesis testable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A specified metric and comparison period"
+        },
+        {
+          "id": "b",
+          "text": "A positive description of the company"
+        },
+        {
+          "id": "c",
+          "text": "A single customer testimonial"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The metric and period define how to evaluate the claim."
+    },
+    {
+      "id": "investment-research-045-q03",
+      "objective": "What is an investment thesis?",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A claim becomes easier to evaluate when it includes a measurable expectation and a time window."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A claim becomes easier to evaluate when it includes a measurable expectation and a time window."
+    }
+  ]
+}

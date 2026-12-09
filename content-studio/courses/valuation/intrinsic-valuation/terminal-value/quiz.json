@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-035",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-035-q01",
+      "objective": "Terminal value",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Terminal value estimates value beyond the explicit forecast period at the end of that period."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Terminal value estimates value beyond the explicit forecast period at the end of that period."
+    },
+    {
+      "id": "valuation-035-q02",
+      "objective": "Terminal value",
+      "prompt": "Where in time is the €220 terminal value measured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Today"
+        },
+        {
+          "id": "b",
+          "text": "At the end of year six"
+        },
+        {
+          "id": "c",
+          "text": "At the end of year five"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The numerator is year-six cash flow. The resulting value is one period earlier."
+    },
+    {
+      "id": "valuation-035-q03",
+      "objective": "Terminal value",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "The timing and the gap between the two rates are essential; the formula is invalid when the gap is zero or negative."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The timing and the gap between the two rates are essential; the formula is invalid when the gap is zero or negative."
+    }
+  ]
+}

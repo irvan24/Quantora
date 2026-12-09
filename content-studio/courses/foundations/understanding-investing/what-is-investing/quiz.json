@@ -1,0 +1,90 @@
+{
+  "lessonId": "foundations-001",
+  "version": 2,
+  "questions": [
+    {
+      "id": "foundations-001-q01",
+      "objective": "Distinguish saving and investing",
+      "prompt": "Which statement describes investing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Committing money to an asset that may gain or lose value"
+        },
+        {
+          "id": "b",
+          "text": "Setting money aside always creates a profit"
+        },
+        {
+          "id": "c",
+          "text": "Investing makes the original amount certain"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "An investment exposes capital to future outcomes. Setting money aside alone tells you nothing about profit, and the original amount can be lost."
+    },
+    {
+      "id": "foundations-001-q02",
+      "objective": "Identify ownership and lending",
+      "prompt": "What does the holder of a basic company bond become?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A part-owner of the business"
+        },
+        {
+          "id": "b",
+          "text": "A lender to the company"
+        },
+        {
+          "id": "c",
+          "text": "The person who sets the share price"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A bond is a borrowing agreement. Shares convey ownership, and neither a lender nor a shareholder individually sets a market price."
+    },
+    {
+      "id": "foundations-001-q03",
+      "objective": "Calculate a return",
+      "prompt": "A fictional share cost €50. It paid €1 and was sold for €44. What is the return before fees and taxes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "−12%"
+        },
+        {
+          "id": "b",
+          "text": "2%"
+        },
+        {
+          "id": "c",
+          "text": "−10%"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The total received is €45, a €5 loss on €50. −12% ignores the €1 payment and 2% counts only the payment."
+    },
+    {
+      "id": "foundations-001-q04",
+      "objective": "Interpret investment risk",
+      "prompt": "A company agrees to repay a bond on a certain date. What does that date tell you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The date the payment is due"
+        },
+        {
+          "id": "b",
+          "text": "The date the bond’s price must equal what you paid"
+        },
+        {
+          "id": "c",
+          "text": "The date a gain automatically becomes certain"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The date is a term of the borrowing agreement. It cannot establish the market price or ensure that the issuer can pay."
+    }
+  ]
+}

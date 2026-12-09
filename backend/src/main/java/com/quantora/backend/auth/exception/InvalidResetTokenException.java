@@ -1,6 +1,8 @@
 package com.quantora.backend.auth.exception;
 
-public class InvalidResetTokenException extends RuntimeException {
+import com.quantora.backend.common.exception.BadRequestException;
+
+public class InvalidResetTokenException extends BadRequestException {
 
     public InvalidResetTokenException() {
         super("Invalid or expired reset token");

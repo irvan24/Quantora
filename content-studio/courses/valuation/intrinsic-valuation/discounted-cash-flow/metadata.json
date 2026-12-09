@@ -1,0 +1,25 @@
+{
+  "id": "valuation-033",
+  "slug": "discounted-cash-flow",
+  "title": "Discounted cash flow",
+  "level": "advanced",
+  "module": "intrinsic-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [],
+  "topics": [
+    "present-value"
+  ],
+  "sources": [
+    "dcf"
+  ],
+  "glossaryTerms": [
+    "present-value"
+  ],
+  "visualPlaceholders": [
+    "valuation-033-visual-01"
+  ],
+  "interactiveComponents": []
+}

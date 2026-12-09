@@ -1,0 +1,27 @@
+{
+  "id": "valuation-027",
+  "slug": "time-value-of-money",
+  "title": "Time value of money",
+  "level": "intermediate",
+  "module": "valuation-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "valuation-026"
+  ],
+  "topics": [
+    "present-value"
+  ],
+  "sources": [
+    "tvm"
+  ],
+  "glossaryTerms": [
+    "present-value"
+  ],
+  "visualPlaceholders": [
+    "valuation-027-visual-01"
+  ],
+  "interactiveComponents": []
+}

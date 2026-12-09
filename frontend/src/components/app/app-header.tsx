@@ -14,7 +14,7 @@ export function AppHeader({ user, onMenu }: AppHeaderProps) {
     <header className="flex items-center gap-4 border-b border-line px-4 py-[18px] sm:gap-6 sm:px-10">
       <button
         type="button"
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-dim hover:text-[#ECECE8] lg:hidden"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-dim hover:text-foreground lg:hidden"
         onClick={onMenu}
         aria-label="Open menu"
       >
@@ -24,16 +24,16 @@ export function AppHeader({ user, onMenu }: AppHeaderProps) {
       <div className="ml-auto flex items-center gap-[18px]">
         <button
           type="button"
-          className="hidden text-dim hover:text-[#ECECE8] sm:flex"
+          className="hidden text-dim hover:text-foreground sm:flex"
           aria-label="Notifications"
         >
           <Bell size={18} strokeWidth={1.7} aria-hidden="true" />
         </button>
         <div className="flex items-center gap-2.5">
-          <div className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#1A1E26] text-[11.5px] font-semibold tracking-wide text-[#BDC3CB]">
+          <div className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#1A1E26] text-[11.5px] font-semibold tracking-wide text-secondary">
             {initials(user)}
           </div>
-          <span className="hidden text-[13.5px] font-medium text-[#BDC3CB] sm:inline">
+          <span className="hidden text-[13.5px] font-medium text-secondary sm:inline">
             {displayName(user)}
           </span>
         </div>

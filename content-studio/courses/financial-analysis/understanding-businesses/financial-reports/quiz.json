@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-016",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-016-q01",
+      "objective": "Financial reports",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Financial reporting includes financial statements and supporting explanations."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Financial reporting includes financial statements and supporting explanations."
+    },
+    {
+      "id": "financial-analysis-016-q02",
+      "objective": "Financial reports",
+      "prompt": "Where can you look for context about an unusual restructuring expense?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the ticker symbol"
+        },
+        {
+          "id": "b",
+          "text": "The notes and management discussion"
+        },
+        {
+          "id": "c",
+          "text": "Only the share price quoted today"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Notes and discussion can explain the expense and its effects on comparability."
+    },
+    {
+      "id": "financial-analysis-016-q03",
+      "objective": "Financial reports",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A headline metric rarely explains why it moved."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A headline metric rarely explains why it moved."
+    }
+  ]
+}

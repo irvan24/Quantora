@@ -1,6 +1,8 @@
 package com.quantora.backend.auth.exception;
 
-public class InvalidCredentialsException extends RuntimeException {
+import com.quantora.backend.common.exception.UnauthorizedException;
+
+public class InvalidCredentialsException extends UnauthorizedException {
 
     public InvalidCredentialsException() {
         super("Invalid email or password");

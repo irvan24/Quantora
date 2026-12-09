@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-015",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-015-q01",
+      "objective": "Corporate structure",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A business can contain multiple legal entities."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A business can contain multiple legal entities."
+    },
+    {
+      "id": "financial-analysis-015-q02",
+      "objective": "Corporate structure",
+      "prompt": "How is the €30 internal inventory sale treated in consolidated revenue?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is eliminated as an internal transaction"
+        },
+        {
+          "id": "b",
+          "text": "It is counted as outside revenue"
+        },
+        {
+          "id": "c",
+          "text": "It is counted twice"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The inventory remained within the group. Consolidated revenue concerns outside customers."
+    },
+    {
+      "id": "financial-analysis-015-q03",
+      "objective": "Corporate structure",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A legal entity and the group presented in a consolidated report have different boundaries."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A legal entity and the group presented in a consolidated report have different boundaries."
+    }
+  ]
+}

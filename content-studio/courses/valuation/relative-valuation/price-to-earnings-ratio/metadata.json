@@ -1,0 +1,25 @@
+{
+  "id": "valuation-029",
+  "slug": "price-to-earnings-ratio",
+  "title": "Price-to-earnings ratio",
+  "level": "intermediate",
+  "module": "relative-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [],
+  "topics": [
+    "net-income"
+  ],
+  "sources": [
+    "multiples"
+  ],
+  "glossaryTerms": [
+    "net-income"
+  ],
+  "visualPlaceholders": [
+    "valuation-029-visual-01"
+  ],
+  "interactiveComponents": []
+}

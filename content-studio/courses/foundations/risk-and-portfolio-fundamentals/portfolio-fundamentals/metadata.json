@@ -1,0 +1,27 @@
+{
+  "id": "foundations-011",
+  "slug": "portfolio-fundamentals",
+  "title": "Portfolio fundamentals",
+  "level": "beginner",
+  "module": "risk-and-portfolio-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "foundations-010"
+  ],
+  "topics": [
+    "portfolio"
+  ],
+  "sources": [
+    "invest"
+  ],
+  "glossaryTerms": [
+    "portfolio"
+  ],
+  "visualPlaceholders": [
+    "foundations-011-visual-01"
+  ],
+  "interactiveComponents": []
+}

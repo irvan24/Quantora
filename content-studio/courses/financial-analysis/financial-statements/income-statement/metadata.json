@@ -1,0 +1,25 @@
+{
+  "id": "financial-analysis-017",
+  "slug": "income-statement",
+  "title": "Income statement",
+  "level": "intermediate",
+  "module": "financial-statements",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [],
+  "topics": [
+    "net-income"
+  ],
+  "sources": [
+    "statements"
+  ],
+  "glossaryTerms": [
+    "net-income"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-017-visual-01"
+  ],
+  "interactiveComponents": []
+}

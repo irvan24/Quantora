@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   getInstrument,
   instrumentFinancialsPath,
@@ -11,7 +11,8 @@ import {
   type CompanyProfile,
 } from "@/lib/instruments";
 import { listResearchVisits, type CompanyVisit } from "@/lib/research";
-import { getThesisSummary, listTheses, type Thesis, type ThesisSummary } from "@/lib/theses";
+import { getThesisSummary, listTheses, THESIS_LOOKUP_SIZE, type Thesis, type ThesisSummary } from "@/lib/theses";
+import { useApiQuery } from "@/lib/use-api-query";
 import { addToWatchlist, listWatchlist, removeFromWatchlist, type WatchlistItem } from "@/lib/watchlist";
 
 /** Number of filled stage segments out of 5 (Overview, Financials, Valuation, Research, Thesis). */
@@ -51,75 +52,58 @@ export type ResearchWorkspace = {
 
 const STAGE_LABELS = ["Not started", "Exploring", "Financials reviewed", "Valuation reviewed", "Research in progress"];
 
-export function useResearchWorkspace(): ResearchWorkspace {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
-  const [visits, setVisits] = useState<CompanyVisit[]>([]);
-  const [theses, setTheses] = useState<Thesis[]>([]);
-  const [summary, setSummary] = useState<ThesisSummary>({ count: 0, needingReview: 0 });
-  const [profiles, setProfiles] = useState<Map<string, CompanyProfile | null>>(new Map());
-  const [version, setVersion] = useState(0);
-  const [watchlistError, setWatchlistError] = useState<string | null>(null);
+type WorkspaceData = {
+  watchlist: WatchlistItem[];
+  visits: CompanyVisit[];
+  theses: Thesis[];
+  summary: ThesisSummary;
+  profiles: Map<string, CompanyProfile | null>;
+};
 
-  const reload = useCallback(() => setVersion((v) => v + 1), []);
-  const dismissWatchlistError = useCallback(() => setWatchlistError(null), []);
+const EMPTY: WorkspaceData = {
+  watchlist: [],
+  visits: [],
+  theses: [],
+  summary: { count: 0, needingReview: 0 },
+  profiles: new Map(),
+};
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError(null);
+async function loadWorkspace(signal: AbortSignal): Promise<WorkspaceData> {
+  const [watchlist, visits, thesisPage, summary] = await Promise.all([
+    listWatchlist(signal),
+    listResearchVisits(signal),
+    // The workspace joins theses to companies by symbol, so it reads the largest page.
+    listTheses(0, THESIS_LOOKUP_SIZE, signal),
+    getThesisSummary(signal),
+  ]);
+  const theses = thesisPage.items;
+  const symbols = new Set<string>();
+  watchlist.forEach((item) => symbols.add(item.symbol));
+  visits.forEach((item) => symbols.add(item.symbol));
+  theses.forEach((item) => {
+    if (item.symbol) {
+      symbols.add(item.symbol);
+    }
+  });
+  const entries = await Promise.all(
+    Array.from(symbols).map(async (symbol) => {
       try {
-        const [watchlistItems, visitItems, thesisItems, thesisSummary] = await Promise.all([
-          listWatchlist(),
-          listResearchVisits(),
-          listTheses(),
-          getThesisSummary(),
-        ]);
-        if (cancelled) {
-          return;
-        }
-        setWatchlist(watchlistItems);
-        setVisits(visitItems);
-        setTheses(thesisItems);
-        setSummary(thesisSummary);
-
-        const symbols = new Set<string>();
-        watchlistItems.forEach((item) => symbols.add(item.symbol));
-        visitItems.forEach((item) => symbols.add(item.symbol));
-        thesisItems.forEach((item) => {
-          if (item.symbol) {
-            symbols.add(item.symbol.toUpperCase());
-          }
-        });
-
-        const entries = await Promise.all(
-          Array.from(symbols).map(async (symbol) => {
-            try {
-              return [symbol, await getInstrument(symbol)] as const;
-            } catch {
-              return [symbol, null] as const;
-            }
-          })
-        );
-        if (!cancelled) {
-          setProfiles(new Map(entries));
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not load your research workspace.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        return [symbol, await getInstrument(symbol, signal)] as const;
+      } catch {
+        return [symbol, null] as const;
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [version]);
+    }),
+  );
+  return { watchlist, visits, theses, summary, profiles: new Map(entries) };
+}
+
+export function useResearchWorkspace(): ResearchWorkspace {
+  const query = useApiQuery("research-workspace", loadWorkspace, "Could not load your research workspace.");
+  const { watchlist, visits, theses, summary, profiles } = query.data ?? EMPTY;
+  const [watchlistError, setWatchlistError] = useState<string | null>(null);
+  const dismissWatchlistError = useCallback(() => setWatchlistError(null), []);
+  const setWatchlist = (update: (items: WatchlistItem[]) => WatchlistItem[]) =>
+    query.setData((current) => current && { ...current, watchlist: update(current.watchlist) });
 
   const companies = buildCompanies(watchlist, visits, theses, profiles);
   const watchlistCompanies = watchlist
@@ -154,14 +138,14 @@ export function useResearchWorkspace(): ResearchWorkspace {
       }
     } catch (err) {
       // Roll back the optimistic change so the list on screen matches the server again.
-      setWatchlist(previous);
+      setWatchlist(() => previous);
       setWatchlistError(err instanceof Error ? err.message : "Could not update your watchlist.");
     }
   }
 
   return {
-    loading,
-    error,
+    loading: query.loading,
+    error: query.error,
     isEmpty: watchlist.length === 0 && visits.length === 0 && theses.length === 0,
     companies,
     watchlist: watchlistCompanies,
@@ -176,7 +160,7 @@ export function useResearchWorkspace(): ResearchWorkspace {
     toggleWatchlist,
     watchlistError,
     dismissWatchlistError,
-    reload,
+    reload: query.reload,
   };
 }
 
@@ -191,14 +175,14 @@ function buildCompanies(
   visits.forEach((item) => symbols.add(item.symbol));
   theses.forEach((item) => {
     if (item.symbol) {
-      symbols.add(item.symbol.toUpperCase());
+      symbols.add(item.symbol);
     }
   });
 
   return Array.from(symbols).map((symbol) => {
     const profile = profiles.get(symbol) ?? null;
     const visit = visits.find((item) => item.symbol === symbol) ?? null;
-    const thesis = theses.find((item) => item.symbol?.toUpperCase() === symbol) ?? null;
+    const thesis = theses.find((item) => item.symbol === symbol) ?? null;
     const watchlistItem = watchlist.find((item) => item.symbol === symbol) ?? null;
 
     const stageFilled: StageProgress = thesis ? 5 : visit ? ((visit.maxSectionRank + 1) as StageProgress) : 0;

@@ -1,0 +1,25 @@
+{
+  "id": "financial-analysis-021",
+  "slug": "profitability-and-margins",
+  "title": "Profitability & margins",
+  "level": "intermediate",
+  "module": "financial-metrics",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [],
+  "topics": [
+    "margin"
+  ],
+  "sources": [
+    "statements"
+  ],
+  "glossaryTerms": [
+    "margin"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-021-visual-01"
+  ],
+  "interactiveComponents": []
+}

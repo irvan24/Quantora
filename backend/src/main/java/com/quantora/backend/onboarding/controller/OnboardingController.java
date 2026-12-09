@@ -1,12 +1,10 @@
 package com.quantora.backend.onboarding.controller;
 
-import com.quantora.backend.auth.exception.UnauthorizedException;
-import com.quantora.backend.auth.security.UserPrincipal;
+import com.quantora.backend.auth.security.CurrentUserId;
 import com.quantora.backend.onboarding.dto.OnboardingRequest;
 import com.quantora.backend.onboarding.dto.OnboardingResponse;
 import com.quantora.backend.onboarding.service.OnboardingService;
 import jakarta.validation.Valid;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,22 +22,16 @@ public class OnboardingController {
     }
 
     @GetMapping
-    public OnboardingResponse get(@AuthenticationPrincipal UserPrincipal principal) {
-        return onboardingService.get(requireUserId(principal));
+    public OnboardingResponse get(@CurrentUserId Long userId) {
+        return onboardingService.get(userId);
     }
 
     @PutMapping
     public OnboardingResponse save(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @CurrentUserId Long userId,
             @Valid @RequestBody OnboardingRequest request
     ) {
-        return onboardingService.save(requireUserId(principal), request);
+        return onboardingService.save(userId, request);
     }
 
-    private Long requireUserId(UserPrincipal principal) {
-        if (principal == null) {
-            throw new UnauthorizedException();
-        }
-        return principal.getId();
-    }
 }
