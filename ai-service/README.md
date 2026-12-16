@@ -343,3 +343,54 @@ Source metadata remains subject to access, retention and redistribution review. 
 ### Development validation
 
 With Qwen3 8B, the citation instructions added 105 estimated prompt tokens. In the first live run, both Apple Search and Extract completed and both evidence items fit, but the model output failed citation validation; the API abstained. The first US GDP trial also abstained after a single successful search. A bounded Apple recheck with an explicit one-sentence answer successfully delivered a validated SEC citation through SSE. The data-center risk in that answer was checked against Apple’s Item 1A. At the published list price, the five Parallel attempts across these trials cost an estimated $0.005. This small run did not establish general model adherence. [SEC filing](https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm) · [Parallel pricing](https://docs.parallel.ai/getting-started/pricing)
+
+## Local document ingestion
+
+`app.ingestion` accepts local byte inputs or a Content Studio lesson from an operator-supplied root. It does not expose an HTTP endpoint. The pipeline checks source eligibility, parses and cleans into located blocks, then produces token-bounded chunks and provenance. The source IDs and URL rules come from the Trusted Sources Registry. FastAPI chat, Spring and PostgreSQL are untouched. Nothing writes to a database or automatically sends text to a model.
+
+- **HTML** uses Beautiful Soup and the standard-library parser. It recognizes native headings and SEC iXBRL Item/Part labels. Visible iXBRL values, footnotes, rows, columns and spans are retained. The parser can recognize early SEC year headers when ordinary HTML cells have no header semantics. Large tables repeat reliable headers when split. Ambiguous layouts and oversized rows remain inspectable as blocks and are omitted from retrieval chunks with a warning.
+- **PDF** uses pypdf layout mode and retains the page number. It handles born-digital text, reports encrypted, malformed, empty and possible image-only files, and withholds blocks with numeric column or chart-like layout. This is a conservative heuristic, not validated table reconstruction. Coordinate-based extraction with pdfplumber or a layout pipeline such as Docling is worth evaluating for financial tables before those PDFs become a production source. OCR and worker isolation are outside this milestone.
+- **Learn** uses markdown-it and the Content Studio identifiers and references. Ingestion requires published subject, module and lesson manifests, a manifest link matching the lesson, and a separate `approval.json` with `status: "approved"`, the exact lesson `version`, `lesson_sha256` and `sources_sha256`. The current checkout contains a synthetic fixture; the CLI only accepts that fixture with `--allow-fixture`. Its returned provenance keeps `fixture: true`.
+
+Pinned dependencies are Beautiful Soup and Soup Sieve, markdown-it-py and mdurl (MIT), and pypdf (BSD-3-Clause). These software licences do not grant rights to the processed documents. Before production, confirm processing, retention and redistribution rights per source. Parallel and FMP outputs are outside the local external-file allowlist. Verified investor-relations website records still require registry approval for the specific issuer. Input directories must be operator-controlled. The reader rejects traversal, symbolic links and special files. Byte, page, character, block and table limits apply, and the CLI never fetches a source URL. Host validation does not establish that the bytes were actually downloaded from the declared URL. For shared or unattended use, add process-level CPU and memory isolation and an authenticated acquisition record.
+
+### Reproduce locally
+
+From `ai-service/`, after installing `requirements.txt`:
+
+```sh
+python -m app.ingestion --root tests/fixtures/document_ingestion \
+  --target 512 --overlap 64 lesson demo foundations risk --allow-fixture
+```
+
+The default uses the same pinned Qwen tokenizer as context management. Pass `--tokenizer tokenizer.json` to use a tokenizer file stored under the selected root. The library accepts any deterministic token-count function and explicit tokenizer ID. Add `--include-text` **before** `lesson` or `file` only when text may be emitted. Without it, the CLI prints the provenance, chunk metadata and diagnostics. To compare configurations, repeat with `--target 256 --overlap 32` and `--target 1024 --overlap 128`.
+
+To process an authorized local filing or institutional PDF, place the input and an origin JSON under a dedicated root:
+
+```json
+{"format":"html","title":"Apple 2026 Form 10-K","publisher":"Apple Inc.","source_id":"sec-edgar","original_url":"https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm","filing_form":"10-K","fiscal_year":2026}
+```
+
+```sh
+python -m app.ingestion --root /absolute/local/dev-fixtures \
+  file filing.htm origin.json --authorized
+```
+
+For a PDF set `format` to `pdf` and use the registered source and exact PDF URL. Non-UTF-8 markup, unrecognized formats and unsafe sources fail with a short error category. The offline pipeline extracts the SEC CIK and accession from the authorized filing URL and refuses conflicting supplied values. It keeps publication, fiscal and retrieval dates separate and leaves unavailable values empty.
+
+Use `--max-bytes`, `--max-pages`, `--max-characters` and `--max-blocks` before the subcommand to tune the input limits. The result includes a `document` record with stable source identity, raw and normalized content hashes, parser/configuration versions and optional Learn or filing metadata. Each chunk has its own stable ID, parent document version, ordinal, hierarchy, optional locator, content type, hash and measured token count. Overlap is measured on the shared body text, separately from repeated headings and table headers. Supply the previous **document record** with `--previous document.json` before the subcommand to distinguish unchanged content, an update, a parser/configuration change or identical content under a different source identity. The caller retains catalogs of versions and must supersede older chunks before future indexing.
+
+### Development measurement
+
+Measured with the pinned Qwen tokenizer, one run per setting. Apple’s SEC HTML contains Item 1A and a segment revenue table with fiscal years, scales and accounting signs. The BEA PDF retained prose from all five pages; five table/chart-like blocks were marked unverified and excluded. The approved synthetic Learn fixture produced one 37-token chunk under each setting. These are extraction measurements and do not assess retrieval relevance.
+
+| Document | Target / overlap | Chunks | Median / max tokens | Total overlap | Time |
+|---|---:|---:|---:|---:|---:|
+| Apple 10-K | 256 / 32 | 407 | 193 / 256 | 4,985 | 1.29 s |
+| Apple 10-K | 512 / 64 | 279 | 200 / 511 | 4,014 | 1.20 s |
+| Apple 10-K | 1024 / 128 | 239 | 108 / 1022 | 3,191 | 1.16 s |
+| BEA GDP release | 256 / 32 | 9 | 164 / 255 | 32 | 0.20 s |
+| BEA GDP release | 512 / 64 | 8 | 200 / 362 | 0 | 0.15 s |
+| BEA GDP release | 1024 / 128 | 8 | 200 / 362 | 0 | 0.16 s |
+
+Ready for an embeddings and vector database prototype over approved Learn and reviewed document chunks. Before production, address PDF table reconstruction, source-specific rights, bounded workers, and retrieval evaluation with the chosen tokenizer. Apply the existing citation and evidence rules when wiring retrieved chunks into generation.
