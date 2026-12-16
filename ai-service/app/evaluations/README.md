@@ -147,3 +147,10 @@ Le corpus `datasets/citation_stability.json` contient 15 cas synthétiques. Le r
 ## Future production model selection
 
 `datasets/production_model_selection.json` preserves release-gate cases for filings, GDP rate interpretation, financial observations, source-to-claim attribution, missing evidence and headings. Run these separately from the fixed alias comparison. Review semantic support manually and treat materially misleading financial interpretations as critical failures.
+
+## Sapio RAG v1
+
+The [RAG evaluation runbook](RAG_V1.md) covers the frozen FY2026 SEC judgments,
+isolated authorization and injection fixtures, retrieval and context comparisons,
+and end-to-end Spring/FastAPI checks. The [routing results and release blockers](RAG_ROUTING_RESULTS.md)
+link to the published captures and manual judgments.
