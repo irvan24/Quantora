@@ -279,3 +279,18 @@ Local Compose uses PostgreSQL 17 with pgvector 0.8.2. For an existing Compose da
 Each internal RAG endpoint requires `X-Rag-Storage-Service-Key`. Set the same dedicated `SAPIO_RAG_STORAGE_SERVICE_KEY` (at least 32 bytes) in Spring and FastAPI, and set `RAG_STORAGE_BASE_URL` to Spring's private URL in FastAPI. Keep these routes off public proxies. Grant the key to trusted workers authorized to attest ownership, publication status and permission to store excerpts, and to assert authenticated user IDs for private reads.
 
 `POST /internal/ai/rag/index` takes the ingestion `document` and `chunk` JSON schemas, an `owner_id` (null for eligible public Learn material), `storage_authorized: true`, an `embedding` identity (provider, model, model_revision, dimensions and preprocessing_version), and 1–32 `chunks` entries of `{chunk, vector}`. Supply an immutable model revision such as an Ollama digest. The response returns `documentKey`, `chunksInserted` and `embeddingsInserted`. Each batch is atomic and identical retries are no-ops. Conflicting writes return HTTP 409. Batches for the same document can be submitted separately within the 512 KiB request limit. External sources require an active private owner, and stored private documents are removed on account deletion. Vectors are stored as float32 with 1024 dimensions.
+
+Flyway V18 adds explicit version activation. Once every batch succeeds, call `POST /internal/ai/rag/activate` with `owner_id`, `document_id`, `document_version`, the full `embedding` identity and `expected_chunk_count` from the complete ingestion result. Spring checks contiguous ordinals and nonzero embeddings for that identity, then atomically switches the active version in the same owner scope. Success returns HTTP 204 and an incomplete version returns HTTP 409. Versions already present when V18 is applied require explicit activation.
+
+`POST /internal/ai/rag/search` accepts a query `vector`, its full `embedding` identity, optional `top_k` and an optional `filters` object. Set `owner_id` only from authenticated backend context. Omitting it or supplying null searches public Learn material. With an active owner ID, the search also includes that owner's private documents. Exact string filters can be combined using `source_id`, `document_id`, `format`, `subject`, `module`, `lesson` and `kind`. Configure `rag.retrieval.default-top-k` (8) and `rag.retrieval.max-top-k` (32 by default, up to 100).
+
+Search checks version activation, visibility and complete coverage by the query's embedding identity before ranking. Results contain chunk text, pgvector cosine distance, cosine similarity (one minus distance), and document and chunk provenance. Ties use a stable document and chunk order.
+
+For hybrid retrieval, include `"mode": "hybrid"` and the original question as
+`query` (up to 2,048 characters). Flyway V19 builds an English full-text GIN
+index over existing and new chunk text. Each branch ranks the same eligible
+corpus and contributes up to 64 candidates, or the requested top-K if larger.
+Reciprocal Rank Fusion uses a constant of 60 and returns a separate `rrfScore`.
+Cosine similarity, distance and provenance retain their existing fields. The
+default mode is semantic. Both modes accept case-insensitive exact `company`
+and `ticker` filters on the stored document origin.

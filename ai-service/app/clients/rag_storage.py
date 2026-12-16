@@ -1,15 +1,18 @@
 """Write an explicit batch of ingested chunks and embeddings to private Spring storage."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 import json
 
 import httpx
+from pydantic import TypeAdapter
 
 from app.core.config import Settings
 from app.ingestion.models import Chunk, Document
-from app.services.embedding_service import Embedding
+from app.services.embedding_service import Embedding, EmbeddingIdentity
+from app.services.retrieval import RetrievalHit
 
+_HITS = TypeAdapter(list[RetrievalHit])
 
 
 class RagStorageError(Exception):
@@ -24,11 +27,12 @@ class IndexReceipt:
 
 
 class RagStorageClient:
-    def __init__(self, http: httpx.AsyncClient, service_key: str):
+    def __init__(self, http: httpx.AsyncClient, service_key: str, *, search_headers: dict[str, str] | None = None):
         if len(service_key.encode()) < 32:
             raise ValueError("A dedicated RAG storage key is required")
         self._http = http
         self._key = service_key
+        self._search_headers = search_headers or {}
 
     @classmethod
     def from_settings(cls, settings: Settings):
@@ -37,6 +41,11 @@ class RagStorageClient:
             raise ValueError("Configure the private RAG storage URL and dedicated key")
         return cls(httpx.AsyncClient(base_url=settings.rag_storage_base_url, timeout=15,
                                      follow_redirects=False, trust_env=False), secret.get_secret_value())
+
+    def for_chat(self, grant: str, request_id: str):
+        return RagStorageClient(self._http, self._key, search_headers={
+            "X-Document-Grant": grant, "X-Request-ID": request_id,
+        })
 
     async def aclose(self):
         await self._http.aclose()
@@ -78,3 +87,46 @@ class RagStorageClient:
             raise RagStorageError(f"Storage rejected the batch (HTTP {exc.response.status_code})") from None
         except (httpx.HTTPError, ValueError, TypeError, KeyError):
             raise RagStorageError("Storage request failed") from None
+
+    async def activate(self, document: Document, identity: EmbeddingIdentity, *,
+                       owner_id: int | None, expected_chunk_count: int) -> None:
+        """Publish a version after all batches for the complete document have succeeded."""
+        await self._post("activate", {
+            "document_id": document.id,
+            "document_version": document.version,
+            "owner_id": owner_id,
+            "expected_chunk_count": expected_chunk_count,
+            "embedding": asdict(identity),
+        })
+
+    async def search(self, embedding: Embedding, *, query: str | None = None, owner_id: int | None = None,
+                     top_k: int | None = None, filters: Mapping[str, str] | None = None) -> list[RetrievalHit]:
+        payload = {
+            "owner_id": owner_id,
+            "embedding": asdict(embedding.identity),
+            "vector": embedding.vector,
+        }
+        if query is not None:
+            payload.update(mode="hybrid", query=query)
+        if top_k is not None:
+            payload["top_k"] = top_k
+        if filters is not None:
+            payload["filters"] = dict(filters)
+        response = await self._post("search", payload)
+        try:
+            return _HITS.validate_json(response.content)
+        except ValueError:
+            raise RagStorageError("Invalid retrieval response") from None
+
+    async def _post(self, operation: str, payload: dict) -> httpx.Response:
+        try:
+            response = await self._http.post(f"/internal/ai/rag/{operation}", json=payload, headers={
+                "X-Rag-Storage-Service-Key": self._key,
+                **(self._search_headers if operation == "search" else {}),
+            }, follow_redirects=False)
+            response.raise_for_status()
+            return response
+        except httpx.HTTPStatusError as exc:
+            raise RagStorageError(f"RAG {operation} failed (HTTP {exc.response.status_code})") from None
+        except (httpx.HTTPError, ValueError, TypeError):
+            raise RagStorageError(f"RAG {operation} request failed") from None

@@ -1,0 +1,124 @@
+[
+  {
+    "query": "What drove Apple's year-over-year increase in iPhone net sales in fiscal 2026?",
+    "relevant_chunk_ids": [
+      "fce3533a1056cb367de0a18c1c547a38fdaa55fbdea4ca688fcc4bd371daeab7"
+    ],
+    "judged_passages": {
+      "AAPL": [
+        95
+      ]
+    }
+  },
+  {
+    "query": "Which factors lifted Apple's Products gross margin in fiscal 2026, and what partly offset them?",
+    "relevant_chunk_ids": [
+      "738ef045344d8d47addda64c41960cec8e45a681770a91cd8ef3b61d31823b65"
+    ],
+    "judged_passages": {
+      "AAPL": [
+        97
+      ]
+    }
+  },
+  {
+    "query": "For third-party App Store sales, does Apple recognize the full sale price or just the commission it keeps?",
+    "relevant_chunk_ids": [
+      "9d5333d0f37663e457870e953182931a3181007ae436acc1ccc99399692df87e"
+    ],
+    "judged_passages": {
+      "AAPL": [
+        125
+      ]
+    }
+  },
+  {
+    "query": "How fast did Azure and other cloud services revenue grow in Microsoft's FY2026, and what drove that growth?",
+    "relevant_chunk_ids": [
+      "160a3c8da9d014a45755826b5af6657f7de04a695b117af82ddeb0ea22ced44a"
+    ],
+    "judged_passages": {
+      "MSFT": [
+        103
+      ]
+    }
+  },
+  {
+    "query": "Why did Microsoft's operating cash flow rise to $182.9 billion in fiscal 2026?",
+    "relevant_chunk_ids": [
+      "f2993c2b525ab42cff6c3c732a5122c4beb6a13faf2f58f7b400fc0b702f94b6"
+    ],
+    "judged_passages": {
+      "MSFT": [
+        120
+      ]
+    }
+  },
+  {
+    "query": "At June 30, 2026, how much revenue had Microsoft allocated to remaining performance obligations, including the commercial portion?",
+    "relevant_chunk_ids": [
+      "9a5800813e5515a6385270e83c3d5555051a5351eaa0d734606e62ca10fc2d5f"
+    ],
+    "judged_passages": {
+      "MSFT": [
+        213
+      ]
+    }
+  },
+  {
+    "query": "How much did NVIDIA's Data Center revenue grow in fiscal 2026 and which platform shifts drove that growth?",
+    "relevant_chunk_ids": [
+      "78ae7397d4f4b006ac28c329f7d585b2862e590382c33b9451a0505f03cb5c1d"
+    ],
+    "judged_passages": {
+      "NVDA": [
+        113
+      ]
+    }
+  },
+  {
+    "query": "How did new U.S. licensing requirements affect NVIDIA's H20 inventory and purchase commitments, and how large was the resulting charge?",
+    "relevant_chunk_ids": [
+      "4364279f69338c10ffe5339667f05003dca0ed45eb4a313a4c636d8a35f6b953",
+      "4e6ca825b47e222977f1b6b1712947bb39ae4fb3d5366bd9334282280a8ff250",
+      "7d92b618ef8c4ad41b18e9587b969f5870bf3a57a08a18111024a6c2195d38ad"
+    ],
+    "judged_passages": {
+      "NVDA": [
+        25,
+        26,
+        79
+      ]
+    }
+  },
+  {
+    "query": "How much additional share repurchase authority did NVIDIA's board approve in August 2025?",
+    "relevant_chunk_ids": [
+      "6eddab9b70bc414c0a0d0068a3be456c69e332aba15d756d99fe439bf722cd53"
+    ],
+    "judged_passages": {
+      "NVDA": [
+        230
+      ]
+    }
+  },
+  {
+    "query": "What drove the fiscal 2026 gross margin declines at Microsoft Cloud and NVIDIA?",
+    "relevant_chunk_ids": [
+      "cbaa7cd3f5dbf4187199a67bfce79fbd77e7c89955f142b734347158fa3aa849",
+      "60caa38564db936ca8b92fdeac7e19ce3ac146af9919b38c7c64dc930d0a3b10",
+      "b4964518ad7e5d90564c7fa0dd952849ab6fdb0ca70c4455f8775b579c40b483",
+      "44fa2517750d37ef498c4bdd8707043f3df05a259bb7623147c4f2b1024bd94b"
+    ],
+    "judged_passages": {
+      "MSFT": [
+        100
+      ],
+      "NVDA": [
+        114,
+        125,
+        126
+      ]
+    }
+  }
+]

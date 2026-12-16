@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     embedding_max_input_bytes: int = Field(default=65536, ge=256)
     embedding_model_revision: str | None = None
 
+    reranker_model_path: str = "Qwen/Qwen3-Reranker-0.6B"
+    reranker_device: str = "cpu"
+    reranker_batch_size: int = Field(default=4, ge=1, le=20)
+    reranker_timeout_seconds: float = Field(default=30.0, gt=0, allow_inf_nan=False)
+    reranker_max_concurrency: int = Field(default=1, ge=1, le=4)
+
     financial_api_base_url: str | None = None
     sapio_financial_service_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
     financial_api_timeout_seconds: float = Field(default=15.0, gt=0, le=30)

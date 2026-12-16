@@ -40,16 +40,20 @@ public class FinancialReadGrants {
     }
 
     public String issue(UUID requestId, Duration duration) {
-        if (!enabled || !slots.tryAcquire()) return null;
+        return issue(requestId, duration, null);
+    }
+
+    public String issue(UUID requestId, Duration duration, Long documentOwner) {
+        if ((!enabled && documentOwner == null) || !slots.tryAcquire()) return null;
         byte[] secret = new byte[32];
         random.nextBytes(secret);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
-        active.put(token, new Grant(requestId.toString(), System.nanoTime() + duration.toNanos()));
+        active.put(token, new Grant(requestId.toString(), System.nanoTime() + duration.toNanos(), documentOwner));
         return token;
     }
 
     public boolean consume(String token, String requestId, int sequence) {
-        if (token == null || token.length() != 43 || sequence < 1 || sequence > 5) return false;
+        if (!enabled || token == null || token.length() != 43 || sequence < 1 || sequence > 5) return false;
         Grant grant = active.get(token);
         if (grant == null) return false;
         synchronized (grant) {
@@ -57,6 +61,18 @@ public class FinancialReadGrants {
                     || System.nanoTime() - grant.expiresAt >= 0 || sequence != grant.used + 1) return false;
             grant.used++;
             return true;
+        }
+    }
+
+    public Long consumeDocumentRead(String token, String requestId) {
+        if (token == null || token.length() != 43 || requestId == null) return null;
+        Grant grant = active.get(token);
+        if (grant == null) return null;
+        synchronized (grant) {
+            if (active.get(token) != grant || grant.documentOwner == null || !grant.requestId.equals(requestId)
+                    || System.nanoTime() - grant.expiresAt >= 0 || grant.documentReads >= 5) return null;
+            grant.documentReads++;
+            return grant.documentOwner;
         }
     }
 
@@ -68,10 +84,13 @@ public class FinancialReadGrants {
         private final String requestId;
         private final long expiresAt;
         private int used;
+        private int documentReads;
+        private final Long documentOwner;
 
-        private Grant(String requestId, long expiresAt) {
+        private Grant(String requestId, long expiresAt, Long documentOwner) {
             this.requestId = requestId;
             this.expiresAt = expiresAt;
+            this.documentOwner = documentOwner;
         }
     }
 }

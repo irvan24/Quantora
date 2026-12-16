@@ -400,3 +400,44 @@ Ready for an embeddings and vector database prototype over approved Learn and re
 With Ollama running, install the model with `ollama pull qwen3-embedding:0.6b`. Create one `EmbeddingService.from_ollama(settings)` per consumer and reuse it. Await `embed_query(text)` for a financial retrieval query, or `embed_documents(chunks)` for ordered batches of ingestion chunks or strings. Results contain the vector and embedding identity, plus the chunk ID when supplied. Only queries receive the Qwen retrieval instruction.
 
 See `.env.example` for the model, dimensions, timeout per batch, batch size and input limits. Input is byte-bounded locally and Ollama enforces the token limit with truncation disabled. Preserve the provider, immutable model revision, dimensions and preprocessing version when creating an index. `EMBEDDING_MODEL_REVISION` is deployment metadata supplied by the operator. The service does not check it against the Ollama server.
+
+## Internal semantic retrieval
+
+Construct `SemanticRetriever(EmbeddingService.from_ollama(settings), storage)` with a
+`RagStorageClient.from_settings(settings)` instance. Await
+`retrieve(query, owner_id=authenticated_user_id, top_k=5, filters={"source_id": "sec-edgar"})`.
+The `Retriever` protocol keeps callers independent of the embedding and search providers.
+Omit `owner_id` for public Learn retrieval. Close the storage client with `aclose()` when finished.
+
+After all indexing batches for a version succeed, call
+`storage.activate(document, embedding_identity, owner_id=owner_id, expected_chunk_count=len(chunks))`
+with the total from the ingestion result. Use the same immutable embedding revision and
+preprocessing version when embedding queries.
+
+Use `HybridRetriever(embedder, storage)` to combine PostgreSQL full-text and
+semantic ranks. Both retrievers support exact `company` and `ticker` filters.
+Run `python -m experiments.retrieval_eval --mode both --judgments experiments/sec_10k_judgments.json --owner-id <authorized-owner>`
+from the AI service against the same indexed SEC corpus to compare both modes.
+
+### Optional local reranking
+
+Install `requirements-reranker.txt` alongside the normal AI service dependencies
+and make the official Qwen3-Reranker-0.6B checkpoint available locally. Construct
+`RerankedRetriever(HybridRetriever(embedder, storage), QwenReranker(settings))`
+for a provider-independent retriever that scores 20 eligible hybrid candidates
+and returns up to five. Sentence Transformers uses the checkpoint's query/document
+template and yes/no log-odds. The adapter converts these to relevance probabilities.
+The existing hit scores and provenance are preserved.
+
+The model loads on first use and never downloads weights during retrieval.
+See `.env.example` for the device, batch size, timeout and worker limit. A busy
+worker, timeout or scoring error returns the original hybrid order and logs the
+fallback category. A timed-out worker retains its slot until inference finishes.
+
+For a comparable benchmark, run the evaluation once per mode (`semantic`,
+`hybrid`, `reranked`) in a fresh Python process with the same judgments and
+owner. The script compares top-five quality and MRR@20 across all modes, and
+reports candidate Recall@20 before reranking. MRR@32 is available for semantic
+and hybrid runs at depth 32 or higher. Reranking only scores 20 candidates, and
+the application returns five. Peak RSS covers the Python evaluation process,
+including warmup, independently of PostgreSQL and Ollama.
