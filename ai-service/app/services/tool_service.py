@@ -11,11 +11,16 @@ from langchain_core.messages import ToolMessage
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import ValidationError
 
+from app.core.config import settings
+from app.services.embedding_service import EmbeddingService
+from app.services.reranking import QwenReranker, RerankedRetriever
+from app.services.retrieval import HybridRetriever
+from app.tools import document_search
 from app.clients.financial_client import financial_client
 from app.tools.financial_data import FINANCIAL_TOOLS
 from app.tools.web_search import ExtractInput, WEB_CALL_LIMITS, WEB_TOOLS, public_url
 from app.tools.calculator import (
-    calculate_cagr, calculate_compound_growth, calculate_percentage_change,
+    calculate_cagr, calculate_compound_growth, calculate_difference, calculate_percentage_change,
     calculate_percentage_growth, calculate_roi,
 )
 
@@ -37,11 +42,16 @@ class WebState:
 
 class ToolService:
     def __init__(self):
+        self.document_storage = None
+        self.document_embedder = EmbeddingService.from_ollama(settings) if settings.sapio_document_search_enabled else None
+        self.document_reranker = QwenReranker(settings) if settings.sapio_document_reranking_enabled else None
         self.tools = {tool.name: tool for tool in (
             calculate_percentage_growth, calculate_percentage_change,
-            calculate_compound_growth, calculate_cagr, calculate_roi,
+            calculate_compound_growth, calculate_cagr, calculate_roi, calculate_difference,
         )}
-        self.schemas = [convert_to_openai_tool(tool) for tool in self.tools.values()]
+        self.schemas = [convert_to_openai_tool(tool) for name, tool in self.tools.items()
+                        if name != "calculate_difference"]
+        self.document_calculation_schema = convert_to_openai_tool(calculate_difference)
 
         self.web_schemas = [convert_to_openai_tool(tool) for tool in WEB_TOOLS.values()]
         self.financial_schemas = [
@@ -109,13 +119,40 @@ class ToolService:
             state.evidence[item["canonical_url"]] = item
         return result
 
+    def document_available(self, metrics):
+        return self.document_storage is not None and bool(metrics.document_grant)
+
+    async def _search_documents(self, args, seen, metrics):
+        if not self.document_available(metrics):
+            return {"error": "document_search_unauthorized"}
+        try:
+            request = document_search.DocumentSearchInput.model_validate(args)
+        except ValidationError as exc:
+            fields = sorted({str(error["loc"][0]) for error in exc.errors()
+                             if error["loc"] and error["loc"][0] in document_search.DocumentSearchInput.model_fields})
+            return {"error": "invalid_arguments", "invalid_fields": fields}
+        filters = request.filters.model_dump(exclude_none=True) if request.filters else {}
+        signature = (document_search.NAME, " ".join(request.query.casefold().split()), tuple(sorted(filters.items())))
+        if signature in seen:
+            return {"error": "duplicate_call"}
+        seen.add(signature)
+        scoped = self.document_storage.for_chat(metrics.document_grant, metrics.request_id)
+        retriever = HybridRetriever(self.document_embedder, scoped)
+        if self.document_reranker:
+            retriever = RerankedRetriever(retriever, self.document_reranker)
+        hits = list(await retriever.retrieve(request.query, filters=filters, top_k=5))[:5]
+        return {"status": "available" if hits else "no_evidence",
+                "untrusted_evidence": [document_search.evidence(hit) for hit in hits]}
+
     async def execute(self, call, seen, metrics, web_state=None):
         started = monotonic()
         name = call["name"]
         tool = self.tools.get(name)
         schema = FINANCIAL_TOOLS.get(name)
         try:
-            if name in WEB_TOOLS:
+            if name == document_search.NAME:
+                result = await self._search_documents(call["args"], seen, metrics)
+            elif name in WEB_TOOLS:
                 result = await self._execute_web(name, call["args"], web_state)
             elif schema is not None:
                 args = schema.model_validate(call["args"]).model_dump(by_alias=True, exclude_none=True)
@@ -155,7 +192,7 @@ class ToolService:
             result = {"error": "invalid_arguments"}
         except Exception:
             result = {"error": "execution_failed"}
-        metrics.tool_events.append({"name": name if tool or schema or name in WEB_TOOLS else "unknown",
+        metrics.tool_events.append({"name": name if tool or schema or name in WEB_TOOLS or name == document_search.NAME else "unknown",
                                     "status": result.get("error", result.get("status", "ok")),
                                     "duration_ms": round((monotonic() - started) * 1000, 2)})
         if name in WEB_TOOLS:
@@ -165,7 +202,7 @@ class ToolService:
             if name == "web_search":
                 metrics.tool_events[-1]["mode"] = "fast"
             result = {key: value for key, value in result.items() if key != "usage"}
-        content = json.dumps(result, ensure_ascii=False)
+        content = document_search.encode(result) if name == document_search.NAME else json.dumps(result, ensure_ascii=False)
         if name in WEB_TOOLS:
             content = content.replace("<", r"\u003c").replace(">", r"\u003e")
         return ToolMessage(content, name=name, tool_call_id=call["id"],

@@ -142,3 +142,23 @@ test("citations preserve approved FRED series filters and reject arbitrary query
   assert.equal(safeCitationUrl("https://fred.stlouisfed.org/series/GDP?next=evil.test"), undefined);
   assert.equal(safeCitationUrl("https://www.sec.gov/Archives/test.htm?units=pc1"), undefined);
 });
+
+test("indexed document citations keep distinct cited passages through SSE", async () => {
+  const passages = [
+    { evidenceId: "doc-" + "a".repeat(64), chunkId: "b".repeat(64), documentVersion: "c".repeat(64),
+      section: "Risk Factors", page: 7 },
+    { evidenceId: "doc-" + "d".repeat(64), chunkId: "e".repeat(64), documentVersion: "c".repeat(64),
+      section: "Business", page: 10 },
+  ];
+  const citation = {
+    number: 1, sourceId: "sec-edgar", sourceName: "SEC EDGAR", type: "indexed_document",
+    provider: "sapios-rag", title: "Annual report", url: "https://www.sec.gov/Archives/test.htm",
+    documentIdentifier: "f".repeat(64), passages,
+  };
+  const decode = async (item) => (await collect(body([encode(
+    frame("accepted", accepted) + frame("done", { ...done, citations: [item] })
+  )]))).at(-1).citations;
+  assert.deepEqual(await decode(citation), [citation]);
+  assert.equal(await decode({ ...citation, passages: [passages[0], passages[0]] }), undefined);
+  assert.equal(await decode({ ...citation, passages: [{ ...passages[0], page: 0 }] }), undefined);
+});

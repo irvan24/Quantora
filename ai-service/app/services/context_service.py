@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property
 from threading import Lock
@@ -34,6 +35,22 @@ class ContextService:
     def tokenizer(self) -> Tokenizer:
         path = hf_hub_download(TOKENIZER_REPO, "tokenizer.json", revision=TOKENIZER_REVISION)
         return Tokenizer.from_file(path)
+
+    def count_tokens(self, text: str) -> int:
+        return len(self.tokenizer.encode(text, add_special_tokens=False).ids)
+
+    def remaining_evidence_tokens(self, prompt_tokens: int, evidence_tokens: int, *, overhead: int) -> int:
+        return min(900, 1800 - evidence_tokens, self.prompt_budget - prompt_tokens - overhead)
+
+    def fit_ranked_evidence(self, entries: list[dict], render: Callable[[list[dict]], str],
+                            *, remaining: int) -> tuple[str, int, int] | None:
+        """Fit the highest-ranked prefix, counting the serialized tool envelope."""
+        for kept in range(len(entries), -1, -1):
+            content = render(entries[:kept])
+            tokens = self.count_tokens(content)
+            if tokens <= remaining:
+                return content, kept, tokens
+        return None
 
     def prepare(self, messages: list[ChatMessage], *, reasoning: bool | None, reserved_tokens: int = 0, system_suffix: str = "") -> PreparedContext:
         user_starts = [index for index, message in enumerate(messages) if message.role == "user"]

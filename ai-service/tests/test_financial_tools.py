@@ -121,7 +121,8 @@ def test_fiscal_year_accepts_only_an_integer_or_its_four_digit_string():
             FinancialStatements(**fields, fiscal_year=invalid)
 
 
-def test_statement_page_stream_keeps_fmp_attribution_and_typed_observation(client, monkeypatch):
+@pytest.mark.parametrize("routed", [False, True])
+def test_statement_page_stream_keeps_fmp_attribution_and_typed_observation(client, monkeypatch, routed):
     async def lookup(request):
         assert request.url.path == "/internal/ai/financial/statements"
         assert json.loads(request.content)["fiscalYear"] == 2025
@@ -133,10 +134,11 @@ def test_statement_page_stream_keeps_fmp_attribution_and_typed_observation(clien
         payload = json.loads(request.content)
         assert "Financial Statements" in payload["messages"][0]["content"]
         calls.append(payload)
-        if len(calls) == 1:
+        if len(calls) == 1 and not routed:
             return httpx.Response(200, content=ollama_tool_call("get_financial_statements", {
                 "symbol": "DEMO", "exchange": "NASDAQ", "period": "annual", "metric": "revenue", "fiscal_year": 2025,
             }) + ollama_chunk(done=True))
+        assert payload["messages"][-1]["role"] == "tool"
         evidence = json.loads(payload["messages"][-1]["content"])
         assert evidence["sourceId"] == "fmp"
         assert evidence["originalPublisher"] is None
@@ -154,11 +156,12 @@ def test_statement_page_stream_keeps_fmp_attribution_and_typed_observation(clien
     monkeypatch.setattr(financial_client, "http", http)
     try:
         mock_ollama(monkeypatch, model, enable_tools=True)
+        question = "What was total revenue here in FY2025?" if routed else "Use the financial statements tool for this listing."
         response = client.post("/chat/stream", json={
-            "messages": [{"role": "user", "content": "What was annual revenue here in FY2025?"}],
+            "messages": [{"role": "user", "content": question}],
             "platform_reference": {"section": "Financial Statements", "symbol": "DEMO"},
         }, headers={"X-Financial-Grant": "fixture-grant"})
-        assert response.status_code == 200 and len(calls) == 2
+        assert response.status_code == 200 and len(calls) == (1 if routed else 2)
         events = sse_events(response)
         assert [event for event, _ in events] == ["delta", "done"]
         assert "FY, 2025" in events[0][1]["text"]

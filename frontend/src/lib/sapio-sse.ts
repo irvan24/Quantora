@@ -27,10 +27,14 @@ export type CitationObservation = {
   currency?: string; unit?: string; methodology?: string;
 };
 
+export type CitationPassage = {
+  evidenceId: string; chunkId: string; documentVersion: string; section?: string; page?: number;
+};
+
 export type SapioCitation = {
   number: number; sourceId: string; sourceName: string; type: string; provider: string;
   title: string; url?: string; publicationDate?: string; retrievedAt?: string;
-  originalPublisher?: string; documentIdentifier?: string; observations?: CitationObservation[];
+  originalPublisher?: string; documentIdentifier?: string; observations?: CitationObservation[]; passages?: CitationPassage[];
 };
 
 function citationText(value: unknown): value is string {
@@ -57,9 +61,11 @@ export function sapioCitations(value: unknown): SapioCitation[] {
     if (!entry || typeof entry !== "object" || entry.number !== citations.length + 1
         || !citationText(entry.sourceId) || !/^[a-z][a-z0-9-]{0,62}$/.test(entry.sourceId)
         || !citationText(entry.sourceName) || !citationText(entry.title) || !citationText(entry.provider)
-        || !["web_publication", "sec_filing_document", "sec_filing_attachment", "financial_data"].includes(entry.type)) return [];
+        || !["web_publication", "sec_filing_document", "sec_filing_attachment", "financial_data", "indexed_document"].includes(entry.type)) return [];
     const url = safeCitationUrl(entry.url);
-    if (entry.type === "financial_data" ? (entry.sourceId !== "fmp" || entry.url != null) : !url) return [];
+    const indexed = entry.type === "indexed_document";
+    const learnWithoutUrl = indexed && entry.sourceId === "sapios-learn" && entry.url == null;
+    if (entry.type === "financial_data" ? (entry.sourceId !== "fmp" || entry.url != null) : !url && !learnWithoutUrl) return [];
     const citation: SapioCitation = {
       number: entry.number, sourceId: entry.sourceId, sourceName: entry.sourceName, title: entry.title,
       provider: entry.provider, type: entry.type, url,
@@ -78,6 +84,26 @@ export function sapioCitations(value: unknown): SapioCitation[] {
         }
         return [observation];
       });
+    }
+    if (indexed) {
+      const digest = /^[a-f0-9]{64}$/;
+      if (!citation.documentIdentifier || !digest.test(citation.documentIdentifier)
+          || !Array.isArray(entry.passages) || entry.passages.length < 1 || entry.passages.length > 15) return [];
+      const passages: CitationPassage[] = [];
+      const seen = new Set<string>();
+      for (const row of entry.passages) {
+        if (!row || typeof row.evidenceId !== "string" || !/^doc-[a-f0-9]{64}$/.test(row.evidenceId)
+            || typeof row.chunkId !== "string" || !digest.test(row.chunkId)
+            || typeof row.documentVersion !== "string" || !digest.test(row.documentVersion)
+            || (passages.length > 0 && passages[0].documentVersion !== row.documentVersion)
+            || seen.has(row.evidenceId)
+            || (row.section !== undefined && !citationText(row.section))
+            || (row.page !== undefined && (!Number.isInteger(row.page) || row.page < 1 || row.page > 2147483647))) return [];
+        const { evidenceId, chunkId, documentVersion, section, page } = row;
+        seen.add(evidenceId);
+        passages.push({ evidenceId, chunkId, documentVersion, section, page });
+      }
+      citation.passages = passages;
     }
     citations.push(citation);
   }

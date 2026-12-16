@@ -40,6 +40,9 @@ class GenerationMetrics:
     tokens_per_second: float | None = None
 
     platform_reference: str = field(default="", repr=False)
+    platform_symbol: str | None = field(default=None, repr=False)
+    evidence_route: str | None = None
+    document_grant: str | None = field(default=None, repr=False)
     financial_grant: str | None = field(default=None, repr=False)
     financial_sequence: int = 0
     financial_evidence: list[dict] = field(default_factory=list, repr=False)
@@ -100,6 +103,7 @@ class GenerationMetrics:
             "prompt_tokens": self.prompt_tokens, "generated_tokens": self.generated_tokens,
             "inference_rounds": self.inference_rounds,
             "tool_calls": len(self.tool_events),
+            "evidence_route": self.evidence_route,
             "tool_events": self.tool_events,
             "tool_limit": self.tool_limit,
             "citations": self.citation_stats,

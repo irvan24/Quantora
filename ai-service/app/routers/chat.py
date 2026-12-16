@@ -43,10 +43,14 @@ def _platform_reference(reference: PlatformReference | None) -> str:
 
 @router.post("/chat", response_model=ChatResponse, response_model_exclude_none=True)
 async def chat(request: ChatRequest, response: Response, x_request_id: str | None = Header(default=None),
-               x_financial_grant: str | None = Header(default=None, include_in_schema=False)):
+               x_financial_grant: str | None = Header(default=None, include_in_schema=False),
+               x_document_grant: str | None = Header(default=None, include_in_schema=False)):
     metrics = GenerationMetrics.begin(correlation_id(x_request_id), False, request.messages)
     metrics.financial_grant = x_financial_grant
+    metrics.document_grant = x_document_grant
     metrics.platform_reference = _platform_reference(request.platform_reference)
+    if (x_document_grant or x_financial_grant) and request.platform_reference:
+        metrics.platform_symbol = request.platform_reference.symbol
     headers = {"X-Request-ID": metrics.request_id}
     try:
         with chat_trace(metrics.request_id, "/chat"):
@@ -165,9 +169,13 @@ class ChatStreamResponse(StreamingResponse):
     responses={200: {"content": {"text/event-stream": {"schema": {"type": "string"}}}}},
 )
 async def chat_stream(request: ChatRequest, x_request_id: str | None = Header(default=None),
-               x_financial_grant: str | None = Header(default=None, include_in_schema=False)):
+               x_financial_grant: str | None = Header(default=None, include_in_schema=False),
+               x_document_grant: str | None = Header(default=None, include_in_schema=False)):
     metrics = GenerationMetrics.begin(correlation_id(x_request_id), True, request.messages)
     metrics.financial_grant = x_financial_grant
+    metrics.document_grant = x_document_grant
     metrics.platform_reference = _platform_reference(request.platform_reference)
+    if (x_document_grant or x_financial_grant) and request.platform_reference:
+        metrics.platform_symbol = request.platform_reference.symbol
     return ChatStreamResponse(chat_service.stream_response(request.messages, metrics), metrics,
                               chat_service.stream_max_seconds)

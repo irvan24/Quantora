@@ -36,6 +36,14 @@ class Observation(BaseModel):
     methodology: str | None = None
 
 
+class CitationPassage(BaseModel):
+    evidenceId: str
+    chunkId: str
+    documentVersion: str
+    section: str | None = None
+    page: int | None = None
+
+
 class Citation(BaseModel):
     number: int
     sourceId: str
@@ -49,6 +57,7 @@ class Citation(BaseModel):
     documentIdentifier: str | None = None
     originalPublisher: str | None = None
     observations: list[Observation] | None = None
+    passages: list[CitationPassage] | None = None
 
 
 class ChatResponse(BaseModel):

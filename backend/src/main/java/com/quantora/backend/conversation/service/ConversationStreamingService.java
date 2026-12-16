@@ -117,7 +117,7 @@ public class ConversationStreamingService {
             if (direct == null) {
                 metrics.routing = "llm";
                 metrics.inference = true;
-                result = relay(response, generation.context(), page, metrics);
+                result = relay(response, generation.context(), page, metrics, userId);
             } else {
                 metrics.routing = direct.category();
                 metrics.firstTextMs = elapsedMillis(metrics.started);
@@ -191,10 +191,10 @@ public class ConversationStreamingService {
     }
 
     private StreamResult relay(HttpServletResponse response, List<FastApiClient.ContextMessage> context,
-                               PlatformRegistry.Page page, StreamMetrics metrics) throws IOException, InterruptedException {
+                               PlatformRegistry.Page page, StreamMetrics metrics, Long userId) throws IOException, InterruptedException {
         StringBuilder answer = new StringBuilder();
         long deadline = System.nanoTime() + properties.generationTimeout().toNanos();
-        try (FastApiClient.Stream stream = client.open(context, metrics.id, page)) {
+        try (FastApiClient.Stream stream = client.open(context, metrics.id, page, userId)) {
             while (true) {
                 long remaining = deadline - System.nanoTime();
                 if (remaining <= 0) {

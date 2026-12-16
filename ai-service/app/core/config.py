@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     sapio_financial_service_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
     financial_api_timeout_seconds: float = Field(default=15.0, gt=0, le=30)
 
+    sapio_document_search_enabled: bool = False
+    sapio_document_reranking_enabled: bool = False
     rag_storage_base_url: str | None = None
     sapio_rag_storage_service_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
 

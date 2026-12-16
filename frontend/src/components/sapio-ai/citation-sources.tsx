@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { safeCitationUrl, type SapioCitation } from "@/lib/sapio-sse";
 
 const typeLabels: Record<string, string> = {
+  indexed_document: "Indexed document",
   financial_data: "Financial data provider",
   sec_filing_document: "Regulatory filing",
   sec_filing_attachment: "Filing attachment",
@@ -24,6 +25,19 @@ export function CitationSource({ citation }: { citation: SapioCitation }) {
           {row.methodology && <p>{row.methodology}</p>}
         </div>
       ))}
+      {citation.passages && (
+        <ul className="mt-1 space-y-1">
+          {citation.passages.map((passage) => (
+            <li key={passage.evidenceId} data-evidence-id={passage.evidenceId}>
+              <p>{[passage.section, passage.page !== undefined ? `Page ${passage.page}` : null]
+                .filter(Boolean).join(" · ") || "Passage"}</p>
+              <p title={`Chunk ${passage.chunkId} · Version ${passage.documentVersion}`}>
+                Version {passage.documentVersion.slice(0, 12)} · Passage {passage.chunkId.slice(0, 12)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
       {url && <a className="mt-1 inline-flex min-h-8 items-center gap-1 text-link hover:underline"
         href={url} target="_blank" rel="noopener noreferrer">
         Open source <ArrowUpRight size={12} aria-hidden="true" />

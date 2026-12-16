@@ -76,6 +76,10 @@ public class FastApiClient implements AutoCloseable {
     private final HttpRequest.Builder requestTemplate;
     private final ObjectMapper json;
     private final FinancialReadGrants financialGrants;
+    @org.springframework.beans.factory.annotation.Value("${SAPIO_DOCUMENT_SEARCH_ENABLED:false}")
+    private boolean documentSearchEnabled;
+    @org.springframework.beans.factory.annotation.Value("${SAPIO_FINANCIAL_TOOLS_ENABLED:false}")
+    private boolean financialToolsEnabled;
 
     public FastApiClient(AiServiceProperties properties, ObjectMapper json, FinancialReadGrants financialGrants) {
         this.json = json;
@@ -99,11 +103,17 @@ public class FastApiClient implements AutoCloseable {
     }
 
     public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page) {
+        return open(context, requestId, page, null);
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner) {
         String payload = json.writeValueAsString(page == null ? Map.of("messages", context)
                 : Map.of("messages", context, "platform_reference", page));
-        String grant = financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos));
+        Long documentOwner = documentSearchEnabled ? owner : null;
+        String grant = financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos), documentOwner);
         var request = requestTemplate.copy().header("X-Request-ID", requestId.toString());
-        if (grant != null) request.header("X-Financial-Grant", grant);
+        if (grant != null && (financialToolsEnabled || documentOwner == null)) request.header("X-Financial-Grant", grant);
+        if (grant != null && documentOwner != null) request.header("X-Document-Grant", grant);
         try {
             return new Stream(request.POST(HttpRequest.BodyPublishers.ofString(payload)).build(), grant);
         } catch (RuntimeException ex) {

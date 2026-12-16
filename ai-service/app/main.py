@@ -6,9 +6,10 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.clients.rag_storage import RagStorageClient
 from app.clients.financial_client import financial_client
 from app.core.config import settings
-from app.routers.chat import router as chat_router
+from app.routers.chat import chat_service, router as chat_router
 from app.tools.web_search import parallel_provider
 from app.services.trusted_sources import trusted_sources
 
@@ -17,10 +18,17 @@ from app.services.trusted_sources import trusted_sources
 async def lifespan(_app: FastAPI):
     trusted_sources()
     await financial_client.open()
+    storage = None
     try:
+        if settings.sapio_document_search_enabled:
+            storage = RagStorageClient.from_settings(settings)
+            chat_service.tools.document_storage = storage
         async with parallel_provider.lifespan():
             yield
     finally:
+        if storage:
+            chat_service.tools.document_storage = None
+            await storage.aclose()
         await financial_client.close()
 
 

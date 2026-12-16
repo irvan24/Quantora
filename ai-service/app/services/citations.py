@@ -1,14 +1,15 @@
 """Validate model references against evidence provided in this generation."""
 
 import re
+import unicodedata
 from time import monotonic
 
-from app.schemas.chat import Citation, Observation
+from app.schemas.chat import Citation, CitationPassage, Observation
 
 from app.services.trusted_sources import trusted_sources
 from app.tools.web_search import public_url
 
-REFERENCE = re.compile(r"\[\[cite:((?:web:[0-9a-f]{24}|fmp:[0-9a-f]{64}))\]\]")
+REFERENCE = re.compile(r"\[\[cite:((?:web:[0-9a-f]{24}|fmp:[0-9a-f]{64}|doc-[0-9a-f]{64}))\]\]")
 TRAILING_REFERENCES = re.compile(r"(?:\s*\[\[cite:web:[0-9a-f]{24}\]\])+\s*$")
 UNSAFE_WEB = re.compile(r"https?://|www\.|[<>]|\[|\]|\x00", re.I)
 ALIAS_REFERENCE = re.compile(r"\[(E[1-9][0-9]?)\]")
@@ -29,10 +30,13 @@ def _structural_heading(line: str) -> bool:
     return label.rstrip(":").casefold() in STRUCTURAL_HEADINGS
 
 
-CITATION_PROMPT = """
-For web facts, write one plain-text claim per line. End each line with the supplied
+EVIDENCE_PROMPT = """
+For claims based on retrieved evidence, write one plain-text claim per line. End each line with the supplied
 cite label in brackets, for example [E1] or [E1] [E2]. No headings or URLs.
 Use only excerpts supporting the claim. If insufficient, answer INSUFFICIENT_EVIDENCE.
+"""
+
+CITATION_PROMPT = EVIDENCE_PROMPT + """
 Use the separate evidence_id only for web_extract. For a specific filing section,
 extract it when the search excerpt does not cover it.
 """
@@ -51,6 +55,45 @@ def web_metadata(item: dict) -> dict | None:
                 type=item.get("document_type") or "web_publication", url=url, publicationDate=item.get("publication_date"),
                 retrievedAt=item.get("retrieved_at"), documentIdentifier=item.get("document_identifier"),
                 originalPublisher=item.get("original_publisher"))
+
+
+def _citation_text(value: object, limit: int = 384) -> str | None:
+    if not isinstance(value, str):
+        return None
+    clean = "".join(" " if unicodedata.category(char) == "Cc" else char for char in value).strip()
+    # Spring and the frontend bound text in UTF-16 code units.
+    return clean.encode("utf-16-le")[:limit * 2].decode("utf-16-le", errors="ignore").rstrip() or None
+
+
+def document_metadata(item: dict) -> dict | None:
+    provenance = item["provenance"]
+    source_id = provenance["source_id"]
+    evidence_id = item["evidence_id"]
+    document_id = provenance["document_id"]
+    version = provenance["document_version"]
+    chunk_id = provenance["chunk_id"]
+    if not re.fullmatch(r"[a-z][a-z0-9-]{0,62}", source_id) or not re.fullmatch(r"doc-[0-9a-f]{64}", evidence_id):
+        return None
+    if not all(re.fullmatch(r"[0-9a-f]{64}", value) for value in (document_id, version, chunk_id)):
+        return None
+    url = provenance.get("canonical_url")
+    if url is not None and (not isinstance(url, str) or len(url) > 384 or not re.fullmatch(
+            r"https://(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*(?:/[a-zA-Z0-9/_.~+-]*)?", url)):
+        return None
+    if url is None and source_id != "sapios-learn":
+        return None
+    source = trusted_sources().get_source(source_id)
+    section = provenance.get("section")
+    if isinstance(section, list):
+        section = " › ".join(part for part in section if isinstance(part, str))
+    page = provenance.get("page")
+    return dict(
+        sourceId=source_id, sourceName=source.name if source else source_id, provider="sapios-rag",
+        type="indexed_document", title=_citation_text(provenance.get("title")) or document_id,
+        url=url, documentIdentifier=document_id,
+        passage=dict(evidenceId=evidence_id, chunkId=chunk_id, documentVersion=version,
+                     section=_citation_text(section, 220), page=page if type(page) is int and 0 < page <= 2147483647 else None),
+    )
 
 
 def financial_metadata(records: list[dict], calculations: list[tuple]) -> dict[str, dict]:
@@ -142,8 +185,19 @@ def validate_web_text(text: str, evidence: dict[str, dict], metrics,
 
 
 def publish_citations(text: str, evidence: dict[str, dict], metrics) -> str:
-    sources: dict[str, Citation] = {}
+    sources: dict[str | tuple[str, ...], Citation] = {}
     used_ids: set[str] = set()
+
+    def document_key(metadata):
+        return (metadata["sourceId"], metadata["documentIdentifier"], metadata["passage"]["documentVersion"])
+
+    # Share a source number with web evidence when its URL identifies one cited
+    # document version. Keep separately cited versions distinguishable.
+    indexed_by_url: dict[str, dict[tuple[str, ...], dict]] = {}
+    for evidence_id in REFERENCE.findall(text):
+        metadata = evidence.get(evidence_id)
+        if metadata and metadata.get("passage") and (url := metadata.get("url")):
+            indexed_by_url.setdefault(url, {})[document_key(metadata)] = metadata
 
     def replace(match):
         links = []
@@ -151,10 +205,22 @@ def publish_citations(text: str, evidence: dict[str, dict], metrics) -> str:
             metadata = evidence.get(evidence_id)
             if metadata is None:
                 continue
-            key = metadata.get("url") or metadata["sourceId"]
+            passage = metadata.get("passage")
+            url = metadata.get("url")
+            matches = indexed_by_url.get(url, {})
+            if passage:
+                key, source = document_key(metadata), metadata
+            elif len(matches) == 1:
+                key, source = next(iter(matches.items()))
+            else:
+                key, source = url or metadata["sourceId"], metadata
             if key not in sources:
-                sources[key] = Citation(number=len(sources) + 1, **metadata)
+                sources[key] = Citation(number=len(sources) + 1, **source)
             citation = sources[key]
+            if passage and evidence_id not in used_ids:
+                if citation.passages is None:
+                    citation.passages = []
+                citation.passages.append(CitationPassage(**passage))
             if citation.number not in links:
                 links.append(citation.number)
             observation = metadata.get("observation")

@@ -67,3 +67,11 @@ def calculate_roi(initial_investment: Money, final_net_value: Money) -> dict:
     with localcontext(prec=50):
         return _result(_difference(initial_investment, final_net_value), "%", locals(),
                        "Ending net value includes costs; no annualization.")
+
+
+@tool
+def calculate_difference(initial_value: Money, final_value: Money) -> dict:
+    """Subtract the initial value from the final value in the same unit and scale. For two percentage rates, returns a difference in percentage points."""
+    with localcontext(prec=50):
+        return _result(final_value - initial_value, "amount", locals(),
+                       "Absolute difference in the original unit; no currency conversion or scaling.")

@@ -111,3 +111,25 @@ def test_structural_headings_are_allowed_but_factual_headings_require_evidence()
     assert validate_web_text("## GDP rose 4.3% [E1]", evidence, metrics, aliases)
     assert validate_web_text("## Risk Factors\nClaim. [E2]", evidence, metrics, aliases) is None
     assert validate_web_text("## Risk Factors", evidence, metrics, aliases) is None
+
+
+def test_web_and_indexed_passages_share_a_source_at_the_same_url():
+    url = "https://www.bea.gov/a"
+    first, second = "doc-" + "a" * 64, "doc-" + "b" * 64
+
+    def indexed(identifier, page):
+        return {
+            **metadata(url), "provider": "sapios-rag", "type": "indexed_document",
+            "documentIdentifier": "c" * 64,
+            "passage": {"evidenceId": identifier, "chunkId": identifier[4:],
+                        "documentVersion": "d" * 64, "page": page},
+        }
+
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    text = f"One. {marker(FIRST)}\nTwo. {marker(first)} {marker(second)}\nThree. {marker(first)}"
+    evidence = {FIRST: metadata(url), first: indexed(first, 7), second: indexed(second, 8)}
+    assert publish_citations(text, evidence, metrics) == "\n".join(
+        f"{word}. [1](#sapio-cite-1)" for word in ("One", "Two", "Three")
+    )
+    source, = metrics.citations
+    assert [passage.evidenceId for passage in source.passages] == [first, second]

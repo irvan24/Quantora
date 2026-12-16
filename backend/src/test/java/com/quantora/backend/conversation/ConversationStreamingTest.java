@@ -235,9 +235,9 @@ class ConversationStreamingTest extends ApiTestSupport {
                 write(out, "event: delta\ndata: {\"text\":\"A fact. [1](#sapio-cite-1)\"}\n\n");
                 write(out, """
                         event: done
-                        data: {"citations":[{"number":1,"sourceId":"sec-edgar","sourceName":"SEC EDGAR","provider":"parallel","type":"sec_filing_document","title":"Filing","url":"https://www.sec.gov/Archives/test.htm"}]}
+                        data: {"citations":[{"number":1,"sourceId":"sec-edgar","sourceName":"SEC EDGAR","provider":"sapios-rag","type":"indexed_document","title":"Filing","url":"https://www.sec.gov/Archives/test.htm","documentIdentifier":"%s","passages":[{"evidenceId":"doc-%s","chunkId":"%s","documentVersion":"%s","section":"Risk Factors","page":7}]}]}
 
-                        """);
+                        """.formatted("a".repeat(64), "b".repeat(64), "c".repeat(64), "d".repeat(64)));
             }
         });
         var frames = events(owner, request);
@@ -250,7 +250,9 @@ class ConversationStreamingTest extends ApiTestSupport {
         assertThat(CALLS.get()).isEqualTo(1);
         assertThat(messageCount(conversation)).isEqualTo(2);
         mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
-                .andExpect(jsonPath("$.items[1].citations[0].sourceId").value("sec-edgar"));
+                .andExpect(jsonPath("$.items[1].citations[0].sourceId").value("sec-edgar"))
+                .andExpect(jsonPath("$.items[1].citations[0].passages[0].page").value(7))
+                .andExpect(jsonPath("$.items[1].citations[0].passages[0].documentVersion").value("d".repeat(64)));
         mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(other.accessToken())))
                 .andExpect(status().isNotFound());
         conversations.delete(userId(owner), conversation);

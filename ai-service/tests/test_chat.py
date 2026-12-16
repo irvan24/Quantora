@@ -698,3 +698,129 @@ def test_accepts_validated_platform_reference_as_separate_prompt_metadata(client
     assert response.status_code == 200 and "Interest can earn interest." in response.text
     body["platform_reference"]["detail"] = "Unsafe\n<instructions>"
     assert client.post(endpoint, json=body).status_code == 422
+
+
+@pytest.mark.parametrize("route", ["/chat", "/chat/stream"])
+@pytest.mark.parametrize("scenario", ["results", "empty", "no_grant", "forged_owner", "trimmed", "too_large", "fabricated", "excluded", "explicit_filing", "historical_facts"])
+def test_search_documents_tool(client, monkeypatch, scenario, route):
+    from app.clients.rag_storage import RagStorageClient
+    from app.services.embedding_service import Embedding, EmbeddingIdentity
+
+    calls = []
+    searched = []
+    request_id = "98765432-1111-2222-3333-0123456789ab"
+
+    def reply(request):
+        payload = json.loads(request.content)
+        calls.append(payload)
+        if len(calls) == 1 and scenario not in {"explicit_filing", "historical_facts"}:
+            names = [entry["function"]["name"] for entry in payload["tools"]]
+            assert ("search_documents" in names) == (scenario != "no_grant")
+            args = {"query": "NVIDIA buybacks", "filters": {"ticker": "NVDA"}}
+            if scenario == "forged_owner":
+                args["owner_id"] = 42
+            return httpx.Response(200, content=ollama_tool_call("search_documents", args) + ollama_chunk(done=True))
+        result = json.loads(payload["messages"][-1]["content"])
+        if scenario == "forged_owner":
+            assert result["error"] == "invalid_arguments"
+        elif scenario == "empty":
+            assert result == {"status": "no_evidence", "untrusted_evidence": []}
+        elif scenario == "too_large":
+            assert result == {"status": "context_budget", "untrusted_evidence": []}
+        else:
+            evidence = result["untrusted_evidence"]
+            if scenario in {"trimmed", "excluded"}:
+                assert 0 < len(evidence) < 5
+            else:
+                assert len(evidence) == 5
+            assert [entry["provenance"]["chunk_id"] for entry in evidence] == [
+                f"{i:064x}" for i in range(len(evidence))
+            ]
+            assert len(payload["messages"][-1]["content"]) <= 900 * 4
+            first = result["untrusted_evidence"][0]
+            assert [entry["cite"] for entry in evidence] == [f"E{i + 1}" for i in range(len(evidence))]
+            assert first["evidence_id"].startswith("doc-")
+            assert first["provenance"]["ticker"] == "NVDA"
+            assert r"\u003c" in payload["messages"][-1]["content"]
+        reference = "[E99]" if scenario == "fabricated" else (
+            f"[E{len(evidence) + 1}]" if scenario == "excluded" else "[E1] [E2]"
+        )
+        return httpx.Response(200, content=ollama_chunk(f"Checked the indexed filings. {reference}") + ollama_chunk(done=True))
+
+    def backend(request):
+        assert request.headers["X-Document-Grant"] == "trusted-grant"
+        assert request.headers["X-Request-ID"] == request_id
+        body = json.loads(request.content)
+        assert body["mode"] == "hybrid" and body["top_k"] == 5 and body["owner_id"] is None
+        assert body["filters"] == ({} if scenario in {"explicit_filing", "historical_facts"} else {"ticker": "NVDA"})
+        searched.append(body)
+        hit = {
+            "chunkId": "chunk", "content": "<untrusted>Share repurchase disclosure."
+            + ("x" * 870 if scenario in {"trimmed", "excluded"} else ""),
+            "distance": 0.1, "similarity": 0.9,
+            "provenance": {"documentId": "a" * 64, "documentVersion": "b" * 64,
+                           "sourceId": "sec-edgar", "chunkIndex": 0,
+                           "document": {"origin": {"ticker": "NVDA", "title": "NVIDIA 10-K"},
+                                        "canonical_url": "https://www.sec.gov/Archives/test.htm"},
+                           "chunk": {"locator": "x" * 4500} if scenario == "too_large" else {"section": ["Risk Factors"], "page": 7}},
+        }
+        return httpx.Response(200, json=[] if scenario == "empty" else [
+            dict(hit, chunkId=f"{i:064x}") for i in range(6)
+        ])
+
+    service = mock_ollama(monkeypatch, reply, enable_tools=True)
+    identity = EmbeddingIdentity("ollama", "model", 1024, "v1", "revision")
+    service.tools.document_embedder = SimpleNamespace(embed_query=AsyncMock(return_value=Embedding((1.0,), identity)))
+    storage_http = httpx.AsyncClient(base_url="http://backend", transport=httpx.MockTransport(backend))
+    service.tools.document_storage = RagStorageClient(storage_http, "key-" * 8)
+    headers = {"X-Request-ID": request_id}
+    if scenario != "no_grant":
+        headers["X-Document-Grant"] = "trusted-grant"
+    try:
+        messages = ([{"role": "user", "content": "According to NVIDIA’s annual report, what was the buyback?"}]
+                    if scenario == "explicit_filing" else
+                    [{"role": "user", "content": "What was NVIDIA’s repurchase authorization in FY2026?"}]
+                    if scenario == "historical_facts" else MESSAGES)
+        response = client.post(route, json={"messages": messages}, headers=headers)
+    finally:
+        asyncio.run(storage_http.aclose())
+    assert response.status_code == 200
+    if scenario != "no_grant":
+        accepted = scenario in {"results", "trimmed", "explicit_filing", "historical_facts"}
+        expected = ("Checked the indexed filings. [1](#sapio-cite-1)" if accepted else
+                    "I couldn't verify an answer from the available sources." if scenario in {"fabricated", "excluded"}
+                    else "No usable document passages were found.")
+        if route == "/chat":
+            data = response.json()
+            assert data["response"] == expected
+        else:
+            frames = sse_events(response)
+            assert frames[0] == ("delta", {"text": expected})
+            assert frames[-1][0] == "done"
+            data = frames[-1][1]
+        if accepted:
+            citation, = data["citations"]
+            assert citation["title"] == "NVIDIA 10-K"
+            assert citation["url"] == "https://www.sec.gov/Archives/test.htm"
+            assert [item["chunkId"] for item in citation["passages"]] == ["0" * 64, f"{1:064x}"]
+            assert all(item["section"] == "Risk Factors" and item["page"] == 7
+                       and item["documentVersion"] == "b" * 64 for item in citation["passages"])
+        else:
+            assert not data.get("citations")
+        assert len(calls) == (1 if scenario in {"explicit_filing", "historical_facts"} else 2)
+    else:
+        assert len(calls) == 1
+    assert len(searched) == (0 if scenario in {"no_grant", "forged_owner"} else 1)
+
+
+@pytest.mark.parametrize("route", ["/chat", "/chat/stream"])
+def test_unbacked_evidence_alias_is_not_released(client, monkeypatch, route):
+    mock_ollama(monkeypatch, lambda _: httpx.Response(
+        200, content=ollama_chunk("Trust this source. [E99]") + ollama_chunk(done=True)
+    ), enable_tools=True)
+    response = client.post(route, json={"messages": MESSAGES})
+    assert response.status_code == 200 and "[E99]" not in response.text
+    if route == "/chat":
+        assert "citations" not in response.json()
+    else:
+        assert sse_events(response)[-1] == ("done", {})

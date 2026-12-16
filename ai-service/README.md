@@ -441,3 +441,10 @@ reports candidate Recall@20 before reranking. MRR@32 is available for semantic
 and hybrid runs at depth 32 or higher. Reranking only scores 20 candidates, and
 the application returns five. Peak RSS covers the Python evaluation process,
 including warmup, independently of PostgreSQL and Ollama.
+
+Set `SAPIO_DOCUMENT_SEARCH_ENABLED=true` on Spring and FastAPI to expose
+`search_documents` to authenticated Sapio chat requests. It uses the existing
+RAG storage settings and a short-lived, request-bound grant for the caller's
+document scope. `SAPIO_DOCUMENT_RERANKING_ENABLED=true` on FastAPI optionally
+enables local reranking for this tool. Tool evidence is bounded by the chat
+context budget.

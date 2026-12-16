@@ -117,7 +117,8 @@ def test_call_limits_and_extraction_requires_discovery(monkeypatch):
 
 
 @pytest.mark.parametrize("endpoint", ["/chat", "/chat/stream"])
-def test_chat_endpoints_use_validated_parallel_evidence(endpoint, client, monkeypatch):
+@pytest.mark.parametrize("routed", [False, True])
+def test_chat_endpoints_use_validated_parallel_evidence(endpoint, routed, client, monkeypatch):
     monkeypatch.setattr(settings, "parallel_web_enabled", True)
     calls = []
 
@@ -126,9 +127,10 @@ def test_chat_endpoints_use_validated_parallel_evidence(endpoint, client, monkey
         assert len(body["tools"]) == 7
         assert body["think"] is False
         calls.append(body)
-        if len(calls) == 1:
+        if len(calls) == 1 and not routed:
             return httpx.Response(200, content=ollama_tool_call("web_search", SEARCH_ARGS) + ollama_chunk(done=True))
-        if len(calls) == 2:
+        if len(calls) == (1 if routed else 2):
+            assert body["messages"][-1]["role"] == "tool"
             evidence = json.loads(body["messages"][-1]["content"])
             assert "canonical_url" not in evidence["evidence"][0]
             return httpx.Response(200, content=ollama_tool_call("web_extract", {
@@ -146,8 +148,9 @@ def test_chat_endpoints_use_validated_parallel_evidence(endpoint, client, monkey
     monkeypatch.setattr(parallel_provider, "client", http)
     try:
         mock_ollama(monkeypatch, model, enable_tools=True)
-        response = client.post(endpoint, json={"messages": [{"role": "user", "content": OBJECTIVE}]})
-        assert response.status_code == 200 and len(calls) == 3
+        question = "What is the latest US GDP estimate?" if routed else OBJECTIVE
+        response = client.post(endpoint, json={"messages": [{"role": "user", "content": question}]})
+        assert response.status_code == 200 and len(calls) == (2 if routed else 3)
         assert "The published series covers US GDP." in response.text and BEA in response.text
         assert "[[cite:" not in response.text and "#sapio-cite-1" in response.text
         if endpoint.endswith("/stream"):
@@ -281,7 +284,7 @@ def test_invalid_search_arguments_cannot_fall_back_to_unverified_answer(client, 
     monkeypatch.setattr(parallel_provider, "client", http)
     try:
         mock_ollama(monkeypatch, model, enable_tools=True)
-        response = client.post("/chat", json={"messages": [{"role": "user", "content": OBJECTIVE}]})
+        response = client.post("/chat", json={"messages": [{"role": "user", "content": "Please verify this passage."}]})
         assert response.json() == {"response": "I couldn't verify an answer from the available sources."}
         assert len(calls) == 2
     finally:
