@@ -165,14 +165,14 @@ function decodeEvent(name: string, lines: string[]): SapioEvent {
 
 const MAX_FRAME = 1_000_000;
 
-export async function* readSapioEvents(stream: ReadableStream<Uint8Array>): AsyncGenerator<SapioEvent> {
+export async function* readSseFrames(stream: ReadableStream<Uint8Array>): AsyncGenerator<{ name: string; data: string[]; id?: string }> {
   const reader = stream.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let buffer = "";
   let name = "";
   let data: string[] = [];
   let frameLength = 0;
-  let accepted: Extract<SapioEvent, { type: "accepted" }> | undefined;
+  let id: string | undefined;
   try {
     while (true) {
       const chunk = await reader.read();
@@ -189,19 +189,11 @@ export async function* readSapioEvents(stream: ReadableStream<Uint8Array>): Asyn
         if (frameLength > MAX_FRAME) throw new IncompleteStreamError();
         if (line === "") {
           if (data.length || name) {
-            const event = decodeEvent(name, data);
-            if (event.type === "accepted" ? accepted !== undefined : accepted === undefined) {
-              throw new IncompleteStreamError();
-            }
-            if (event.type === "accepted") accepted = event;
-            if (event.type === "done" && event.conversationId !== accepted?.conversationId) {
-              throw new IncompleteStreamError();
-            }
-            yield event;
-            if (event.type === "done" || event.type === "error") return;
+            yield { name, data, id };
           }
           name = "";
           data = [];
+          id = undefined;
           frameLength = 0;
         } else {
           const colon = line.indexOf(":");
@@ -209,10 +201,14 @@ export async function* readSapioEvents(stream: ReadableStream<Uint8Array>): Asyn
           const value = colon < 0 ? "" : line.slice(colon + 1).replace(/^ /, "");
           if (field === "event") name = value;
           if (field === "data") data.push(value);
+          if (field === "id") id = value;
         }
       }
       buffer = buffer.slice(start);
-      if (buffer.length + frameLength > MAX_FRAME || chunk.done) throw new IncompleteStreamError();
+      if (buffer.length + frameLength > MAX_FRAME || (chunk.done && (buffer || data.length || name))) {
+        throw new IncompleteStreamError();
+      }
+      if (chunk.done) return;
     }
   } finally {
     try {
@@ -223,4 +219,21 @@ export async function* readSapioEvents(stream: ReadableStream<Uint8Array>): Asyn
       reader.releaseLock();
     }
   }
+}
+
+export async function* readSapioEvents(stream: ReadableStream<Uint8Array>): AsyncGenerator<SapioEvent> {
+  let accepted: Extract<SapioEvent, { type: "accepted" }> | undefined;
+  for await (const frame of readSseFrames(stream)) {
+    const event = decodeEvent(frame.name, frame.data);
+    if (event.type === "accepted" ? accepted !== undefined : accepted === undefined) {
+      throw new IncompleteStreamError();
+    }
+    if (event.type === "accepted") accepted = event;
+    if (event.type === "done" && event.conversationId !== accepted?.conversationId) {
+      throw new IncompleteStreamError();
+    }
+    yield event;
+    if (event.type === "done" || event.type === "error") return;
+  }
+  throw new IncompleteStreamError();
 }

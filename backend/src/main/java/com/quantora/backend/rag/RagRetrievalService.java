@@ -92,6 +92,33 @@ public class RagRetrievalService {
         }, parameters.toArray());
     }
 
+    private static final String VISIBLE_DOCUMENT = """
+            (d.owner_id = r.requester AND EXISTS (
+                SELECT 1 FROM users u WHERE u.id = r.requester AND u.deleted_at IS NULL
+            ) OR d.owner_id IS NULL AND d.source_id = 'sapios-learn'
+                AND d.metadata -> 'origin' ->> 'format' = 'learn'
+                AND d.metadata -> 'learn' @> '{"publication_status":"published",
+                    "approval_status":"approved","fixture":false}'::jsonb)
+            """;
+
+    public List<String> visiblePassages(Long owner, JsonNode passages) {
+        require(passages.isArray() && !passages.isEmpty() && passages.size() <= 24);
+        for (JsonNode passage : passages) {
+            require(passage.isObject() && passage.size() == 3);
+            for (String field : List.of("document_id", "document_version", "chunk_id")) {
+                require(passage.path(field).isString() && passage.path(field).asString().matches("[0-9a-f]{64}"));
+            }
+        }
+        return jdbc.queryForList("""
+                SELECT DISTINCT c.chunk_id
+                FROM jsonb_to_recordset(CAST(? AS jsonb)) AS p(document_id text, document_version text, chunk_id text)
+                JOIN rag_documents d ON d.document_id=p.document_id AND d.document_version=p.document_version
+                JOIN rag_document_chunks c ON c.document_id=d.id AND c.chunk_id=p.chunk_id
+                CROSS JOIN (SELECT CAST(? AS bigint) AS requester) r
+                WHERE d.active AND c.chunk_index < d.expected_chunk_count AND %s
+                """.formatted(VISIBLE_DOCUMENT), String.class, passages.toString(), owner);
+    }
+
     private static final String ELIGIBLE_RANKS = """
                 WITH request AS (
                     SELECT CAST(? AS bigint) AS requester, CAST(? AS jsonb) AS filters
@@ -105,12 +132,7 @@ public class RagRetrievalService {
                     JOIN rag_chunk_embeddings e ON e.chunk_id = c.id
                     CROSS JOIN request r
                     WHERE d.active AND c.chunk_index < d.expected_chunk_count
-                      AND (d.owner_id = r.requester AND EXISTS (
-                              SELECT 1 FROM users u WHERE u.id = r.requester AND u.deleted_at IS NULL
-                          ) OR d.owner_id IS NULL AND d.source_id = 'sapios-learn'
-                              AND d.metadata -> 'origin' ->> 'format' = 'learn'
-                              AND d.metadata -> 'learn' @> '{"publication_status":"published",
-                                  "approval_status":"approved","fixture":false}'::jsonb)
+                      AND %s
                       AND e.provider = ? AND e.model = ? AND e.model_revision = ?
                       AND e.preprocessing_version = ?
                       AND coalesce(r.filters ->> 'source_id', d.source_id) = d.source_id
@@ -138,7 +160,7 @@ public class RagRetrievalService {
                 ), ranked AS (
                     SELECT *, embedding <=> CAST(? AS vector(1024)) AS distance FROM eligible
                 )
-                """;
+                """.formatted(VISIBLE_DOCUMENT);
 
     private static final String SEMANTIC_RANKS = """
                 SELECT * FROM ranked WHERE distance BETWEEN 0 AND 2

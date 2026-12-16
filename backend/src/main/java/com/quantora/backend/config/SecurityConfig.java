@@ -70,7 +70,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/internal/ai/financial/*").permitAll()
                         // The indexing controller requires a dedicated service credential.
                         .requestMatchers(HttpMethod.POST, "/internal/ai/rag/index", "/internal/ai/rag/activate",
-                                "/internal/ai/rag/search").permitAll()
+                                "/internal/ai/rag/search", "/internal/ai/rag/visible-passages").permitAll()
                         .requestMatchers("/internal/ai/rag/**").denyAll()
                         .anyRequest().authenticated()
                 )

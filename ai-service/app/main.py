@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.routers.chat import chat_service, router as chat_router
 from app.tools.web_search import parallel_provider
 from app.services.trusted_sources import trusted_sources
+from app.workflows.deep_research.api import research_lifespan, router as research_router
 
 
 @asynccontextmanager
@@ -23,7 +24,7 @@ async def lifespan(_app: FastAPI):
         if settings.sapio_document_search_enabled:
             storage = RagStorageClient.from_settings(settings)
             chat_service.tools.document_storage = storage
-        async with parallel_provider.lifespan():
+        async with parallel_provider.lifespan(), research_lifespan(_app):
             yield
     finally:
         if storage:
@@ -68,3 +69,5 @@ async def readiness_check():
 
 
 app.include_router(chat_router)
+
+app.include_router(research_router)

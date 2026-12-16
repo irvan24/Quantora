@@ -6,8 +6,11 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { SparkleIcon } from "@/components/icons";
 import { deleteConversation, renameConversation, type Conversation } from "@/lib/sapio-api";
 import { canSend, MAX_MESSAGE_LENGTH } from "@/lib/sapio-state";
+import { MAX_RESEARCH_QUESTION } from "@/lib/sapio-research";
 import { iconButton, SapioHistoryPanel } from "./sapio-history";
 import { SapioMessage } from "./sapio-message";
+import { SapioResearchProgress } from "./sapio-research-progress";
+import { useSapioResearch } from "./use-sapio-research";
 import { useSapioChat } from "./use-sapio-chat";
 import { useSapioHistory } from "./use-sapio-history";
 
@@ -27,6 +30,11 @@ function Workspace({ userId }: { userId: number }) {
   const history = useSapioHistory();
   const chat = useSapioChat(userId, history.reload);
   const { thread, draft, setDraft, live, recovery } = chat;
+  const research = useSapioResearch(thread.id, () => { chat.refresh(); history.reload(); });
+  const [researchMode, setResearchMode] = useState(false);
+  const deepResearch = research.enabled && researchMode;
+  const researchActive = research.run?.status === "running" || research.busy;
+  const draftLimit = deepResearch ? MAX_RESEARCH_QUESTION : MAX_MESSAGE_LENGTH;
   const [historyOpen, setHistoryOpen] = useState<boolean | null>(null);
   const [nearBottom, setNearBottom] = useState(true);
   const [action, setAction] = useState<{ conversation: Conversation; kind: "rename" | "delete" } | null>(null);
@@ -45,7 +53,7 @@ function Workspace({ userId }: { userId: number }) {
   const expandVisibility = historyOpen === true ? "hidden" : historyOpen === false ? "hidden md:grid" : "hidden md:grid xl:hidden";
   const active = thread.id !== null || live !== null;
   const blocked = thread.loading || Boolean(thread.problem && thread.messages.length === 0);
-  const allowSend = canSend(draft) && !blocked;
+  const allowSend = canSend(draft) && draft.length <= draftLimit && !blocked && !researchActive;
   const optimistic = live?.optimistic;
   const partial = live?.partial;
 
@@ -64,7 +72,7 @@ function Workspace({ userId }: { userId: number }) {
     } else if (follow.current) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [thread.id, thread.messages, optimistic, partial, recovery]);
+  }, [thread.id, thread.messages, optimistic, partial, recovery, research.run?.status, research.progress]);
 
   useEffect(() => {
     if (action && actionRef.current && !actionRef.current.open) actionRef.current.showModal();
@@ -124,7 +132,14 @@ function Workspace({ userId }: { userId: number }) {
     if (!allowSend || live) return;
     follow.current = true;
     setNearBottom(true);
-    void chat.send();
+    if (deepResearch) {
+      void research.start(draft, id => { goTo(id); history.reload(); }, () => {
+        setDraft("");
+        setResearchMode(false);
+      });
+    } else {
+      void chat.send();
+    }
   }
 
   function readScroll() {
@@ -150,6 +165,7 @@ function Workspace({ userId }: { userId: number }) {
           </div>
         </div>
       )}
+      {research.problem && !research.run && <p role="alert" className="mb-2 text-sm text-secondary">{research.problem}</p>}
       <form className="rounded-[18px] border border-edge bg-card px-4 pt-3 pb-2.5 focus-within:border-link/45 sm:px-5"
         onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <label htmlFor="sapio-draft" className="sr-only">Message Sapio AI</label>
@@ -157,8 +173,8 @@ function Workspace({ userId }: { userId: number }) {
           ref={inputRef}
           id="sapio-draft"
           value={draft}
-          maxLength={MAX_MESSAGE_LENGTH}
-          disabled={Boolean(live) || Boolean(blocked)}
+          maxLength={draftLimit}
+          disabled={Boolean(live) || Boolean(blocked) || researchActive}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -167,13 +183,23 @@ function Workspace({ userId }: { userId: number }) {
             }
           }}
           rows={1}
-          placeholder="Ask anything about investing..."
+          placeholder={deepResearch ? "Enter a financial research question…" : "Ask anything about investing..."}
           className="block field-sizing-content min-h-8 max-h-40 w-full resize-none bg-transparent pt-1.5 text-base leading-6 text-foreground outline-none placeholder:text-muted sm:text-sm"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
-          <span role="status" className="text-xs text-muted">
-            {live ? partial ? "Generating response…" : "" : draft.length >= 7500 ? `${draft.length} / ${MAX_MESSAGE_LENGTH}` : ""}
-          </span>
+          <div className="flex min-w-0 items-center gap-3">
+            {research.enabled && (
+              <button type="button" aria-pressed={deepResearch} disabled={Boolean(live) || researchActive || Boolean(recovery?.pending)}
+                onClick={() => setResearchMode(value => !value)}
+                className={`rounded-lg border px-2 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-link disabled:opacity-50 ${deepResearch ? "border-link/40 bg-link/10 text-link" : "border-edge text-muted hover:text-foreground"}`}>
+                <Compass size={14} className="mr-1 inline" aria-hidden="true" />Deep Research
+              </button>
+            )}
+            <span role="status" className="text-xs text-muted">
+              {research.busy ? "Updating research…" : live && partial ? "Generating response…" :
+                draft.length > draftLimit - 200 ? `${draft.length} / ${draftLimit}` : ""}
+            </span>
+          </div>
           {live ? (
             <button type="button" onClick={chat.stop} aria-label="Stop generation" title="Stop generation"
               className="grid size-9 shrink-0 place-items-center rounded-full bg-link text-background hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link">
@@ -271,6 +297,7 @@ function Workspace({ userId }: { userId: number }) {
                   )}
                   {thread.messages.map((message) => <SapioMessage key={message.id} message={message} />)}
                   {optimistic && <SapioMessage message={optimistic} />}
+                  <SapioResearchProgress research={research} />
                   {live && !partial && (
                     <div className="flex items-start gap-3 sm:gap-4">
                       <div aria-hidden="true" className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border border-link/25 bg-card">

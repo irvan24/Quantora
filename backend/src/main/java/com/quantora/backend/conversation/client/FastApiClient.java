@@ -2,6 +2,7 @@ package com.quantora.backend.conversation.client;
 
 import com.quantora.backend.config.AiServiceProperties;
 import com.quantora.backend.conversation.dto.CitationMetadata;
+import com.quantora.backend.research.ResearchProgress;
 import com.quantora.backend.platform.PlatformRegistry;
 import com.quantora.backend.marketdata.internal.FinancialReadGrants;
 import org.springframework.stereotype.Component;
@@ -39,10 +40,12 @@ public class FastApiClient implements AutoCloseable {
 
     public record ContextMessage(String role, String content) {}
 
-    public sealed interface Event permits Delta, Done, Failure {}
+    public sealed interface Event permits Delta, Done, Failure, Progress, ResearchDone {}
     public record Delta(String text) implements Event {}
     public record Done(JsonNode citations) implements Event {}
     public record Failure(Problem problem) implements Event {}
+    public record Progress(String name, JsonNode data) implements Event {}
+    public record ResearchDone(String status, JsonNode citations) implements Event {}
 
     public enum Problem {
         AI_SERVICE_UNAVAILABLE("The AI service is temporarily unavailable", true),
@@ -74,6 +77,7 @@ public class FastApiClient implements AutoCloseable {
     private final ScheduledThreadPoolExecutor deadlines;
     private final long generationNanos;
     private final HttpRequest.Builder requestTemplate;
+    private final URI researchEndpoint;
     private final ObjectMapper json;
     private final FinancialReadGrants financialGrants;
     @org.springframework.beans.factory.annotation.Value("${SAPIO_DOCUMENT_SEARCH_ENABLED:false}")
@@ -92,6 +96,7 @@ public class FastApiClient implements AutoCloseable {
                 Thread.ofPlatform().daemon().name("sapio-ai-deadline").factory());
         this.deadlines.setRemoveOnCancelPolicy(true);
         URI endpoint = URI.create(properties.baseUrl().toString().replaceAll("/+$", "") + "/chat/stream");
+        this.researchEndpoint = URI.create(properties.baseUrl().toString().replaceAll("/+$", "") + "/internal/research/stream");
         this.requestTemplate = HttpRequest.newBuilder(endpoint)
                 .header("Accept", "text/event-stream")
                 .header("Content-Type", "application/json")
@@ -115,7 +120,29 @@ public class FastApiClient implements AutoCloseable {
         if (grant != null && (financialToolsEnabled || documentOwner == null)) request.header("X-Financial-Grant", grant);
         if (grant != null && documentOwner != null) request.header("X-Document-Grant", grant);
         try {
-            return new Stream(request.POST(HttpRequest.BodyPublishers.ofString(payload)).build(), grant);
+            return new Stream(request.POST(HttpRequest.BodyPublishers.ofString(payload)).build(), grant, generationNanos, false);
+        } catch (RuntimeException ex) {
+            financialGrants.revoke(grant);
+            throw ex;
+        }
+    }
+
+    public Stream openResearch(UUID runId, UUID attemptId, Long owner, String question,
+                               java.time.Instant deadline, String serviceKey) {
+        var remaining = java.time.Duration.between(java.time.Instant.now(), deadline);
+        if (remaining.isNegative() || remaining.isZero()) throw new IllegalArgumentException("Research attempt expired");
+        var builder = HttpRequest.newBuilder(researchEndpoint).timeout(remaining)
+                .header("Accept", "text/event-stream").header("Content-Type", "application/json")
+                .header("X-Deep-Research-Key", serviceKey).header("X-Request-ID", attemptId.toString());
+        Long documentOwner = documentSearchEnabled ? owner : null;
+        String grant = financialGrants.issue(attemptId, remaining, documentOwner);
+        if (grant != null && financialToolsEnabled) builder.header("X-Financial-Grant", grant);
+        if (grant != null && documentOwner != null) builder.header("X-Document-Grant", grant);
+        try {
+            String payload = json.writeValueAsString(Map.of("run_id", runId.toString(), "question", question,
+                                                            "deadline", deadline.toString()));
+            return new Stream(builder.POST(HttpRequest.BodyPublishers.ofString(payload)).build(), grant,
+                              remaining.toNanos(), true);
         } catch (RuntimeException ex) {
             financialGrants.revoke(grant);
             throw ex;
@@ -137,18 +164,18 @@ public class FastApiClient implements AutoCloseable {
         private final String financialGrant;
         private final ScheduledFuture<?> deadline;
 
-        private Stream(HttpRequest request, String financialGrant) {
+        private Stream(HttpRequest request, String financialGrant, long timeoutNanos, boolean research) {
             this.financialGrant = financialGrant;
-            worker = Thread.ofVirtual().name("sapio-ai-upstream").start(() -> read(request));
+            worker = Thread.ofVirtual().name("sapio-ai-upstream").start(() -> read(request, research));
             // Also stop upstream reads if the servlet thread is blocked on a slow client.
-            deadline = deadlines.schedule(this::cancelRead, generationNanos, TimeUnit.NANOSECONDS);
+            deadline = deadlines.schedule(this::cancelRead, timeoutNanos, TimeUnit.NANOSECONDS);
         }
 
         public Event poll(long timeoutNanos) throws InterruptedException {
             return events.poll(timeoutNanos, TimeUnit.NANOSECONDS);
         }
 
-        private void read(HttpRequest request) {
+        private void read(HttpRequest request, boolean research) {
             try {
                 HttpResponse<InputStream> response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
                 try (InputStream input = response.body()) {
@@ -165,7 +192,7 @@ public class FastApiClient implements AutoCloseable {
                         offer(new Failure(Problem.INVALID_UPSTREAM_RESPONSE));
                         return;
                     }
-                    parse(input, this::offer);
+                    parse(input, this::offer, research);
                 } finally {
                     body.set(null);
                 }
@@ -219,7 +246,7 @@ public class FastApiClient implements AutoCloseable {
         }
     }
 
-    private void parse(InputStream input, Consumer<Event> emit) throws IOException {
+    private void parse(InputStream input, Consumer<Event> emit, boolean research) throws IOException {
         var decoder = StandardCharsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT);
@@ -234,9 +261,9 @@ public class FastApiClient implements AutoCloseable {
                     if (type == null || !hasData) {
                         throw new BadStreamException();
                     }
-                    Event event = decode(type, data.toString());
+                    Event event = decode(type, data.toString(), research);
                     emit.accept(event);
-                    if (!(event instanceof Delta)) {
+                    if (!(event instanceof Delta) && !(event instanceof Progress)) {
                         return;
                     }
                 }
@@ -291,7 +318,7 @@ public class FastApiClient implements AutoCloseable {
         return null;
     }
 
-    private Event decode(String type, String payload) {
+    private Event decode(String type, String payload, boolean research) {
         JsonNode node = json.readerFor(JsonNode.class)
                 .with(tools.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readValue(payload);
         if (!node.isObject()) {
@@ -305,10 +332,23 @@ public class FastApiClient implements AutoCloseable {
                 yield new Delta(node.path("text").asString());
             }
             case "done" -> {
+                if (research) throw new BadStreamException();
                 if (node.isEmpty()) yield new Done(null);
                 var citations = node.path("citations");
                 if (node.size() != 1 || !CitationMetadata.valid(citations)) throw new BadStreamException();
                 yield new Done(citations.isEmpty() ? null : citations);
+            }
+            case "research_done" -> {
+                var citations = node.path("citations");
+                String status = node.path("status").asString("");
+                if (!research || node.size() != 3 || !node.path("version").isIntegralNumber()
+                        || node.path("version").asInt() != 1 || !java.util.Set.of("completed", "partial", "abstained").contains(status)
+                        || !CitationMetadata.valid(citations)) throw new BadStreamException();
+                yield new ResearchDone(status, citations.isEmpty() ? null : citations);
+            }
+            case "plan", "task_started", "task_completed", "task_failed", "source", "verification", "progress" -> {
+                if (!research || !ResearchProgress.valid(type, node)) throw new BadStreamException();
+                yield new Progress(type, node);
             }
             case "error" -> {
                 if (!node.path("status").isIntegralNumber() || !node.path("detail").isString()) {

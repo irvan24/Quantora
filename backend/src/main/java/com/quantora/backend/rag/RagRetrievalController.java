@@ -42,6 +42,18 @@ public class RagRetrievalController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(retrieval.search(body));
     }
 
+    @PostMapping("/internal/ai/rag/visible-passages")
+    public ResponseEntity<List<String>> visiblePassages(
+            @RequestHeader(value = SERVICE_KEY, required = false) String secret,
+            @RequestHeader(value = "X-Document-Grant", required = false) String grant,
+            @RequestHeader(value = "X-Request-ID", required = false) String requestId, @RequestBody JsonNode body) {
+        if (!key.matches(secret)) return forbidden();
+        Long owner = grants.consumeDocumentRead(grant, requestId);
+        if (owner == null || !body.isObject() || body.size() != 1) return forbidden();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(retrieval.visiblePassages(owner, body.path("passages")));
+    }
+
     @PostMapping("/internal/ai/rag/activate")
     public ResponseEntity<Void> activate(
             @RequestHeader(value = SERVICE_KEY, required = false) String secret, @RequestBody JsonNode body) {

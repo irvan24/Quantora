@@ -225,6 +225,12 @@ public class ConversationStreamingService {
                     case FastApiClient.Failure failure -> {
                         return new StreamResult(null, failure.problem());
                     }
+                    case FastApiClient.Progress progress -> {
+                        return new StreamResult(null, Problem.INVALID_UPSTREAM_RESPONSE);
+                    }
+                    case FastApiClient.ResearchDone done -> {
+                        return new StreamResult(null, Problem.INVALID_UPSTREAM_RESPONSE);
+                    }
                 }
             }
         }

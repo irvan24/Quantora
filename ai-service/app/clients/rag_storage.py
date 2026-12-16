@@ -118,11 +118,24 @@ class RagStorageClient:
         except ValueError:
             raise RagStorageError("Invalid retrieval response") from None
 
+    async def visible_passages(self, passages: Sequence[dict[str, str]]) -> set[str]:
+        if not self._search_headers or not 1 <= len(passages) <= 24:
+            raise ValueError("A scoped grant and bounded passage list are required")
+        response = await self._post("visible-passages", {"passages": list(passages)})
+        try:
+            values = response.json()
+            asked = {candidate["chunk_id"] for candidate in passages}
+            if not isinstance(values, list) or not all(isinstance(item, str) and item in asked for item in values):
+                raise ValueError
+            return set(values)
+        except (KeyError, ValueError):
+            raise RagStorageError("Invalid passage authorization response") from None
+
     async def _post(self, operation: str, payload: dict) -> httpx.Response:
         try:
             response = await self._http.post(f"/internal/ai/rag/{operation}", json=payload, headers={
                 "X-Rag-Storage-Service-Key": self._key,
-                **(self._search_headers if operation == "search" else {}),
+                **(self._search_headers if operation in {"search", "visible-passages"} else {}),
             }, follow_redirects=False)
             response.raise_for_status()
             return response
