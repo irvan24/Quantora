@@ -15,9 +15,21 @@ class Settings(BaseSettings):
     llm_max_tool_rounds: int = Field(default=3, ge=1, le=10)
     llm_max_tool_calls: int = Field(default=5, ge=1, le=20)
 
+    embedding_model: str = Field(default="qwen3-embedding:0.6b", min_length=1)
+    embedding_base_url: str | None = None  # Falls back to ollama_base_url.
+    embedding_dimensions: int = Field(default=1024, ge=1)
+    embedding_timeout_seconds: float = Field(default=30.0, gt=0, allow_inf_nan=False)
+    embedding_batch_size: int = Field(default=16, ge=1, le=128)
+    embedding_max_input_tokens: int = Field(default=8192, ge=64, le=32768)
+    embedding_max_input_bytes: int = Field(default=65536, ge=256)
+    embedding_model_revision: str | None = None
+
     financial_api_base_url: str | None = None
     sapio_financial_service_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
     financial_api_timeout_seconds: float = Field(default=15.0, gt=0, le=30)
+
+    rag_storage_base_url: str | None = None
+    sapio_rag_storage_service_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
 
     parallel_web_enabled: bool = False
     parallel_api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)

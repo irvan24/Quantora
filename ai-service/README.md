@@ -394,3 +394,9 @@ Measured with the pinned Qwen tokenizer, one run per setting. Apple’s SEC HTML
 | BEA GDP release | 1024 / 128 | 8 | 200 / 362 | 0 | 0.16 s |
 
 Ready for an embeddings and vector database prototype over approved Learn and reviewed document chunks. Before production, address PDF table reconstruction, source-specific rights, bounded workers, and retrieval evaluation with the chosen tokenizer. Apply the existing citation and evidence rules when wiring retrieved chunks into generation.
+
+## Local embeddings
+
+With Ollama running, install the model with `ollama pull qwen3-embedding:0.6b`. Create one `EmbeddingService.from_ollama(settings)` per consumer and reuse it. Await `embed_query(text)` for a financial retrieval query, or `embed_documents(chunks)` for ordered batches of ingestion chunks or strings. Results contain the vector and embedding identity, plus the chunk ID when supplied. Only queries receive the Qwen retrieval instruction.
+
+See `.env.example` for the model, dimensions, timeout per batch, batch size and input limits. Input is byte-bounded locally and Ollama enforces the token limit with truncation disabled. Preserve the provider, immutable model revision, dimensions and preprocessing version when creating an index. `EMBEDDING_MODEL_REVISION` is deployment metadata supplied by the operator. The service does not check it against the Ollama server.
