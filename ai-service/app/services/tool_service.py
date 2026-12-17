@@ -71,7 +71,8 @@ class ToolService:
                 if (point["status"] == "available" and data["listing"]["exchange"]
                         and point["currency"] and point["periodEnd"] and point["fiscalYear"]):
                     key = (data["symbol"], data["listing"]["exchange"], data["period"],
-                           point["metric"], point["currency"], point["unit"], point["scale"])
+                           point["metric"], point["currency"], point["unit"], point["scale"],
+                           record["provider"], data["listing"].get("cik"))
                     source = {**point, "symbol": data["symbol"], "exchange": data["listing"]["exchange"],
                               "period": data["period"], "provider": record["provider"],
                               "retrievedAt": record["retrievedAt"], "sourceId": record.get("sourceId"),

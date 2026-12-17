@@ -23,6 +23,14 @@ export function CitationSource({ citation }: { citation: SapioCitation }) {
             .filter(Boolean).join(" · ")}</p>
           {row.observationDate && <p>Period end <time>{row.observationDate}</time></p>}
           {row.methodology && <p>{row.methodology}</p>}
+          {row.filings?.map((filing) => (
+            <p key={`${filing.accession}:${filing.concept}:${filing.periodEnd}`}>
+              {filing.form} · {filing.taxonomy}:{filing.concept} · CIK {filing.cik} · Filed <time>{filing.filingDate}</time>
+              {" · "}<a href={filing.url} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
+                {filing.accession}
+              </a>
+            </p>
+          ))}
         </div>
       ))}
       {citation.passages && (

@@ -1,7 +1,8 @@
 package com.quantora.backend.platform;
 
-import com.quantora.backend.marketdata.MarketDataClient;
-import com.quantora.backend.marketdata.MarketDataUnavailableException;
+import com.quantora.backend.marketdata.FinancialReadProvider;
+import com.quantora.backend.common.exception.ServiceUnavailableException;
+import org.springframework.beans.factory.annotation.Qualifier;
 import com.quantora.backend.common.exception.TooManyRequestsException;
 import com.quantora.backend.reflect.repository.ThesisDraftRepository;
 import jakarta.validation.constraints.Size;
@@ -25,7 +26,7 @@ public class PlatformRegistry {
     private static final Pattern SYMBOL = Pattern.compile("[A-Z0-9][A-Z0-9.\\-]{0,19}");
     private final Map<String, Feature> features;
     private final PlatformLearnCatalog catalog;
-    private final MarketDataClient market;
+    private final FinancialReadProvider market;
     private final ThesisDraftRepository drafts;
     private final boolean companyContextEnabled;
 
@@ -47,7 +48,8 @@ public class PlatformRegistry {
         return catalog.available();
     }
 
-    public PlatformRegistry(ObjectMapper json, PlatformLearnCatalog catalog, MarketDataClient market,
+    public PlatformRegistry(ObjectMapper json, PlatformLearnCatalog catalog,
+                            @Qualifier("aiFinancialReadProvider") FinancialReadProvider market,
                             ThesisDraftRepository drafts,
                             @Value("${SAPIO_FINANCIAL_TOOLS_ENABLED:false}") boolean companyContextEnabled) throws IOException {
         this.catalog = catalog;
@@ -120,7 +122,7 @@ public class PlatformRegistry {
                     .filter(row -> row.name() != null && !row.name().isBlank())
                     .toList();
             return rows.size() == 1 ? rows.getFirst() : null;
-        } catch (MarketDataUnavailableException | TooManyRequestsException ex) {
+        } catch (TooManyRequestsException | ServiceUnavailableException ex) {
             return null;
         }
     }

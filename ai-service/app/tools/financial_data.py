@@ -18,7 +18,7 @@ class SearchCompany(BaseModel):
 
 
 class CompanyProfile(BaseModel):
-    """Read identity, sector and industry for an exact listing symbol."""
+    """Read identity and available metadata for an exact listing symbol. Missing fields are unavailable."""
 
     model_config = ConfigDict(extra="forbid")
     symbol: Symbol
@@ -26,7 +26,7 @@ class CompanyProfile(BaseModel):
 
 
 class FinancialStatements(CompanyProfile):
-    """Read one reported metric in annual FY or quarterly Q1–Q4 periods. Values use original currency units."""
+    """Read one financial metric in annual FY or quarterly Q1–Q4 periods. Values use original currency units. Unsupported or missing observations are unavailable."""
 
     period: Literal["annual", "quarterly"]
     metric: Literal["revenue", "net_income", "total_assets", "total_liabilities",

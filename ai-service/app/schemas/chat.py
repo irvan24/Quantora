@@ -26,6 +26,19 @@ class ChatRequest(BaseModel):
     platform_reference: PlatformReference | None = None
 
 
+class FinancialFiling(BaseModel):
+    cik: str
+    accession: str
+    form: str
+    filingDate: str
+    taxonomy: str
+    concept: str
+    unit: str
+    url: str
+    periodStart: str | None = None
+    periodEnd: str
+
+
 class Observation(BaseModel):
     symbol: str | None = None
     metric: str | None = None
@@ -34,6 +47,7 @@ class Observation(BaseModel):
     currency: str | None = None
     unit: str | None = None
     methodology: str | None = None
+    filings: list[FinancialFiling] | None = None
 
 
 class CitationPassage(BaseModel):

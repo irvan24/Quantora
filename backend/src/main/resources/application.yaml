@@ -93,6 +93,8 @@ quantora:
       from-email: ${RESEND_FROM_EMAIL:onboarding@resend.dev}
 
 sapio:
+  ai:
+    financial-provider: ${SAPIO_AI_FINANCIAL_PROVIDER:legacy}
   fundamentals:
     provider: ${SAPIO_FUNDAMENTALS_PROVIDER:legacy}
   sec:

@@ -472,7 +472,7 @@ class ChatService:
             else:
                 candidates = record.get("data", []) if status in {"available", "missing_metric"} else []
             if isinstance(candidates, list):
-                lines.extend(f'{row["name"]} ({row["symbol"]}, {row["exchange"]}, {row["currency"]})'
+                lines.extend(" · ".join(str(row[key]) for key in ("name", "symbol", "exchange", "currency") if row.get(key))
                              for row in candidates)
             if isinstance(candidates, dict) and "facts" in candidates:
                 for point in candidates["facts"]:

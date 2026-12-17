@@ -7,9 +7,10 @@ from time import monotonic
 from app.schemas.chat import Citation, CitationPassage, Observation
 
 from app.services.trusted_sources import trusted_sources
+from app.services.financial_provenance import financial_source, sec_filings
 from app.tools.web_search import public_url
 
-REFERENCE = re.compile(r"\[\[cite:((?:web:[0-9a-f]{24}|fmp:[0-9a-f]{64}|doc-[0-9a-f]{64}))\]\]")
+REFERENCE = re.compile(r"\[\[cite:((?:web:[0-9a-f]{24}|(?:fmp|sec-edgar):[0-9a-f]{64}|doc-[0-9a-f]{64}))\]\]")
 TRAILING_REFERENCES = re.compile(r"(?:\s*\[\[cite:web:[0-9a-f]{24}\]\])+\s*$")
 UNSAFE_WEB = re.compile(r"https?://|www\.|[<>]|\[|\]|\x00", re.I)
 ALIAS_REFERENCE = re.compile(r"\[(E[1-9][0-9]?)\]")
@@ -97,9 +98,6 @@ def document_metadata(item: dict) -> dict | None:
 
 
 def financial_metadata(records: list[dict], calculations: list[tuple]) -> dict[str, dict]:
-    source = trusted_sources().get_source("fmp")
-    if source is None or source.availability != "conditional":
-        return {}
     methods = {
         row.get("evidenceId"): "Percentage change = (new value − initial value) / initial value × 100"
         for name, result in calculations if name == "calculate_percentage_change"
@@ -108,21 +106,38 @@ def financial_metadata(records: list[dict], calculations: list[tuple]) -> dict[s
     evidence = {}
     for record in records:
         data = record.get("data")
-        if record.get("sourceId") != "fmp" or record.get("provider") != "FMP" or record.get("status") != "available" or not isinstance(data, dict):
+        provider = record.get("provider")
+        source = financial_source(provider)
+        if source is None or record.get("sourceId") != source.id or record.get("status") != "available" or not isinstance(data, dict):
             continue
         for fact in data.get("facts", ()):
             evidence_id = fact.get("evidenceId", "")
-            if not re.fullmatch(r"fmp:[0-9a-f]{64}", evidence_id) or fact.get("status") != "available":
+            if not isinstance(evidence_id, str) or not re.fullmatch(rf"{re.escape(source.id)}:[0-9a-f]{{64}}", evidence_id) or (
+                    fact.get("status") != "available" or (provider == "SEC_EDGAR" and fact.get("value") is None)):
                 continue
             period = " ".join(filter(None, (fact.get("fiscalPeriod"), fact.get("fiscalYear"))))
             evidence[evidence_id] = dict(
-                sourceId=source.id, sourceName=source.name, provider="FMP", type="financial_data",
+                sourceId=source.id, sourceName=source.name, provider=provider, type="financial_data",
                 title="Financial statement observations", retrievedAt=record.get("retrievedAt"),
                 originalPublisher=record.get("originalPublisher"),
                 observation=dict(symbol=data.get("symbol"), metric=fact.get("metric"), reportingPeriod=period or None,
                                  observationDate=fact.get("periodEnd"), currency=fact.get("currency"),
                                  unit=fact.get("unit"), methodology=methods.get(evidence_id)),
             )
+            if provider == "SEC_EDGAR":
+                filings = sec_filings(fact, data.get("listing"))
+                if filings is None:
+                    evidence.pop(evidence_id, None)
+                    continue
+                primary = max(filings, key=lambda row: (row["filingDate"], row["accession"]))
+                entry = evidence[evidence_id]
+                entry.update(title=f"{data['symbol']} · {primary['form']} SEC filing", url=primary["url"],
+                             publicationDate=primary["filingDate"], documentIdentifier=primary["accession"])
+                entry["observation"]["filings"] = filings
+                if fact.get("origin") == "derived":
+                    basis = "Standalone fiscal quarter calculated by subtracting compatible year-to-date observations."
+                    method = entry["observation"]["methodology"]
+                    entry["observation"]["methodology"] = f"{basis} {method}" if method else basis
     return evidence
 
 
@@ -210,6 +225,8 @@ def publish_citations(text: str, evidence: dict[str, dict], metrics) -> str:
             matches = indexed_by_url.get(url, {})
             if passage:
                 key, source = document_key(metadata), metadata
+            elif metadata.get("type") == "financial_data" and metadata.get("provider") == "SEC_EDGAR":
+                key, source = ("sec-financial", url), metadata
             elif len(matches) == 1:
                 key, source = next(iter(matches.items()))
             else:

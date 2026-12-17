@@ -2,7 +2,7 @@ package com.quantora.backend.marketdata.sec;
 
 import com.quantora.backend.common.exception.ServiceUnavailableException;
 import com.quantora.backend.marketdata.FundamentalDataProvider;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Arrays;
 
 @Component
-@ConditionalOnProperty(name = "sapio.fundamentals.provider", havingValue = "sec")
+@ConditionalOnExpression("'${sapio.fundamentals.provider:legacy}' == 'sec' or '${sapio.ai.financial-provider:legacy}' == 'sec'")
 class SecFundamentalDataProvider implements FundamentalDataProvider {
     private static final Duration FRESH = Duration.ofHours(6);
     private static final Duration LAST_GOOD = Duration.ofHours(48);

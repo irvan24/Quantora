@@ -22,9 +22,14 @@ export function platformComponents(value: unknown): PlatformComponent[] {
   return [...cards.values()];
 }
 
+export type CitationFiling = {
+  cik: string; accession: string; form: string; filingDate: string; taxonomy: string; concept: string;
+  unit: string; url: string; periodStart?: string; periodEnd: string;
+};
+
 export type CitationObservation = {
   symbol?: string; metric?: string; reportingPeriod?: string; observationDate?: string;
-  currency?: string; unit?: string; methodology?: string;
+  currency?: string; unit?: string; methodology?: string; filings?: CitationFiling[];
 };
 
 export type CitationPassage = {
@@ -54,6 +59,26 @@ export function safeCitationUrl(value: unknown): string | undefined {
   }
 }
 
+function secCitationFiling(value: unknown, currency?: string): CitationFiling | undefined {
+  if (!value || typeof value !== "object") return;
+  const row = value as Record<string, unknown>;
+  const { cik, accession, form, filingDate, taxonomy, concept, unit, periodStart, periodEnd } = row;
+  const date = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+  if (!citationText(cik) || !/^[0-9]{10}$/.test(cik) || Number(cik) === 0 ||
+      !citationText(accession) || !/^[0-9]{10}-[0-9]{2}-[0-9]{6}$/.test(accession) ||
+      !citationText(form) || !/^10-[KQ](?:\/A)?$/.test(form) || taxonomy !== "us-gaap" ||
+      !citationText(concept) || !/^[A-Za-z][A-Za-z0-9]{0,255}$/.test(concept) ||
+      !citationText(unit) || !/^[A-Z]{3}$/.test(unit) || unit !== currency ||
+      !citationText(filingDate) || !date.test(filingDate) || !citationText(periodEnd) || !date.test(periodEnd) ||
+      (periodStart !== undefined && (!citationText(periodStart) || !date.test(periodStart) || periodStart > periodEnd)) ||
+      periodEnd > filingDate) return;
+  const url = safeCitationUrl(row.url);
+  const prefix = `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${accession.replaceAll("-", "")}/`;
+  if (!url || !url.startsWith(prefix) || !/^[A-Za-z0-9._-]+\.html?$/.test(url.slice(prefix.length))) return;
+  return { cik, accession, form, filingDate, taxonomy, concept, unit, periodEnd, url,
+    periodStart: typeof periodStart === "string" ? periodStart : undefined };
+}
+
 export function sapioCitations(value: unknown): SapioCitation[] {
   if (!Array.isArray(value) || value.length > 15) return [];
   const citations: SapioCitation[] = [];
@@ -65,7 +90,9 @@ export function sapioCitations(value: unknown): SapioCitation[] {
     const url = safeCitationUrl(entry.url);
     const indexed = entry.type === "indexed_document";
     const learnWithoutUrl = indexed && entry.sourceId === "sapios-learn" && entry.url == null;
-    if (entry.type === "financial_data" ? (entry.sourceId !== "fmp" || entry.url != null) : !url && !learnWithoutUrl) return [];
+    const financial = entry.type === "financial_data";
+    const sec = financial && entry.sourceId === "sec-edgar" && entry.provider === "SEC_EDGAR";
+    if (financial ? (sec ? !url : entry.sourceId !== "fmp" || entry.url != null) : !url && !learnWithoutUrl) return [];
     const citation: SapioCitation = {
       number: entry.number, sourceId: entry.sourceId, sourceName: entry.sourceName, title: entry.title,
       provider: entry.provider, type: entry.type, url,
@@ -73,18 +100,35 @@ export function sapioCitations(value: unknown): SapioCitation[] {
     for (const key of ["publicationDate", "retrievedAt", "originalPublisher", "documentIdentifier"] as const) {
       if (citationText(entry[key])) citation[key] = entry[key];
     }
-    if (entry.type === "financial_data" && Array.isArray(entry.observations)) {
-      citation.observations = entry.observations.slice(0, 15).flatMap((row: unknown) => {
-        if (!row || typeof row !== "object") return [];
+    if (financial && Array.isArray(entry.observations)) {
+      citation.observations = [];
+      for (const row of entry.observations.slice(0, 15)) {
+        if (!row || typeof row !== "object") {
+          if (sec) return [];
+          continue;
+        }
         const values = row as Record<string, unknown>;
         const observation: CitationObservation = {};
         for (const key of ["symbol", "metric", "reportingPeriod", "observationDate", "currency", "unit", "methodology"] as const) {
           const field = values[key];
           if (citationText(field)) observation[key] = field;
         }
-        return [observation];
-      });
+        if (sec) {
+          if (!Array.isArray(values.filings) || !values.filings.length || values.filings.length > 4) return [];
+          const filings: CitationFiling[] = [];
+          for (const item of values.filings) {
+            const filing = secCitationFiling(item, observation.currency);
+            if (!filing) return [];
+            filings.push(filing);
+          }
+          if (!filings.some((filing) => filing.url === url && filing.accession === citation.documentIdentifier &&
+              filing.filingDate === citation.publicationDate)) return [];
+          observation.filings = filings;
+        }
+        citation.observations.push(observation);
+      }
     }
+    if (sec && (!citation.observations?.length || entry.observations.length > 15)) return [];
     if (indexed) {
       const digest = /^[a-f0-9]{64}$/;
       if (!citation.documentIdentifier || !digest.test(citation.documentIdentifier)

@@ -229,11 +229,12 @@ def financial_observations(record: dict, task: Task) -> list[Evidence]:
         if identity not in citations or fact.get("value") is None or not fact.get("periodEnd"):
             continue
         dimensions = [str(x or "") for x in (data["symbol"], listing["exchange"], fact["metric"],
-                      fact["fiscalPeriod"], fact["fiscalYear"], fact["currency"], fact["unit"], fact["scale"])]
+                      fact["fiscalPeriod"], fact["fiscalYear"], fact["currency"], fact["unit"], fact["scale"],
+                      record["provider"], listing.get("cik") or "legacy-listing")]
         key = task_id("observation", dimensions=dimensions, date=fact["periodEnd"], value=fact["value"])
         items.append({"id": key, "kind": "financial", "task_ids": [task["id"]], "priority": 0,
                       "sources": {identity: citations[identity]}, "dimensions": dimensions, "value": str(fact["value"]),
-                      "text": f"{listing['name']} ({data['symbol']}, {listing['exchange']}), {fact['metric']}, "
+                      "text": f"{listing['name']} ({', '.join(filter(None, (data['symbol'], listing.get('exchange'))))}), {fact['metric']}, "
                               f"{fact['fiscalPeriod']} {fact['fiscalYear']} ending {fact['periodEnd']}: "
                               f"{fact['value']} {fact['currency']} ({fact['unit']}, scale {fact['scale']}). "
                               f"Retrieved {record['retrievedAt']} via {record['provider']}."})

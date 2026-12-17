@@ -3,6 +3,8 @@ package com.quantora.backend.conversation.dto;
 import tools.jackson.databind.JsonNode;
 
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -14,6 +16,9 @@ public final class CitationMetadata {
             "url", "publicationDate", "retrievedAt", "documentIdentifier", "originalPublisher", "observations", "passages");
     private static final Set<String> OBSERVATION = Set.of("symbol", "metric", "reportingPeriod", "observationDate",
             "currency", "unit", "methodology");
+
+    private static final Set<String> FILING = Set.of("cik", "accession", "form", "filingDate", "taxonomy", "concept",
+            "unit", "url", "periodStart", "periodEnd");
 
     private static final Set<String> PASSAGE = Set.of("evidenceId", "chunkId", "documentVersion", "section", "page");
 
@@ -46,8 +51,13 @@ public final class CitationMetadata {
             boolean financial = item.path("type").asString().equals("financial_data");
             boolean indexed = item.path("type").asString().equals("indexed_document");
             boolean learn = indexed && "sapios-learn".equals(item.path("sourceId").asString());
-            if (financial ? (item.has("url") || !"fmp".equals(item.path("sourceId").asString()))
-                    : (item.has("url") ? !safeUrl(item.path("url").asString("")) : !learn)) return false;
+            boolean sec = financial && "sec-edgar".equals(item.path("sourceId").asString())
+                    && "SEC_EDGAR".equals(item.path("provider").asString());
+            if (financial) {
+                if (sec ? !validSecObservations(item) : (item.has("url") || !"fmp".equals(item.path("sourceId").asString()))) {
+                    return false;
+                }
+            } else if (item.has("url") ? !safeUrl(item.path("url").asString("")) : !learn) return false;
             if (indexed && (!hash(item.path("documentIdentifier")) || !validPassages(item.path("passages")))) {
                 return false;
             }
@@ -58,6 +68,7 @@ public final class CitationMetadata {
                     for (var row : field.getValue()) {
                         if (!row.isObject()) return false;
                         for (var detail : row.properties()) {
+                            if (sec && detail.getKey().equals("filings")) continue;
                             if (!OBSERVATION.contains(detail.getKey()) || !text(detail.getValue())) return false;
                         }
                     }
@@ -67,6 +78,55 @@ public final class CitationMetadata {
             }
         }
         return true;
+    }
+
+    private static boolean validSecObservations(JsonNode item) {
+        var rows = item.path("observations");
+        if (!rows.isArray() || rows.isEmpty() || rows.size() > 15) return false;
+        for (var observation : rows) {
+            var filings = observation.path("filings");
+            if (!filings.isArray() || filings.isEmpty() || filings.size() > 4) return false;
+            boolean primary = false;
+            for (var filing : filings) {
+                if (!filing.isObject()) return false;
+                for (var field : filing.properties()) {
+                    if (!FILING.contains(field.getKey()) || !text(field.getValue())) return false;
+                }
+                String cik = filing.path("cik").asString("");
+                String accession = filing.path("accession").asString("");
+                String url = filing.path("url").asString("");
+                if (!cik.matches("[0-9]{10}") || Long.parseLong(cik) == 0
+                        || !accession.matches("[0-9]{10}-[0-9]{2}-[0-9]{6}")
+                        || !filing.path("form").asString("").matches("10-[KQ](/A)?")
+                        || !"us-gaap".equals(filing.path("taxonomy").asString(""))
+                        || !filing.path("concept").asString("").matches("[A-Za-z][A-Za-z0-9]{0,255}")
+                        || !filing.path("unit").asString("").matches("[A-Z]{3}")
+                        || !filing.path("unit").asString("").equals(observation.path("currency").asString(""))) {
+                    return false;
+                }
+                String prefix = "https://www.sec.gov/Archives/edgar/data/" + Long.parseLong(cik)
+                        + "/" + accession.replace("-", "") + "/";
+                if (!url.startsWith(prefix) || !url.substring(prefix.length()).matches("[A-Za-z0-9._-]+\\.html?")) return false;
+                try {
+                    var end = isoDate(filing.path("periodEnd").asString(""));
+                    var filed = isoDate(filing.path("filingDate").asString(""));
+                    if (end.isAfter(filed) || (filing.has("periodStart")
+                            && isoDate(filing.path("periodStart").asString("")).isAfter(end))) return false;
+                } catch (DateTimeParseException ex) {
+                    return false;
+                }
+                primary |= url.equals(item.path("url").asString(""))
+                        && accession.equals(item.path("documentIdentifier").asString(""))
+                        && filing.path("filingDate").asString("").equals(item.path("publicationDate").asString(""));
+            }
+            if (!primary) return false;
+        }
+        return true;
+    }
+
+    private static LocalDate isoDate(String date) {
+        if (!date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw new DateTimeParseException("Invalid ISO date", date, 0);
+        return LocalDate.parse(date);
     }
 
     private static boolean validPassages(JsonNode passages) {

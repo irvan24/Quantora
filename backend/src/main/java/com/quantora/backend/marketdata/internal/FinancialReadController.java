@@ -2,8 +2,9 @@ package com.quantora.backend.marketdata.internal;
 
 import com.quantora.backend.common.exception.TooManyRequestsException;
 import com.quantora.backend.marketdata.FinancialRead;
-import com.quantora.backend.marketdata.MarketDataClient;
-import com.quantora.backend.marketdata.MarketDataUnavailableException;
+import com.quantora.backend.marketdata.FinancialReadProvider;
+import com.quantora.backend.common.exception.ServiceUnavailableException;
+import org.springframework.beans.factory.annotation.Qualifier;
 import com.quantora.backend.marketdata.model.StatementPeriod;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -30,11 +31,11 @@ import java.util.concurrent.Semaphore;
 @RestController
 @RequestMapping("/internal/ai/financial")
 public class FinancialReadController {
-    private final MarketDataClient market;
+    private final FinancialReadProvider market;
     private final FinancialReadGrants grants;
     private final Semaphore concurrent = new Semaphore(4);
 
-    public FinancialReadController(MarketDataClient market, FinancialReadGrants grants) {
+    public FinancialReadController(@Qualifier("aiFinancialReadProvider") FinancialReadProvider market, FinancialReadGrants grants) {
         this.market = market;
         this.grants = grants;
     }
@@ -55,7 +56,7 @@ public class FinancialReadController {
             return operation.equals("search") ? search(input) : company(operation, input, token);
         } catch (TooManyRequestsException ex) {
             return error(429, "rate_limited");
-        } catch (MarketDataUnavailableException ex) {
+        } catch (ServiceUnavailableException ex) {
             return error(503, "provider_unavailable");
         } finally {
             concurrent.release();
@@ -68,8 +69,8 @@ public class FinancialReadController {
         if (query.length() < 2 || query.length() > 64 || limit < 1 || limit > 5) {
             return error(400, "invalid_input");
         }
-        var batch = market.searchListings(query);
-        var candidates = batch.rows().stream().filter(row -> exchangeMatches(input, row.exchange())).toList();
+        var batch = market.searchListings(query, input.exchange());
+        var candidates = batch.rows();
         return ok(batch, candidates.isEmpty() ? "not_found" : candidates.size() > 1 ? "ambiguous_listing" : "available",
                 candidates.stream().limit(limit).toList());
     }
@@ -87,11 +88,11 @@ public class FinancialReadController {
         var identity = market.fetchIdentity(symbol);
         var matches = identity.rows().stream().filter(row -> exchangeMatches(input, row.exchange())).toList();
         if (matches.isEmpty()) return error(404, "not_found");
-        if (matches.size() != 1 || (statements && identity.rows().size() != 1)) return error(409, "ambiguous_listing");
+        if (matches.size() != 1 || (statements && matches.getFirst().cik() == null && identity.rows().size() != 1)) return error(409, "ambiguous_listing");
         if (!statements) return ok(identity, "available", matches.getFirst());
 
         if (!grants.active(token)) return error(403, "not_authorized");
-        var batch = market.fetchFacts(symbol, StatementPeriod.parse(input.period()), input.metric());
+        var batch = market.fetchFacts(matches.getFirst(), StatementPeriod.parse(input.period()), input.metric());
         var facts = batch.rows().stream()
                 .filter(row -> input.fiscalYear() == null || input.fiscalYear().toString().equals(row.fiscalYear()))
                 .sorted(Comparator.comparing(FinancialRead.Fact::periodEnd,
@@ -105,10 +106,11 @@ public class FinancialReadController {
         var selected = facts.stream().limit(limit).toList();
         String status = selected.stream().allMatch(row -> row.value() == null) ? "missing_metric" : "available";
         return ok(batch, status, new StatementResult(company.symbol(),
-                new Listing(company.name(), company.exchange(), company.currency()), input.period(), selected));
+                new Listing(company.name(), company.exchange(), company.cik() == null ? company.currency() : selected.stream()
+                        .map(FinancialRead.Fact::currency).filter(Objects::nonNull).findFirst().orElse(null), company.cik()), input.period(), selected));
     }
 
-    public record Listing(String name, String exchange, String currency) {}
+    public record Listing(String name, String exchange, String currency, String cik) {}
     public record StatementResult(String symbol, Listing listing, String period, List<FinancialRead.Fact> facts) {}
 
     private static boolean exchangeMatches(Read input, String exchange) {

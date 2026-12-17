@@ -99,7 +99,20 @@ public class FmpMarketDataClient implements MarketDataClient {
     @Override
     public FinancialRead.Batch<FinancialRead.Fact> fetchFacts(
             String symbol, StatementPeriod period, FinancialRead.Metric metric) {
-        var rows = strict(metric.endpoint, "symbol", symbol, "period", period.providerValue(), "limit", "10")
+        String endpoint = switch (metric) {
+            case revenue, net_income -> "/income-statement";
+            case total_assets, total_liabilities -> "/balance-sheet-statement";
+            case operating_cash_flow, capital_expenditure -> "/cash-flow-statement";
+        };
+        String field = switch (metric) {
+            case revenue -> "revenue";
+            case net_income -> "netIncome";
+            case total_assets -> "totalAssets";
+            case total_liabilities -> "totalLiabilities";
+            case operating_cash_flow -> "operatingCashFlow";
+            case capital_expenditure -> "capitalExpenditure";
+        };
+        var rows = strict(endpoint, "symbol", symbol, "period", period.providerValue(), "limit", "10")
                 .stream()
                 .filter(row -> symbol.equals(FmpJson.text(row, "symbol")))
                 .filter(row -> {
@@ -108,7 +121,7 @@ public class FmpMarketDataClient implements MarketDataClient {
                             : label != null && label.matches("Q[1-4]");
                 })
                 .map(row -> {
-                    JsonNode node = row.path(metric.field);
+                    JsonNode node = row.path(field);
                     String value = node.isNumber() ? node.decimalValue().toPlainString() : null;
                     return new FinancialRead.Fact(metric.name(), value, FmpJson.text(row, "reportedCurrency"),
                             "currency", 1, FmpJson.text(row, "fiscalYear"), FmpJson.text(row, "period"),
