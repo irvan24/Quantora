@@ -93,6 +93,8 @@ quantora:
       from-email: ${RESEND_FROM_EMAIL:onboarding@resend.dev}
 
 sapio:
+  fundamentals:
+    provider: ${SAPIO_FUNDAMENTALS_PROVIDER:legacy}
   sec:
     catalog:
       refresh-enabled: ${SEC_CATALOG_REFRESH_ENABLED:false}

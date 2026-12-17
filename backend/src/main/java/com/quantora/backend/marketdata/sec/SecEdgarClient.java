@@ -43,6 +43,19 @@ class SecEdgarClient {
         return get("https://www.sec.gov/files/company_tickers_exchange.json");
     }
 
+    JsonNode submissions(String cik) throws IOException, InterruptedException {
+        return get("https://data.sec.gov/submissions/CIK" + validCik(cik) + ".json");
+    }
+
+    JsonNode companyFacts(String cik) throws IOException, InterruptedException {
+        return get("https://data.sec.gov/api/xbrl/companyfacts/CIK" + validCik(cik) + ".json");
+    }
+
+    private static String validCik(String cik) {
+        if (!cik.matches("[0-9]{10}")) throw new IllegalArgumentException("Invalid SEC CIK.");
+        return cik;
+    }
+
     private JsonNode get(String url) throws IOException, InterruptedException {
         requireContact();
         if (!inFlight.tryAcquire(3, TimeUnit.SECONDS)) throw new IOException("SEC client is busy.");

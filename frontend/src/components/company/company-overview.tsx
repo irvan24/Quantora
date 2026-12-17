@@ -43,7 +43,7 @@ export function CompanyOverview() {
   const metrics = [
     { value: formatCompactMoney(quote?.marketCap, currency), label: "Market cap", hint: "Total value of all shares" },
     { value: financials?.peRatio != null ? formatNumber(financials.peRatio, 1) : null, label: "P/E ratio", hint: "Price per $1 of yearly profit" },
-    { value: financials?.forwardPe != null ? formatNumber(financials.forwardPe, 1) : null, label: "Forward P/E", hint: "Based on expected profit" },
+    { value: formatRatioPercent(financials?.operatingMargin), label: "Operating margin", hint: "Operating income as a share of revenue" },
     {
       value: financials?.eps != null ? formatPrice(financials.eps, currency) : null,
       label: "EPS",
@@ -78,7 +78,7 @@ export function CompanyOverview() {
         <section id="key-metrics" className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl bg-card px-[26px] pt-[22px] pb-5">
           <div className="flex items-baseline gap-2.5">
             <h3 className="text-[15px] font-semibold text-foreground">Key metrics</h3>
-            <span className="ml-auto text-xs text-subtle">TTM</span>
+            <span className="ml-auto text-xs text-subtle">{financials?.period ?? ""}</span>
           </div>
           <div className="mt-3 grid flex-1 grid-cols-2">
             {metrics.map((metric, index) => (

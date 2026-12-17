@@ -685,12 +685,13 @@ function series(
   const first = numeric[0];
   const last = numeric[numeric.length - 1];
   const years = Math.max(1, numeric.length - 1);
+  const previous = values.length > 1 ? values[values.length - 2] : null;
+  const recent = values.at(-1);
+  const recentGrowth = recent != null && previous != null ? growth(recent, previous) : null;
   const trend =
     period === "ANNUAL" && first != null && last != null && first > 0 && last > 0 && numeric.length > 1
       ? `${signedPct((Math.pow(last / first, 1 / years) - 1) * 100)} / yr over ${count}y`
-      : numeric.length > 1
-        ? `${signedPct(growth(last, numeric[numeric.length - 2]) ?? 0)} vs. prior`
-        : "";
+      : recentGrowth != null ? `${signedPct(recentGrowth)} vs. prior` : "";
   return {
     label,
     latest: money(last, currency),

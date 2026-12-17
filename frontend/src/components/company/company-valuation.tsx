@@ -8,6 +8,7 @@ import { useCompany } from "@/components/company/company-context";
 import { CompanyContentSkeleton } from "@/components/company/company-skeleton";
 import {
   formatPrice,
+  formatRatioPercent,
   getCompanyStatements,
   getInstrumentPrices,
   instrumentFinancialsPath,
@@ -20,7 +21,7 @@ import { useApiQuery } from "@/lib/use-api-query";
 
 const INFO: Record<string, { title: string; text: string }> = {
   pe: { title: "P/E ratio", text: "Share price divided by earnings per share. Snapshot uses trailing twelve months when the provider sends it." },
-  fpe: { title: "Forward P/E", text: "Share price divided by expected earnings per share for the next 12 months." },
+  margin: { title: "Operating margin", text: "Operating income divided by revenue for the same reporting period." },
   pfcf: { title: "Price / free cash flow", text: "Market value divided by free cash flow. History uses the fiscal-year figure and the price at year-end." },
   ev: { title: "EV / EBITDA", text: "Enterprise value — market value plus debt, minus cash — divided by operating profit before depreciation." },
   peg: { title: "PEG ratio", text: "P/E divided by the annual EPS growth rate over the years shown. It is hidden when earnings did not grow." },
@@ -98,7 +99,7 @@ export function CompanyValuation() {
           </p>
         </div>
         <span className="text-xs text-subtle">
-          {asOf ? `As of ${asOf}` : "Latest price"}
+          {asOf ? `As of ${asOf}` : price == null ? "Price unavailable" : "Latest price"}
           {price != null ? ` · ${formatPrice(price, currency)}` : ""}
         </span>
       </div>
@@ -301,8 +302,9 @@ function snapshotCards(company: CompanyProfile, lines: StatementLine[]) {
       raw: pe,
     });
   }
-  if (financials?.forwardPe != null && financials.forwardPe > 0) {
-    cards.push({ key: "fpe", label: "Forward P/E", value: multiple(financials.forwardPe), basis: "Next 12 months, estimated", raw: financials.forwardPe });
+  const margin = formatRatioPercent(financials?.operatingMargin);
+  if (margin != null) {
+    cards.push({ key: "margin", label: "Operating margin", value: margin, basis: financials?.period ?? "Latest filing", raw: financials?.operatingMargin ?? null });
   }
   const fcf = latest?.cashFlow.freeCashFlow ?? null;
   if (marketCap != null && fcf != null && fcf > 0) {
@@ -315,8 +317,9 @@ function snapshotCards(company: CompanyProfile, lines: StatementLine[]) {
     });
   }
   const ebitda = latest?.income.ebitda ?? null;
-  if (marketCap != null && ebitda != null && ebitda > 0 && latest) {
-    const enterprise = marketCap + (latest.balance.totalDebt ?? 0) - (latest.balance.cashAndInvestments ?? 0);
+  if (marketCap != null && ebitda != null && ebitda > 0 &&
+      latest?.balance.totalDebt != null && latest.balance.cashAndInvestments != null) {
+    const enterprise = marketCap + latest.balance.totalDebt - latest.balance.cashAndInvestments;
     if (enterprise > 0) {
       cards.push({
         key: "ev",
@@ -371,7 +374,9 @@ function yearPoints(lines: StatementLine[], prices: PricePoint[], reportedCap: n
     const eps = line.income.epsDiluted ?? line.income.eps;
     const ebitda = line.income.ebitda;
     const fcf = line.cashFlow.freeCashFlow;
-    const enterprise = marketCap == null ? null : marketCap + (line.balance.totalDebt ?? 0) - (line.balance.cashAndInvestments ?? 0);
+    const { totalDebt, cashAndInvestments } = line.balance;
+    const enterprise = marketCap == null || totalDebt == null || cashAndInvestments == null
+      ? null : marketCap + totalDebt - cashAndInvestments;
     return {
       year,
       date: line.date,
