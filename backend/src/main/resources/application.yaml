@@ -91,3 +91,9 @@ quantora:
       base-url: ${RESEND_BASE_URL:https://api.resend.com}
       api-key: ${RESEND_API_KEY:}
       from-email: ${RESEND_FROM_EMAIL:onboarding@resend.dev}
+
+sapio:
+  sec:
+    catalog:
+      refresh-enabled: ${SEC_CATALOG_REFRESH_ENABLED:false}
+      user-agent: ${SEC_CATALOG_USER_AGENT:}

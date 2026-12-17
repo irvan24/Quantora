@@ -1,398 +1,343 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Star, X } from "lucide-react";
-import { InstrumentSearch } from "@/components/app/instrument-search";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight, Building2, ChevronLeft, ChevronRight, CircuitBoard, Factory,
+  HeartPulse, Landmark, Search, ShoppingBag, ShoppingBasket, SlidersHorizontal,
+  Star, Layers3, RadioTower, Zap, Fuel,
+} from "lucide-react";
 import { ErrorState } from "@/components/ui/error-state";
-import { SectionTitle } from "@/components/ui/section-title";
-import { instrumentPath, instrumentResearchPath } from "@/lib/instruments";
-import { formatRelativeTime } from "@/lib/format";
-import { useResearchWorkspace, type WorkspaceCompany } from "@/lib/research-workspace";
+import { StatusDot } from "@/components/ui/status-dot";
+import {
+  discoverCompanies, instrumentPath, instrumentFinancialsPath, instrumentResearchPath,
+  instrumentValuationPath, lookupCatalogCompanies, searchCompanyCatalog, type CatalogListing,
+} from "@/lib/instruments";
+import { listResearchVisits, type CompanyVisit } from "@/lib/research";
+import { listTheses, THESIS_LOOKUP_SIZE } from "@/lib/theses";
+import { useApiQuery } from "@/lib/use-api-query";
+import { addToWatchlist, listWatchlist, removeFromWatchlist } from "@/lib/watchlist";
+import { ResearchSkeleton } from "./research-skeleton";
 
-const STEPS = [
-  { title: "Find a company", desc: "Search any company you’re curious about." },
-  { title: "Understand the business", desc: "What it sells and how it makes money." },
-  { title: "Analyze financials", desc: "Is it growing, profitable and resilient?" },
-  { title: "Estimate valuation", desc: "Compare the price with what the business earns." },
-  { title: "Research deeper", desc: "Weigh the strengths against the risks." },
-  { title: "Build your thesis", desc: "Write down what you believe, and why." },
+const sectors = [
+  { label: "Technology", icon: CircuitBoard },
+  { label: "Financials", icon: Landmark },
+  { label: "Healthcare", icon: HeartPulse },
+  { label: "Energy", icon: Fuel },
+  { label: "Industrials", icon: Factory },
+  { label: "Consumer discretionary", icon: ShoppingBag },
+  { label: "Consumer staples", icon: ShoppingBasket },
+  { label: "Real estate", icon: Building2 },
+  { label: "Utilities", icon: Zap },
+  { label: "Materials", icon: Layers3 },
+  { label: "Communication services", icon: RadioTower },
 ];
 
+type Company = Pick<CatalogListing, "symbol" | "name" | "exchange">;
+
+async function loadRecent(signal: AbortSignal) {
+  const visits = await listResearchVisits(signal);
+  const recent = [...visits].sort((a, b) => Date.parse(b.lastViewedAt) - Date.parse(a.lastViewedAt)).slice(0, 4);
+  const listings = recent.length
+    ? await lookupCatalogCompanies(recent.map(({ symbol }) => symbol), signal).catch(() => [])
+    : [];
+  const bySymbol = new Map(listings.filter(({ canOpen }) => canOpen).map((listing) => [listing.symbol, listing]));
+  return recent.map((visit) => ({
+    visit,
+    company: bySymbol.get(visit.symbol) ?? { symbol: visit.symbol, name: visit.symbol, exchange: null },
+  }));
+}
+
+const iconAction = "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-raised hover:text-link disabled:opacity-50 motion-safe:transition-colors";
+const textAction = "inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-link hover:text-link-hover";
+const card = "rounded-2xl bg-card";
+const pageSize = 6;
+const thesisLabels = { ACTIVE: "Active thesis", DRAFT: "Thesis draft", NEEDS_REVIEW: "Thesis needs review", ARCHIVED: "Thesis archived" };
+
+const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
+
 export function ResearchHome() {
-  const workspace = useResearchWorkspace();
+  const router = useRouter();
+  const recent = useApiQuery("research-recent", loadRecent);
+  const theses = useApiQuery("research-theses", (signal) => listTheses(0, THESIS_LOOKUP_SIZE, signal));
+  const watchlist = useApiQuery("research-watchlist", listWatchlist);
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
+  const pendingRef = useRef(new Set<string>());
+  const [watchError, setWatchError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
+  const [exchange, setExchange] = useState("");
+  const [page, setPage] = useState(0);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchResults = useRef<HTMLUListElement>(null);
 
-  if (workspace.loading) {
-    return <ResearchSkeleton />;
+  const term = query.trim();
+  const waiting = term !== debounced;
+  const search = useApiQuery(!waiting && term ? term : null, (signal) => searchCompanyCatalog(term, signal));
+  const searching = Boolean(term) && (waiting || search.loading);
+  const matches = search.data ?? [];
+  const directory = useApiQuery(waiting ? null : JSON.stringify([term, exchange, page]),
+    (signal) => discoverCompanies(term, exchange, page, pageSize, signal));
+  const pageCount = Math.max(1, Math.ceil((directory.data?.totalItems ?? 0) / pageSize));
+  const currentPage = page;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(query.trim()), 280);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  async function toggleWatch(symbol: string) {
+    if (!watchlist.data || pendingRef.current.has(symbol)) return;
+    pendingRef.current.add(symbol);
+    setPending(new Set(pendingRef.current));
+    setWatchError(null);
+    try {
+      if (watchlist.data.some((item) => item.symbol === symbol)) {
+        await removeFromWatchlist(symbol);
+        watchlist.setData((items) => items?.filter((item) => item.symbol !== symbol));
+      } else {
+        const saved = await addToWatchlist(symbol);
+        watchlist.setData((items) => items && [...items, saved]);
+      }
+    } catch {
+      setWatchError(`Could not update the watchlist for ${symbol}. Try again.`);
+    } finally {
+      pendingRef.current.delete(symbol);
+      setPending(new Set(pendingRef.current));
+    }
   }
 
-  if (workspace.error) {
-    return <ErrorState title="Could not load your research" message={workspace.error} onRetry={workspace.reload} />;
-  }
-
-  return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 py-8 sm:px-10">
-      {workspace.isEmpty ? <EmptyHero /> : <ActiveHero stats={workspace.stats} />}
-
-      {workspace.watchlistError ? (
-        <WatchlistErrorBanner message={workspace.watchlistError} onDismiss={workspace.dismissWatchlistError} />
-      ) : null}
-
-      {workspace.isEmpty ? (
-        <EmptyBody />
-      ) : (
-        <div className="flex flex-col gap-[52px]">
-          {workspace.continueCards.length > 0 ? (
-            <section className="flex flex-col gap-4">
-              <SectionTitle title="Continue your research" hint="Pick up where you stopped" hintClassName="text-faint" />
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5">
-                {workspace.continueCards.map((company) => (
-                  <ContinueCard key={company.symbol} company={company} />
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          <section className="flex flex-col gap-3.5">
-            <SectionTitle title="Your watchlist" hint="Companies you want to follow or research later" hintClassName="text-faint" />
-            <WatchlistTable workspace={workspace} />
-          </section>
-
-          {workspace.discover.length > 0 ? (
-            <section className="flex flex-col gap-4 border-t border-line pt-7">
-              <div>
-                <h2 className="text-[15px] font-medium text-muted">More you’ve looked at</h2>
-                <span className="text-[12.5px] text-faint">Not on your watchlist yet</span>
-              </div>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2">
-                {workspace.discover.map((company) => (
-                  <DiscoverTile key={company.symbol} company={company} onToggle={workspace.toggleWatchlist} />
-                ))}
-              </div>
-            </section>
-          ) : null}
-        </div>
-      )}
-
-      <div className="mt-6 text-[12.5px] text-faint">
-        Quantora keeps your reasoning organised. Conclusions and decisions remain yours.
-      </div>
-    </div>
-  );
-}
-
-function ResearchSkeleton() {
-  return (
-    <div className="mx-auto flex w-full max-w-[1120px] animate-pulse flex-col gap-4 px-4 py-8 sm:px-10" aria-busy="true" aria-live="polite">
-      <section className="flex flex-col gap-5 pt-2 pb-2">
-        <div className="flex flex-col gap-3">
-          <div className="h-7 w-40 rounded-md bg-card" />
-          <div className="h-4 w-80 max-w-full rounded bg-card" />
-        </div>
-        <div className="h-[58px] w-full max-w-[680px] rounded-[14px] bg-card" />
-        <div className="flex flex-wrap items-center gap-x-9 gap-y-2 border-t border-b border-line py-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex flex-col gap-2">
-              <div className="h-6 w-10 rounded bg-card" />
-              <div className="h-3 w-24 rounded bg-card" />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <div className="h-5 w-48 rounded bg-card" />
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-[200px] rounded-[14px] bg-card" />
-          ))}
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-3.5">
-        <div className="h-5 w-32 rounded bg-card" />
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-[52px] rounded-xl bg-card" />
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function WatchlistErrorBanner({ message, onDismiss }: { message: string; onDismiss: () => void }) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-[#3A2A2A] bg-[#1A1212] px-4 py-2.5 text-[13px] text-[#D7A3A3]">
-      <span className="flex-1">{message}</span>
-      <button type="button" onClick={onDismiss} className="text-[#D7A3A3] hover:text-foreground">
-        <X size={13} strokeWidth={2.2} />
-      </button>
-    </div>
-  );
-}
-
-function EmptyHero() {
-  return (
-    <section className="flex flex-col items-center gap-[14px] pt-10 pb-2 text-center">
-      <div className="text-xs font-semibold tracking-[0.14em] text-faint uppercase">Research</div>
-      <h1 className="max-w-[640px] text-[36px] font-light tracking-[-0.025em] text-foreground">
-        Build conviction before you invest.
-      </h1>
-      <p className="max-w-[500px] text-[15.5px] leading-relaxed text-muted">
-        Understand a company, analyze its fundamentals and build your own investment thesis.
-      </p>
-      <div className="mt-5 flex w-full justify-center">
-        <InstrumentSearch toPath={instrumentPath} variant="hero" placeholder="Search a company or ticker…" autoFocus />
-      </div>
-      <p className="mt-2 text-[13px] text-faint">Try a company you already know, like Apple or Microsoft.</p>
-    </section>
-  );
-}
-
-function ActiveHero({
-  stats,
-}: {
-  stats: { researched: number; activeTheses: number; needingReview: number; onWatchlist: number };
-}) {
-  return (
-    <section className="flex flex-col gap-5 pt-2 pb-2">
-      <div>
-        <h1 className="text-[28px] font-light tracking-tight text-foreground">Research</h1>
-        <p className="mt-2 max-w-md text-[14.5px] leading-relaxed text-muted">
-          Research companies, build conviction and turn your analysis into an investment thesis.
-        </p>
-      </div>
-      <InstrumentSearch toPath={instrumentPath} variant="hero" placeholder="Search a company or ticker…" />
-      <div className="flex flex-wrap items-center gap-x-9 gap-y-2 border-t border-b border-line py-4">
-        <StatLink n={stats.researched} label="Companies researched" href="#" />
-        <StatLink n={stats.activeTheses} label="Active theses" href="/theses" />
-        <StatLink n={stats.needingReview} label="Theses to review" href="/theses" warn={stats.needingReview > 0} />
-        <StatLink n={stats.onWatchlist} label="On watchlist" href="/watchlist" />
-      </div>
-    </section>
-  );
-}
-
-function StatLink({ n, label, href, warn }: { n: number; label: string; href: string; warn?: boolean }) {
-  return (
-    <Link href={href} className="flex items-baseline gap-2.5 hover:opacity-80">
-      <span className="text-[22px] font-light tracking-[-0.01em] text-foreground">{n}</span>
-      <span className={`text-[12.5px] ${warn ? "text-[#C9B08E]" : "text-dim"}`}>{label}</span>
-    </Link>
-  );
-}
-
-function EmptyBody() {
-  return (
-    <div className="flex flex-col gap-16 pt-3">
-      <section className="flex flex-col gap-5">
-        <div className="flex flex-col items-center gap-1.5 text-center">
-          <h2 className="text-[17px] font-medium tracking-[-0.01em] text-foreground">How research works in Quantora</h2>
-          <p className="text-[13.5px] text-muted">Six steps, one company at a time. Quantora guides you through each one.</p>
-        </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2">
-          {STEPS.map((step, index) => (
-            <div
-              key={step.title}
-              className={`rounded-[14px] px-4 py-4.5 ${index === 0 ? "border border-[#1E2330] bg-card" : "border border-line"}`}
-            >
-              <div className="flex items-center gap-2">
-                <span className={`text-xs font-semibold tracking-[0.04em] ${index === 0 ? "text-link" : "text-faint"}`}>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="h-px flex-1 bg-line" />
-              </div>
-              <div className="mt-4 text-[14.5px] font-semibold leading-snug text-foreground">{step.title}</div>
-              <div className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{step.desc}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function stageSegments(stageFilled: number) {
-  return Array.from({ length: 5 }, (_, i) => i < stageFilled);
-}
-
-function Segments({ stageFilled, height = 3 }: { stageFilled: number; height?: number }) {
-  return (
-    <div className="flex gap-[3px]">
-      {stageSegments(stageFilled).map((filled, index) => (
-        <span
-          key={index}
-          className="block flex-1 rounded-sm"
-          style={{ height, background: filled ? "#8E9CE0" : "#1E2228" }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function ContinueCard({ company }: { company: WorkspaceCompany }) {
-  return (
-    <Link
-      href={company.nextHref}
-      className="flex min-h-[200px] flex-col rounded-[14px] border border-transparent bg-card px-[18px] pt-[18px] pb-4 hover:border-line hover:bg-[#13161A]"
-    >
-      <div className="flex items-center gap-3">
-        <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[#191C21] text-[14.5px] font-semibold text-muted">
-          {company.initial}
-        </div>
-        <div className="min-w-0">
-          <div className="truncate text-[15px] font-semibold text-foreground">{company.name}</div>
-          <div className="mt-0.5 text-xs text-faint">
-            <span className="font-semibold tracking-[0.02em]">{company.symbol}</span>
-            {company.sector ? ` · ${company.sector}` : ""}
-          </div>
-        </div>
-      </div>
-      <div className="mt-[18px]">
-        <Segments stageFilled={company.stageFilled} />
-      </div>
-      <div className="mt-3 text-[13.5px] font-semibold text-[#DCDDD8]">{company.stageLabel}</div>
-      <div className="mt-0.5 text-[12.5px] leading-relaxed text-muted">
-        {company.hasThesis ? "Thesis written" : "Thesis not started"}
-      </div>
-      <div className="mt-auto flex items-center gap-2.5 pt-4">
-        <span className="text-xs text-faint">
-          {company.lastActivity ? `Viewed ${formatRelativeTime(company.lastActivity)}` : ""}
-        </span>
-        <span className="ml-auto flex items-center gap-1.5 text-[13px] font-semibold text-link">
-          {company.hasThesis ? "Open thesis" : "Continue research"}
-          <ArrowRight size={12} strokeWidth={2.2} />
-        </span>
-      </div>
-    </Link>
-  );
-}
-
-function WatchlistTable({ workspace }: { workspace: ReturnType<typeof useResearchWorkspace> }) {
-  const [pending, setPending] = useState<string | null>(null);
-
-  if (workspace.watchlist.length === 0) {
+  function watchButton(symbol: string) {
+    const saved = watchlist.data?.some((item) => item.symbol === symbol) ?? false;
+    const label = saved ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`;
     return (
-      <p className="rounded-xl border border-dashed border-line px-4 py-7 text-[13.5px] text-muted">
-        Your watchlist is empty. Add companies you look up with the star, or from the search above.
-      </p>
+      <button type="button" className={iconAction} aria-label={label} aria-pressed={saved} title={label}
+        disabled={!watchlist.data || pending.has(symbol)} onClick={() => void toggleWatch(symbol)}>
+        <Star size={17} aria-hidden="true" className={saved ? "fill-current text-link" : undefined} />
+      </button>
     );
   }
 
-  async function remove(symbol: string) {
-    setPending(symbol);
-    try {
-      await workspace.toggleWatchlist(symbol);
-    } finally {
-      setPending(null);
-    }
+  function moveResult(index: number) {
+    const links = searchResults.current?.querySelectorAll<HTMLAnchorElement>("a");
+    if (links?.length) links[(index + links.length) % links.length]?.focus();
   }
 
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-[760px] flex-col">
-        <div className="grid grid-cols-[2fr_1.2fr_1.6fr_1fr_190px] gap-4 border-b border-line px-3 pb-2.5 text-xs text-faint">
-          <span>Company</span>
-          <span>Sector</span>
-          <span>Research progress</span>
-          <span>Last activity</span>
-          <span />
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-9 px-4 py-8 sm:px-8 sm:py-10 lg:gap-10">
+      <section aria-labelledby="research-title" className="flex flex-col items-center gap-2 text-center">
+        <h1 id="research-title" className="text-3xl font-semibold tracking-tight sm:text-[38px]">Discover your next research.</h1>
+        <p className="text-sm text-muted sm:text-base">Explore companies, industries and business models.</p>
+        <form role="search" aria-label="Company discovery" className="mt-4 flex w-full max-w-[640px] items-center gap-3 rounded-2xl bg-surface-raised px-4 focus-within:ring-2 focus-within:ring-link"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (matches[0]?.canOpen) router.push(instrumentPath(matches[0].symbol));
+          }}>
+          <Search size={19} className="shrink-0 text-muted" aria-hidden="true" />
+          <input ref={searchInput} type="search" value={query} aria-label="Search a company or ticker"
+            aria-controls="research-search-results" placeholder="Search a company or ticker..."
+            className="min-w-0 flex-1 bg-transparent py-4 text-sm outline-none placeholder:text-muted sm:text-base"
+            onChange={(event) => { setQuery(event.target.value); setPage(0); }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" && matches.length) { event.preventDefault(); moveResult(0); }
+            }} />
+        </form>
+        <div id="research-search-results" className="w-full max-w-[640px] text-left" aria-busy={searching}>
+          {searching ? <ResearchSkeleton className="mt-2 h-12" /> : search.error ? (
+            <ErrorState title="Search is unavailable" message={search.error} onRetry={search.reload} />
+          ) : matches.length ? (
+            <ul ref={searchResults} aria-label="Company search results" className={`${card} mt-2 max-h-60 overflow-y-auto p-2`}>
+              {matches.map((company) => (
+                <li key={company.listingId} className="flex items-center rounded-xl px-2 hover:bg-surface-hover">
+                  {company.canOpen ? (
+                    <>
+                      <Link href={instrumentPath(company.symbol)} className="min-w-0 flex-1 rounded-lg py-2"
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") searchInput.current?.focus();
+                          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                          event.preventDefault();
+                          const links = Array.from(searchResults.current?.querySelectorAll("a") ?? []);
+                          const index = links.indexOf(event.currentTarget);
+                          if (event.key === "ArrowUp" && index === 0) searchInput.current?.focus();
+                          else moveResult(index + (event.key === "ArrowDown" ? 1 : -1));
+                        }}>
+                        <CompanyIdentity company={company} detail={company.exchange ?? undefined} />
+                      </Link>
+                      {watchButton(company.symbol)}
+                    </>
+                  ) : (
+                    <div className="min-w-0 flex-1 py-2">
+                      <CompanyIdentity company={company} detail={[company.exchange, "Ticker-only actions unavailable"].filter(Boolean).join(" · ")} />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : term ? <p role="status" className="pt-2 text-center text-sm text-muted">No companies match your search.</p> : null}
         </div>
-        {workspace.watchlist.map((company) => (
-          <div
-            key={company.symbol}
-            className="grid grid-cols-[2fr_1.2fr_1.6fr_1fr_190px] items-center gap-4 border-b border-[#131518] px-3 py-3 hover:bg-card"
-          >
-            <Link href={instrumentPath(company.symbol)} className="flex min-w-0 items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#191C21] text-[13px] font-semibold text-muted">
-                {company.initial}
-              </div>
-              <span className="flex min-w-0 items-baseline gap-2">
-                <span className="truncate text-sm font-medium text-foreground">{company.name}</span>
-                <span className="text-xs font-semibold tracking-[0.02em] text-faint">{company.symbol}</span>
-              </span>
-            </Link>
-            <span className="text-[13.5px] text-muted">{company.sector ?? "—"}</span>
-            <span className="flex items-center gap-2.5">
-              <span className="w-16">
-                <Segments stageFilled={company.stageFilled} height={10} />
-              </span>
-              <span className="text-[13px] text-secondary">{company.stageLabel}</span>
-            </span>
-            <span className="text-[13px] text-faint">
-              {company.lastActivity ? formatRelativeTime(company.lastActivity) : "—"}
-            </span>
-            <span className="flex items-center justify-end gap-1">
-              <Link
-                href={company.nextHref}
-                className="flex h-[30px] items-center rounded-[8px] px-[11px] text-[13px] font-semibold text-link hover:bg-hairline hover:text-link-hover"
-              >
-                {company.hasThesis ? "Open thesis" : "Continue"}
-              </Link>
-              <button
-                type="button"
-                onClick={() => remove(company.symbol)}
-                disabled={pending === company.symbol}
-                title="Remove from watchlist"
-                aria-label="Remove from watchlist"
-                className="flex h-[30px] w-[30px] items-center justify-center rounded-[8px] text-faint hover:bg-hairline hover:text-foreground disabled:opacity-50"
-              >
-                <X size={12} strokeWidth={2.2} />
-              </button>
-            </span>
+      </section>
+
+      {(watchError || watchlist.error) && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-danger-surface px-4 py-3 text-sm text-danger-text">
+          {watchError ?? "Your watchlist is unavailable."}
+          <button type="button" className="font-semibold underline" onClick={watchError ? () => setWatchError(null) : watchlist.reload}>{watchError ? "Dismiss" : "Retry"}</button>
+        </div>
+      )}
+
+      <section aria-labelledby="research-continue" className="flex flex-col gap-3">
+        <h2 id="research-continue" className="text-xl font-semibold tracking-tight">Continue your research</h2>
+        {recent.error ? <ErrorState title="Could not load recent research" message={recent.error} onRetry={recent.reload} /> : recent.loading ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+            {Array.from({ length: 4 }, (_, i) => <ResearchSkeleton key={i} className="h-32" />)}
           </div>
-        ))}
-      </div>
+        ) : recent.data?.length ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {recent.data.map(({ visit, company }) => {
+              const thesis = theses.data?.items.find((item) => item.symbol === company.symbol && item.status !== "ARCHIVED")
+                ?? theses.data?.items.find((item) => item.symbol === company.symbol);
+              return <RecentCard key={company.symbol} company={company} visit={visit}
+                thesis={thesis ? thesisLabels[thesis.needsReview ? "NEEDS_REVIEW" : thesis.status] : null} />;
+            })}
+          </div>
+        ) : (
+          <div className={`${card} flex flex-wrap items-center justify-between gap-3 px-5 py-5`}>
+            <p className="text-sm text-muted">Companies you open will appear here.</p>
+            <button type="button" className={textAction} onClick={() => searchInput.current?.focus()}>Find a company <ArrowRight size={15} aria-hidden="true" /></button>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="research-sectors" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="research-sectors" className="text-xl font-semibold tracking-tight">Explore by sector</h2>
+        </div>
+        <p id="sector-availability" className="text-sm text-muted">Sector filters require verified classifications. The SEC listing feed supplies exchange information.</p>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" aria-describedby="sector-availability">
+          {sectors.map(({ icon: Icon, label }) => (
+            <div key={label} className="flex min-h-17 items-center gap-2.5 rounded-xl bg-card px-3 py-2.5 text-sm font-semibold text-muted">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-raised text-link"><Icon size={16} strokeWidth={1.7} aria-hidden="true" /></span>
+              <span className="min-w-0 flex-1 leading-snug">{label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="research-directory" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="research-directory" className="w-fit rounded-md text-xl font-semibold tracking-tight">Discover companies</h2>
+            <p className="mt-1 text-sm text-muted">Browse the SEC company catalog by name, ticker or exchange.</p>
+          </div>
+          <details className="relative">
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              <SlidersHorizontal size={15} aria-hidden="true" /> Filters
+            </summary>
+            <div className={`${card} absolute right-0 z-10 mt-2 grid w-64 gap-3 bg-surface-raised p-4`}>
+              <label className="grid gap-1 text-sm text-muted">Exchange
+                <select className="w-full rounded-lg bg-card px-2 py-2 text-foreground" value={exchange}
+                  onChange={(event) => { setExchange(event.target.value); setPage(0); }}>
+                  <option value="">All exchanges</option>
+                  {exchange && !directory.data?.exchanges.includes(exchange) && <option>{exchange}</option>}
+                  {directory.data?.exchanges.map((option) => <option key={option}>{option}</option>)}
+                </select>
+              </label>
+            </div>
+          </details>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-lg bg-surface-selected px-3 py-2 font-semibold text-link">All companies</span>
+          <span className="text-muted">Market-cap filters unavailable</span>
+          {exchange && (
+            <button type="button" className="rounded-lg bg-surface-raised px-3 py-2 font-semibold text-link"
+              onClick={() => { setExchange(""); setPage(0); }}>Clear filter · {exchange}</button>
+          )}
+        </div>
+        {(waiting || directory.loading) ? (
+          <div aria-busy="true" className="flex flex-col gap-1">{[0, 1, 2].map((row) => <ResearchSkeleton key={row} className="h-12" />)}</div>
+        ) : directory.error ? (
+          <ErrorState title="Company catalog unavailable" message={directory.error} onRetry={directory.reload} />
+        ) : directory.data?.items.length ? (
+          <div className={`${card} overflow-hidden`}>
+            <table className="w-full table-fixed text-left text-sm">
+              <thead className="bg-surface-raised text-xs text-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-3 sm:w-[44%]">Company</th>
+                  <th scope="col" className="hidden px-2.5 sm:table-cell">Exchange</th>
+                  <th scope="col" className="w-16 px-3 sm:w-24"><span className="sr-only">Watchlist</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {directory.data.items.map((company) => (
+                  <tr key={company.listingId} className="relative hover:bg-surface-hover focus-within:bg-surface-hover">
+                    <th scope="row" className="px-4 py-2.5 font-normal">
+                      {company.canOpen ? (
+                        <Link href={instrumentPath(company.symbol)} className="block rounded-lg after:absolute after:inset-0">
+                          <CompanyIdentity company={company} detail={company.exchange ?? undefined} mobileDetail />
+                        </Link>
+                      ) : <CompanyIdentity company={company} detail="Ticker-only actions unavailable" />}
+                    </th>
+                    <td className="hidden px-2.5 text-muted sm:table-cell">{company.exchange ?? "—"}</td>
+                    <td className="px-3">
+                      <div className="flex items-center justify-end gap-1">
+                        <div className="relative z-1">{company.canOpen && watchButton(company.symbol)}</div>
+                        {company.canOpen && <ChevronRight size={15} className="hidden text-muted sm:block" aria-hidden="true" />}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {pageCount > 1 && <div className="flex items-center justify-end gap-1 px-3 py-2 text-xs text-muted">
+              <button type="button" className={iconAction} aria-label="Previous page" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={16} /></button>
+              <span role="status">Page {currentPage + 1} of {pageCount}</span>
+              <button type="button" className={iconAction} aria-label="Next page" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}><ChevronRight size={16} /></button>
+            </div>}
+          </div>
+        ) : (
+          <div className={`${card} p-5 text-sm text-muted`} role="status">
+            {currentPage > 0 ? (
+              <button type="button" className={textAction} onClick={() => setPage(currentPage - 1)}>Previous page</button>
+            ) : "No catalog listings match your filters."}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
 
-function DiscoverTile({
-  company,
-  onToggle,
-}: {
-  company: WorkspaceCompany;
-  onToggle: (symbol: string) => Promise<void>;
-}) {
-  const [busy, setBusy] = useState(false);
-
-  async function toggle(event: React.MouseEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    setBusy(true);
-    try {
-      await onToggle(company.symbol);
-    } finally {
-      setBusy(false);
-    }
-  }
-
+function RecentCard({ company, visit, thesis }: { company: Company; visit: CompanyVisit; thesis: string | null }) {
+  const paths = [instrumentFinancialsPath, instrumentValuationPath, instrumentResearchPath];
+  const href = (paths[visit.maxSectionRank] ?? instrumentResearchPath)(company.symbol);
+  const reviewed = new Set(visit.reviewedAreas).size;
   return (
-    <Link
-      href={instrumentResearchPath(company.symbol)}
-      className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 hover:bg-card"
-    >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-hairline text-[13px] font-semibold text-dim">
-        {company.initial}
+    <article className={`${card} flex min-w-0 flex-col gap-3 p-4`}>
+      <CompanyIdentity company={company} />
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        <StatusDot color="var(--sapio-link)" />
+        {reviewed ? `${reviewed} of 6 areas reviewed` : visit.maxSectionRank >= 3 ? "Research in progress" : "Exploring"}
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[13.5px] font-medium text-[#DCDDD8]">{company.name}</div>
-        <div className="mt-0.5 truncate text-xs text-faint">
-          <span className="font-semibold">{company.symbol}</span>
-          {company.sector ? ` · ${company.sector}` : ""}
-        </div>
+      {thesis && <p className="text-xs text-muted">{thesis}</p>}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <time dateTime={visit.lastViewedAt} className="text-xs text-muted">Viewed {dateFormat.format(new Date(visit.lastViewedAt))}</time>
+        <Link href={href} className={textAction} aria-label={`Continue research on ${company.name}`}>Continue research <ArrowRight size={14} aria-hidden="true" /></Link>
       </div>
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={busy}
-        title="Add to watchlist"
-        aria-label="Add to watchlist"
-        className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[8px] text-faint hover:bg-hairline disabled:opacity-50"
-      >
-        <Star size={14} strokeWidth={1.8} />
-      </button>
-    </Link>
+    </article>
+  );
+}
+
+function CompanyIdentity({ company, detail, mobileDetail }: { company: Company; detail?: string; mobileDetail?: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-raised text-sm font-bold text-link" aria-hidden="true">
+        {company.symbol.slice(0, 1)}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold">{company.name}</span>
+        <span className="block truncate text-xs text-muted">
+          {company.symbol}{detail && <span className={mobileDetail ? " sm:hidden" : undefined}> · {detail}</span>}
+        </span>
+      </span>
+    </span>
   );
 }

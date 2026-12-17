@@ -3,6 +3,12 @@
 :root {
   --background: #0a0b0c;
   --foreground: #ecece8;
+  --sapio-link: #8e9ce0;
+  --sapio-surface-raised: #14171B;
+  --sapio-surface-hover: #191C21;
+  --sapio-surface-selected: #171A1F;
+  --sapio-danger-text: #D7A3A3;
+  --sapio-danger-surface: #1A1212;
 }
 
 @theme inline {
@@ -30,6 +36,11 @@
   --color-link: #8e9ce0;
   --color-link-hover: #aab5ea;
   --color-success: #6fa383;
+  --color-surface-raised: var(--sapio-surface-raised);
+  --color-surface-hover: var(--sapio-surface-hover);
+  --color-surface-selected: var(--sapio-surface-selected);
+  --color-danger-text: var(--sapio-danger-text);
+  --color-danger-surface: var(--sapio-danger-surface);
   --font-sans: var(--font-mulish);
   --font-serif: var(--font-newsreader);
 }

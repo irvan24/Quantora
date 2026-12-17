@@ -5,18 +5,17 @@ import { useRouter } from "next/navigation";
 import { SearchIcon } from "@/components/icons";
 import {
   instrumentPath,
-  looksLikeTicker,
-  searchInstruments,
-  type InstrumentMatch,
+  searchCompanyCatalog,
+  type CatalogListing,
 } from "@/lib/instruments";
 
 const DEBOUNCE_MS = 280;
-const MIN_QUERY_LENGTH = 2;
+const MIN_QUERY_LENGTH = 1;
 
 export function InstrumentSearch({
   toPath = instrumentPath,
   variant = "default",
-  placeholder = "Search a company, ETF or thesis",
+  placeholder = "Search a company or ticker",
   autoFocus = false,
 }: {
   toPath?: (symbol: string) => string;
@@ -29,7 +28,7 @@ export function InstrumentSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLFormElement>(null);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<InstrumentMatch[]>([]);
+  const [results, setResults] = useState<CatalogListing[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -73,7 +72,7 @@ export function InstrumentSearch({
       setLoading(true);
       setError(null);
       try {
-        const matches = await searchInstruments(q, controller.signal);
+        const matches = await searchCompanyCatalog(q, controller.signal);
         if (controller.signal.aborted) {
           return;
         }
@@ -114,44 +113,12 @@ export function InstrumentSearch({
     if (!q) {
       return;
     }
-    const selected = open ? results[activeIndex] : undefined;
-    if (selected) {
-      go(selected.symbol);
+    if (open && results.length) {
+      const match = results[activeIndex];
+      if (match?.canOpen) go(match.symbol);
       return;
     }
-    const exact = results.find((match) => match.symbol.toUpperCase() === q.toUpperCase());
-    if (exact) {
-      go(exact.symbol);
-      return;
-    }
-    if (results[0]) {
-      go(results[0].symbol);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const matches = await searchInstruments(q);
-      setResults(matches);
-      setActiveIndex(0);
-      if (matches[0]) {
-        go(matches[0].symbol);
-        return;
-      }
-      if (looksLikeTicker(q)) {
-        go(q);
-        return;
-      }
-      setOpen(true);
-    } catch (err) {
-      if (!isAbortError(err)) {
-        setResults([]);
-        setError(err instanceof Error ? err.message : "Search failed.");
-        setOpen(true);
-      }
-    } finally {
-      setLoading(false);
-    }
+    setOpen(true);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -172,7 +139,7 @@ export function InstrumentSearch({
   }
 
   const showPanel = open && query.trim().length >= MIN_QUERY_LENGTH;
-  const activeId = showPanel && results[activeIndex] ? `${listId}-${results[activeIndex].symbol}` : undefined;
+  const activeId = showPanel && results[activeIndex] ? `${listId}-${activeIndex}` : undefined;
 
   const hero = variant === "hero";
 
@@ -194,8 +161,15 @@ export function InstrumentSearch({
           ref={inputRef}
           type="search"
           role="combobox"
+          aria-label={placeholder}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setResults([]);
+            setOpen(false);
+            setError(null);
+            setLoading(Boolean(event.target.value.trim()));
+          }}
           onFocus={() => {
             if (results.length > 0 || query.trim().length >= MIN_QUERY_LENGTH) {
               setOpen(true);
@@ -207,7 +181,7 @@ export function InstrumentSearch({
           className={
             hero
               ? "flex-1 bg-transparent text-[17px] text-foreground outline-none placeholder:text-dim"
-              : "flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-dim"
+              : "min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-dim"
           }
           autoComplete="off"
           spellCheck={false}
@@ -237,11 +211,12 @@ export function InstrumentSearch({
             results.map((match, index) => {
               const active = index === activeIndex;
               return (
-                <li key={match.symbol} role="option" id={`${listId}-${match.symbol}`} aria-selected={active}>
+                <li key={match.listingId} role="option" id={`${listId}-${index}`} aria-selected={active} aria-disabled={!match.canOpen}>
                   <button
                     type="button"
                     onMouseEnter={() => setActiveIndex(index)}
                     onMouseDown={(event) => event.preventDefault()}
+                    disabled={!match.canOpen}
                     onClick={() => go(match.symbol)}
                     className={`flex w-full items-center gap-3 px-3 py-2 text-left ${active ? "bg-[#191C21]" : ""}`}
                   >
@@ -255,6 +230,7 @@ export function InstrumentSearch({
                       <span className="mt-0.5 block truncate text-[12px] text-subtle">
                         {match.exchange ? `${match.exchange} · ` : ""}
                         <Highlight text={match.symbol} query={query} />
+                        {!match.canOpen && " · Listing unavailable for ticker-only navigation"}
                       </span>
                     </span>
                   </button>

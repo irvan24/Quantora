@@ -185,6 +185,34 @@ export async function searchInstruments(query: string, signal?: AbortSignal) {
   return api<InstrumentMatch[]>(`/api/instruments?q=${encodeURIComponent(q)}`, { signal });
 }
 
+export type CatalogListing = InstrumentMatch & {
+  listingId: string;
+  cik: string;
+  canOpen: boolean;
+};
+
+export type CompanyCatalogPage = {
+  items: CatalogListing[];
+  totalItems: number;
+  exchanges: string[];
+  refreshedAt: string;
+};
+
+export function searchCompanyCatalog(query: string, signal?: AbortSignal) {
+  return api<CatalogListing[]>(`/api/instruments?source=sec&q=${encodeURIComponent(query.trim())}`, { signal });
+}
+
+export function discoverCompanies(query: string, exchange: string, page: number, size: number, signal?: AbortSignal) {
+  const params = new URLSearchParams({ q: query, exchange, page: String(page), size: String(size) });
+  return api<CompanyCatalogPage>(`/api/instruments/catalog?${params}`, { signal });
+}
+
+export function lookupCatalogCompanies(symbols: string[], signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  symbols.forEach((symbol) => params.append("symbols", symbol));
+  return api<CatalogListing[]>(`/api/instruments/catalog/lookup?${params}`, { signal });
+}
+
 export function looksLikeTicker(value: string) {
   const q = value.trim();
   if (!q || q.includes(" ")) {

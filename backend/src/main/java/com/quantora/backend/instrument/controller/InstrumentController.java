@@ -1,6 +1,10 @@
 package com.quantora.backend.instrument.controller;
 
 import com.quantora.backend.instrument.service.InstrumentService;
+import com.quantora.backend.instrument.InstrumentSymbols;
+import com.quantora.backend.instrument.InstrumentQueries;
+import com.quantora.backend.common.exception.BadRequestException;
+import com.quantora.backend.marketdata.reference.CompanyReferenceProvider;
 import com.quantora.backend.marketdata.model.CompanyProfile;
 import com.quantora.backend.marketdata.model.CompanyStatements;
 import com.quantora.backend.marketdata.model.InstrumentMatch;
@@ -18,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/instruments")
@@ -25,11 +30,56 @@ public class InstrumentController {
 
     private final InstrumentService instrumentService;
 
-    public InstrumentController(InstrumentService instrumentService) {
+    private final CompanyReferenceProvider catalog;
+
+    public InstrumentController(InstrumentService instrumentService, CompanyReferenceProvider catalog) {
+        this.catalog = catalog;
         this.instrumentService = instrumentService;
     }
 
-    @GetMapping
+    @GetMapping(params = "source=sec")
+    public List<CompanyReferenceProvider.Listing> catalogSearch(
+            @RequestParam(value = "q", required = false) String query) {
+        String term = catalogTerm(query);
+        return term == null || term.isEmpty() ? List.of() : catalog.search(term, InstrumentQueries.MAX_RESULTS);
+    }
+
+    @GetMapping("/catalog")
+    public CompanyReferenceProvider.Page discover(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String exchange,
+            @RequestParam(defaultValue = "0") String page,
+            @RequestParam(defaultValue = "24") String size) {
+        String term = catalogTerm(q);
+        if (term == null || exchange.length() > 80) throw new BadRequestException("Invalid catalog filter.");
+        return catalog.discover(term, exchange.trim().toUpperCase(Locale.ROOT),
+                boundedNumber(page, 0, 100000), boundedNumber(size, 1, 50));
+    }
+
+    @GetMapping("/catalog/lookup")
+    public List<CompanyReferenceProvider.Listing> catalogLookup(@RequestParam List<String> symbols) {
+        if (symbols.size() > 20) throw new BadRequestException("At most 20 symbols are allowed.");
+        return catalog.lookup(symbols.stream().filter(InstrumentSymbols::isValid)
+                .map(InstrumentSymbols::normalize).distinct().toList());
+    }
+
+    private static String catalogTerm(String raw) {
+        if (raw == null || raw.isBlank()) return "";
+        String term = raw.trim();
+        return term.length() == 1 && InstrumentSymbols.isValid(term) ? term : InstrumentQueries.normalize(term);
+    }
+
+    private static int boundedNumber(String raw, int min, int max) {
+        try {
+            int value = Integer.parseInt(raw);
+            if (value >= min && value <= max) return value;
+        } catch (NumberFormatException ignored) {
+            // The same validation response applies to malformed and out-of-range values.
+        }
+        throw new BadRequestException("Invalid catalog pagination.");
+    }
+
+    @GetMapping(params = "!source")
     public List<InstrumentMatch> search(@RequestParam(value = "q", required = false) String query) {
         return instrumentService.search(query);
     }
