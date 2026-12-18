@@ -112,6 +112,10 @@ sapio:
   fundamentals:
     provider: ${SAPIO_FUNDAMENTALS_PROVIDER:legacy}
   sec:
+    business:
+      freshness-hours: ${SAPIO_SEC_BUSINESS_FRESHNESS_HOURS:24}
+      content-reuse: ${SAPIO_SEC_BUSINESS_CONTENT_REUSE:true}
+      link-only-ciks: ${SAPIO_SEC_BUSINESS_LINK_ONLY_CIKS:}
     catalog:
       refresh-enabled: ${SEC_CATALOG_REFRESH_ENABLED:false}
       user-agent: ${SEC_CATALOG_USER_AGENT:}

@@ -8,6 +8,7 @@ import { apiBlob } from "@/lib/auth";
 import {
   formatPrice,
   formatSignedMoney,
+  instrumentBusinessPath,
   instrumentFinancialsPath,
   instrumentPath,
   instrumentResearchPath,
@@ -18,7 +19,7 @@ import {
 import { useApiQuery } from "@/lib/use-api-query";
 import { addToWatchlist, listWatchlist, removeFromWatchlist } from "@/lib/watchlist";
 
-export type CompanyTab = "overview" | "financials" | "valuation" | "research" | "thesis";
+export type CompanyTab = "overview" | "business" | "financials" | "valuation" | "research" | "thesis";
 
 export function CompanyIdentity({ company, tab }: { company: CompanyProfile; tab: CompanyTab }) {
   const currency = company.currency ?? "USD";
@@ -73,9 +74,12 @@ export function CompanyIdentity({ company, tab }: { company: CompanyProfile; tab
         </div>
       </div>
 
-      <div className="-mt-1.5 flex gap-7 border-b border-hairline">
+      <div className="-mt-1.5 flex flex-wrap gap-x-7 gap-y-1 border-b border-hairline">
         <TabLink href={base} active={tab === "overview"}>
           Overview
+        </TabLink>
+        <TabLink href={instrumentBusinessPath(company.symbol)} active={tab === "business"}>
+          Business
         </TabLink>
         <TabLink href={instrumentFinancialsPath(company.symbol)} active={tab === "financials"}>
           Financials

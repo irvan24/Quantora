@@ -51,18 +51,43 @@ class SecEdgarClient {
         return get("https://data.sec.gov/api/xbrl/companyfacts/CIK" + validCik(cik) + ".json");
     }
 
+    JsonNode olderSubmissions(String name) throws IOException, InterruptedException {
+        if (!name.matches("CIK[0-9]{10}-submissions-[0-9]{3,}\\.json")) {
+            throw new IllegalArgumentException("Invalid SEC submissions archive.");
+        }
+        return get("https://data.sec.gov/submissions/" + name);
+    }
+
+    static String filingUrl(String cik, String accession, String document) {
+        validCik(cik);
+        if (!accession.matches("[0-9]{10}-[0-9]{2}-[0-9]{6}")
+                || !document.matches("[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,199}")) {
+            throw new IllegalArgumentException("Invalid SEC filing path.");
+        }
+        return "https://www.sec.gov/Archives/edgar/data/" + Long.parseLong(cik) + "/"
+                + accession.replace("-", "") + "/" + document;
+    }
+
+    byte[] filing(String cik, String accession, String document) throws IOException, InterruptedException {
+        return getBytes(filingUrl(cik, accession, document), "text/html, application/xhtml+xml");
+    }
+
     private static String validCik(String cik) {
         if (!cik.matches("[0-9]{10}")) throw new IllegalArgumentException("Invalid SEC CIK.");
         return cik;
     }
 
     private JsonNode get(String url) throws IOException, InterruptedException {
+        return json.readTree(getBytes(url, "application/json"));
+    }
+
+    private byte[] getBytes(String url, String accept) throws IOException, InterruptedException {
         requireContact();
         if (!inFlight.tryAcquire(3, TimeUnit.SECONDS)) throw new IOException("SEC client is busy.");
         try {
             awaitRequestSlot();
             var request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20))
-                    .header("User-Agent", userAgent).header("Accept", "application/json").GET().build();
+                    .header("User-Agent", userAgent).header("Accept", accept).GET().build();
             var response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
             try (var body = response.body()) {
                 if (response.statusCode() == 429 || response.statusCode() == 403) {
@@ -75,7 +100,7 @@ class SecEdgarClient {
                 try {
                     byte[] content = executor.submit(() -> body.readNBytes(MAX_BYTES + 1)).get(20, TimeUnit.SECONDS);
                     if (content.length > MAX_BYTES) throw new IOException("SEC payload exceeds size limit.");
-                    return json.readTree(content);
+                    return content;
                 } catch (ExecutionException | TimeoutException ex) {
                     throw new IOException("Could not read SEC response.", ex);
                 } finally {

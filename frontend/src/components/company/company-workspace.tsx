@@ -63,7 +63,7 @@ export function CompanyWorkspace({ symbol, children }: { symbol: string; childre
 
 function tabOf(segments: string[]): CompanyTab {
   const first = segments[0];
-  return first === "financials" || first === "valuation" || first === "research" || first === "thesis" ? first : "overview";
+  return first === "business" || first === "financials" || first === "valuation" || first === "research" || first === "thesis" ? first : "overview";
 }
 
 /** The research steps a tab counts towards; the full filings view and the thesis are not steps. */

@@ -144,6 +144,10 @@ export function instrumentPath(symbol: string) {
   return `/company/${encodeURIComponent(symbol.trim().toUpperCase())}`;
 }
 
+export function instrumentBusinessPath(symbol: string) {
+  return `${instrumentPath(symbol)}/business`;
+}
+
 export function instrumentFinancialsPath(symbol: string) {
   return `${instrumentPath(symbol)}/financials`;
 }
