@@ -38,6 +38,11 @@ export function ResearchHome() {
         ))}
       </section>
       <ResearchResume />
+      <section aria-labelledby="research-learn" className="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
+        <h2 id="research-learn" className="font-semibold">Learn the basics</h2>
+        <Link href="/learn/FINANCIAL_STATEMENTS" className="rounded-sm text-link hover:text-link-hover focus-visible:outline-2">Read financial statements</Link>
+        <Link href="/learn/VALUATION" className="rounded-sm text-link hover:text-link-hover focus-visible:outline-2">Understand valuation</Link>
+      </section>
     </>
   );
 }

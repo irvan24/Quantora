@@ -18,6 +18,7 @@ import {
 } from "@/lib/instruments";
 import { formatShortDate } from "@/lib/format";
 import { useApiQuery } from "@/lib/use-api-query";
+import { CompanyFilingSources } from "./company-filing-sources";
 
 const INFO: Record<string, { title: string; text: string }> = {
   pe: { title: "P/E ratio", text: "Share price divided by earnings per share. Snapshot uses trailing twelve months when the provider sends it." },
@@ -95,7 +96,7 @@ export function CompanyValuation() {
         <div className="min-w-0 flex-[1_1_360px]">
           <h2 className="text-[22px] font-normal tracking-[-0.015em] text-foreground">Valuation</h2>
           <p className="mt-1.5 max-w-[62ch] text-sm text-dim">
-            The price the market is asking for {displayName}, set against its earnings, cash and own history.
+            Review {displayName}’s earnings and operating margin. Price-based comparisons require market data.
           </p>
         </div>
         <span className="text-xs text-subtle">
@@ -104,11 +105,13 @@ export function CompanyValuation() {
         </span>
       </div>
 
+      <CompanyFilingSources periods={lines.slice(-1).map((line) => line.evidence)} />
+
       {snapshot.length > 0 ? (
         <section className="rounded-2xl bg-card px-0 py-[22px]">
           <div className="flex flex-wrap items-baseline gap-3 px-7">
             <h3 className="text-[15px] font-semibold text-foreground">Valuation snapshot</h3>
-            <span className="text-[12.5px] text-subtle">what you pay per dollar of earnings and cash</span>
+            {snapshot.every((card) => card.key === "margin") ? <span className="text-[12.5px] text-subtle">Price-based multiples unavailable</span> : null}
           </div>
           <div className="mt-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-y-[18px]">
             {snapshot.map((card, index) => (
@@ -267,12 +270,12 @@ export function CompanyValuation() {
 
       <div className="flex justify-center">
         <Link href={instrumentFinancialsPath(company.symbol)} className="inline-flex h-9 items-center rounded-[9px] border border-edge px-4 text-[13px] font-medium text-secondary hover:bg-[#14171B] hover:text-foreground">
-          See the filings behind these multiples
+          See financial statements
         </Link>
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-subtle">
         <span>Quantora shows valuation evidence. It doesn’t estimate fair value or rate the stock.</span>
-        <span className="ml-auto">Delayed third-party data · {currency}</span>
+        <span className="ml-auto">{price == null ? "Market data unavailable" : "Market data may be delayed"} · {currency}</span>
       </div>
       {infoCard ? (
         <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-[#1A1D22] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]" style={{ left: Math.min(info!.x, globalThis.innerWidth - 270), top: info!.y }}>

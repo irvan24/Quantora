@@ -58,6 +58,7 @@ export type CompanyProfile = {
   quote: CompanyQuote | null;
   financials: CompanyFinancials | null;
   annuals: AnnualFigure[];
+  financialEvidence?: FilingEvidenceByMetric;
 };
 
 export type PricePoint = {
@@ -114,6 +115,8 @@ export type CashFlowStatement = {
   netChangeInCash: number | null;
 };
 
+export type FilingEvidenceByMetric = Record<string, { accession: string; form: string; filed: string; url: string | null }[]>;
+
 export type StatementLine = {
   date: string;
   fiscalPeriod: string | null;
@@ -123,6 +126,7 @@ export type StatementLine = {
   income: IncomeStatement;
   balance: BalanceSheet;
   cashFlow: CashFlowStatement;
+  evidence?: FilingEvidenceByMetric;
 };
 
 export type CompanyStatements = {

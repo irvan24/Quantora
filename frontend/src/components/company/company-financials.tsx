@@ -14,6 +14,7 @@ import {
   type StatementPeriod,
 } from "@/lib/instruments";
 import { useApiQuery } from "@/lib/use-api-query";
+import { CompanyFilingSources } from "./company-filing-sources";
 
 const INFO: Record<string, { title: string; text: string }> = {
   opInc: { title: "Operating income", text: "Profit from the core business, before interest and taxes." },
@@ -126,7 +127,7 @@ export function CompanyFinancials() {
       ["Net income", (line: Enriched) => line.netIncome],
       ["Free cash flow", (line: Enriched) => line.freeCashFlow],
     ] as const
-  ).map(([label, pick]) => series(label, slice.map(enrich), pick, currency, usingQuarterly ? "QUARTERLY" : "ANNUAL", count));
+  ).map(([label, pick]) => series(label, slice.map(enrich), pick, currency, usingQuarterly ? "QUARTERLY" : "ANNUAL"));
 
   const incomeRows: RowDef[] = [
     { group: "Revenue" },
@@ -281,6 +282,8 @@ export function CompanyFinancials() {
         {quarterlyNote ? <p className="w-full text-[13px] text-dim">{quarterlyNote}</p> : null}
       </div>
 
+      <CompanyFilingSources periods={slice.map((line) => line.evidence)} />
+
       <section className="-mt-2 flex flex-col gap-3">
         <div className="flex items-baseline gap-2.5">
           <h3 className="text-[15px] font-semibold text-foreground">Financial highlights</h3>
@@ -336,7 +339,7 @@ export function CompanyFinancials() {
               <div className="mt-1.5 text-[22px] font-normal tracking-[-0.01em] text-foreground">{item.latest}</div>
               <div className={`mt-4 flex h-[120px] items-end ${count > 5 ? "gap-1.5" : "gap-2.5"}`}>
                 {item.bars.map((bar, index) => (
-                  <div key={bar.label} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5">
+                  <div key={bar.date} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5">
                     <span className="text-center text-[10.5px] whitespace-nowrap text-soft">{bar.value}</span>
                     <div
                       className="rounded-t-[3px]"
@@ -350,7 +353,7 @@ export function CompanyFinancials() {
               </div>
               <div className={`mt-2 flex ${count > 5 ? "gap-1.5" : "gap-2.5"}`}>
                 {item.bars.map((bar) => (
-                  <span key={bar.label} className="min-w-0 flex-1 text-center text-[10.5px] whitespace-nowrap text-subtle">
+                  <span key={bar.date} className="min-w-0 flex-1 text-center text-[10.5px] whitespace-nowrap text-subtle">
                     {bar.label}
                   </span>
                 ))}
@@ -458,7 +461,7 @@ export function CompanyFinancials() {
         </div>
         <div className="mt-2.5 flex justify-between pr-11 text-[11px] text-subtle">
           {slice.map((line) => (
-            <span key={line.label}>{line.shortLabel || line.label}</span>
+            <span key={line.label}>{filingChartLabel(line)}</span>
           ))}
         </div>
       </section>
@@ -513,7 +516,7 @@ export function CompanyFinancials() {
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-subtle">
         <span>Quantora shows the filings as reported. It doesn’t rate or score the company.</span>
         <span className="ml-auto">
-          Delayed third-party data · {unit} · {currency}
+          {slice.some((line) => Object.keys(line.evidence ?? {}).length > 0) ? "SEC filings" : "Reported financial data"} · {unit} · {currency}
         </span>
       </div>
 
@@ -648,6 +651,14 @@ function SegBtn({ active, onClick, children }: { active: boolean; onClick: () =>
 
 type Enriched = ReturnType<typeof enrich>;
 
+function filingChartLabel(line: StatementLine) {
+  const { shortLabel, fiscalYear } = line;
+  if (fiscalYear != null && shortLabel && /^(FY|Q[1-4])$/.test(shortLabel)) {
+    return `${shortLabel} ’${String(fiscalYear).slice(-2)}`;
+  }
+  return shortLabel || line.label;
+}
+
 function enrich(line: StatementLine) {
   const revenue = line.income.revenue;
   const gross = line.income.grossProfit ?? minus(revenue, line.income.costOfRevenue);
@@ -655,8 +666,9 @@ function enrich(line: StatementLine) {
   const netIncome = line.income.netIncome;
   const fcf = line.cashFlow.freeCashFlow;
   return {
-    label: line.label,
-    shortLabel: line.shortLabel,
+    label: filingChartLabel(line),
+    date: line.date,
+    fiscalYear: line.fiscalYear,
     ...line.income,
     ...line.balance,
     ...line.cashFlow,
@@ -677,29 +689,31 @@ function series(
   pick: (row: Enriched) => number | null,
   currency: string,
   period: StatementPeriod,
-  count: number,
 ) {
   const values = rows.map(pick);
   const numeric = values.filter((value): value is number => value != null);
   const max = Math.max(...numeric.map(Math.abs), 1);
   const first = numeric[0];
   const last = numeric[numeric.length - 1];
-  const years = Math.max(1, numeric.length - 1);
+  const firstYear = rows[values.findIndex((value) => value != null)]?.fiscalYear;
+  const lastYear = rows[values.findLastIndex((value) => value != null)]?.fiscalYear;
+  const years = firstYear != null && lastYear != null ? lastYear - firstYear : 0;
   const previous = values.length > 1 ? values[values.length - 2] : null;
   const recent = values.at(-1);
   const recentGrowth = recent != null && previous != null ? growth(recent, previous) : null;
   const trend =
-    period === "ANNUAL" && first != null && last != null && first > 0 && last > 0 && numeric.length > 1
-      ? `${signedPct((Math.pow(last / first, 1 / years) - 1) * 100)} / yr over ${count}y`
+    period === "ANNUAL" && first != null && last != null && first > 0 && last > 0 && years > 0
+      ? `${signedPct((Math.pow(last / first, 1 / years) - 1) * 100)} / yr over ${years}y`
       : recentGrowth != null ? `${signedPct(recentGrowth)} vs. prior` : "";
   return {
     label,
     latest: money(last, currency),
     trend,
-    bars: rows.map((row, index) => {
+    bars: rows.map((row) => {
       const value = pick(row);
       return {
-        label: row.shortLabel || row.label || String(index),
+        label: row.label,
+        date: row.date,
         value: value == null ? "" : compact(value, currency),
         height: value == null ? 0 : Math.max(2, Math.round((Math.abs(value) / max) * 86)),
         negative: value != null && value < 0,

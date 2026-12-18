@@ -14,6 +14,7 @@ import {
   type StatementPeriod,
 } from "@/lib/instruments";
 import { useApiQuery } from "@/lib/use-api-query";
+import { CompanyFilingSources } from "./company-filing-sources";
 
 const INFO: Record<string, { title: string; text: string }> = {
   opInc: { title: "Operating income", text: "Profit from the core business, before interest and taxes." },
@@ -150,6 +151,8 @@ export function CompanyFullFinancials() {
         </span>
       </div>
 
+      <CompanyFilingSources periods={visibleLines.map((line) => line.evidence)} />
+
       <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-[#14171A] bg-background px-4 py-3 sm:-mx-10 sm:px-10">
         <label className="flex h-9 max-w-[420px] min-w-[220px] flex-1 items-center gap-2.5 rounded-[10px] border border-hairline bg-input px-3">
           <Search size={14} className="text-faint" />
@@ -252,7 +255,7 @@ export function CompanyFullFinancials() {
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-subtle">
         <span>Reported figures and ratios derived from them. Quantora doesn’t rate or score the company.</span>
-        <span className="ml-auto">Delayed third-party data · {currency}</span>
+        <span className="ml-auto">{visibleLines.some((line) => Object.keys(line.evidence ?? {}).length > 0) ? "SEC filings" : "Reported financial data"} · {currency}</span>
       </div>
       {infoCard ? (
         <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-[#1A1D22] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]" style={{ left: Math.min(info!.x, window.innerWidth - 270), top: info!.y }}>

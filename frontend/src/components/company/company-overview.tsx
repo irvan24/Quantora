@@ -14,13 +14,18 @@ import {
   formatRatioPercent,
   formatYieldPercent,
   getInstrumentPrices,
+  instrumentBusinessPath,
   instrumentResearchPath,
+  instrumentThesisPath,
   shortSummary,
   websiteHost,
   type CompanyProfile,
   type PricePoint,
 } from "@/lib/instruments";
 import { useApiQuery } from "@/lib/use-api-query";
+import { api } from "@/lib/auth";
+import { industryPath, type IndustrySummary } from "@/lib/industries";
+import { CompanyFilingSources } from "./company-filing-sources";
 
 export function CompanyOverview() {
   const company = useCompany();
@@ -28,6 +33,10 @@ export function CompanyOverview() {
     getInstrumentPrices(company.symbol, signal).catch(() => [] as PricePoint[]),
   );
   const prices = pricesQuery.data ?? [];
+  const industries = useApiQuery(`company-industries:${company.symbol}`, (signal) =>
+    api<IndustrySummary[]>(`/api/industries/company/${encodeURIComponent(company.symbol)}/associations`, { signal }),
+  );
+  const hasSecEvidence = Object.values(company.financialEvidence ?? {}).some((sources) => sources.length > 0);
 
   const currency = company.currency ?? "USD";
   const quote = company.quote;
@@ -69,6 +78,15 @@ export function CompanyOverview() {
 
   return (
     <>
+      <nav aria-label="Company research connections" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-link">
+        <Link href={instrumentBusinessPath(company.symbol)} className="rounded-sm hover:text-link-hover focus-visible:outline-2">Official filings</Link>
+        <Link href={instrumentThesisPath(company.symbol)} className="rounded-sm hover:text-link-hover focus-visible:outline-2">Investment thesis</Link>
+        {industries.data?.map((industry) => (
+          <Link key={industry.id} href={industryPath(industry.slug)} className="rounded-sm hover:text-link-hover focus-visible:outline-2">
+            Explore {industry.name}
+          </Link>
+        ))}
+      </nav>
       <div className="flex flex-wrap items-stretch gap-5">
         {pricesQuery.loading ? (
           <div className="h-[280px] flex-[2_1_480px] animate-pulse rounded-2xl bg-card" aria-busy="true" />
@@ -268,9 +286,10 @@ export function CompanyOverview() {
         </Link>
       </section>
 
+      <CompanyFilingSources periods={[company.financialEvidence]} />
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-subtle">
         <span>Quantora helps you think. It never tells you what to buy.</span>
-        <span className="ml-auto">Delayed third-party data · not investment advice</span>
+        <span className="ml-auto">{hasSecEvidence ? "Financial data from SEC filings" : quote ? "Market data may be delayed" : "Market data unavailable"} · Educational use</span>
       </div>
     </>
   );
