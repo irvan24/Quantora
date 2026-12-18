@@ -93,6 +93,20 @@ quantora:
       from-email: ${RESEND_FROM_EMAIL:onboarding@resend.dev}
 
 sapio:
+  economy:
+    commercial: ${SAPIO_ECONOMY_COMMERCIAL:true}
+    stale-after: ${SAPIO_ECONOMY_STALE_AFTER:PT72H}
+    oecd:
+      base-url: ${SAPIO_ECONOMY_OECD_BASE_URL:https://sdmx.oecd.org/public/rest/v1}
+      connect-timeout: ${SAPIO_ECONOMY_OECD_CONNECT_TIMEOUT:PT5S}
+      request-timeout: ${SAPIO_ECONOMY_OECD_REQUEST_TIMEOUT:PT15S}
+    sync:
+      enabled: ${SAPIO_ECONOMY_SYNC_ENABLED:false}
+      initial-import: ${SAPIO_ECONOMY_INITIAL_IMPORT:false}
+      initial-delay: ${SAPIO_ECONOMY_INITIAL_DELAY:PT10S}
+      interval: ${SAPIO_ECONOMY_SYNC_INTERVAL:PT24H}
+      history-years: ${SAPIO_ECONOMY_HISTORY_YEARS:5}
+      revision-months: ${SAPIO_ECONOMY_REVISION_MONTHS:24}
   ai:
     financial-provider: ${SAPIO_AI_FINANCIAL_PROVIDER:legacy}
   fundamentals:

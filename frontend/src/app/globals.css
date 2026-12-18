@@ -3,7 +3,9 @@
 :root {
   --background: #0a0b0c;
   --foreground: #ecece8;
+  --sapio-edge: #1e2228;
   --sapio-link: #8e9ce0;
+  --sapio-surface-inset: #0e1013;
   --sapio-surface-raised: #14171B;
   --sapio-surface-hover: #191C21;
   --sapio-surface-selected: #171A1F;
@@ -36,6 +38,7 @@
   --color-link: #8e9ce0;
   --color-link-hover: #aab5ea;
   --color-success: #6fa383;
+  --color-surface-inset: var(--sapio-surface-inset);
   --color-surface-raised: var(--sapio-surface-raised);
   --color-surface-hover: var(--sapio-surface-hover);
   --color-surface-selected: var(--sapio-surface-selected);
