@@ -1,0 +1,93 @@
+{
+  "industryId": "industry:retail",
+  "version": 2,
+  "language": "en",
+  "overview": "Retailers sell goods to consumers and connect brands and suppliers with final demand. This profile uses general merchandise retail as its anchor. Product categories and channels differ enough that some retailers belong to other sectors.",
+  "businessModels": [
+    {
+      "title": "Store and online inventory ownership",
+      "explanation": "A retailer buys goods and earns the difference between selling prices and merchandise cost. Staffing, rent, logistics and fulfillment also matter."
+    },
+    {
+      "title": "Marketplace and services",
+      "explanation": "When a marketplace acts as an agent for third-party sales, it records its fee as revenue. The full value of goods sold is a separate measure. Retailers may also earn from ads, memberships or services."
+    }
+  ],
+  "valueChain": [
+    {
+      "title": "Sourcing",
+      "explanation": "Merchants choose products, negotiate prices and plan inventory."
+    },
+    {
+      "title": "Distribution and fulfillment",
+      "explanation": "Goods move through distribution centers to stores or directly to customers. Online delivery and returns create additional work."
+    },
+    {
+      "title": "Selling and restocking",
+      "explanation": "Merchandising, promotion and pricing affect transactions and help determine replenishment or markdowns."
+    }
+  ],
+  "keyDrivers": [
+    {
+      "title": "Traffic and basket",
+      "explanation": "Sales depend on the number of transactions and the average amount per transaction. Visits and conversion can drive transactions, while prices, items per order and product mix affect the average amount."
+    },
+    {
+      "title": "Inventory and promotions",
+      "explanation": "Understocking can lose sales. Excess inventory can raise markdowns and storage costs."
+    }
+  ],
+  "risks": [
+    {
+      "title": "Demand and execution",
+      "explanation": "Weak consumer demand, poor assortment and inventory errors can compress margins even when sales appear stable."
+    },
+    {
+      "title": "Supply chain and cost",
+      "explanation": "Wages, freight, tariffs, fulfillment costs and inventory losses from theft, damage or errors can compress margins."
+    }
+  ],
+  "metrics": [
+    {
+      "name": "Comparable sales growth",
+      "definition": "Sales growth for stores or channels in a consistently defined comparable cohort.",
+      "interpretation": "Helps distinguish existing operations from new store openings.",
+      "limitation": "Eligibility, calendar effects and digital sales treatment differ by retailer."
+    },
+    {
+      "name": "Inventory turnover",
+      "definition": "Cost of goods sold divided by average inventory for a matching period.",
+      "interpretation": "Expresses the period’s cost of sales as a multiple of average inventory.",
+      "limitation": "Compare equivalent fiscal periods and averaging methods. High turnover can also reflect understocking."
+    },
+    {
+      "name": "Gross margin",
+      "definition": "Gross profit divided by sales.",
+      "interpretation": "Can reveal shifts in merchandise mix, markdowns and input costs.",
+      "limitation": "Retailers may classify shipping and distribution costs differently."
+    }
+  ],
+  "researchQuestions": [
+    "How much did transactions and average amount per transaction contribute to comparable growth? How much growth came from new stores?",
+    "Are inventory and markdowns moving consistently with sales?",
+    "Is digital growth improving results after fulfillment and returns?"
+  ],
+  "sources": [
+    {
+      "id": "filing",
+      "publisher": "Target",
+      "title": "Annual report on Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000016/tgt-20260131.htm",
+      "locator": "Items 1 and 7, Comparable Sales and Gross Margin Rate, and Notes 2 and 3 for marketplace commissions and costs",
+      "accessedOn": "2026-12-18"
+    },
+    {
+      "id": "census",
+      "publisher": "U.S. Census Bureau",
+      "title": "Advance Monthly Retail Trade Survey FAQs",
+      "url": "https://www.census.gov/retail/marts_general_faqs.html",
+      "locator": "Retail survey scope and sales measurement",
+      "accessedOn": "2026-12-18"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "id": "technology",
+    "name": "Technology",
+    "industries": [
+      {
+        "id": "industry:semiconductors",
+        "slug": "semiconductors",
+        "name": "Semiconductors",
+        "companies": [
+          {
+            "cik": "0001045810",
+            "symbol": "NVDA",
+            "exchange": "NASDAQ",
+            "sic": "3674",
+            "sicSourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm",
+            "businessSourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+            "verifiedOn": "2026-12-18",
+            "basis": "NVIDIA designs chips and relies on foundries and manufacturing partners."
+          }
+        ]
+      },
+      {
+        "id": "industry:software",
+        "slug": "software",
+        "name": "Software",
+        "companies": [
+          {
+            "cik": "0000789019",
+            "symbol": "MSFT",
+            "exchange": "NASDAQ",
+            "sic": "7372",
+            "sicSourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+            "businessSourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "verifiedOn": "2026-12-18",
+            "basis": "Microsoft sells software and cloud services. Its broader businesses make it a diversified example."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "financials",
+    "name": "Financials",
+    "industries": [
+      {
+        "id": "industry:banking",
+        "slug": "banking",
+        "name": "Banking",
+        "companies": [
+          {
+            "cik": "0000019617",
+            "symbol": "JPM",
+            "exchange": "NYSE",
+            "sic": "6021",
+            "sicSourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm",
+            "businessSourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm",
+            "verifiedOn": "2026-12-18",
+            "basis": "JPMorgan Chase takes deposits and provides credit and other financial services. Its capital-markets operations broaden its business mix."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "healthcare",
+    "name": "Healthcare",
+    "industries": []
+  },
+  {
+    "id": "energy",
+    "name": "Energy",
+    "industries": [
+      {
+        "id": "industry:oil-and-gas",
+        "slug": "oil-and-gas",
+        "name": "Oil & Gas",
+        "companies": [
+          {
+            "cik": "0001163165",
+            "symbol": "COP",
+            "exchange": "NYSE",
+            "sic": "2911",
+            "sicSourceUrl": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000009/0001163165-26-000009-index.html",
+            "businessSourceUrl": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000009/cop-20251231.htm",
+            "verifiedOn": "2026-12-18",
+            "basis": "ConocoPhillips explores for and produces oil and gas. Its recorded petroleum-refining SIC does not describe the upstream focus documented in its 10-K."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "industrials",
+    "name": "Industrials",
+    "industries": []
+  },
+  {
+    "id": "consumer-discretionary",
+    "name": "Consumer discretionary",
+    "industries": [
+      {
+        "id": "industry:retail",
+        "slug": "retail",
+        "name": "Retail",
+        "companies": [
+          {
+            "cik": "0000027419",
+            "symbol": "TGT",
+            "exchange": "NYSE",
+            "sic": "5331",
+            "sicSourceUrl": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000016/0000027419-26-000016-index.htm",
+            "businessSourceUrl": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000016/tgt-20260131.htm",
+            "verifiedOn": "2026-12-18",
+            "basis": "Target sells general merchandise through stores and digital channels. Other retail business models can sit in different sectors."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "consumer-staples",
+    "name": "Consumer staples",
+    "industries": []
+  },
+  {
+    "id": "real-estate",
+    "name": "Real estate",
+    "industries": [
+      {
+        "id": "industry:reits",
+        "slug": "reits",
+        "name": "REITs",
+        "companies": [
+          {
+            "cik": "0000726728",
+            "symbol": "O",
+            "exchange": "NYSE",
+            "sic": "6798",
+            "sicSourceUrl": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000011/0000726728-26-000011-index.htm",
+            "businessSourceUrl": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000011/o-20251231.htm",
+            "verifiedOn": "2026-12-18",
+            "basis": "Realty Income is an equity REIT focused on net-leased properties. This example does not represent mortgage REITs."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "utilities",
+    "name": "Utilities",
+    "industries": []
+  },
+  {
+    "id": "materials",
+    "name": "Materials",
+    "industries": []
+  },
+  {
+    "id": "communication-services",
+    "name": "Communication services",
+    "industries": []
+  }
+]
