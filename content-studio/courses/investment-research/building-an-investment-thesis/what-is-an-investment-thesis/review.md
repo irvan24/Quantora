@@ -1,3 +1,23 @@
+# Editorial review — Building & Monitoring an Investment Thesis
+
+investment-research-045 · revision 2 · 19 December 2026 · draft
+
+Editorial verdict `pass`. Human approval pending.
+
+The independent reviewer checked teaching sequence, claims and source reuse, examples, assessments, glossary references, neutrality and visual alternatives where applicable. See the [milestone review](../../../../curriculum/investment-research-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `614f92625cc9defe85a4a9560f88e52277ead2cd02ca35ad1655e7ecbcb17d70` |
+| `metadata.json` | `2b09420afd4bdd903ef8dddf23360b102435f51408b70e47dae7c82c537d5f77` |
+| `quiz.json` | `aa0accb15eb3b8e168c11422bc61d1855a5b7bd0ad1c7440d0030dba07213628` |
+| `research.md` | `76c3c89a4734a1431172807f0de1e17cc7fce51d56f23c273269cdb43b8e4499` |
+| `sources.json` | `dd79a1de6b49a1042f082161b52beba25b05986be940516d989075fca853918c` |
+
+## Previous review
+
 # Review · investment-research-045
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

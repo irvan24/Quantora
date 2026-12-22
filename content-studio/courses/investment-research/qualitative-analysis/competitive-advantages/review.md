@@ -1,3 +1,23 @@
+# Editorial review — Competitive Advantages & Management
+
+investment-research-037 · revision 2 · 19 December 2026 · draft
+
+Editorial verdict `pass`. Human approval pending.
+
+The independent reviewer checked teaching sequence, claims and source reuse, examples, assessments, glossary references, neutrality and visual alternatives where applicable. See the [milestone review](../../../../curriculum/investment-research-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `7da6cc090f7b05991104fa4434f09ecc4b08b1e7767ccd79e9efe2bfb95405ca` |
+| `metadata.json` | `7ecbd0441fe48bebd61c46401d47dadccb020a8eee44ffef3db3f4a8b4ff30f4` |
+| `quiz.json` | `a097d4fe9cb7d1bd46a03cee466d419c242ff0d805f63cb959b9314f5e80c3f1` |
+| `research.md` | `7eb1fb270281da155406856b6ada52296bf06907a7ebd9947cada469027ff802` |
+| `sources.json` | `434bfbfb5182671a02f7a8c22d2c91d09319960468c28c4b386c5680922df6a7` |
+
+## Previous review
+
 # Review · investment-research-037
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

@@ -1,42 +1,60 @@
-# How financial markets work
+# How Financial Markets Work
 
-In the first lesson, we imagined a repair shop that could raise money by issuing shares. Suppose it does so and one of those shares changes hands a year later. The same share is involved, but the answer to “Who gets the money?” has changed. That is the simplest way to tell two kinds of financial market apart.
+A share can change hands without the company receiving any money. Following the cash and the available orders helps explain what a market price means.
 
 ## What you’ll learn
 
-- Identify who receives the money when a new share is issued or an existing share is traded.
-- Explain the roles of a broker and a trading venue.
-- Read a simple price quote and calculate its spread.
+- Identify who receives the cash in issuance and resale.
+- Read a bid and ask and explain how an order can move the trade price.
+- Interpret a price move in light of expectations.
 
 ## Follow the money
 
-A **financial market** brings people and organisations together to issue or trade things such as shares and bonds. The **primary market** is where new shares or bonds are sold. If the repair shop creates and sells new shares to fund a workshop, the money raised from those new shares goes to the shop, before any costs associated with issuing them.
+A **financial market** connects people who issue or trade assets such as shares and bonds. Suppose fictional Nova Technologies sells a newly issued share for €10 to Priya. In this **primary market** transaction the gross proceeds go to Nova. When Priya later sells the same share to Alex for €12, the cash goes to Priya. This **secondary market** trade transfers ownership. Priya’s gain is €2 before costs, and the company receives no cash from this resale. [M1]
 
-The **secondary market** is where existing shares or bonds change hands. Imagine Priya bought one of the new shares for €10. Later, she sells it to Alex for €12. The €12 goes to Priya, before any transaction costs, and Alex becomes the owner of the share. The shop receives no direct payment from that resale. A company can still learn from those trading prices because they show what people have agreed to pay at particular times. [OpenStax §1.5](https://openstax.org/books/principles-finance/pages/1-5-markets-and-participants)
+## From order to transaction
 
-<!-- VISUAL_PLACEHOLDER
-id: foundations-002-visual-01
-type: diagram
-purpose: Make the recipient of the money clear in each transaction.
-description: Show Priya paying the shop €10 for a newly issued share in the first panel. In the second panel show Alex paying Priya €12 for the same share. Label ownership and cash arrows separately. Exclude fees and label both trades fictional.
--->
+A **broker** receives a trading instruction, called an **order**, and routes it to a venue. An **exchange** is one kind of organized trading venue. Orders can also go to other venues or to firms that quote prices at which they will trade. The **execution price** is the price at which a trade actually takes place. [M2, M3]
 
-## How a trade happens
+A **bid** is an offer to buy and an **ask** is an offer to sell. At a given moment the highest bid might be €11.90 and the lowest ask €12.10, a €0.20 **spread**. Those prices apply to limited quantities. The most recent trade could have occurred at €12, even if no order is now available at that price. [M3]
 
-A **broker** is a firm that can handle an **order**, a request to buy or sell. An **exchange** is one type of venue where orders can meet under agreed rules. Trades can also happen through other venues or intermediaries. When a trade completes, its **execution price** is the price at which it actually happened. A price shown before an order arrives may have changed by then. [Investor.gov on order execution](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/executing-order)
+## Why prices move
 
-## Read a price quote
+**Demand** describes how many shares buyers are willing to buy at different prices. **Supply** describes how many sellers are willing to sell at each price. In a simple supply-and-demand model, equilibrium is where the two quantities match. In a live market orders change as people revise the prices and quantities they are willing to trade. Every completed trade has a buyer and a seller. What can move the next price is how aggressively either side is willing to trade at the available quotes. [M4]
 
-A **bid** is a quoted buying price. An **ask** is a quoted selling price. The best bid is the highest buying price shown in the market, and the best ask is the lowest selling price shown. Suppose the best bid for a fictional share is €11.90 and the best ask is €12.10. The difference, called the **spread**, is **€0.20 per share**. The quotes describe what is available at that moment for particular quantities. A quote gives you a snapshot. The final trade may occur at a different price as orders change.
+Suppose sellers offer 50 Nova shares at €12.10 and 100 at €12.30. An immediate buy order for 80 shares takes 50 at €12.10 and 30 at €12.30 if those quotes stand and those are the lowest asks. The last trade in that sequence is at €12.30. The buyer’s average price is (€605 + €369) ÷ 80 = €12.175, about €12.18. Selling pressure can work the other way by using up the highest bids first. [M3, M4]
 
-Try it with a bid of €8.40 and an ask of €8.55. The spread is **€0.15 per share**. A last-traded price of €8.50 would describe an earlier trade and would leave this calculation unchanged. [Investor.gov on bid and ask](https://www.investor.gov/introduction-investing/investing-basics/glossary/ask-price)
+Buyers and sellers form **expectations** about what a business may earn and how uncertain those earnings are. If Nova renews more subscriptions than last year but fewer than traders had expected, some may lower their bids or accept lower offers. Nova’s shares could fall despite improved renewals. Customers, costs, interest rates and investor preferences can all affect willingness to trade. A price change alone cannot identify its cause. [M5]
 
-A common mistake is to read the spread as the fee printed on a broker’s bill. The spread describes the gap in the quote. Any separately charged transaction fee is a different number.
+## Check your reasoning
+
+If the lowest ask stays at €12.10 for 50 shares and an immediate buy takes only 20, does this order need to reach €12.30?
+
+**Answer.** No. Under the same assumptions all 20 can trade at €12.10.
+
+## Common misconceptions
+
+A rising price does not mean trades had more buyers than sellers. Even when a stock is listed on an exchange, a broker can execute an order elsewhere. A displayed price can change or run out before an order arrives.
 
 ## Key takeaways
 
-Issuing a new share can raise money for the issuer. Trading an existing share transfers it between owners. The bid and ask show the two sides of the current quote, while the last-traded price records something that already happened. All three are easier to interpret once you know who is offering what and when.
+New issues finance the issuer. Resales pass money to the seller. Bid and ask quotes show current trading interest and available quantity, while the last price reports a past trade. News affects price through how market participants update their willingness to buy and sell.
+
+<!-- VISUAL_PLACEHOLDER
+id: foundations-002-visual-01
+type: flow diagram
+purpose: Make the worked example easier to interpret.
+description: Show €10 from Priya to Nova at issue and €12 from Alex to Priya at resale. Separate cash arrows from opposing share arrows. Label stages and keep the text-equivalent transactions in the lesson.
+-->
+
+## Sources
+
+- OpenStax (Rice University), [1.5 Markets and Participants](https://openstax.org/books/principles-finance-2e/pages/1-5-markets-and-participants) · M1, M2, M5
+- U.S. Securities and Exchange Commission — Investor.gov, [Executing an Order](https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/executing-order) · M2, M3
+- U.S. Securities and Exchange Commission — Investor.gov, [Updated Investor Bulletin: Exchange-Traded Funds (ETFs)](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-24) · M3
+- OpenStax (Rice University), [3.1 Microeconomics](https://openstax.org/books/principles-finance/pages/3-1-microeconomics) · M4
+- U.S. Securities and Exchange Commission — Investor.gov, [Introduction to Investing](https://www.investor.gov/introduction-investing) · M5
 
 ## Knowledge check
 
-[Check your understanding with five questions and explanations](quiz.json).
+[Try the quiz and read the explanations](quiz.json).

@@ -1,111 +1,111 @@
 {
   "lessonId": "foundations-002",
-  "version": 2,
+  "version": 3,
   "questions": [
     {
       "id": "foundations-002-q01",
-      "objective": "Identify the recipient",
-      "prompt": "A company sells a newly issued share for €10. Who receives the money raised, before issue costs?",
+      "objective": "Follow primary proceeds",
+      "prompt": "Fictional Nova Technologies sells 200 newly issued shares for €10 each. Who receives €2,000 before issuance costs?",
       "options": [
         {
           "id": "a",
-          "text": "A previous shareholder"
+          "text": "Nova"
         },
         {
           "id": "b",
-          "text": "The company issuing the share"
+          "text": "An existing shareholder"
         },
         {
           "id": "c",
-          "text": "The buyer of the share"
-        }
-      ],
-      "correctOptionId": "b",
-      "explanation": "This is a primary-market issue. There is no previous owner of the newly created share. The buyer receives the share."
-    },
-    {
-      "id": "foundations-002-q02",
-      "objective": "Identify the recipient",
-      "prompt": "Priya later sells her existing share for €12. Who receives the €12 before transaction costs?",
-      "options": [
-        {
-          "id": "a",
-          "text": "The original issuer"
-        },
-        {
-          "id": "b",
-          "text": "The trading venue"
-        },
-        {
-          "id": "c",
-          "text": "Priya, the selling shareholder"
-        }
-      ],
-      "correctOptionId": "c",
-      "explanation": "A secondary trade transfers ownership. The selling owner receives the sale proceeds; the company issued the share earlier."
-    },
-    {
-      "id": "foundations-002-q03",
-      "objective": "Calculate a spread",
-      "prompt": "The bid is €9.75 and the ask is €10.00. What is the spread per share?",
-      "options": [
-        {
-          "id": "a",
-          "text": "€0.25"
-        },
-        {
-          "id": "b",
-          "text": "€9.75"
-        },
-        {
-          "id": "c",
-          "text": "€19.75"
+          "text": "The exchange"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The spread subtracts the bid from the ask. €9.75 is the bid itself and €19.75 would add the two prices."
+      "explanation": "This is new financing. The primary sale pays the issuer."
     },
     {
-      "id": "foundations-002-q04",
-      "objective": "Interpret a quote",
-      "prompt": "A screen shows that the last trade was at €12. What can you conclude?",
+      "id": "foundations-002-q02",
+      "objective": "Follow resale proceeds",
+      "prompt": "An investor who already owns 200 shares in fictional Nova Technologies sells them for €12 each. Who receives €2,400 before trading costs?",
       "options": [
         {
           "id": "a",
-          "text": "The next trade is certain to be €12"
+          "text": "Nova"
         },
         {
           "id": "b",
-          "text": "An earlier trade took place at €12"
+          "text": "The selling investor"
         },
         {
           "id": "c",
-          "text": "All sellers now offer €12"
+          "text": "The buyer"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "The displayed last-traded price describes an execution that already happened. Current orders can differ."
+      "explanation": "Existing shares transfer between investors, and the selling shareholder receives the proceeds."
     },
     {
-      "id": "foundations-002-q05",
-      "objective": "Explain the roles of a broker and a trading venue",
-      "prompt": "Which sentence describes the roles in a typical share trade?",
+      "id": "foundations-002-q03",
+      "objective": "Read the spread",
+      "prompt": "The highest bid is €11.85 and the lowest ask is €12.10. What is the quoted spread?",
       "options": [
         {
           "id": "a",
-          "text": "The trading venue owns every share it helps trade."
+          "text": "€0.15"
         },
         {
           "id": "b",
-          "text": "The issuer receives and executes every order for its existing shares."
+          "text": "€0.10"
         },
         {
           "id": "c",
-          "text": "A broker can handle an order, and a trading venue can bring it together with another order."
+          "text": "€0.25"
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A broker can handle a request to trade. A venue provides a place for eligible orders to meet. The venue need not own the shares, and the issuer is not party to a typical resale."
+      "explanation": "Subtract the bid from the ask. Distances from a round €12 reference price do not measure the spread."
+    },
+    {
+      "id": "foundations-002-q04",
+      "objective": "Read prices and quantities",
+      "prompt": "Only 20 shares are offered at €10 and 100 at €10.20. With quotes unchanged and no other orders, where does an immediate purchase of 30 shares execute?",
+      "options": [
+        {
+          "id": "a",
+          "text": "20 at €10 and 10 at €10.20"
+        },
+        {
+          "id": "b",
+          "text": "30 at €10"
+        },
+        {
+          "id": "c",
+          "text": "30 at €10.20"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The order uses up the lowest offer and takes the remaining shares at the next ask. Only 20 were offered at €10."
+    },
+    {
+      "id": "foundations-002-q05",
+      "objective": "Broker routing and price expectations",
+      "prompt": "Fictional Nova Technologies reports fewer renewals than the market expected. Its share price drops on a venue other than its listing exchange. Which explanation fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A stock must trade on its listing exchange, so this cannot be a real trade."
+        },
+        {
+          "id": "b",
+          "text": "A broker can route to another venue, and traders may have lowered what they were willing to pay."
+        },
+        {
+          "id": "c",
+          "text": "The filing automatically sets a new share price across all venues."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A listed stock can trade elsewhere. Quotes and trades reflect changed orders, not a price set by an announcement."
     }
   ]
 }

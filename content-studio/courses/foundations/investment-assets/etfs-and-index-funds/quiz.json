@@ -1,69 +1,90 @@
 {
   "lessonId": "foundations-007",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "foundations-007-q01",
-      "objective": "ETFs & index funds",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Distinguish fund structure and strategy",
+      "prompt": "Fund A trades on an exchange and follows a manager’s own holdings list. Fund B is an open-end mutual fund that tracks an index. Which statement fits?",
       "options": [
         {
           "id": "a",
-          "text": "A pooled fund holds investments for many people."
+          "text": "Only A is an index fund."
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "A is an ETF and B is an index fund."
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
-        }
-      ],
-      "correctOptionId": "a",
-      "explanation": "A pooled fund holds investments for many people."
-    },
-    {
-      "id": "foundations-007-q02",
-      "objective": "ETFs & index funds",
-      "prompt": "Which describes an index ETF?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Every fund that trades on an exchange"
-        },
-        {
-          "id": "b",
-          "text": "An exchange-traded fund that aims to follow an index"
-        },
-        {
-          "id": "c",
-          "text": "A bank account that pays fixed interest"
+          "text": "B must trade intraday because it tracks an index."
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Exchange trading describes the vehicle. Index tracking describes the strategy."
+      "explanation": "Exchange trading concerns structure. Index tracking concerns strategy, regardless of wrapper."
     },
     {
-      "id": "foundations-007-q03",
-      "objective": "ETFs & index funds",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "id": "foundations-007-q02",
+      "objective": "Interpret a premium",
+      "prompt": "A fictional ETF trades at €30.30 when its NAV is €30. What does that tell you about the two values at that time?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "The ETF gained 1% in the past day."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "NAV is 1% above the trade price."
         },
         {
           "id": "c",
-          "text": "Trading as an ETF and tracking an index are separate features."
+          "text": "The trade price is at a 1% premium to NAV."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Trading as an ETF and tracking an index are separate features."
+      "explanation": "€0.30 ÷ €30 = 1%. A premium is a price-to-NAV comparison, not a return over time."
+    },
+    {
+      "id": "foundations-007-q03",
+      "objective": "Calculate index performance",
+      "prompt": "A two-stock index starts evenly weighted at 100. One stock gains 8%, one loses 2%, and the first stock pays a dividend worth 2% of its opening price at period end. What are the price and total-return end levels?",
+      "options": [
+        {
+          "id": "a",
+          "text": "103 and 104"
+        },
+        {
+          "id": "b",
+          "text": "106 and 108"
+        },
+        {
+          "id": "c",
+          "text": "104 and 103"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The weighted price change is 3%. Half of the 2% payout adds one percentage point to total return."
+    },
+    {
+      "id": "foundations-007-q04",
+      "objective": "Interpret ETF creation",
+      "prompt": "Which participant normally exchanges baskets or cash for large blocks of new ETF shares directly with a U.S. ETF of the kind described?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Any retail holder of an ETF share"
+        },
+        {
+          "id": "b",
+          "text": "An authorized participant"
+        },
+        {
+          "id": "c",
+          "text": "The index provider"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The fund contracts with authorized participants for block creation and redemption. Ordinary investors generally trade existing ETF shares in the market."
     }
   ]
 }

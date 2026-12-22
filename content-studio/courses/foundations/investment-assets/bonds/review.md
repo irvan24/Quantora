@@ -1,3 +1,25 @@
+# Editorial review — Understanding Bonds
+
+foundations-006 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+## Checks and findings
+
+Checked credit/rate/liquidity risks, €40 and €1,040 payments, 4.17% current yield, 2% holding-period return and the conditional payment timeline. The review also covers the glossary cross-references, source locators, quiz explanations, neutrality and reader accessibility. See the [milestone report](../../../../curriculum/investment-foundations-review.md) for independent findings and corrections.
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `b5422c02204e2787ec725fbffcbb5dff7260062b12e315ac4885e0ed8ede701d` |
+| `quiz.json` | `ee937f8cf0563d1cfdf22196dd5c2f5ee2ab89e45e7fd6150666e77e6bb99400` |
+| `metadata.json` | `2b06953e9fc5608a24848835a48d2dd28a55eb71e47d088068a0d94473a101c5` |
+| `research.md` | `cccc44b10534f775d168a5ec6c0a8249fbd57ca91347f4c276fdf1832be03a55` |
+| `sources.json` | `24b9f379eac6d9a70aeda4acefd131bac8ce6b9e7eb403f9352058cb5f640609` |
+
+## Previous review
+
 # Review · foundations-006
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

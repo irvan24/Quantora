@@ -1,3 +1,25 @@
+# Editorial review — ETFs, Index Funds & Market Indices
+
+foundations-007 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+## Checks and findings
+
+Checked ETF structure, U.S. mutual-fund pricing, rebalancing, the 0.5% premium and the 103-point/104-point price and total-return specification. The review also covers the glossary cross-references, source locators, quiz explanations, neutrality and reader accessibility. See the [milestone report](../../../../curriculum/investment-foundations-review.md) for independent findings and corrections.
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `b95871c32e769c950efab4563c3d7961a68cedf0b68fe7886038611a959ac004` |
+| `quiz.json` | `bbf177ec0d22ce30df33a81f0a0dd5140f65284cc2ab095c3a7a28f00dccee62` |
+| `metadata.json` | `8661da5156fa327398304ff07d42a44029b8a8c38532fb829f2e0a8a33f2d630` |
+| `research.md` | `5a3da60c63ece25fd9a96b95c249a39d41fc43b3751f5d160649c680db5048c4` |
+| `sources.json` | `f4035990bc6a2f5c50647b28788396f907d48d55cccac5b432254ffece76c78a` |
+
+## Previous review
+
 # Review · foundations-007
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

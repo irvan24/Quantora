@@ -1,19 +1,26 @@
-# Inflation & purchasing power — Research
+# Research — Inflation & Purchasing Power
 
-**ID** `foundations-004` · **Revision** 2 · **Status** draft
+foundations-004 · revision 3 · draft
 
-Scope: explain changes in a representative price level and use one hypothetical basket to distinguish money returns from purchasing-power returns.
+## Objectives and scope
 
-| Claim | Evidence and locator |
-| --- | --- |
-| P1. Broad price changes differ from single-item changes. A lower positive annual rate still indicates a higher price level year over year. | `ecb-inflation`, “Broad increase in prices”; implication of the rate definition under “Compare the price of the shopping basket from year to year”. |
-| P2. Inflation measures reflect household spending weights. Personal experience may differ. Official series have a specified population, frequency and reference base. | `ecb-inflation`, “Different people buy different things”; `fred-cpi`, header and series notes as a US metadata check only. |
-| P3. A basket price increase reduces what an unchanged balance buys. | `ecb-inflation`, “Broad increase in prices”; the exact real-return relationship is derived from the units below. |
+Interpret a price basket, distinguish nominal and real returns, and tell slower inflation from falling prices. Beginner finance. Euro figures and scenarios are fictional. Generic mechanics, with U.S. fund structures identified where relevant.
 
-## Worked arithmetic
+## Claim evidence
 
-Basket prices are fictional euros per basket: €20 at start and €21 after one year. The price increase is 100 × (€21 − €20) ÷ €20 = 5%. Balances are €100 and €103, nominal growth of 3%, no cash flows, fees or taxes. The same balance divided by each basket price yields quantities at each point: 5 and 103 ÷ 21 ≈ 4.904762 baskets. The end quantity divided by the start quantity equals (103/100) ÷ (21/20) = 103/105. Subtracting 1 yields −2/105, or approximately −1.904762%. A €105 ending balance buys exactly five baskets. Example assumes the basket does not change.
+| Claim | Teaching assertion | Reference and locator |
+| --- | --- | --- |
+| P1 | Inflation is broad price growth; purchasing power falls as the general price level rises. | ecb-inflation — Broad increase in prices; Different people buy different things; Compare the price of the shopping basket |
+| P2 | A price index tracks a representative, weighted basket; personal experience can differ. | ecb-inflation — Broad increase in prices; Different people buy different things; Compare the price of the shopping basket · bls-cpi — Percent changes and Purchasing power (p. 2) |
+| P3 | Deflate ending money by the ending-to-start price ratio, then compare with the start. Real-return formula is derived from this method. | bls-cpi — Percent changes and Purchasing power (p. 2) |
+| P4 | A lower positive growth rate still raises prices (arithmetic consequence of the definition). | Original arithmetic from the stated assumptions |
 
-## Boundaries and open questions
+Exact URLs, consultation dates and rights decisions are in [sources.json](sources.json).
 
-Euro values are invented, independent of both euro-area inflation releases and the US CPI. FRED is a distributor here; the original producer is the U.S. Bureau of Labor Statistics. No series observations, charts or data files were copied. The national methodology, index revisions, deflation effects and differences between index families are outside scope.
+## Calculation and interpretation
+
+Fictional basket €20 to €21 = 5%. Balance €100 to €103 = 3%. Basket counts 5 and 103/21 ≈ 4.90; exact real return (1.03/1.05) − 1 ≈ −1.90%. If the basket then rises 2%, it costs €21.42. Same basket, no fees or taxes.
+
+## Limits and open items
+
+Definitions and model mechanics are in scope. Examples are original hypothetical inputs, with no live price data or source illustrations. Human approval is pending.

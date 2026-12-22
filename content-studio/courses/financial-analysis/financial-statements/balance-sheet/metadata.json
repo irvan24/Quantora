@@ -1,13 +1,13 @@
 {
   "id": "financial-analysis-018",
   "slug": "balance-sheet",
-  "title": "Balance sheet",
-  "level": "intermediate",
+  "title": "The Balance Sheet",
+  "level": "beginner",
   "module": "financial-statements",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 2,
+  "estimatedMinutes": 2,
   "prerequisites": [
     "financial-analysis-017"
   ],
@@ -15,13 +15,15 @@
     "equity"
   ],
   "sources": [
-    "statements"
+    "statements",
+    "os-links"
   ],
   "glossaryTerms": [
-    "equity"
+    "asset",
+    "liability",
+    "equity",
+    "working-capital"
   ],
-  "visualPlaceholders": [
-    "financial-analysis-018-visual-01"
-  ],
+  "visualPlaceholders": [],
   "interactiveComponents": []
 }

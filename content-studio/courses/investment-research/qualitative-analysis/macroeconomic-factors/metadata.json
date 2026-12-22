@@ -1,24 +1,38 @@
 {
   "id": "investment-research-040",
   "slug": "macroeconomic-factors",
-  "title": "Macroeconomic factors",
-  "level": "intermediate",
+  "title": "Understanding the Economy & GDP",
+  "level": "beginner",
   "module": "qualitative-analysis",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 2,
+  "estimatedMinutes": 4,
   "prerequisites": [
-    "investment-research-039"
+    "investment-research-050"
   ],
   "topics": [
     "inflation"
   ],
   "sources": [
-    "macro"
+    "bea-method",
+    "bea-q3",
+    "bls-cpi",
+    "bls-labor",
+    "fed-cycle",
+    "oecd-cli",
+    "fed-policy"
   ],
   "glossaryTerms": [
-    "inflation"
+    "gdp",
+    "nominal-gdp",
+    "real-gdp",
+    "annualized-rate",
+    "data-vintage",
+    "consumer-price-index",
+    "unemployment-rate",
+    "labor-force",
+    "business-cycle"
   ],
   "visualPlaceholders": [
     "investment-research-040-visual-01"

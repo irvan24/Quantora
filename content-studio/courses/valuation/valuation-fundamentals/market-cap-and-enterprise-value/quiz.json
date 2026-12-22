@@ -1,32 +1,32 @@
 {
   "lessonId": "valuation-026",
-  "version": 1,
+  "version": 3,
   "questions": [
     {
       "id": "valuation-026-q01",
-      "objective": "Market cap & enterprise value",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Use the correct share count",
+      "prompt": "At the date of the €12 quote, fictional Nova Technologies has 1.25m shares outstanding and 1.275m FY2026 weighted-average diluted shares. What is common market capitalization?",
       "options": [
         {
           "id": "a",
-          "text": "Market capitalization is share price multiplied by outstanding shares."
+          "text": "€15.00m"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "€15.30m"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "€12.00m"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Market capitalization is share price multiplied by outstanding shares."
+      "explanation": "Common market cap uses the actual snapshot share count. The higher denominator was used for historical diluted EPS."
     },
     {
       "id": "valuation-026-q02",
-      "objective": "Market cap & enterprise value",
-      "prompt": "What is simplified enterprise value?",
+      "objective": "Bridge to enterprise value",
+      "prompt": "A fictional company has ten shares at €12, €35 of debt and €15 of separately valued cash. What is its simplified EV?",
       "options": [
         {
           "id": "a",
@@ -34,36 +34,57 @@
         },
         {
           "id": "b",
-          "text": "€170"
+          "text": "€140"
         },
         {
           "id": "c",
-          "text": "€140"
+          "text": "€170"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Add €35 of debt to €120 equity market value, then subtract €15 excess cash."
+      "correctOptionId": "b",
+      "explanation": "€120 + €35 − €15 = €140. €120 measures common equity while €170 adds rather than subtracts cash."
     },
     {
       "id": "valuation-026-q03",
-      "objective": "Market cap & enterprise value",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Recognize offsetting flows",
+      "prompt": "A company borrows €10 and holds all of it as separately valued cash. If its market equity is fixed, what happens to simple EV?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "It rises by €10."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "It falls by €10."
         },
         {
           "id": "c",
-          "text": "A full enterprise value may need other adjustments, including interests held by outside owners of subsidiaries."
+          "text": "It stays unchanged."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A full enterprise value may need other adjustments, including interests held by outside owners of subsidiaries."
+      "explanation": "Debt and cash move up by the same amount, so the two changes offset in the bridge."
+    },
+    {
+      "id": "valuation-026-q04",
+      "objective": "Interpret scope",
+      "prompt": "A parent’s EBITDA includes all of a subsidiary’s EBITDA. The parent owns 80% of the subsidiary. What adjustment might make the EV denominator pairing consistent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Include the outside owners’ interest in EV under the stated convention."
+        },
+        {
+          "id": "b",
+          "text": "Remove all debt from EV."
+        },
+        {
+          "id": "c",
+          "text": "Use diluted EPS weighted shares as the snapshot share count."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A bridge that uses all consolidated operating earnings should account for claims held by noncontrolling owners when relevant."
     }
   ]
 }

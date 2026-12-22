@@ -1,44 +1,56 @@
-# The power of compounding
+# Compound Interest
 
-Imagine a fictional account that starts with €1,000. It earns €50 in **interest** in its first year. That is money the account pays on its balance. If the €50 stays in the account, should the next year’s interest be calculated on €1,000 or €1,050? The answer depends on how interest is calculated.
+The same interest rate can produce a different payment in year two if the balance has grown.
 
 ## What you’ll learn
 
-- Explain how simple and compound interest use different starting amounts.
-- Calculate a balance after two years at a constant annual rate.
-- Explain what a compounding example can tell you about time and what it leaves out.
+- Distinguish simple and compound interest.
+- Calculate a compound balance and explain the assumptions.
 
 ## Where the second year starts
 
-The starting amount is called the **principal**. With **simple interest**, each period’s interest is calculated on the original principal. With **compound interest**, any interest already credited and left in the account becomes part of the balance used for the next calculation. Adding earnings back to the amount that can earn a return is called **reinvestment**. [Investor.gov on compound interest](https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest)
+**Interest** is money paid for the use of money. The **principal** in this example is the starting €1,000. At a hypothetical 5% per year, the first year earns €50. The difference between interest models appears in the second year. [C1, C2]
 
-Here is a fictional example with annual interest of 5%, credited once a year, and no new deposits or withdrawals. In year one, both models use €1,000 as the base. Five percent of €1,000 is €50, so both end the year at €1,050.
+With **simple interest**, each year uses the original €1,000. With **compound interest**, the second year uses €1,050. Keeping the interest in the balance is a form of **reinvestment**. It leaves past earnings available to earn more. [C1–C3]
 
-In year two, the simple model still adds €50 and ends at **€1,100**. The compound model uses €1,050 as the base. Five percent of €1,050 is €52.50, bringing the account to **€1,102.50**. The difference of €2.50 comes from applying the rate to the first year’s €50.
-
-<!-- VISUAL_PLACEHOLDER
-id: foundations-003-visual-01
-type: chart
-purpose: Show where the simple and compound balances first diverge.
-description: Plot years 0, 1 and 2 on the horizontal axis and balance in euros on the vertical axis. Simple balances are 1000, 1050, 1100. Compound balances are 1000, 1050, 1102.50. Label the 2.50-euro gap directly and retain the data as text. Use a hypothetical 5% rate credited annually with no flows, fees, tax or inflation adjustment.
--->
+| End of year | Simple interest balance | Compound interest balance |
+| --- | ---: | ---: |
+| 0 | €1,000 | €1,000 |
+| 1 | €1,050 | €1,050 |
+| 2 | €1,100 | €1,102.50 |
 
 ## Repeat the same calculation
 
-A 5% increase is the same as multiplying by **1.05**. With the compound model, you apply that factor to the current balance once per year. After two years, the calculation is €1,000 × 1.05 × 1.05. In general, at a constant annual rate of *r* written as a decimal, the balance after *n* whole years is the principal multiplied by (1 + *r*) raised to the power *n*. That power simply tells you how many times to apply the factor. [OpenStax §7.2](https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics)
+Each annual credit multiplies the compound balance by 1.05. After two credits, €1,000 × 1.05 × 1.05 = €1,102.50. Multiply once for each period, using the rate for that period. This example assumes a constant annual rate, annual crediting, and no contributions, withdrawals, fees, taxes or inflation adjustment. [C2]
 
-Try one more year in the fictional account. Simple interest adds another €50 and reaches **€1,150**. Compound interest multiplies €1,102.50 by 1.05 and reaches **€1,157.63**, rounded to the nearest cent. The models agree after one year. With the same positive rate and reinvestment, their balances move farther apart over time.
+## Check your reasoning
 
-At a zero rate, multiplying by 1 leaves the balance unchanged, however long the money stays there. With a higher positive rate, more is added each year under the same assumptions, and the next year starts with that larger balance.
+Start with €400 and use a hypothetical 10% annual rate for two years. What is the ending compound balance?
 
-## A model, with limits
+**Answer.** €400 grows to €440, then to €484 because year two earns €44.
 
-The example uses a steady rate to show the mechanism. Investment returns can vary from one period to the next, and losses also change the base. A drop of 10% followed by a rise of 10% takes €100 to €90 and then to €99. The rise applies to €90. The account example also leaves out fees, taxes and changes in what money buys.
+## Common misconceptions
+
+Compounding describes the arithmetic of successive changes. It promises no growth rate for an investment. A 10% fall from €100 followed by a 10% rise ends at €99 because the rise applies to €90. Regular deposits would also change the result, so the single-balance formula cannot be applied to all deposits as if they arrived on day one. [C4]
 
 ## Key takeaways
 
-Simple interest uses the starting amount each year. Compound interest uses the running balance. Time creates more opportunities for successive changes to affect that balance. Next, we’ll ask what a larger balance can actually buy.
+Simple interest uses the starting balance. Compound interest uses the updated balance. Interpret compound projections by checking the rate, timing and cash-flow assumptions.
+
+<!-- VISUAL_PLACEHOLDER
+id: foundations-003-visual-01
+type: line chart
+purpose: Make the worked example easier to interpret.
+description: Plot years 0–2 on the x-axis and euro balances on the y-axis. Label each series and the €2.50 difference at year 2 directly. Use solid and dashed lines and retain the table as the accessible equivalent.
+-->
+
+## Sources
+
+- U.S. Securities and Exchange Commission — Investor.gov, [Compound Interest Calculator](https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator) · C1
+- OpenStax (Rice University), [7.3 Methods for Solving Time Value of Money Problems](https://openstax.org/books/principles-finance-2e/pages/7-3-methods-for-solving-time-value-of-money-problems) · C1, C2
+- OpenStax (Rice University), [6.3 Simple Interest](https://openstax.org/books/contemporary-mathematics/pages/6-3-simple-interest) · C3
+- OpenStax (Rice University), [15.1 Risk and Return to an Individual Asset](https://openstax.org/books/principles-finance/pages/15-1-risk-and-return-to-an-individual-asset) · C4
 
 ## Knowledge check
 
-[Check your understanding with four questions and explanations](quiz.json).
+[Try the quiz and read the explanations](quiz.json).

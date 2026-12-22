@@ -1,3 +1,23 @@
+# Editorial review — Revenue, Costs & Operating Leverage
+
+financial-analysis-014 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Financial Analysis review](../../../../curriculum/financial-analysis-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `6ddac14195c2ce4ed7af390e67cd9ed8945d7ef57b0359894e5df4f2ebc1d534` |
+| `quiz.json` | `c0757efc68a8f97472eb49c5a5e6c6ea564f7b246017369e4951be27092aa22e` |
+| `metadata.json` | `0adc1641c4a6763df41ab60f55c42508b428bc6ade0a8b7ef86f54dde928b72d` |
+| `research.md` | `30d9f3b067a722d415483e07d106e5a2f74f9631d53fb3342269946b7eacb5ea` |
+| `sources.json` | `c23f8cdcd33353790aa9fd907002c59d370824edc12017458f0bf00477531927` |
+
+## Previous review
+
 # Review · financial-analysis-014
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

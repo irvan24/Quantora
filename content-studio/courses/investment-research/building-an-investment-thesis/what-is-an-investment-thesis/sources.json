@@ -1,18 +1,68 @@
 [
   {
-    "id": "filing",
-    "publisher": "Investor.gov",
-    "title": "How to Read a 10-K",
-    "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k",
-    "locator": "Part I: Business and Risk Factors; Part II: MD&A and Financial Statements; Part III",
-    "accessedOn": "2026-12-09",
-    "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "id": "cfa-diligence",
+    "publisher": "CFA Institute",
+    "title": "Standard V(A) Diligence and Reasonable Basis",
+    "url": "https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-v-a",
+    "locator": "Guidance, Information Sources and Quantitative Research and Techniques",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2024-04",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled CFA Institute publication. Link and cite principles only. No curriculum or professional-standard wording reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
     "accessStatus": "consulted",
     "claimIds": [
-      "C1"
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "cfa-communication",
+    "publisher": "CFA Institute",
+    "title": "Standard V(B) Communication with Clients and Prospective Clients",
+    "url": "https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-v-b",
+    "locator": "Distinction Between Facts and Opinions and Disclosing Factors Important to Investment Analyses and Recommendations",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled CFA Institute publication. Link and cite principles only. No curriculum or professional-standard wording reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "cfa-records",
+    "publisher": "CFA Institute",
+    "title": "Standard V(C) Record Retention",
+    "url": "https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-v-c",
+    "locator": "Guidance and examples on supporting research records",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled CFA Institute publication. Link and cite principles only. No curriculum or professional-standard wording reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  },
+  {
+    "id": "sec-edgar",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Using EDGAR to Research Investments",
+    "url": "https://www.sec.gov/search-filings/edgar-search-assistance/using-edgar-research-investments",
+    "locator": "Form Types, Financial Information and Results of Operations, Executive Compensation",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC website dissemination and Webmaster FAQ allow reuse of government-created content and public EDGAR filings, with exceptions for third-party material, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
     ]
   }
 ]

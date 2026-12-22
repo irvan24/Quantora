@@ -1,18 +1,52 @@
 [
   {
-    "id": "risk",
-    "publisher": "Investor.gov",
-    "title": "What is Risk?",
-    "url": "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
-    "locator": "Business Risk; Volatility Risk; Interest Rate Risk",
-    "accessedOn": "2026-12-09",
+    "id": "sec-bonds",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Corporate Bonds",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products",
+    "locator": "Opening stock comparison; A bond’s interest rate, or “coupon”; What are some of the risks of corporate bonds?",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
-      "C1"
+      "B1",
+      "B3"
+    ]
+  },
+  {
+    "id": "sec-bond-bulletin",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Investor Bulletin: What Are Corporate Bonds?",
+    "url": "https://www.investor.gov/sites/default/files/ib_corporatebonds.pdf#page=3",
+    "locator": "Printed pp. 3–4, Credit or default risk / Interest rate risk / Liquidity risk",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "B2",
+      "B3"
+    ]
+  },
+  {
+    "id": "finra-yield",
+    "publisher": "Financial Industry Regulatory Authority",
+    "title": "Understanding Bond Yield and Return",
+    "url": "https://www.finra.org/investors/insights/bond-yield-return",
+    "locator": "Current yield numerical example; Key Terms, YTM definition",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2022-08-11",
+    "jurisdiction": "United States; generic fixed-rate bond math only",
+    "licenseOrTerms": "Copyright reserved; factual reference only. https://www.finra.org/terms-of-use",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "B2"
     ]
   }
 ]

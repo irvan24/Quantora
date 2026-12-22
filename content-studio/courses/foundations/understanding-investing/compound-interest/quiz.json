@@ -1,90 +1,90 @@
 {
   "lessonId": "foundations-003",
-  "version": 2,
+  "version": 3,
   "questions": [
     {
       "id": "foundations-003-q01",
-      "objective": "Distinguish interest models",
-      "prompt": "Which balance is the base for year two in the €1,000 compound example?",
+      "objective": "Compare interest bases",
+      "prompt": "Two hypothetical balances start at €500 at 4% per year. Both earn €20 in year one. Which base does compound interest use in year two?",
       "options": [
         {
           "id": "a",
-          "text": "€50"
+          "text": "€500"
         },
         {
           "id": "b",
-          "text": "€1,000"
+          "text": "€520"
         },
         {
           "id": "c",
-          "text": "€1,050"
-        }
-      ],
-      "correctOptionId": "c",
-      "explanation": "The €50 of interest stays in the account. The starting balance for year two includes both the principal and that interest."
-    },
-    {
-      "id": "foundations-003-q02",
-      "objective": "Calculate a balance",
-      "prompt": "A fictional €1,000 earns 5% annually, compounded once a year, with no deposits or withdrawals. What is its balance after two years?",
-      "options": [
-        {
-          "id": "a",
-          "text": "€1,102.50"
-        },
-        {
-          "id": "b",
-          "text": "€1,100"
-        },
-        {
-          "id": "c",
-          "text": "€1,050"
-        }
-      ],
-      "correctOptionId": "a",
-      "explanation": "Multiply €1,000 by 1.05 twice. €1,100 uses simple interest, and €1,050 is the balance after only one year."
-    },
-    {
-      "id": "foundations-003-q03",
-      "objective": "Interpret model assumptions",
-      "prompt": "Which statement is supported by the example?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Actual investing earns 5% each year"
-        },
-        {
-          "id": "b",
-          "text": "The illustration assumes a constant annual rate"
-        },
-        {
-          "id": "c",
-          "text": "Fees and inflation are included in the example"
+          "text": "€20"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "A constant hypothetical rate isolates the effect of compounding. The example excludes fees and inflation and makes no return forecast."
+      "explanation": "The updated balance includes the original amount and the interest. Simple interest would still use €500."
     },
     {
-      "id": "foundations-003-q04",
-      "objective": "Interpret successive changes",
-      "prompt": "A fictional balance drops 10% and then rises 10%. If it started at €100, where does it end?",
+      "id": "foundations-003-q02",
+      "objective": "Calculate compound growth",
+      "prompt": "What is €600 after two years at 5% compounded annually with no other cash flows?",
       "options": [
         {
           "id": "a",
-          "text": "€100"
+          "text": "€661.50"
         },
         {
           "id": "b",
-          "text": "€101"
+          "text": "€660"
         },
         {
           "id": "c",
-          "text": "€99"
+          "text": "€630"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Year one ends at €630. Multiplying by 1.05 again gives €661.50. €660 uses simple interest and €630 counts only one year."
+    },
+    {
+      "id": "foundations-003-q03",
+      "objective": "Interpret a model",
+      "prompt": "A chart assumes 4% annual growth of a single deposit. What happens if a second deposit arrives at the end of year one?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both deposits earn for the whole chart period."
+        },
+        {
+          "id": "b",
+          "text": "The second deposit changes the rate earned on the original balance."
+        },
+        {
+          "id": "c",
+          "text": "The second deposit has fewer compounding periods."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "The drop takes it to €90, and the rise adds just €9. Adding the two percentages ignores the change in base."
+      "explanation": "Growth applies only after a deposit exists in the account. The deposit changes the balance under the assumed rate."
+    },
+    {
+      "id": "foundations-003-q04",
+      "objective": "Interpret successive moves",
+      "prompt": "A fictional €200 investment falls 20% and then rises 20%, with no other cash flows. What is it worth?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€200"
+        },
+        {
+          "id": "b",
+          "text": "€192"
+        },
+        {
+          "id": "c",
+          "text": "€160"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "€200 × 0.80 × 1.20 = €192. The rise applies to €160 rather than €200."
     }
   ]
 }

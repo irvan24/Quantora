@@ -1,18 +1,67 @@
 [
   {
     "id": "statements",
-    "publisher": "SEC",
-    "title": "Beginners’ Guide to Financial Statements",
-    "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
-    "locator": "Balance Sheets; Income Statements; Cash Flow Statements; Financial Statement Ratios",
-    "accessedOn": "2026-12-09",
-    "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Beginners’ Guide to Financial Statement",
+    "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+    "locator": "Balance Sheets, Income Statements and Cash Flow Statements",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2007-02-04",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Website Dissemination and Webmaster FAQ permit reuse of SEC-created public information and public EDGAR filings. Logos, illustration and third-party material are excluded. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
       "C1"
+    ]
+  },
+  {
+    "id": "os-bridge",
+    "publisher": "OpenStax, Rice University",
+    "title": "16.3 Prepare the Statement of Cash Flows Using the Indirect Method",
+    "url": "https://openstax.org/books/principles-financial-accounting/pages/16-3-prepare-the-statement-of-cash-flows-using-the-indirect-method",
+    "locator": "Steps 1–4 and Adjustments to Reconcile Net Income to Net Cash Flow from Operating Activities",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic reference, U.S. accounting context",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per book preface. Separately credited art can have different terms. No text, examples or figures adapted. https://openstax.org/books/principles-financial-accounting/pages/preface",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2",
+      "C3"
+    ]
+  },
+  {
+    "id": "fasb-606",
+    "publisher": "Financial Accounting Standards Board",
+    "title": "ASU 2014-09, Revenue from Contracts with Customers (Topic 606)",
+    "url": "https://asc.fasb.org/layoutComponents/getPdf?fileName=GUID-922C9F73-BD0D-42C8-805D-1105C5CF9692.pdf&isSitesBucket=false",
+    "locator": "PDF pp. 33–35 and 48, ASC 606-10-25-23 to 25-30 (satisfaction of performance obligations) and 45-2 to 45-4 (contract balances and receivables)",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2014-05",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "Financial Accounting Foundation copyright. Cite and link only, with original factual explanation and examples. No standards wording, worked examples or artwork reproduced.",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ]
+  },
+  {
+    "id": "os-accrual",
+    "publisher": "OpenStax, Rice University",
+    "title": "4.1 Explain the Concepts and Guidelines Affecting Adjusting Entries",
+    "url": "https://openstax.org/books/principles-financial-accounting/pages/4-1-explain-the-concepts-and-guidelines-affecting-adjusting-entries",
+    "locator": "Accrual accounting and the need for adjusting entries",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic reference, U.S. accounting context",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per book preface. Separately credited art can have different terms. No text, examples or figures adapted. https://openstax.org/books/principles-financial-accounting/pages/preface",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
     ]
   }
 ]

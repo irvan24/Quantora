@@ -1,13 +1,13 @@
 {
   "id": "valuation-027",
   "slug": "time-value-of-money",
-  "title": "Time value of money",
-  "level": "intermediate",
+  "title": "Time Value of Money",
+  "level": "beginner",
   "module": "valuation-fundamentals",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 2,
+  "estimatedMinutes": 3,
   "prerequisites": [
     "valuation-026"
   ],
@@ -15,10 +15,15 @@
     "present-value"
   ],
   "sources": [
-    "tvm"
+    "tvm",
+    "nyu-rates",
+    "nyu-consistency"
   ],
   "glossaryTerms": [
-    "present-value"
+    "future-value",
+    "present-value",
+    "discounting",
+    "discount-rate"
   ],
   "visualPlaceholders": [
     "valuation-027-visual-01"

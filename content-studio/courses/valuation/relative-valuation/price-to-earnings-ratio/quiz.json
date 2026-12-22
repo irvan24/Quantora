@@ -1,69 +1,90 @@
 {
   "lessonId": "valuation-029",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "valuation-029-q01",
-      "objective": "Price-to-earnings ratio",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Read the window",
+      "prompt": "At the same quotation, which P/E uses an earnings estimate for the next fiscal year?",
       "options": [
         {
           "id": "a",
-          "text": "The price-to-earnings ratio compares the share price with earnings per share for a specified period."
+          "text": "Trailing twelve-month P/E"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "Forward next-fiscal-year P/E"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "Closing P/B"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "The price-to-earnings ratio compares the share price with earnings per share for a specified period."
+      "correctOptionId": "b",
+      "explanation": "The forward denominator is a forecast. Trailing uses reported earnings and P/B uses book equity."
     },
     {
       "id": "valuation-029-q02",
-      "objective": "Price-to-earnings ratio",
-      "prompt": "What is the price-to-earnings ratio when price is €24 and annual earnings per share are €2?",
+      "objective": "Calculate P/E",
+      "prompt": "What is P/E for a €24 fictional share with €2 of comparable annual EPS?",
       "options": [
         {
           "id": "a",
-          "text": "24 times"
+          "text": "12×"
         },
         {
           "id": "b",
-          "text": "48 times"
+          "text": "22×"
         },
         {
           "id": "c",
-          "text": "12 times"
+          "text": "48×"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Divide the price per share by the matching period’s earnings per share."
+      "correctOptionId": "a",
+      "explanation": "Divide €24 by €2. The ratio expresses euro price per euro of earnings."
     },
     {
       "id": "valuation-029-q03",
-      "objective": "Price-to-earnings ratio",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Interpret an unusually low multiple",
+      "prompt": "One company reports a one-off gain that raises already-positive EPS while its price is unchanged. What can happen to trailing P/E?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "It must rise."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "It cannot change without a new quote."
         },
         {
           "id": "c",
-          "text": "A smaller ratio may reflect lower expected growth, greater risk or unusual earnings."
+          "text": "It falls because the reported earnings denominator rises."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A smaller ratio may reflect lower expected growth, greater risk or unusual earnings."
+      "explanation": "One-off earnings can depress a ratio even when recurring performance is unchanged. Compare adjusted measures on the same definition if used."
+    },
+    {
+      "id": "valuation-029-q04",
+      "objective": "Check the denominator",
+      "prompt": "A company’s EPS changes from +€1 to −€1 while price stays positive. How should the new P/E be interpreted?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A negative reading is proof of a bargain."
+        },
+        {
+          "id": "b",
+          "text": "The loss makes P/E unsuitable for simple relative ranking."
+        },
+        {
+          "id": "c",
+          "text": "The ratio remains positive because price is positive."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A positive price divided by a loss gives a negative quotient, which does not represent a price for positive earnings."
     }
   ]
 }

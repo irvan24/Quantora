@@ -1,0 +1,692 @@
+{
+  "status": "draft-proposal",
+  "date": "2026-12-19",
+  "counts": {
+    "Investment Foundations": 9,
+    "Financial Analysis": 10,
+    "Valuation": 7,
+    "Investment Research": 8
+  },
+  "scope": "Editorial order with optional refresher links. Current module manifests remain the route source.",
+  "progress": "Existing stable lesson IDs continue to own their original completion and attempt records.",
+  "units": [
+    {
+      "id": "foundations-001",
+      "title": "What Is Investing?",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/understanding-investing/what-is-investing/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/understanding-investing/what-is-investing/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/understanding-investing/module.json",
+      "slug": "what-is-investing",
+      "existingPrerequisites": [],
+      "revision": 4,
+      "status": "draft",
+      "sequence": 1,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "foundations-002",
+      "title": "How Financial Markets Work",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/understanding-investing/financial-markets/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/understanding-investing/financial-markets/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/understanding-investing/module.json",
+      "slug": "financial-markets",
+      "existingPrerequisites": [
+        "foundations-001"
+      ],
+      "revision": 3,
+      "status": "draft",
+      "sequence": 2,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "foundations-003",
+      "title": "Compound Interest",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/understanding-investing/compound-interest/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/understanding-investing/compound-interest/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/understanding-investing/module.json",
+      "slug": "compound-interest",
+      "existingPrerequisites": [
+        "foundations-001"
+      ],
+      "revision": 3,
+      "status": "draft",
+      "sequence": 3,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "foundations-004",
+      "title": "Inflation & Purchasing Power",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/understanding-investing/inflation/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/understanding-investing/inflation/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/understanding-investing/module.json",
+      "slug": "inflation",
+      "existingPrerequisites": [
+        "foundations-003"
+      ],
+      "revision": 3,
+      "status": "draft",
+      "sequence": 4,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "foundations-005",
+      "title": "Understanding Stocks",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/investment-assets/stocks/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/investment-assets/stocks/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/investment-assets/module.json",
+      "slug": "stocks",
+      "existingPrerequisites": [],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 5,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "foundations-006",
+      "title": "Understanding Bonds",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/investment-assets/bonds/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/investment-assets/bonds/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/investment-assets/module.json",
+      "slug": "bonds",
+      "existingPrerequisites": [
+        "foundations-005"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 6,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "foundations-007",
+      "title": "ETFs, Index Funds & Market Indices",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/investment-assets/etfs-and-index-funds/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/investment-assets/etfs-and-index-funds/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/investment-assets/module.json",
+      "slug": "etfs-and-index-funds",
+      "existingPrerequisites": [
+        "foundations-006"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 7,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "foundations-009",
+      "title": "Risk, Return & Diversification",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/risk-and-return/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/risk-and-return/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/module.json",
+      "slug": "risk-and-return",
+      "existingPrerequisites": [],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 8,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "foundations-011",
+      "title": "Portfolio Fundamentals & Investment Fees",
+      "discipline": "Investment Foundations",
+      "path": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/portfolio-fundamentals/lesson.md",
+      "metadataPath": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/portfolio-fundamentals/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/module.json",
+      "slug": "portfolio-fundamentals",
+      "existingPrerequisites": [
+        "foundations-009"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 9,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-013",
+      "title": "Understanding Business Models",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/understanding-businesses/business-models/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/understanding-businesses/business-models/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/understanding-businesses/module.json",
+      "slug": "business-models",
+      "existingPrerequisites": [],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 10,
+      "recommendedBridgeReview": [
+        "foundations-005",
+        "foundations-002"
+      ]
+    },
+    {
+      "id": "financial-analysis-014",
+      "title": "Revenue, Costs & Operating Leverage",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/understanding-businesses/revenue-and-cost-structure/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/understanding-businesses/revenue-and-cost-structure/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/understanding-businesses/module.json",
+      "slug": "revenue-and-cost-structure",
+      "existingPrerequisites": [
+        "financial-analysis-013"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 11,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-016",
+      "title": "Understanding Financial Reports",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/understanding-businesses/financial-reports/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/understanding-businesses/financial-reports/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/understanding-businesses/module.json",
+      "slug": "financial-reports",
+      "existingPrerequisites": [
+        "financial-analysis-014"
+      ],
+      "revision": 3,
+      "status": "draft",
+      "sequence": 12,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-017",
+      "title": "The Income Statement",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/financial-statements/income-statement/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-statements/income-statement/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-statements/module.json",
+      "slug": "income-statement",
+      "existingPrerequisites": [
+        "financial-analysis-016"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 13,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-018",
+      "title": "The Balance Sheet",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/financial-statements/balance-sheet/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-statements/balance-sheet/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-statements/module.json",
+      "slug": "balance-sheet",
+      "existingPrerequisites": [
+        "financial-analysis-017"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 14,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-019",
+      "title": "The Cash Flow Statement",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/financial-statements/cash-flow-statement/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-statements/cash-flow-statement/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-statements/module.json",
+      "slug": "cash-flow-statement",
+      "existingPrerequisites": [
+        "financial-analysis-018"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 15,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-020",
+      "title": "Connecting Financial Statements",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/financial-statements/connecting-the-statements/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-statements/connecting-the-statements/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-statements/module.json",
+      "slug": "connecting-the-statements",
+      "existingPrerequisites": [
+        "financial-analysis-019"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 16,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-021",
+      "title": "Revenue Growth, Profitability & Margins",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/financial-metrics/profitability-and-margins/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-metrics/profitability-and-margins/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-metrics/module.json",
+      "slug": "profitability-and-margins",
+      "existingPrerequisites": [
+        "financial-analysis-020"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 17,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-049",
+      "title": "EPS & Share Dilution",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/financial-metrics/eps-and-share-dilution/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-metrics/eps-and-share-dilution/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-metrics/module.json",
+      "slug": "eps-and-share-dilution",
+      "existingPrerequisites": [
+        "financial-analysis-021"
+      ],
+      "revision": 1,
+      "status": "draft",
+      "sequence": 18,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "financial-analysis-024",
+      "title": "Cash Flow, Debt & Capital Efficiency",
+      "discipline": "Financial Analysis",
+      "path": "content-studio/courses/financial-analysis/financial-metrics/debt-liquidity-and-free-cash-flow/lesson.md",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-metrics/debt-liquidity-and-free-cash-flow/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-metrics/module.json",
+      "slug": "debt-liquidity-and-free-cash-flow",
+      "existingPrerequisites": [
+        "financial-analysis-049"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 19,
+      "recommendedBridgeReview": [
+        "foundations-006"
+      ]
+    },
+    {
+      "id": "valuation-025",
+      "title": "Price vs. Value",
+      "discipline": "Valuation",
+      "path": "content-studio/courses/valuation/valuation-fundamentals/price-vs-value/lesson.md",
+      "metadataPath": "content-studio/courses/valuation/valuation-fundamentals/price-vs-value/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/valuation-fundamentals/module.json",
+      "slug": "price-vs-value",
+      "existingPrerequisites": [],
+      "revision": 3,
+      "status": "draft",
+      "sequence": 20,
+      "recommendedBridgeReview": [
+        "foundations-002",
+        "financial-analysis-016"
+      ]
+    },
+    {
+      "id": "valuation-026",
+      "title": "Market Capitalization & Enterprise Value",
+      "discipline": "Valuation",
+      "path": "content-studio/courses/valuation/valuation-fundamentals/market-cap-and-enterprise-value/lesson.md",
+      "metadataPath": "content-studio/courses/valuation/valuation-fundamentals/market-cap-and-enterprise-value/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/valuation-fundamentals/module.json",
+      "slug": "market-cap-and-enterprise-value",
+      "existingPrerequisites": [
+        "valuation-025"
+      ],
+      "revision": 3,
+      "status": "draft",
+      "sequence": 21,
+      "recommendedBridgeReview": [
+        "foundations-005",
+        "financial-analysis-049",
+        "financial-analysis-018"
+      ]
+    },
+    {
+      "id": "valuation-027",
+      "title": "Time Value of Money",
+      "discipline": "Valuation",
+      "path": "content-studio/courses/valuation/valuation-fundamentals/time-value-of-money/lesson.md",
+      "metadataPath": "content-studio/courses/valuation/valuation-fundamentals/time-value-of-money/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/valuation-fundamentals/module.json",
+      "slug": "time-value-of-money",
+      "existingPrerequisites": [
+        "valuation-026"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 22,
+      "recommendedBridgeReview": [
+        "foundations-003",
+        "foundations-004"
+      ]
+    },
+    {
+      "id": "valuation-029",
+      "title": "Understanding P/E",
+      "discipline": "Valuation",
+      "path": "content-studio/courses/valuation/relative-valuation/price-to-earnings-ratio/lesson.md",
+      "metadataPath": "content-studio/courses/valuation/relative-valuation/price-to-earnings-ratio/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/relative-valuation/module.json",
+      "slug": "price-to-earnings-ratio",
+      "existingPrerequisites": [
+        "valuation-027"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 23,
+      "recommendedBridgeReview": [
+        "financial-analysis-049"
+      ]
+    },
+    {
+      "id": "valuation-030",
+      "title": "Understanding P/S & P/B",
+      "discipline": "Valuation",
+      "path": "content-studio/courses/valuation/relative-valuation/price-to-sales-and-price-to-book/lesson.md",
+      "metadataPath": "content-studio/courses/valuation/relative-valuation/price-to-sales-and-price-to-book/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/relative-valuation/module.json",
+      "slug": "price-to-sales-and-price-to-book",
+      "existingPrerequisites": [
+        "valuation-029"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 24,
+      "recommendedBridgeReview": [
+        "financial-analysis-017",
+        "financial-analysis-018"
+      ]
+    },
+    {
+      "id": "valuation-031",
+      "title": "EV/EBITDA & Comparable Company Analysis",
+      "discipline": "Valuation",
+      "path": "content-studio/courses/valuation/relative-valuation/ev-ebitda-and-ev-revenue/lesson.md",
+      "metadataPath": "content-studio/courses/valuation/relative-valuation/ev-ebitda-and-ev-revenue/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/relative-valuation/module.json",
+      "slug": "ev-ebitda-and-ev-revenue",
+      "existingPrerequisites": [
+        "valuation-030"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 25,
+      "recommendedBridgeReview": [
+        "financial-analysis-021",
+        "financial-analysis-024"
+      ]
+    },
+    {
+      "id": "valuation-033",
+      "title": "Discounted Cash Flow & Valuation Uncertainty",
+      "discipline": "Valuation",
+      "path": "content-studio/courses/valuation/intrinsic-valuation/discounted-cash-flow/lesson.md",
+      "metadataPath": "content-studio/courses/valuation/intrinsic-valuation/discounted-cash-flow/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/intrinsic-valuation/module.json",
+      "slug": "discounted-cash-flow",
+      "existingPrerequisites": [
+        "valuation-031"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 26,
+      "recommendedBridgeReview": [
+        "financial-analysis-020",
+        "financial-analysis-024"
+      ]
+    },
+    {
+      "id": "investment-research-050",
+      "title": "What Is Fundamental Analysis?",
+      "discipline": "Investment Research",
+      "path": "content-studio/courses/investment-research/research-methodology/what-is-fundamental-analysis/lesson.md",
+      "metadataPath": "content-studio/courses/investment-research/research-methodology/what-is-fundamental-analysis/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/research-methodology/module.json",
+      "slug": "what-is-fundamental-analysis",
+      "existingPrerequisites": [],
+      "revision": 1,
+      "status": "draft",
+      "sequence": 27,
+      "recommendedBridgeReview": [
+        "valuation-025",
+        "financial-analysis-016"
+      ]
+    },
+    {
+      "id": "investment-research-040",
+      "title": "Understanding the Economy & GDP",
+      "discipline": "Investment Research",
+      "path": "content-studio/courses/investment-research/qualitative-analysis/macroeconomic-factors/lesson.md",
+      "metadataPath": "content-studio/courses/investment-research/qualitative-analysis/macroeconomic-factors/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/qualitative-analysis/module.json",
+      "slug": "macroeconomic-factors",
+      "existingPrerequisites": [
+        "investment-research-050"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 28,
+      "recommendedBridgeReview": [
+        "foundations-004"
+      ]
+    },
+    {
+      "id": "investment-research-051",
+      "title": "Monetary Policy & Interest Rates",
+      "discipline": "Investment Research",
+      "path": "content-studio/courses/investment-research/qualitative-analysis/monetary-policy-and-interest-rates/lesson.md",
+      "metadataPath": "content-studio/courses/investment-research/qualitative-analysis/monetary-policy-and-interest-rates/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/qualitative-analysis/module.json",
+      "slug": "monetary-policy-and-interest-rates",
+      "existingPrerequisites": [
+        "investment-research-040"
+      ],
+      "revision": 1,
+      "status": "draft",
+      "sequence": 29,
+      "recommendedBridgeReview": [
+        "foundations-006",
+        "valuation-027"
+      ]
+    },
+    {
+      "id": "investment-research-038",
+      "title": "Understanding Industries",
+      "discipline": "Investment Research",
+      "path": "content-studio/courses/investment-research/qualitative-analysis/industry-analysis/lesson.md",
+      "metadataPath": "content-studio/courses/investment-research/qualitative-analysis/industry-analysis/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/qualitative-analysis/module.json",
+      "slug": "industry-analysis",
+      "existingPrerequisites": [
+        "investment-research-051"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 30,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "investment-research-037",
+      "title": "Competitive Advantages & Management",
+      "discipline": "Investment Research",
+      "path": "content-studio/courses/investment-research/qualitative-analysis/competitive-advantages/lesson.md",
+      "metadataPath": "content-studio/courses/investment-research/qualitative-analysis/competitive-advantages/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/qualitative-analysis/module.json",
+      "slug": "competitive-advantages",
+      "existingPrerequisites": [
+        "investment-research-038"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 31,
+      "recommendedBridgeReview": []
+    },
+    {
+      "id": "investment-research-042",
+      "title": "Finding Reliable Information & Reading a 10-K",
+      "discipline": "Investment Research",
+      "path": "content-studio/courses/investment-research/research-methodology/reading-an-annual-report/lesson.md",
+      "metadataPath": "content-studio/courses/investment-research/research-methodology/reading-an-annual-report/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/research-methodology/module.json",
+      "slug": "reading-an-annual-report",
+      "existingPrerequisites": [
+        "investment-research-037"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 32,
+      "recommendedBridgeReview": [
+        "financial-analysis-016"
+      ]
+    },
+    {
+      "id": "investment-research-043",
+      "title": "Financial Red Flags & Cognitive Biases",
+      "discipline": "Investment Research",
+      "path": "content-studio/courses/investment-research/research-methodology/identifying-financial-red-flags/lesson.md",
+      "metadataPath": "content-studio/courses/investment-research/research-methodology/identifying-financial-red-flags/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/research-methodology/module.json",
+      "slug": "identifying-financial-red-flags",
+      "existingPrerequisites": [
+        "investment-research-042"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 33,
+      "recommendedBridgeReview": [
+        "financial-analysis-020",
+        "financial-analysis-021"
+      ]
+    },
+    {
+      "id": "investment-research-045",
+      "title": "Building & Monitoring an Investment Thesis",
+      "discipline": "Investment Research",
+      "path": "content-studio/courses/investment-research/building-an-investment-thesis/what-is-an-investment-thesis/lesson.md",
+      "metadataPath": "content-studio/courses/investment-research/building-an-investment-thesis/what-is-an-investment-thesis/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/building-an-investment-thesis/module.json",
+      "slug": "what-is-an-investment-thesis",
+      "existingPrerequisites": [
+        "investment-research-043"
+      ],
+      "revision": 2,
+      "status": "draft",
+      "sequence": 34,
+      "recommendedBridgeReview": [
+        "valuation-033",
+        "financial-analysis-024"
+      ]
+    }
+  ],
+  "supplementalRoutes": [
+    {
+      "id": "financial-analysis-022",
+      "slug": "growth-metrics",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-metrics/growth-metrics/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-metrics/module.json"
+    },
+    {
+      "id": "financial-analysis-023",
+      "slug": "capital-efficiency",
+      "metadataPath": "content-studio/courses/financial-analysis/financial-metrics/capital-efficiency/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/financial-metrics/module.json"
+    },
+    {
+      "id": "financial-analysis-015",
+      "slug": "corporate-structure",
+      "metadataPath": "content-studio/courses/financial-analysis/understanding-businesses/corporate-structure/metadata.json",
+      "moduleManifestPath": "content-studio/courses/financial-analysis/understanding-businesses/module.json"
+    },
+    {
+      "id": "foundations-008",
+      "slug": "understanding-asset-classes",
+      "metadataPath": "content-studio/courses/foundations/investment-assets/understanding-asset-classes/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/investment-assets/module.json"
+    },
+    {
+      "id": "foundations-010",
+      "slug": "diversification",
+      "metadataPath": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/diversification/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/module.json"
+    },
+    {
+      "id": "foundations-012",
+      "slug": "fees-taxes-and-investor-protection",
+      "metadataPath": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/fees-taxes-and-investor-protection/metadata.json",
+      "moduleManifestPath": "content-studio/courses/foundations/risk-and-portfolio-fundamentals/module.json"
+    },
+    {
+      "id": "investment-research-046",
+      "slug": "bull-base-and-bear-scenarios",
+      "metadataPath": "content-studio/courses/investment-research/building-an-investment-thesis/bull-base-and-bear-scenarios/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/building-an-investment-thesis/module.json"
+    },
+    {
+      "id": "investment-research-047",
+      "slug": "challenging-your-assumptions",
+      "metadataPath": "content-studio/courses/investment-research/building-an-investment-thesis/challenging-your-assumptions/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/building-an-investment-thesis/module.json"
+    },
+    {
+      "id": "investment-research-048",
+      "slug": "monitoring-your-research",
+      "metadataPath": "content-studio/courses/investment-research/building-an-investment-thesis/monitoring-your-research/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/building-an-investment-thesis/module.json"
+    },
+    {
+      "id": "investment-research-039",
+      "slug": "management-and-governance",
+      "metadataPath": "content-studio/courses/investment-research/qualitative-analysis/management-and-governance/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/qualitative-analysis/module.json"
+    },
+    {
+      "id": "investment-research-041",
+      "slug": "finding-reliable-information",
+      "metadataPath": "content-studio/courses/investment-research/research-methodology/finding-reliable-information/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/research-methodology/module.json"
+    },
+    {
+      "id": "investment-research-044",
+      "slug": "behavioral-finance",
+      "metadataPath": "content-studio/courses/investment-research/research-methodology/behavioral-finance/metadata.json",
+      "moduleManifestPath": "content-studio/courses/investment-research/research-methodology/module.json"
+    },
+    {
+      "id": "valuation-034",
+      "slug": "forecasting-cash-flows",
+      "metadataPath": "content-studio/courses/valuation/intrinsic-valuation/forecasting-cash-flows/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/intrinsic-valuation/module.json"
+    },
+    {
+      "id": "valuation-035",
+      "slug": "terminal-value",
+      "metadataPath": "content-studio/courses/valuation/intrinsic-valuation/terminal-value/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/intrinsic-valuation/module.json"
+    },
+    {
+      "id": "valuation-036",
+      "slug": "sensitivity-and-uncertainty",
+      "metadataPath": "content-studio/courses/valuation/intrinsic-valuation/sensitivity-and-uncertainty/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/intrinsic-valuation/module.json"
+    },
+    {
+      "id": "valuation-032",
+      "slug": "comparable-company-analysis",
+      "metadataPath": "content-studio/courses/valuation/relative-valuation/comparable-company-analysis/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/relative-valuation/module.json"
+    },
+    {
+      "id": "valuation-028",
+      "slug": "cost-of-capital",
+      "metadataPath": "content-studio/courses/valuation/valuation-fundamentals/cost-of-capital/metadata.json",
+      "moduleManifestPath": "content-studio/courses/valuation/valuation-fundamentals/module.json"
+    }
+  ]
+}

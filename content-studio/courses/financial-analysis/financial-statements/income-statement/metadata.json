@@ -1,22 +1,32 @@
 {
   "id": "financial-analysis-017",
   "slug": "income-statement",
-  "title": "Income statement",
-  "level": "intermediate",
+  "title": "The Income Statement",
+  "level": "beginner",
   "module": "financial-statements",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 2,
-  "prerequisites": [],
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "financial-analysis-016"
+  ],
   "topics": [
     "net-income"
   ],
   "sources": [
-    "statements"
+    "statements",
+    "fasb-606",
+    "ifrs15",
+    "ifrs18"
   ],
   "glossaryTerms": [
-    "net-income"
+    "revenue",
+    "expense",
+    "gross-profit",
+    "operating-income",
+    "net-income",
+    "accrual-accounting"
   ],
   "visualPlaceholders": [
     "financial-analysis-017-visual-01"

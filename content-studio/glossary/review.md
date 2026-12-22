@@ -1,5 +1,7 @@
 # Glossary review
 
+For the current revision 5, use the [Investment Research independent review](../curriculum/investment-research-review.md#exact-revision-fingerprints) and the [global validation](../curriculum/global-curriculum-validation.md). The revision 1 author check below is retained for history.
+
 **Glossary revision** 1 · **Date** 2026-12-08 · **Status** draft
 
 ## Scope and findings

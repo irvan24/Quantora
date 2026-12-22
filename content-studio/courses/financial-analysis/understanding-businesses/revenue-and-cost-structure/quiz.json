@@ -1,36 +1,36 @@
 {
   "lessonId": "financial-analysis-014",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "financial-analysis-014-q01",
-      "objective": "Revenue & cost structure",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Classify cost behavior",
+      "prompt": "A workshop pays €15 in parts for each extra repair. Its monthly rent stays constant up to 120 jobs. Which description fits this range?",
       "options": [
         {
           "id": "a",
-          "text": "Revenue is income from ordinary sales or services under the applicable recognition rules."
+          "text": "Both costs are fixed."
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "Parts are variable and rent is fixed."
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "Parts are fixed and rent is variable."
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "Revenue is income from ordinary sales or services under the applicable recognition rules."
+      "correctOptionId": "b",
+      "explanation": "Parts spending changes with volume. Rent stays the same in the modeled range."
     },
     {
       "id": "financial-analysis-014-q02",
-      "objective": "Revenue & cost structure",
-      "prompt": "What is the simplified operating profit of the workshop?",
+      "objective": "Calculate operating profit",
+      "prompt": "The workshop completes 100 jobs at €40, with €15 variable cost per job and €2,000 fixed costs. What is operating profit?",
       "options": [
         {
           "id": "a",
-          "text": "€1,500"
+          "text": "€500"
         },
         {
           "id": "b",
@@ -38,32 +38,53 @@
         },
         {
           "id": "c",
-          "text": "€500"
+          "text": "€4,000"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Sales of €4,000 minus €1,500 variable costs and €2,000 fixed costs leave €500."
+      "correctOptionId": "a",
+      "explanation": "€4,000 minus €1,500 minus €2,000 is €500. The other answers are contribution and revenue."
     },
     {
       "id": "financial-analysis-014-q03",
-      "objective": "Revenue & cost structure",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Interpret a capacity change",
+      "prompt": "The workshop needs an additional €800 of fixed costs at 121 repairs. What happens to the original operating leverage model?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "The original model must still apply because unit price did not change."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "A fixed cost can no longer affect operating profit once paid."
         },
         {
           "id": "c",
-          "text": "Fixed costs may change when the business moves beyond its existing capacity."
+          "text": "The original model needs a new fixed-cost assumption at that volume."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Fixed costs may change when the business moves beyond its existing capacity."
+      "explanation": "A step in fixed costs moves the business outside the modeled relevant range."
+    },
+    {
+      "id": "financial-analysis-014-q04",
+      "objective": "Apply modeled operating leverage",
+      "prompt": "Under the workshop’s original assumptions, going from 100 to 120 jobs grows sales 20%. What happens to operating profit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It rises by 20%."
+        },
+        {
+          "id": "b",
+          "text": "It rises by 100%."
+        },
+        {
+          "id": "c",
+          "text": "It falls to zero."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The extra 20 jobs contribute 20 × €25 = €500, doubling profit from €500 to €1,000. Zero profit would occur at 80 jobs here."
     }
   ]
 }

@@ -1,69 +1,90 @@
 {
   "lessonId": "valuation-027",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "valuation-027-q01",
-      "objective": "Time value of money",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Translate forward",
+      "prompt": "A hypothetical balance starts at €100 and compounds annually at 5%. What is its value after two years with no other cash flows?",
       "options": [
         {
           "id": "a",
-          "text": "Present value translates a future payment into an equivalent amount today under a specified discount rate."
+          "text": "€110.25"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "€110.00"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "€105.00"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Present value translates a future payment into an equivalent amount today under a specified discount rate."
+      "explanation": "Multiply €100 by 1.05 twice. €110 uses simple interest and €105 covers one year."
     },
     {
       "id": "valuation-027-q02",
-      "objective": "Time value of money",
-      "prompt": "What is the present value of €105 in one year at 5%?",
+      "objective": "Translate back",
+      "prompt": "At an effective annual 5% rate, what is the present value of €105 received after one year?",
       "options": [
         {
           "id": "a",
-          "text": "€100"
+          "text": "€110.25"
         },
         {
           "id": "b",
-          "text": "€105"
+          "text": "€100.00"
         },
         {
           "id": "c",
-          "text": "€110.25"
+          "text": "€99.75"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "Discount one year by dividing €105 by 1.05."
+      "correctOptionId": "b",
+      "explanation": "Divide by 1.05 to reverse one year of growth. Multiplying would move the amount forward, and subtracting 5% of the future amount uses the wrong base."
     },
     {
       "id": "valuation-027-q03",
-      "objective": "Time value of money",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Interpret timing",
+      "prompt": "At a fixed positive rate, a €105 payment is delayed from year one to year two. What happens to its present value?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "It increases."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "It stays unchanged because the euro amount is fixed."
         },
         {
           "id": "c",
-          "text": "A discount rate is a model input and does not guarantee that the payment will arrive."
+          "text": "It decreases."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A discount rate is a model input and does not guarantee that the payment will arrive."
+      "explanation": "Discounting for an extra period reduces the present value at an unchanged positive rate."
+    },
+    {
+      "id": "valuation-027-q04",
+      "objective": "Match the rate convention",
+      "prompt": "A euro forecast includes the expected effect of inflation. Which rate basis is consistent for this exercise?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A nominal euro rate for the cash flow’s period and risk"
+        },
+        {
+          "id": "b",
+          "text": "A real euro rate without converting the forecasts"
+        },
+        {
+          "id": "c",
+          "text": "A nominal U.S. dollar rate because both currencies use decimals"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Nominal euro flows should be evaluated with a consistent nominal euro rate and matching risk and timing."
     }
   ]
 }

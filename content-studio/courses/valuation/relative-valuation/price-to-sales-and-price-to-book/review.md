@@ -1,3 +1,23 @@
+# Editorial review — Understanding P/S & P/B
+
+valuation-030 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Valuation review](../../../../curriculum/valuation-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `2e019aa16fe5fb85ac8debf81d0acb70f872be9796cfbd2a7f487712a6926e16` |
+| `quiz.json` | `69a2908adb86817c025337f7c2c4002a94294ceff471ae36958ebf949bf6033d` |
+| `metadata.json` | `5b710845e600590e1e0458064ad68e884c13f45b48c18b8dd7500187c34c5c21` |
+| `research.md` | `cb7e097570c92926a8c5daf74800344ba7f303333364c36e1a9da1d99b933310` |
+| `sources.json` | `d3625b3dbbfc563f9727af0b5f8f76e4bbe78fb7c438d3cf410b042731e8cb35` |
+
+## Previous review
+
 # Review · valuation-030
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

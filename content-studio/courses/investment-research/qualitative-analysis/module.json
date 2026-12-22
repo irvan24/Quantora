@@ -5,7 +5,7 @@
   "difficulty": "Intermediate",
   "order": 1,
   "status": "draft",
-  "version": 1,
+  "version": 2,
   "language": "en",
   "overview": "overview.md",
   "objectives": [
@@ -31,6 +31,11 @@
       "id": "investment-research-040",
       "slug": "macroeconomic-factors",
       "metadata": "macroeconomic-factors/metadata.json"
+    },
+    {
+      "id": "investment-research-051",
+      "slug": "monetary-policy-and-interest-rates",
+      "metadata": "monetary-policy-and-interest-rates/metadata.json"
     }
   ]
 }

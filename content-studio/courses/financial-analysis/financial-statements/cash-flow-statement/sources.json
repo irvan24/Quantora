@@ -1,18 +1,84 @@
 [
   {
     "id": "statements",
-    "publisher": "SEC",
-    "title": "Beginners’ Guide to Financial Statements",
-    "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
-    "locator": "Balance Sheets; Income Statements; Cash Flow Statements; Financial Statement Ratios",
-    "accessedOn": "2026-12-09",
-    "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Beginners’ Guide to Financial Statement",
+    "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+    "locator": "Cash Flow Statements, three parts",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2007-02-04",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Website Dissemination and Webmaster FAQ permit reuse of SEC-created public information and public EDGAR filings. Logos, illustration and third-party material are excluded. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
       "C1"
+    ]
+  },
+  {
+    "id": "fasb-cash",
+    "publisher": "Financial Accounting Standards Board",
+    "title": "Academic Webinar on Cash Flow Information",
+    "url": "https://storage.fasb.org/Cash%20Flow%20Webinar%20Slides-Final.pdf#page=8",
+    "locator": "Slide 8: Topic 230, classifications, direct and indirect methods, noncash disclosures",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2024-03-01",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "Financial Accounting Foundation copyright. Cite and link only, with original factual explanation and examples. No standards wording, worked examples or artwork reproduced. The source footer limits the slides to noncommercial educational or academic use.",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "os-bridge",
+    "publisher": "OpenStax, Rice University",
+    "title": "16.3 Prepare the Statement of Cash Flows Using the Indirect Method",
+    "url": "https://openstax.org/books/principles-financial-accounting/pages/16-3-prepare-the-statement-of-cash-flows-using-the-indirect-method",
+    "locator": "Steps 1–4 and Adjustments to Reconcile Net Income to Net Cash Flow from Operating Activities",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic reference, U.S. accounting context",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per book preface. Separately credited art can have different terms. No text, examples or figures adapted. https://openstax.org/books/principles-financial-accounting/pages/preface",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2",
+      "C3"
+    ]
+  },
+  {
+    "id": "ias7",
+    "publisher": "IFRS Foundation",
+    "title": "IAS 7 Statement of Cash Flows",
+    "url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/",
+    "locator": "About, three cash-flow activities; Standard history, April 2024 IFRS 18 amendments",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "IFRS Accounting Standards",
+    "licenseOrTerms": "IFRS Foundation published terms govern its copyrighted material. Link only with original factual explanation. https://www.ifrs.org/legal/terms-and-conditions/",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
+    ]
+  },
+  {
+    "id": "ifrs18-effects",
+    "publisher": "IFRS Foundation",
+    "title": "IFRS 18 Effects Analysis",
+    "url": "https://www.ifrs.org/content/dam/ifrs/publications/amendments/english/2024/effect-analysis-ifrs18-april2024.pdf#page=27",
+    "locator": "Printed p. 27, §2.5 and table 4, IAS 7 classification and indirect starting point",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2024-04",
+    "jurisdiction": "IFRS Accounting Standards",
+    "licenseOrTerms": "IFRS Foundation published terms govern its copyrighted material. Link only with original factual explanation. https://www.ifrs.org/legal/terms-and-conditions/",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
     ]
   }
 ]

@@ -1,18 +1,89 @@
 [
   {
     "id": "filing",
-    "publisher": "Investor.gov",
+    "publisher": "U.S. Securities and Exchange Commission",
     "title": "How to Read a 10-K",
-    "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k",
-    "locator": "Part I: Business and Risk Factors; Part II: MD&A and Financial Statements; Part III",
-    "accessedOn": "2026-12-09",
+    "url": "https://www.sec.gov/answers/reada10k.htm",
+    "locator": "Part I Items 1 and 1A, Part II Items 7 and 8, Part III Items 10–14",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC website dissemination and Webmaster FAQ allow reuse of government-created content and public EDGAR filings, with exceptions for third-party material, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
     "accessStatus": "consulted",
     "claimIds": [
-      "C1"
+      "C1",
+      "C2"
     ]
+  },
+  {
+    "id": "sec-edgar",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Using EDGAR to Research Investments",
+    "url": "https://www.sec.gov/search-filings/edgar-search-assistance/using-edgar-research-investments",
+    "locator": "Form Types, Financial Information and Results of Operations, Executive Compensation",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC website dissemination and Webmaster FAQ allow reuse of government-created content and public EDGAR filings, with exceptions for third-party material, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C3"
+    ]
+  },
+  {
+    "id": "cfa-diligence",
+    "publisher": "CFA Institute",
+    "title": "Standard V(A) Diligence and Reasonable Basis",
+    "url": "https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-v-a",
+    "locator": "Guidance, Information Sources and Quantitative Research and Techniques",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2024-04",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled CFA Institute publication. Link and cite principles only. No curriculum or professional-standard wording reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C3"
+    ]
+  },
+  {
+    "id": "msft-10k",
+    "publisher": "Microsoft Corporation, filed on SEC EDGAR",
+    "title": "Microsoft FY2025 Form 10-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+    "locator": "Cover, Items 1, 1A, 7 and 8; Item 8 Income Statements and Note 18",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-07-30",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Webmaster FAQ permits reuse of EDGAR public filings. Use limited attributed numeric facts and navigational labels only. https://www.sec.gov/about/webmaster-frequently-asked-questions",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
+    ],
+    "period": "FY ended 2025-06-30 and comparative FY ended 2024-06-30 as shown",
+    "currency": "USD",
+    "unit": "USD millions for statement amounts"
+  },
+  {
+    "id": "msft-index",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "EDGAR Filing Detail, Microsoft FY2025 Form 10-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/0000950170-25-100235-index.htm",
+    "locator": "Filing Date, Period of Report, accession and filer CIK",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-07-30",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC website dissemination and Webmaster FAQ allow reuse of government-created content and public EDGAR filings, with exceptions for third-party material, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
+    ],
+    "period": "FY ended 2025-06-30"
   }
 ]

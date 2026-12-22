@@ -1,3 +1,25 @@
+# Editorial review — How Financial Markets Work
+
+foundations-002 · revision 3 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+## Checks and findings
+
+Checked borrower and seller cash flows, routing and quote definitions, €0.20 spread and the 50/30 share fill averaging €12.175. Verified expectations example and cash/ownership arrows. The review also covers the glossary cross-references, source locators, quiz explanations, neutrality and reader accessibility. See the [milestone report](../../../../curriculum/investment-foundations-review.md) for independent findings and corrections.
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `eed48d22f2ffc9fdde4d814b5948ae20cccf12abce28b54559cf2e3d8611a840` |
+| `quiz.json` | `585e84eaf29fcb13c8b1c5f71c57c1dae587ae99fd5f2ec359f2abe84556d28d` |
+| `metadata.json` | `687ead75fd86a64c92e81fd63022cf9d30ce02b204101b17be569f46e112bb18` |
+| `research.md` | `25ff948dacfb4c7e895abb19101f5606f5c0b942efe209c924b3593ebbd6ee7b` |
+| `sources.json` | `597a14a02170c0d09cc07ecc304991641b8b3ff31680399878eaf0eda0e8b8ea` |
+
+## Previous review
+
 # Independent review
 
 **Lesson** `foundations-002` · **Revision** 2 · **Date** 2026-12-08 · **Verdict** `pass` for draft readiness

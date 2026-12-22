@@ -1,18 +1,50 @@
 [
   {
     "id": "statements",
-    "publisher": "SEC",
-    "title": "Beginners’ Guide to Financial Statements",
-    "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
-    "locator": "Balance Sheets; Income Statements; Cash Flow Statements; Financial Statement Ratios",
-    "accessedOn": "2026-12-09",
-    "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Beginners’ Guide to Financial Statement",
+    "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+    "locator": "Income Statements, revenue and expenses",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2007-02-04",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Website Dissemination and Webmaster FAQ permit reuse of SEC-created public information and public EDGAR filings. Logos, illustration and third-party material are excluded. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
       "C1"
+    ]
+  },
+  {
+    "id": "os-cost",
+    "publisher": "OpenStax, Rice University",
+    "title": "2.2 Identify and Apply Basic Cost Behavior Patterns",
+    "url": "https://openstax.org/books/principles-managerial-accounting/pages/2-2-identify-and-apply-basic-cost-behavior-patterns",
+    "locator": "Fixed Costs, Variable Costs and Relevant Range",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic reference, U.S. accounting context",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per book preface. Separately credited art can have different terms. No text, examples or figures adapted. https://openstax.org/books/principles-managerial-accounting/pages/preface",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ]
+  },
+  {
+    "id": "os-leverage",
+    "publisher": "OpenStax, Rice University",
+    "title": "3.5 Calculate and Interpret a Company’s Margin of Safety and Operating Leverage",
+    "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage",
+    "locator": "Operating Leverage, contribution margin and degree formula",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic reference, U.S. accounting context",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per book preface. Separately credited art can have different terms. No text, examples or figures adapted. https://openstax.org/books/principles-managerial-accounting/pages/preface",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
     ]
   }
 ]

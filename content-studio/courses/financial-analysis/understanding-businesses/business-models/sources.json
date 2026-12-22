@@ -1,18 +1,70 @@
 [
   {
     "id": "filing",
-    "publisher": "Investor.gov",
+    "publisher": "U.S. Securities and Exchange Commission",
     "title": "How to Read a 10-K",
-    "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k",
-    "locator": "Part I: Business and Risk Factors; Part II: MD&A and Financial Statements; Part III",
-    "accessedOn": "2026-12-09",
+    "url": "https://www.sec.gov/answers/reada10k.htm",
+    "locator": "Part I, Item 1 (Business)",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Website Dissemination and Webmaster FAQ permit reuse of SEC-created public information and public EDGAR filings. Logos, illustration and third-party material are excluded. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
       "C1"
+    ]
+  },
+  {
+    "id": "fasb-segments",
+    "publisher": "Financial Accounting Standards Board",
+    "title": "ASU 2023-07, Improvements to Reportable Segment Disclosures",
+    "url": "https://storage.fasb.org/ASU%202023-07.pdf",
+    "locator": "Summary and ASC 280-10-50-27, 50-30 and 55-15D as shown in the amendments",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2023-11",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "Financial Accounting Foundation copyright. Cite and link only, with original factual explanation and examples. No standards wording, worked examples or artwork reproduced.",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ]
+  },
+  {
+    "id": "msft-10k",
+    "publisher": "Microsoft Corporation, filed on SEC EDGAR",
+    "title": "Microsoft FY2025 Form 10-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+    "locator": "Part I Item 1; Part II Item 8, Note 18, reportable segments and significant product and service offerings",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-06-30 period end",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "SEC Webmaster FAQ permits reuse of EDGAR public filings. Use only a few attributed numerical facts and navigational labels, with no full tables, exhibit text, XBRL feed, graphics or third-party assets. https://www.sec.gov/about/webmaster-frequently-asked-questions",
+    "reuseDecision": "Cite and link with original explanation and limited attributed filing facts.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ],
+    "period": "Fiscal year ended 2025-06-30 with comparative years where presented",
+    "currency": "USD",
+    "unit": "USD millions, shares in millions or USD per share as labeled"
+  },
+  {
+    "id": "fasb-606",
+    "publisher": "Financial Accounting Standards Board",
+    "title": "ASU 2014-09, Revenue from Contracts with Customers (Topic 606)",
+    "url": "https://asc.fasb.org/layoutComponents/getPdf?fileName=GUID-922C9F73-BD0D-42C8-805D-1105C5CF9692.pdf&isSitesBucket=false",
+    "locator": "PDF pp. 33–35 and 48, ASC 606-10-25-23 to 25-30 (satisfaction of performance obligations) and 45-2 to 45-4 (contract balances and receivables)",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2014-05",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "Financial Accounting Foundation copyright. Cite and link only, with original factual explanation and examples. No standards wording, worked examples or artwork reproduced.",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
     ]
   }
 ]

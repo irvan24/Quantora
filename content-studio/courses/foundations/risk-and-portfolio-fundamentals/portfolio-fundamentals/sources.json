@@ -1,18 +1,70 @@
 [
   {
     "id": "invest",
-    "publisher": "Investor.gov",
-    "title": "Introduction to Investing",
-    "url": "https://www.investor.gov/introduction-investing",
-    "locator": "What is Investing?; Managing Risk; Asset Allocation and Diversification",
-    "accessedOn": "2026-12-09",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Beginners’ Guide to Asset Allocation, Diversification, and Rebalancing",
+    "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset",
+    "locator": "Asset Allocation / Diversification / Rebalancing 101",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
-      "C1"
+      "A1",
+      "A2"
+    ]
+  },
+  {
+    "id": "os-weights",
+    "publisher": "OpenStax (Rice University)",
+    "title": "13.5 Probability Distributions",
+    "url": "https://openstax.org/books/principles-finance/pages/13-5-probability-distributions",
+    "locator": "Calculate Portfolio Weights",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "A1",
+      "A2"
+    ]
+  },
+  {
+    "id": "fees",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "How Fees and Expenses Affect Your Investment Portfolio",
+    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated?page=2",
+    "locator": "Fees and Expenses Reduce Your Investment Returns; Transaction Fees; Ongoing Fees",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-07-23",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "A3",
+      "A4"
+    ]
+  },
+  {
+    "id": "sec-fund-fees",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Mutual Fund and ETF Fees and Expenses",
+    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/mutual-fund-and-etf-fees-and-expenses-investor-bulletin",
+    "locator": "Fees and Expenses Reduce Your Investment Returns; Annual Fund Operating Expenses",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-07-23",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "A3",
+      "A4"
     ]
   }
 ]

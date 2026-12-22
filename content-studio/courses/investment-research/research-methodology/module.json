@@ -5,13 +5,18 @@
   "difficulty": "Intermediate",
   "order": 2,
   "status": "draft",
-  "version": 1,
+  "version": 2,
   "language": "en",
   "overview": "overview.md",
   "objectives": [
     "Find original evidence and separate reporting signals from conclusions."
   ],
   "lessons": [
+    {
+      "id": "investment-research-050",
+      "slug": "what-is-fundamental-analysis",
+      "metadata": "what-is-fundamental-analysis/metadata.json"
+    },
     {
       "id": "investment-research-041",
       "slug": "finding-reliable-information",

@@ -1,24 +1,32 @@
 {
   "id": "foundations-011",
   "slug": "portfolio-fundamentals",
-  "title": "Portfolio fundamentals",
+  "title": "Portfolio Fundamentals & Investment Fees",
   "level": "beginner",
   "module": "risk-and-portfolio-fundamentals",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 2,
+  "estimatedMinutes": 3,
   "prerequisites": [
-    "foundations-010"
+    "foundations-009"
   ],
   "topics": [
     "portfolio"
   ],
   "sources": [
-    "invest"
+    "invest",
+    "os-weights",
+    "fees",
+    "sec-fund-fees"
   ],
   "glossaryTerms": [
-    "portfolio"
+    "portfolio",
+    "asset-allocation",
+    "portfolio-weight",
+    "rebalancing",
+    "transaction-fee",
+    "expense-ratio"
   ],
   "visualPlaceholders": [
     "foundations-011-visual-01"

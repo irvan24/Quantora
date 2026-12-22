@@ -1,18 +1,83 @@
 [
   {
     "id": "filing",
-    "publisher": "Investor.gov",
+    "publisher": "U.S. Securities and Exchange Commission",
     "title": "How to Read a 10-K",
-    "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k",
-    "locator": "Part I: Business and Risk Factors; Part II: MD&A and Financial Statements; Part III",
-    "accessedOn": "2026-12-09",
+    "url": "https://www.sec.gov/answers/reada10k.htm",
+    "locator": "Part I Items 1 and 1A, Part II Items 7 and 8, Part III Items 10–14",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC website dissemination and Webmaster FAQ allow reuse of government-created content and public EDGAR filings, with exceptions for third-party material, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
     "accessStatus": "consulted",
     "claimIds": [
       "C1"
+    ]
+  },
+  {
+    "id": "hbs-chain",
+    "publisher": "Harvard Business School, Institute for Strategy and Competitiveness",
+    "title": "The Value Chain",
+    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/the-value-chain.aspx",
+    "locator": "Overview, strategically relevant activities and sources of advantage",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled Harvard Business School resource. Link for named frameworks; original explanations and examples only. No figure, article text or diagram adapted.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "cfa-company",
+    "publisher": "CFA Institute",
+    "title": "Company Analysis: Past and Present",
+    "url": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/company-analysis-past-and-present",
+    "locator": "Overview and Summary on research reports, business model and top-down and bottom-up revenue drivers",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2026 refresher",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled CFA Institute publication. Link and cite principles only. No curriculum or professional-standard wording reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "oecd-board",
+    "publisher": "OECD",
+    "title": "G20/OECD Principles of Corporate Governance 2023: The responsibilities of the board",
+    "url": "https://www.oecd.org/en/publications/g20-oecd-principles-of-corporate-governance-2023_ed750b30-en/full-report/component-8.html",
+    "locator": "V.D.1, V.D.3 and V.E, strategy, executive oversight and independent judgment",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2023-09-11",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "OECD terms and resource-specific notices govern reuse. Cite methods or principles only. No OECD observations, charts or tables embedded. https://www.oecd.org/en/about/terms-conditions.html",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  },
+  {
+    "id": "sec-edgar",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Using EDGAR to Research Investments",
+    "url": "https://www.sec.gov/search-filings/edgar-search-assistance/using-edgar-research-investments",
+    "locator": "Form Types, Financial Information and Results of Operations, Executive Compensation",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC website dissemination and Webmaster FAQ allow reuse of government-created content and public EDGAR filings, with exceptions for third-party material, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
     ]
   }
 ]

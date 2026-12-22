@@ -1,32 +1,11 @@
 {
   "lessonId": "foundations-011",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "foundations-011-q01",
-      "objective": "Portfolio fundamentals",
-      "prompt": "Which statement describes the central idea of this lesson?",
-      "options": [
-        {
-          "id": "a",
-          "text": "A portfolio is a collection of holdings."
-        },
-        {
-          "id": "b",
-          "text": "The topic can be understood from a single price quote."
-        },
-        {
-          "id": "c",
-          "text": "The same definition automatically applies in every setting."
-        }
-      ],
-      "correctOptionId": "a",
-      "explanation": "A portfolio is a collection of holdings."
-    },
-    {
-      "id": "foundations-011-q02",
-      "objective": "Portfolio fundamentals",
-      "prompt": "What is the first holding’s approximate weight after it reaches €75?",
+      "objective": "Calculate a weight",
+      "prompt": "A portfolio holds €480 in stocks, €240 in bonds and €80 in cash. What is its stock weight?",
       "options": [
         {
           "id": "a",
@@ -34,36 +13,78 @@
         },
         {
           "id": "b",
-          "text": "75%"
+          "text": "66.67%"
         },
         {
           "id": "c",
-          "text": "65.2%"
+          "text": "48%"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Use €75 divided by the current portfolio total of €115."
+      "correctOptionId": "a",
+      "explanation": "The denominator is the full €800. Excluding cash gives 66.67%."
     },
     {
-      "id": "foundations-011-q03",
-      "objective": "Portfolio fundamentals",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "id": "foundations-011-q02",
+      "objective": "Interpret drift and rebalancing",
+      "prompt": "A €1,000 portfolio holds €700 in stocks and €300 in bonds. Its target is 60% stocks and 40% bonds. With no deposits or costs, what transfer restores the target?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "Move €70 from stocks to bonds."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "Move €100 from bonds to stocks."
         },
         {
           "id": "c",
-          "text": "Weights should use current values when describing current exposure."
+          "text": "Move €100 from stocks to bonds."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Weights should use current values when describing current exposure."
+      "explanation": "60% of €1,000 is €600. Reduce stocks from €700 to €600 while keeping the total fixed."
+    },
+    {
+      "id": "foundations-011-q03",
+      "objective": "Distinguish fee types",
+      "prompt": "An ETF has an expense ratio, and a broker charges €2 on purchase. With no additional trades, which charge continues to affect the fund value over time?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The €2 purchase fee each year"
+        },
+        {
+          "id": "b",
+          "text": "The expenses represented by the expense ratio"
+        },
+        {
+          "id": "c",
+          "text": "Neither because no new trades occur"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The broker fee is charged on the trade. Operating expenses affect the fund over time."
+    },
+    {
+      "id": "foundations-011-q04",
+      "objective": "Interpret fee compounding",
+      "prompt": "A model grows a €1,000 balance by 6%, then deducts a fee of 1% of the post-growth balance. What remains after one year?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€1,050.00"
+        },
+        {
+          "id": "b",
+          "text": "€1,060.00"
+        },
+        {
+          "id": "c",
+          "text": "€1,049.40"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "€1,060 × 0.99 = €1,049.40. €1,050 would result from deducting 1% of the starting balance instead."
     }
   ]
 }

@@ -1,69 +1,90 @@
 {
   "lessonId": "financial-analysis-018",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "financial-analysis-018-q01",
-      "objective": "Balance sheet",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Classify balances",
+      "prompt": "Which item is a liability at the reporting date in the fictional Nova Technologies case?",
       "options": [
         {
           "id": "a",
-          "text": "A balance sheet is a snapshot of assets, liabilities and equity at a reporting date."
+          "text": "The obligation to provide service a customer paid for in advance"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "The cash collected from a customer"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "A right to collect from a customer who has already received service"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A balance sheet is a snapshot of assets, liabilities and equity at a reporting date."
+      "explanation": "The prepaid customer contract creates a service obligation. Cash and receivables are assets in this example."
     },
     {
       "id": "financial-analysis-018-q02",
-      "objective": "Balance sheet",
-      "prompt": "What is book equity for €180 of assets and €110 of liabilities?",
+      "objective": "Calculate book equity",
+      "prompt": "A company shows €180 of assets and €110 of liabilities. What is book equity?",
       "options": [
         {
           "id": "a",
+          "text": "€290"
+        },
+        {
+          "id": "b",
           "text": "€70"
         },
         {
-          "id": "b",
-          "text": "€110"
-        },
-        {
           "id": "c",
-          "text": "€290"
+          "text": "€110"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "Book equity is the residual of assets minus liabilities."
+      "correctOptionId": "b",
+      "explanation": "Subtract liabilities from assets to get the residual €70."
     },
     {
       "id": "financial-analysis-018-q03",
-      "objective": "Balance sheet",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Interpret borrowing",
+      "prompt": "A company draws a €20 loan in cash. What changes immediately if there are no fees?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "Equity goes up €20."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "Liabilities rise and assets are unchanged."
         },
         {
           "id": "c",
-          "text": "Book equity is an accounting residual, not the quoted price of all shares."
+          "text": "Assets and liabilities each rise €20."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Book equity is an accounting residual, not the quoted price of all shares."
+      "explanation": "Cash increases and the company owes the same amount. Equity does not change just because debt was raised."
+    },
+    {
+      "id": "financial-analysis-018-q04",
+      "objective": "Calculate working capital",
+      "prompt": "A company has €240 current assets, €100 noncurrent assets and €160 current liabilities. What is broad working capital?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€80"
+        },
+        {
+          "id": "b",
+          "text": "€180"
+        },
+        {
+          "id": "c",
+          "text": "€400"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "€240 − €160 = €80. Noncurrent assets are outside this convention."
     }
   ]
 }

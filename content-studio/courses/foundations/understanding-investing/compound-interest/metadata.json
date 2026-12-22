@@ -1,12 +1,12 @@
 {
   "id": "foundations-003",
   "slug": "compound-interest",
-  "title": "The power of compounding",
+  "title": "Compound Interest",
   "level": "beginner",
   "module": "understanding-investing",
   "language": "en",
-  "estimatedMinutes": 3,
-  "version": 2,
+  "estimatedMinutes": 2,
+  "version": 3,
   "status": "draft",
   "prerequisites": [
     "foundations-001"
@@ -18,7 +18,9 @@
   ],
   "sources": [
     "investor-gov",
-    "openstax-finance"
+    "openstax-finance",
+    "os-simple",
+    "os-growth"
   ],
   "visualPlaceholders": [
     "foundations-003-visual-01"

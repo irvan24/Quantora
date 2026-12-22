@@ -1,36 +1,36 @@
 {
   "lessonId": "investment-research-040",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "investment-research-040-q01",
-      "objective": "Macroeconomic factors",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Interpret real versus nominal",
+      "prompt": "Output rises from 100 to 102 units and price rises from €10 to €11. At the old price, how much does output value grow?",
       "options": [
         {
           "id": "a",
-          "text": "Macroeconomic factors affect many firms at once."
+          "text": "2%"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "10%"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "12.2%"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Macroeconomic factors affect many firms at once."
+      "explanation": "At €10 per unit, value rises from €1,000 to €1,020. The nominal 12.2% also includes the price effect."
     },
     {
       "id": "investment-research-040-q02",
-      "objective": "Macroeconomic factors",
-      "prompt": "How much does yearly interest rise in the example?",
+      "objective": "Preserve the borrowing comparison",
+      "prompt": "A floating loan of €1,000 reprices from 4% to 5% for an entire year. With the balance unchanged, what is the increase in annual interest?",
       "options": [
         {
           "id": "a",
-          "text": "€50"
+          "text": "€1"
         },
         {
           "id": "b",
@@ -38,32 +38,53 @@
         },
         {
           "id": "c",
-          "text": "€100"
+          "text": "€50"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "A one percentage point increase on €1,000 adds €10."
+      "explanation": "The difference is €1,000 times 0.01. €50 is the new annual interest, not the increase."
     },
     {
       "id": "investment-research-040-q03",
-      "objective": "Macroeconomic factors",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Read a release",
+      "prompt": "An archived GDP release reports 3.1% annualized quarter-on-quarter growth. Which statement fits?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "Output was 3.1% higher than a year earlier."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "Output rose 3.1% within the quarter."
         },
         {
           "id": "c",
-          "text": "One economic change can have opposite effects on different firms or on different parts of the same firm."
+          "text": "The quarter's pace would compound to 3.1% if repeated four times."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "One economic change can have opposite effects on different firms or on different parts of the same firm."
+      "explanation": "The annualized rate translates the quarterly pace into an annual scale. It is not a year-over-year comparison."
+    },
+    {
+      "id": "investment-research-040-q04",
+      "objective": "Interpret unemployment",
+      "prompt": "The labor force has 90 employed and ten unemployed. Five unemployed people exit the labor force. What happens to employment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It remains 90."
+        },
+        {
+          "id": "b",
+          "text": "It rises to 95."
+        },
+        {
+          "id": "c",
+          "text": "It falls to 85."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "There are still 90 employed. The denominator and unemployed count both fall."
     }
   ]
 }

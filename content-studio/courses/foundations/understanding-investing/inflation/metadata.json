@@ -1,12 +1,12 @@
 {
   "id": "foundations-004",
   "slug": "inflation",
-  "title": "Inflation & purchasing power",
+  "title": "Inflation & Purchasing Power",
   "level": "beginner",
   "module": "understanding-investing",
   "language": "en",
-  "estimatedMinutes": 3,
-  "version": 2,
+  "estimatedMinutes": 2,
+  "version": 3,
   "status": "draft",
   "prerequisites": [
     "foundations-003"
@@ -18,11 +18,9 @@
   ],
   "sources": [
     "ecb-inflation",
-    "fred-cpi"
+    "bls-cpi"
   ],
-  "visualPlaceholders": [
-    "foundations-004-visual-01"
-  ],
+  "visualPlaceholders": [],
   "interactiveComponents": [],
   "glossaryTerms": [
     "purchasing-power",

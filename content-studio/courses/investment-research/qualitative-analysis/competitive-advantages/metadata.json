@@ -1,25 +1,31 @@
 {
   "id": "investment-research-037",
   "slug": "competitive-advantages",
-  "title": "Competitive advantages",
-  "level": "intermediate",
+  "title": "Competitive Advantages & Management",
+  "level": "beginner",
   "module": "qualitative-analysis",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
-  "prerequisites": [],
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "investment-research-038"
+  ],
   "topics": [
     "business-model"
   ],
   "sources": [
-    "filing"
+    "filing",
+    "hbs-chain",
+    "cfa-company",
+    "oecd-board",
+    "sec-edgar"
   ],
   "glossaryTerms": [
-    "business-model"
+    "competitive-advantage",
+    "switching-costs",
+    "corporate-governance"
   ],
-  "visualPlaceholders": [
-    "investment-research-037-visual-01"
-  ],
+  "visualPlaceholders": [],
   "interactiveComponents": []
 }

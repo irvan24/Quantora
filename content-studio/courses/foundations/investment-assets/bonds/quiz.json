@@ -1,32 +1,11 @@
 {
   "lessonId": "foundations-006",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "foundations-006-q01",
-      "objective": "Bonds",
-      "prompt": "Which statement describes the central idea of this lesson?",
-      "options": [
-        {
-          "id": "a",
-          "text": "A bond records a borrowing agreement."
-        },
-        {
-          "id": "b",
-          "text": "The topic can be understood from a single price quote."
-        },
-        {
-          "id": "c",
-          "text": "The same definition automatically applies in every setting."
-        }
-      ],
-      "correctOptionId": "a",
-      "explanation": "A bond records a borrowing agreement."
-    },
-    {
-      "id": "foundations-006-q02",
-      "objective": "Bonds",
-      "prompt": "What annual coupon is promised on €1,000 face value at 4%?",
+      "objective": "Read scheduled cash flows",
+      "prompt": "A fictional Nova Technologies bond promises €1,000 face value and a €40 annual coupon. If it pays as agreed, what arrives at the two-year maturity?",
       "options": [
         {
           "id": "a",
@@ -34,36 +13,78 @@
         },
         {
           "id": "b",
-          "text": "€38"
+          "text": "€1,000"
         },
         {
           "id": "c",
-          "text": "€950"
-        }
-      ],
-      "correctOptionId": "a",
-      "explanation": "The coupon applies to face value, even if the purchase price differs."
-    },
-    {
-      "id": "foundations-006-q03",
-      "objective": "Bonds",
-      "prompt": "What is the key interpretation to keep in mind?",
-      "options": [
-        {
-          "id": "a",
-          "text": "A single example removes the need to check further evidence."
-        },
-        {
-          "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
-        },
-        {
-          "id": "c",
-          "text": "The stated coupon rate does not describe the overall return for every purchase price."
+          "text": "€1,040"
         }
       ],
       "correctOptionId": "c",
-      "explanation": "The stated coupon rate does not describe the overall return for every purchase price."
+      "explanation": "The second coupon and face value arrive on the final date. The first coupon arrived a year earlier."
+    },
+    {
+      "id": "foundations-006-q02",
+      "objective": "Distinguish rate from current yield",
+      "prompt": "A bond’s €40 annual coupon and €1,000 face value are unchanged. If its market price falls to €800, what happens to current yield?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It rises to 5%."
+        },
+        {
+          "id": "b",
+          "text": "It stays at 4%."
+        },
+        {
+          "id": "c",
+          "text": "It falls to 3.2%."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Current yield uses the current market price, €40 ÷ €800 = 5%. The contractual coupon rate stays 4%."
+    },
+    {
+      "id": "foundations-006-q03",
+      "objective": "Interpret a bond repricing",
+      "prompt": "New bonds of similar risk offer higher yields, while fictional Nova Technologies’ promised payments are unchanged. What generally happens to Nova’s existing bond price, all else equal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It rises because the existing coupon automatically rises."
+        },
+        {
+          "id": "b",
+          "text": "It falls because the same payments compete against higher yields."
+        },
+        {
+          "id": "c",
+          "text": "It stays at face value until maturity."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A lower price can make fixed payments competitive. The old coupon and face value are contractual."
+    },
+    {
+      "id": "foundations-006-q04",
+      "objective": "Calculate realized return",
+      "prompt": "An investor pays €1,000, receives €40 after one year, and sells just after the coupon for €930. What is the one-year return before costs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4%"
+        },
+        {
+          "id": "b",
+          "text": "−7%"
+        },
+        {
+          "id": "c",
+          "text": "−3%"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The €40 income offsets part of the €70 price loss, giving a €30 loss on €1,000."
     }
   ]
 }

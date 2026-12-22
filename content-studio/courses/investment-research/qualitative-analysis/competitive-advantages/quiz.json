@@ -1,69 +1,90 @@
 {
   "lessonId": "investment-research-037",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "investment-research-037-q01",
-      "objective": "Competitive advantages",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Test durability",
+      "prompt": "An established workflow takes weeks to migrate, but competitors release migration tools. What should you monitor?",
       "options": [
         {
           "id": "a",
-          "text": "A competitive advantage is a reason a firm might sustain better economics than its rivals."
+          "text": "Actual migration effort and comparable renewal behavior"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "Only the number of registered trademarks"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "Only management's preferred headline"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A competitive advantage is a reason a firm might sustain better economics than its rivals."
+      "explanation": "The evidence tests whether the switching barrier persists and affects customers."
     },
     {
       "id": "investment-research-037-q02",
-      "objective": "Competitive advantages",
-      "prompt": "What evidence could help distinguish switching costs from discount-driven retention?",
+      "objective": "Separate retention explanations",
+      "prompt": "What helps distinguish switching costs from discount-driven renewal?",
       "options": [
         {
           "id": "a",
-          "text": "The current share price alone"
+          "text": "Only the aggregate sales increase"
         },
         {
           "id": "b",
-          "text": "Renewals after discounts expire"
+          "text": "Compare matched customer cohorts and their renewal prices and discounts."
         },
         {
           "id": "c",
-          "text": "The number of offices"
+          "text": "Use the forecast that assumes the highest renewals."
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Renewal behavior after a price change tests why customers stay."
+      "explanation": "Comparable cohorts and actual pricing address both possible mechanisms."
     },
     {
       "id": "investment-research-037-q03",
-      "objective": "Competitive advantages",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Evaluate incentives",
+      "prompt": "Management bonuses emphasize new bookings. What question tests a potential unintended effect?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "Is the stock price higher this week?"
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "What is the company's sector label?"
         },
         {
           "id": "c",
-          "text": "A large market share by itself does not identify a durable advantage."
+          "text": "Are new contracts coming with discounts, weaker collections or lower renewals?"
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A large market share by itself does not identify a durable advantage."
+      "explanation": "Those outcomes can undermine the economics even when bookings improve."
+    },
+    {
+      "id": "investment-research-037-q04",
+      "objective": "Distinguish formal from practical oversight",
+      "prompt": "What can a disclosed independent audit committee establish on its own?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That a formal oversight structure exists"
+        },
+        {
+          "id": "b",
+          "text": "That accounting errors cannot occur"
+        },
+        {
+          "id": "c",
+          "text": "That operating decisions were successful"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A stated committee structure is evidence of arrangements. The quality of oversight requires more evidence."
     }
   ]
 }

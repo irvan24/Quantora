@@ -1,53 +1,53 @@
 {
   "lessonId": "foundations-001",
-  "version": 2,
+  "version": 4,
   "questions": [
     {
       "id": "foundations-001-q01",
-      "objective": "Distinguish saving and investing",
-      "prompt": "Which statement describes investing?",
+      "objective": "Saving and access",
+      "prompt": "A €300 bill is due in three months. Two balances are both €300 today. One can be withdrawn now and the other is invested in a share. What difference matters for the bill?",
       "options": [
         {
           "id": "a",
-          "text": "Committing money to an asset that may gain or lose value"
+          "text": "The share’s resale value in three months is uncertain."
         },
         {
           "id": "b",
-          "text": "Setting money aside always creates a profit"
+          "text": "Both will necessarily still be worth €300."
         },
         {
           "id": "c",
-          "text": "Investing makes the original amount certain"
+          "text": "The share issuer must repay €300 when the bill is due."
         }
       ],
       "correctOptionId": "a",
-      "explanation": "An investment exposes capital to future outcomes. Setting money aside alone tells you nothing about profit, and the original amount can be lost."
+      "explanation": "A future sale price is uncertain. Owning a share gives no right to repayment on the holder’s schedule."
     },
     {
       "id": "foundations-001-q02",
-      "objective": "Identify ownership and lending",
-      "prompt": "What does the holder of a basic company bond become?",
+      "objective": "Ownership and lending",
+      "prompt": "Two people give fictional Nova Technologies €1,000 each. One receives newly issued shares and the other receives a basic bond. Who has a contractual repayment claim?",
       "options": [
         {
           "id": "a",
-          "text": "A part-owner of the business"
+          "text": "The shareholder"
         },
         {
           "id": "b",
-          "text": "A lender to the company"
+          "text": "The bondholder"
         },
         {
           "id": "c",
-          "text": "The person who sets the share price"
+          "text": "Both have the same claim"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "A bond is a borrowing agreement. Shares convey ownership, and neither a lender nor a shareholder individually sets a market price."
+      "explanation": "The bondholder lends on contractual terms. The shareholder acquires ownership with a different set of rights."
     },
     {
       "id": "foundations-001-q03",
-      "objective": "Calculate a return",
-      "prompt": "A fictional share cost €50. It paid €1 and was sold for €44. What is the return before fees and taxes?",
+      "objective": "Holding-period return",
+      "prompt": "A fictional share cost €50. It paid €1 and sold for €44. What is the return before fees and taxes?",
       "options": [
         {
           "id": "a",
@@ -63,28 +63,49 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "The total received is €45, a €5 loss on €50. −12% ignores the €1 payment and 2% counts only the payment."
+      "explanation": "The €45 received leaves a €5 loss on €50. −12% omits the payout and 2% ignores the price change."
     },
     {
       "id": "foundations-001-q04",
-      "objective": "Interpret investment risk",
+      "objective": "Interpret promised payments",
       "prompt": "A company agrees to repay a bond on a certain date. What does that date tell you?",
       "options": [
         {
           "id": "a",
-          "text": "The date the payment is due"
+          "text": "When the payment is due"
         },
         {
           "id": "b",
-          "text": "The date the bond’s price must equal what you paid"
+          "text": "When its price must equal what you paid"
         },
         {
           "id": "c",
-          "text": "The date a gain automatically becomes certain"
+          "text": "When a gain becomes certain"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The date is a term of the borrowing agreement. It cannot establish the market price or ensure that the issuer can pay."
+      "explanation": "The due date defines the issuer’s obligation. It neither fixes the market price nor ensures the issuer can pay."
+    },
+    {
+      "id": "foundations-001-q05",
+      "objective": "Annualized return",
+      "prompt": "An investment rises from €200 to €242 over two years, with no payouts or extra deposits. Which number represents the equivalent yearly compound growth?",
+      "options": [
+        {
+          "id": "a",
+          "text": "21%"
+        },
+        {
+          "id": "b",
+          "text": "10%"
+        },
+        {
+          "id": "c",
+          "text": "10.5%"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "€200 × 1.10 × 1.10 = €242. 21% is the total return. Dividing it by two ignores compounding."
     }
   ]
 }

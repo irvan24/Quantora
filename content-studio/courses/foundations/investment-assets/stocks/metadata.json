@@ -1,25 +1,29 @@
 {
   "id": "foundations-005",
   "slug": "stocks",
-  "title": "Stocks",
+  "title": "Understanding Stocks",
   "level": "beginner",
   "module": "investment-assets",
   "language": "en",
   "status": "draft",
-  "version": 1,
+  "version": 2,
   "estimatedMinutes": 2,
   "prerequisites": [],
   "topics": [
     "share"
   ],
   "sources": [
-    "risk"
+    "sec-stocks",
+    "sec-bonds",
+    "openstax-markets",
+    "sec-market-cap"
   ],
   "glossaryTerms": [
-    "share"
+    "share",
+    "dividend",
+    "dilution",
+    "market-capitalization"
   ],
-  "visualPlaceholders": [
-    "foundations-005-visual-01"
-  ],
+  "visualPlaceholders": [],
   "interactiveComponents": []
 }

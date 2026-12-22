@@ -1,3 +1,23 @@
+# Editorial review — Time Value of Money
+
+valuation-027 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Valuation review](../../../../curriculum/valuation-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `e9429a9ea796420d3daaa1e9a12f88af089a42a9248645575771c5871e4a83bb` |
+| `quiz.json` | `cc079149959f5e5c43c4a94b495f31f8c8e26c455bd40ea01a18319dd70253df` |
+| `metadata.json` | `e47b6d745e65922a236364080d801ca233dbc36961d0f52ab41c186afcade2da` |
+| `research.md` | `e8837c914e018f8e91bc8ca962f3d52eb44b41c60100f1c01fba8ca77664c3d4` |
+| `sources.json` | `6aebd38e4b7028edc1a3a1bdec286d1674f42cfe272156a00f7a25470d92c5f9` |
+
+## Previous review
+
 # Review · valuation-027
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

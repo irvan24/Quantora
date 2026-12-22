@@ -1,3 +1,25 @@
+# Editorial review — Inflation & Purchasing Power
+
+foundations-004 · revision 3 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+## Checks and findings
+
+Checked representative basket versus personal spending, 5% inflation, −1.90% real return and €21.42 after slower inflation. The review also covers the glossary cross-references, source locators, quiz explanations, neutrality and reader accessibility. See the [milestone report](../../../../curriculum/investment-foundations-review.md) for independent findings and corrections.
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `f5c5e7b8dc7891c8b0f27e9d46324d2a6d2387ed9587d243445cc72f45ec29be` |
+| `quiz.json` | `5bb854c31bd0f5a40fd700859e9f635e38e1cdd3603fb69221d9443d6bc8b5e3` |
+| `metadata.json` | `a0388abfb658ab1286e5c770da0119fdb46dba02960835d09cdfc5e85548a9df` |
+| `research.md` | `b16d06fd29acd36296aab388d56387696629d43cc62f39749ce9656529759ea4` |
+| `sources.json` | `3f6e4867852ee6275f4fbc0af6d3dc86d22d703cdaa3c4194b1d3a95280ff187` |
+
+## Previous review
+
 # Independent review
 
 **Lesson** `foundations-004` · **Revision** 2 · **Date** 2026-12-08 · **Verdict** `pass` for draft readiness

@@ -1,13 +1,13 @@
 {
   "id": "foundations-007",
   "slug": "etfs-and-index-funds",
-  "title": "ETFs & index funds",
+  "title": "ETFs, Index Funds & Market Indices",
   "level": "beginner",
   "module": "investment-assets",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 2,
+  "estimatedMinutes": 3,
   "prerequisites": [
     "foundations-006"
   ],
@@ -15,10 +15,21 @@
     "fund"
   ],
   "sources": [
-    "fund"
+    "fund",
+    "sec-index-funds",
+    "sec-mutual",
+    "sp-method",
+    "sp-index"
   ],
   "glossaryTerms": [
-    "fund"
+    "fund",
+    "net-asset-value-per-share",
+    "exchange-traded-fund",
+    "premium",
+    "market-index",
+    "index-fund",
+    "price-return",
+    "total-return"
   ],
   "visualPlaceholders": [
     "foundations-007-visual-01"

@@ -1,69 +1,90 @@
 {
   "lessonId": "financial-analysis-017",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "financial-analysis-017-q01",
-      "objective": "Income statement",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Identify a profit subtotal",
+      "prompt": "A service company recognizes €900 of revenue and reports €300 of cost of revenue. What is its gross profit?",
       "options": [
         {
           "id": "a",
-          "text": "An income statement describes revenue, expenses and profit over a period."
+          "text": "€300"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "€600"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "€900"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "An income statement describes revenue, expenses and profit over a period."
+      "correctOptionId": "b",
+      "explanation": "Gross profit subtracts the €300 delivery cost. It is measured before other operating expenses."
     },
     {
       "id": "financial-analysis-017-q02",
-      "objective": "Income statement",
-      "prompt": "What is net income in the simplified example?",
+      "objective": "Calculate net income",
+      "prompt": "A simplified company has €1,000 revenue, €400 cost of revenue, €300 other operating costs, €40 interest and €60 income tax. What is net income?",
       "options": [
         {
           "id": "a",
-          "text": "€85"
+          "text": "€200"
         },
         {
           "id": "b",
-          "text": "€120"
+          "text": "€300"
         },
         {
           "id": "c",
-          "text": "€35"
+          "text": "€600"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Subtract €85 of expenses from €120 of revenue."
+      "correctOptionId": "a",
+      "explanation": "Subtract all recognized expenses. €300 is operating income and €600 is gross profit."
     },
     {
       "id": "financial-analysis-017-q03",
-      "objective": "Income statement",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Apply accrual timing",
+      "prompt": "A customer pays €240 for twelve months of access provided evenly. After two months, how much revenue is recognized and how much remains a contract liability in the simplified case?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "€240 revenue and €0 liability"
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "€0 revenue and €240 liability"
         },
         {
           "id": "c",
-          "text": "Use the income statement to analyze profit and the cash flow statement to analyze cash movements."
+          "text": "€40 revenue and €200 liability"
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Use the income statement to analyze profit and the cash flow statement to analyze cash movements."
+      "explanation": "Two months at €20 per month are earned. The rest is an obligation to provide ten months of access."
+    },
+    {
+      "id": "financial-analysis-017-q04",
+      "objective": "Interpret subtotals",
+      "prompt": "A company reports rising operating income and falling net income. Which could explain both?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The same increase in operating income by itself"
+        },
+        {
+          "id": "b",
+          "text": "An increase in interest expense larger than the operating improvement, with other effects unchanged"
+        },
+        {
+          "id": "c",
+          "text": "An increase in closing cash by itself"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Interest appears after operating income in this layout. A larger interest increase can outweigh the operating improvement."
     }
   ]
 }

@@ -2,7 +2,8 @@
 
 This repository directory contains internal drafts. The local app can read these drafts through its opt-in development preview.
 
-- [Curriculum](curriculum/curriculum.md) and [MVP selection](curriculum/mvp.md)
+- [34-unit beta proposal](curriculum/beta-curriculum-manifest.json) and [global validation](curriculum/global-curriculum-validation.md)
+- [Curriculum V1](curriculum/curriculum.md) and [historical MVP selection](curriculum/mvp.md)
 - [Editorial workflow](policies/workflow.md), [compounding pilot brief](policies/pilot.md) and the existing [Sapios reliability policy](../AI_RELIABILITY_POLICY.md)
 - [Source registry](sources/sources.md)
 - [Glossary definitions](glossary/terms.json) and [glossary review](glossary/review.md)
@@ -18,7 +19,7 @@ The curriculum, source registry, workflow and pilot brief are snapshots of the s
 4. Send the five lesson files for review in a separate context. Record findings, the revision and the reviewed files' SHA-256 digests in `review.md`. A substantive correction requires a new review of the affected content. The module manifest records teaching order and links only to drafts.
 5. Seek human approval of the reviewed revision, rights and release scope. Record the decision separately from the review verdict. Publication requires explicit approval.
 
-The dashboard's existing lesson identifiers belong to the application. This workspace preserves the supplied pilot ID and uses the same numbered series for the other three draft lessons. Confirm the proposed identifiers and prerequisites before any future import.
+The 34-unit beta proposal maps to established lesson IDs and three new draft IDs. The 17 supplemental routes keep their own lesson IDs and progress. Existing module manifests continue to control the private preview.
 
 ## Local application preview
 
@@ -28,5 +29,5 @@ Sign in with a local account and open `/learn`. The development preview reads th
 editorial files directly. The backend persists progress for the signed-in user
 after Flyway applies the Learn migration. A quiz attempt completes a lesson
 when all questions have been answered and the completion write succeeds.
-Production builds exclude this draft preview. The editorial approval process
+Draft visibility requires the development preview. A separately configured production content root serves published content. The editorial approval process
 above still applies.

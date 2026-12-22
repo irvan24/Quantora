@@ -1,3 +1,23 @@
+# Editorial review — Discounted Cash Flow & Valuation Uncertainty
+
+valuation-033 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Valuation review](../../../../curriculum/valuation-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `7202acc353fee9e23e4c0b0acb909bbf201f6617f699165e737359ff7465ac91` |
+| `quiz.json` | `aed42aa3f6cbba054361e2b2cf78fc2099e35d0364109a7d76a4c3a2d74f009f` |
+| `metadata.json` | `0d9e6924a6dec1e439d2f15c420d9949aa3f3a5516610e07037f93de117f15ee` |
+| `research.md` | `ca17a7c0e69e82aa50fad8a08301413917095058057a72aba58b946e771a76a8` |
+| `sources.json` | `55123e9422a0cbded2099732f48cb986ea4cff993409a21759f54d42b84c7b26` |
+
+## Previous review
+
 # Review · valuation-033
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

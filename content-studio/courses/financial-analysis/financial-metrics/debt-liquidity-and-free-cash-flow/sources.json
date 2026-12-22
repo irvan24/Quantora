@@ -1,18 +1,68 @@
 [
   {
     "id": "statements",
-    "publisher": "SEC",
-    "title": "Beginners’ Guide to Financial Statements",
-    "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
-    "locator": "Balance Sheets; Income Statements; Cash Flow Statements; Financial Statement Ratios",
-    "accessedOn": "2026-12-09",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Beginners’ Guide to Financial Statement",
+    "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+    "locator": "Cash Flow Statements; Financial Statement Ratios, debt-to-equity and operating margin",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2007-02-04",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Website Dissemination and Webmaster FAQ permit reuse of SEC-created public information and public EDGAR filings. Logos, illustration and third-party material are excluded. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "sec-nongaap",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Non-GAAP Financial Measures",
+    "url": "https://www.sec.gov/rules-regulations/staff-guidance/corporation-finance-interpretations/non-gaap-financial-measures",
+    "locator": "Questions 102.07, 103.01 and 103.02",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Website Dissemination and Webmaster FAQ permit reuse of SEC-created public information and public EDGAR filings. Logos, illustration and third-party material are excluded. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
       "C1"
+    ]
+  },
+  {
+    "id": "os-ratios",
+    "publisher": "OpenStax, Rice University",
+    "title": "A Financial Statement Analysis",
+    "url": "https://openstax.org/books/principles-managerial-accounting/pages/a-financial-statement-analysis",
+    "locator": "Liquidity Ratios; Solvency Ratios; Profitability Ratios, Return on Total Assets and Equity",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic reference, U.S. accounting context",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per book preface. Separately credited art can have different terms. No text, examples or figures adapted. https://openstax.org/books/principles-managerial-accounting/pages/preface",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2",
+      "C3"
+    ]
+  },
+  {
+    "id": "nyu-roic",
+    "publisher": "Aswath Damodaran, NYU Stern",
+    "title": "Financial measures and ratios",
+    "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html",
+    "locator": "Capital Invested; Return on Capital (ROC), numerator and balance convention",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic ratio convention",
+    "licenseOrTerms": "Academic author material. No reuse grant assumed. Link with original explanation of the convention. No tables, text, data or visual reproduced.",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
     ]
   }
 ]

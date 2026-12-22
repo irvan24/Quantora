@@ -1,3 +1,23 @@
+# Editorial review — Revenue Growth, Profitability & Margins
+
+financial-analysis-021 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Financial Analysis review](../../../../curriculum/financial-analysis-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `8628891e6cd00d16336ccdb30800ab10a7ee07766998022c273dd583c11d62ed` |
+| `quiz.json` | `0cb89df6b257b7fde54250d9ca60e04ca318676d200ede2d4eb8cf49c68e94c7` |
+| `metadata.json` | `af7de48222caea9e0377a99f6cc1e3c630322345a4562a1eae717584e588cec6` |
+| `research.md` | `38ad3cfc38fcef27841f0e918d3cb9dca1d326884f376b61262b1f18c72dc428` |
+| `sources.json` | `5f2f8453e40c7299e240c7703ac6899c19115606f877aa9e97eed6c4a9a6d472` |
+
+## Previous review
+
 # Review · financial-analysis-021
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

@@ -1,69 +1,90 @@
 {
   "lessonId": "valuation-025",
-  "version": 1,
+  "version": 3,
   "questions": [
     {
       "id": "valuation-025-q01",
-      "objective": "Price vs. value",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Distinguish price from value",
+      "prompt": "A fictional share last traded at €20. Two cash-flow models produce €18 and €24. Which figure is directly observed?",
       "options": [
         {
           "id": "a",
-          "text": "Price is what an asset trades for."
+          "text": "€18, because it is conservative"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "€20, because it is the observed trade"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
-        }
-      ],
-      "correctOptionId": "a",
-      "explanation": "Price is what an asset trades for."
-    },
-    {
-      "id": "valuation-025-q02",
-      "objective": "Price vs. value",
-      "prompt": "Which number is directly observed in the example?",
-      "options": [
-        {
-          "id": "a",
-          "text": "The €18 estimate"
-        },
-        {
-          "id": "b",
-          "text": "The €20 trade price"
-        },
-        {
-          "id": "c",
-          "text": "The €24 estimate"
+          "text": "€24, because it uses higher growth"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "The trade price comes from the market. The other two values come from models."
+      "explanation": "Only €20 comes from a transaction. The estimates of €18 and €24 depend on model assumptions."
     },
     {
-      "id": "valuation-025-q03",
-      "objective": "Price vs. value",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "id": "valuation-025-q02",
+      "objective": "Identify a driver of model value",
+      "prompt": "Two analysts use the same discount rate and payout timing. One assumes higher future cash flow on every date. What explains its higher model value?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "The model discounts larger amounts at the same rate."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "The higher model output changes the price of earlier trades."
         },
         {
           "id": "c",
-          "text": "A difference between a price and a model estimate does not establish that either one has to change."
+          "text": "Equal discount rates make the two model outputs equal."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "With rates and timing fixed, higher amounts on those dates produce higher present values."
+    },
+    {
+      "id": "valuation-025-q03",
+      "objective": "Interpret a price gap",
+      "prompt": "A share trades below one analyst’s estimated value. What can you conclude from the gap alone?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The trade must soon match the estimate."
+        },
+        {
+          "id": "b",
+          "text": "The company’s future cash is now certain."
+        },
+        {
+          "id": "c",
+          "text": "The quote differs from that model result under its assumptions."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A difference between a price and a model estimate does not establish that either one has to change."
+      "explanation": "The gap compares a transaction with a conditional estimate. Neither a repricing nor a particular future cash flow follows from the gap."
+    },
+    {
+      "id": "valuation-025-q04",
+      "objective": "Infer a modeled expectation",
+      "prompt": "A fictional claim trades at €30 and has only one payment a year from now. At a 10% annual discount rate, which payment is consistent with that quote?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€27.27"
+        },
+        {
+          "id": "b",
+          "text": "€33.00"
+        },
+        {
+          "id": "c",
+          "text": "€30.00"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Multiply €30 by 1.10 to recover the future payment implied by this setup. €27.27 discounts the price again."
     }
   ]
 }

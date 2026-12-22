@@ -1,69 +1,111 @@
 {
   "lessonId": "valuation-033",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "valuation-033-q01",
-      "objective": "Discounted cash flow",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Match cash flows to rates",
+      "prompt": "Which pair is consistent for a firm DCF with nominal euro cash flows?",
       "options": [
         {
           "id": "a",
-          "text": "Discounted cash flow adds the present values of future forecast cash flows."
+          "text": "Nominal euro FCFF with a nominal euro WACC for similar risk"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "Nominal euro FCFF with a real euro cost of equity"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "Nominal euro FCFE with WACC"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Discounted cash flow adds the present values of future forecast cash flows."
+      "explanation": "FCFF is cash for the debt and equity capital providers and uses WACC. FCFE belongs with the cost of equity, and nominal flows need nominal rates."
     },
     {
       "id": "valuation-033-q02",
-      "objective": "Discounted cash flow",
-      "prompt": "What is the present value of the two hypothetical project payouts together?",
+      "objective": "Sum discounted payments",
+      "prompt": "A project pays €110 after one year and €121 after two, with no later payments. At 10% what is the combined present value?",
       "options": [
         {
           "id": "a",
-          "text": "€200"
+          "text": "€231"
         },
         {
           "id": "b",
-          "text": "€231"
+          "text": "€200"
         },
         {
           "id": "c",
           "text": "€210"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "At 10%, each payment discounts to €100."
+      "correctOptionId": "b",
+      "explanation": "Each payoff discounts to €100 at the valuation date, using its own time to payment. €231 simply adds future values."
     },
     {
       "id": "valuation-033-q03",
-      "objective": "Discounted cash flow",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Interpret uncertainty",
+      "prompt": "A model shows that operating EV falls when WACC rises and all operating assumptions are fixed. What does the result tell you?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "The higher WACC will certainly occur."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "The lower EV is a guaranteed floor."
         },
         {
           "id": "c",
-          "text": "The forecast and the chosen rate both affect the outcome; the computed total is conditional."
+          "text": "The result is a sensitivity to the tested discount rate."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "The forecast and the chosen rate both affect the outcome; the computed total is conditional."
+      "explanation": "Sensitivity isolates a change in the model. It does not assign a probability or guarantee an outcome."
+    },
+    {
+      "id": "valuation-033-q04",
+      "objective": "Place terminal value in time",
+      "prompt": "A five-year forecast has year-six FCFF of €11, WACC 7% and stable growth 2%. What is the terminal value and when is it measured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€220 at the end of year five, before discounting it back"
+        },
+        {
+          "id": "b",
+          "text": "€220 at the valuation date"
+        },
+        {
+          "id": "c",
+          "text": "€157 at the end of year five"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "€11 ÷ (0.07 − 0.02) = €220 at the end of year five. The discount back to the valuation date is separate."
+    },
+    {
+      "id": "valuation-033-q05",
+      "objective": "Avoid double-counting dilution",
+      "prompt": "After subtracting an estimated employee-option claim from total equity, which share count allocates the remaining common equity in the Nova model?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Weighted-average diluted EPS shares"
+        },
+        {
+          "id": "b",
+          "text": "Actual common shares outstanding at the valuation date"
+        },
+        {
+          "id": "c",
+          "text": "Actual common shares plus all option shares"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The option claim has already been deducted. Using an expanded denominator would apply another dilution adjustment."
     }
   ]
 }

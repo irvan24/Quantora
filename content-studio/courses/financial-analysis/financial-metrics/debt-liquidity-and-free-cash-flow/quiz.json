@@ -1,69 +1,111 @@
 {
   "lessonId": "financial-analysis-024",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "financial-analysis-024-q01",
-      "objective": "Debt, liquidity & free cash flow",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Distinguish earnings from cash",
+      "prompt": "A company adds depreciation to EBIT to calculate EBITDA. Which item still helps explain why operating cash differs from EBITDA?",
       "options": [
         {
           "id": "a",
-          "text": "Debt is borrowing, liquidity concerns the ability to meet near-term payments, and free cash flow describes cash left under a specified convention."
+          "text": "Cash collection timing from customers"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "A change only in the caption used for EBITDA"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
+          "text": "The number of unexercised options on its own"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Debt is borrowing, liquidity concerns the ability to meet near-term payments, and free cash flow describes cash left under a specified convention."
+      "explanation": "Revenue can be recognized before cash is collected. Depreciation adjustments alone do not reconcile earnings to operating cash."
     },
     {
       "id": "financial-analysis-024-q02",
-      "objective": "Debt, liquidity & free cash flow",
-      "prompt": "What is free cash flow under the operating cash flow minus capex convention?",
+      "objective": "Calculate free cash flow",
+      "prompt": "Operating cash flow is €800 and cash equipment purchases are €300. What is simple free cash flow using the lesson convention?",
       "options": [
         {
           "id": "a",
-          "text": "€25"
+          "text": "€1,100"
         },
         {
           "id": "b",
-          "text": "€45"
+          "text": "€500"
         },
         {
           "id": "c",
-          "text": "€115"
+          "text": "€300"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "Subtract the €45 equipment cash outflow from €70 operating cash flow."
+      "correctOptionId": "b",
+      "explanation": "CFO less cash capex is €800 − €300. Debt principal repayments are not part of this chosen formula."
     },
     {
       "id": "financial-analysis-024-q03",
-      "objective": "Debt, liquidity & free cash flow",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "objective": "Interpret liquidity and solvency",
+      "prompt": "A business has ample cash today but a much larger loan due next year. What does today’s cash balance establish?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "It proves all future debts are covered."
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "It proves insolvency today."
         },
         {
           "id": "c",
-          "text": "Positive free cash flow does not establish that near-term obligations are covered."
+          "text": "It helps assess near-term cash but leaves the future financing need open."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Positive free cash flow does not establish that near-term obligations are covered."
+      "explanation": "Timing and size of future obligations still matter. Today’s balance cannot establish the ability to meet every payment later."
+    },
+    {
+      "id": "financial-analysis-024-q04",
+      "objective": "Calculate a return ratio",
+      "prompt": "A fictional company has €30 after-tax operating profit and €200 average invested capital under a stated convention. What is ROIC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "15%"
+        },
+        {
+          "id": "b",
+          "text": "6.67%"
+        },
+        {
+          "id": "c",
+          "text": "30%"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Divide €30 by €200. ROIC pairs after-tax operating profit with the capital definition used in the denominator."
+    },
+    {
+      "id": "financial-analysis-024-q05",
+      "objective": "Compare conventions",
+      "prompt": "Two analysts use the same after-tax operating profit. One excludes all cash from invested capital and one excludes only excess cash. Both denominators are positive. What follows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The two ROIC figures must be identical."
+        },
+        {
+          "id": "b",
+          "text": "The all-cash exclusion can give higher ROIC by decreasing the denominator."
+        },
+        {
+          "id": "c",
+          "text": "A change in the ratio proves a change in underlying profit."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Moving cash in or out of the denominator changes the ratio mechanically even with the same profit."
     }
   ]
 }

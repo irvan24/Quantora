@@ -1,18 +1,66 @@
 [
   {
     "id": "statements",
-    "publisher": "SEC",
-    "title": "Beginners’ Guide to Financial Statements",
-    "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
-    "locator": "Balance Sheets; Income Statements; Cash Flow Statements; Financial Statement Ratios",
-    "accessedOn": "2026-12-09",
-    "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Beginners’ Guide to Financial Statement",
+    "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+    "locator": "Income Statements, from revenue to net income",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2007-02-04",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Website Dissemination and Webmaster FAQ permit reuse of SEC-created public information and public EDGAR filings. Logos, illustration and third-party material are excluded. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
       "C1"
+    ]
+  },
+  {
+    "id": "fasb-606",
+    "publisher": "Financial Accounting Standards Board",
+    "title": "ASU 2014-09, Revenue from Contracts with Customers (Topic 606)",
+    "url": "https://asc.fasb.org/layoutComponents/getPdf?fileName=GUID-922C9F73-BD0D-42C8-805D-1105C5CF9692.pdf&isSitesBucket=false",
+    "locator": "PDF pp. 33–35 and 48, ASC 606-10-25-23 to 25-30 (satisfaction of performance obligations) and 45-2 to 45-4 (contract balances and receivables)",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2014-05",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "Financial Accounting Foundation copyright. Cite and link only, with original factual explanation and examples. No standards wording, worked examples or artwork reproduced.",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ]
+  },
+  {
+    "id": "ifrs15",
+    "publisher": "IFRS Foundation",
+    "title": "IFRS 15 Revenue from Contracts with Customers",
+    "url": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/",
+    "locator": "About, five-step model and timing of transfer",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "IFRS Accounting Standards",
+    "licenseOrTerms": "IFRS Foundation published terms govern its copyrighted material. Link only with original factual explanation. https://www.ifrs.org/legal/terms-and-conditions/",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ]
+  },
+  {
+    "id": "ifrs18",
+    "publisher": "IFRS Foundation",
+    "title": "IFRS 18 Presentation and Disclosure in Financial Statements",
+    "url": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/",
+    "locator": "About, defined subtotals and effective date",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "IFRS Accounting Standards",
+    "licenseOrTerms": "IFRS Foundation published terms govern its copyrighted material. Link only with original factual explanation. https://www.ifrs.org/legal/terms-and-conditions/",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
     ]
   }
 ]

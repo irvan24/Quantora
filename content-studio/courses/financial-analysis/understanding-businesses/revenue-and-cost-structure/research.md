@@ -1,13 +1,26 @@
-# Research · Revenue & cost structure
+# Research — Revenue, Costs & Operating Leverage
 
-**financial-analysis-014** · version 1 · draft
+financial-analysis-014 · revision 2 · draft
 
-| Claim | Source |
-| --- | --- |
-| C1. Revenue is income from ordinary sales or services under the applicable recognition rules. Variable costs change with activity, while fixed costs stay broadly unchanged over a relevant range and period. | statements, Balance Sheets; Income Statements; Cash Flow Statements; Financial Statement Ratios |
+## Objectives
 
-## Example and limits
+- Separate fixed costs from variable costs and calculate contribution.
+- Explain how operating leverage magnifies a sales change and when the model breaks.
 
-A fictional workshop sells 100 repairs at €40 each. Variable costs are €15 per repair and fixed costs are €2,000. Revenue is €4,000 and the simplified operating profit is €500.
+## Scope
 
-Hypothetical teaching case. Fixed costs may change when the business moves beyond its existing capacity.
+Beginner financial analysis. The Nova case uses selected US GAAP conventions and euro reporting. Interpret all hypothetical examples within their stated assumptions. Real figures, where used, come from historical SEC filings with the period and unit in the record.
+
+## Claim evidence
+
+| Claim | Teaching assertion | Exact source ID and locator |
+| --- | --- | --- |
+| C1 | Sales and cost roles differ from the timing of cash. | statements — Income Statements, revenue and expenses |
+| C2 | Fixed and variable are descriptions of cost behavior over a stated activity range and horizon. | os-cost — Fixed Costs, Variable Costs and Relevant Range |
+| C3 | Contribution margin is revenue less variable costs. Under the modeled assumptions, degree of operating leverage equals contribution divided by operating profit at the starting sales level. | os-leverage — Operating Leverage, contribution margin and degree formula |
+
+## Reproducible calculations
+
+Standalone workshop: 100 × €40 = €4,000 revenue, 100 × €15 = €1,500 variable costs, €2,000 fixed costs, €500 operating profit. At 120 jobs profit €1,000 (+100% on 20% more sales); at 80 jobs profit €0. Base DOL = 2,500/500 = 5. Constant price, mix, unit cost and fixed costs within the range.
+
+[Source records](sources.json) contain consultation dates, precise URLs and reuse decisions. Case inputs are in the [Nova financial dossier](../../../../curriculum/nova-technologies.md). Human approval is pending.

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "cfa-company",
+    "publisher": "CFA Institute",
+    "title": "Company Analysis: Past and Present",
+    "url": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/company-analysis-past-and-present",
+    "locator": "Overview and Summary on research reports, business model and top-down and bottom-up revenue drivers",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2026 refresher",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled CFA Institute publication. Link and cite principles only. No curriculum or professional-standard wording reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "cfa-tech",
+    "publisher": "CFA Institute",
+    "title": "Fundamental vs. Technical Analysis",
+    "url": "https://rpc.cfainstitute.org/research/cfa-magazine/2003/fundamental-vs-technical-analysis",
+    "locator": "Discussion of price, volume and momentum compared with company fundamentals",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2003",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled CFA Institute publication. Link and cite principles only. No curriculum or professional-standard wording reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "cfa-diligence",
+    "publisher": "CFA Institute",
+    "title": "Standard V(A) Diligence and Reasonable Basis",
+    "url": "https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-v-a",
+    "locator": "Guidance, Information Sources and Quantitative Research and Techniques",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2024-04",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled CFA Institute publication. Link and cite principles only. No curriculum or professional-standard wording reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  }
+]

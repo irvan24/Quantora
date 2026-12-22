@@ -1,18 +1,67 @@
 [
   {
-    "id": "risk",
-    "publisher": "Investor.gov",
-    "title": "What is Risk?",
-    "url": "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
-    "locator": "Business Risk; Volatility Risk; Interest Rate Risk",
-    "accessedOn": "2026-12-09",
+    "id": "sec-stocks",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Stocks – FAQs",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",
+    "locator": "What are stocks?; What kinds of stock are there?; What are the benefits and risks of stocks?",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
-      "C1"
+      "S1",
+      "S2"
+    ]
+  },
+  {
+    "id": "sec-bonds",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Corporate Bonds",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products",
+    "locator": "Opening stock comparison; A bond’s interest rate, or “coupon”; What are some of the risks of corporate bonds?",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "S1"
+    ]
+  },
+  {
+    "id": "openstax-markets",
+    "publisher": "OpenStax (Rice University)",
+    "title": "12.1 Overview of US Financial Markets",
+    "url": "https://openstax.org/books/principles-finance-2e/pages/12-1-overview-of-us-financial-markets",
+    "locator": "Process of Offering Equities; proceeds to issuing firm",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance-2e/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "S3"
+    ]
+  },
+  {
+    "id": "sec-market-cap",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Market Capitalization",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/glossary/market-capitalization",
+    "locator": "Glossary definition",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "S3"
     ]
   }
 ]

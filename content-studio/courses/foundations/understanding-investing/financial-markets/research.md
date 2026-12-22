@@ -1,19 +1,27 @@
-# How financial markets work — Research
+# Research — How Financial Markets Work
 
-**ID** `foundations-002` · **Revision** 2 · **Status** draft
+foundations-002 · revision 3 · draft
 
-Scope: identify parties, follow payment for a new share and an existing share, and read a bid and ask quoted per share. This lesson assumes only the ownership definition in the preceding lesson.
+## Objectives and scope
 
-| Claim | Evidence and locator |
-| --- | --- |
-| M1. Issuance raises proceeds for the issuer; a secondary-market sale pays the selling holder. | `openstax-markets`, “Primary and Secondary Markets”. Scope is an issuer selling its own new shares, excluding any existing shares made available alongside an issuance. |
-| M2. A broker can handle an order; exchanges and other venues can execute trades. | `openstax-markets`, “Primary and Secondary Markets”, participant discussion; `sec-execution`, order routing. |
-| M3. The spread is ask minus bid. A quote is conditional on time and size. | `sec-bid-ask`, glossary entry; `sec-execution`, opening discussion of quotes and execution. |
+Follow issuance and resale proceeds, read a quote, explain how changing orders and expectations affect trade prices. Beginner finance. Euro figures and scenarios are fictional. Generic mechanics, with U.S. fund structures identified where relevant.
 
-## Worked arithmetic
+## Claim evidence
 
-One newly issued share exchanges for €10 paid to the issuer. A later sale moves the same share to Alex and €12 to Priya, before fees; the issuer receives €0 directly in the second transaction. All parties and values are fictional. Spread in euros per share is ask minus bid, for one snapshot and venue. €12.10 − €11.90 = €0.20. Practice: €8.55 − €8.40 = €0.15. Quiz: €10.00 − €9.75 = €0.25.
+| Claim | Teaching assertion | Reference and locator |
+| --- | --- | --- |
+| M1 | New issuance raises money for the issuer; existing shares trade between investors. | openstax-markets — Primary and Secondary Markets; Key Participants |
+| M2 | Brokers route orders to exchanges or other venues; execution is agreement on the trade. | openstax-markets — Primary and Secondary Markets; Key Participants · sec-execution — Trade Execution Isn’t Instantaneous; Your Broker Has Options for Executing Your Trade |
+| M3 | Quotes show available prices and sizes; bid, ask and execution price have different meanings. | sec-execution — Trade Execution Isn’t Instantaneous; Your Broker Has Options for Executing Your Trade · sec-bid-ask — What are some potential benefits and risks of ETFs? → Bid-ask spread |
+| M4 | Buyer and seller willingness at different prices explains pressure on price; the example is an application of this model. | os-supply-demand — Demand and Supply; Market Equilibrium; Changes in Equilibrium Price |
+| M5 | Company news, expectations and broader conditions can affect orders and prices. The renewal scenario is hypothetical. | openstax-markets — Primary and Secondary Markets; Key Participants · sec-investing — Diversification discussion; factors affecting stock prices |
 
-## Boundaries and open questions
+Exact URLs, consultation dates and rights decisions are in [sources.json](sources.json).
 
-The sources describe some US venues and legal obligations. The lesson uses general concepts and does not infer a routing or execution obligation in other jurisdictions. Subsecond updates, consolidated feeds, quoting sizes, fees, settlement and order types are beyond this lesson. Verify permissions if any teaching graphic draws on publisher artwork.
+## Calculation and interpretation
+
+Fictional Nova issuance at €10 and resale at €12: €2 gain per share before costs. Bid €11.90 and ask €12.10: €0.20 spread. Fifty shares offered at €12.10 then 100 at €12.30, with an immediate buy of 80, fills 50 then 30 if quotes stand and no other orders intervene; (50×12.10+30×12.30)/80 = €12.175, rounded €12.18.
+
+## Limits and open items
+
+Definitions and model mechanics are in scope. Examples are original hypothetical inputs, with no live price data or source illustrations. Human approval is pending.

@@ -1,13 +1,13 @@
 {
   "id": "financial-analysis-019",
   "slug": "cash-flow-statement",
-  "title": "Cash flow statement",
-  "level": "intermediate",
+  "title": "The Cash Flow Statement",
+  "level": "beginner",
   "module": "financial-statements",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 2,
+  "estimatedMinutes": 3,
   "prerequisites": [
     "financial-analysis-018"
   ],
@@ -15,10 +15,16 @@
     "cash-flow"
   ],
   "sources": [
-    "statements"
+    "statements",
+    "fasb-cash",
+    "os-bridge",
+    "ias7",
+    "ifrs18-effects"
   ],
   "glossaryTerms": [
-    "cash-flow"
+    "operating-cash-flow",
+    "investing-cash-flows",
+    "financing-cash-flows"
   ],
   "visualPlaceholders": [
     "financial-analysis-019-visual-01"

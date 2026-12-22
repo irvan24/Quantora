@@ -1,3 +1,23 @@
+# Editorial review — Understanding Business Models
+
+financial-analysis-013 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Financial Analysis review](../../../../curriculum/financial-analysis-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `33ca43226b1030e5e9d99ca0cc6361f64ee4ea1904f5fe42a6b1857f1fed073c` |
+| `quiz.json` | `9b55b143d08360d66853eeb6c24a07ad1ab02f141aa8dca3078e0725a1b5b509` |
+| `metadata.json` | `cfdf88f96f67946ced69a080bb5857a6ce8bf70e74e0866931a043a744403ae8` |
+| `research.md` | `45a7f5e00545f608a34a5e233d5bcb699c043137091c29bfce385b45da0db18d` |
+| `sources.json` | `37f173b42bd9ba9a6865c79ec5be6d0362a618015b33ecffea887f87e9eb60e6` |
+
+## Previous review
+
 # Review · financial-analysis-013
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

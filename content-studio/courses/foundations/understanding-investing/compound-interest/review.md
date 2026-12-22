@@ -1,3 +1,25 @@
+# Editorial review — Compound Interest
+
+foundations-003 · revision 3 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+## Checks and findings
+
+Checked base, timing and consistent assumptions against the €1,100 simple and €1,102.50 compound balances, €484 practice balance and the line-chart table. The review also covers the glossary cross-references, source locators, quiz explanations, neutrality and reader accessibility. See the [milestone report](../../../../curriculum/investment-foundations-review.md) for independent findings and corrections.
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `5d78cf851e74dd2650052dc3c155807490c77a9b9ed9b523dda83de631747e9b` |
+| `quiz.json` | `aaa6429f819991bc430cabd950b43b12a0f082ff62e045bb8fd52b8d38cfc2db` |
+| `metadata.json` | `67e566a3da49ee512f8d2dcf083138e84eb5455b0339f6e93ba2730b4f07fb73` |
+| `research.md` | `8b4c08e3603baa871ff4126f1b3413c1ee6a55f3018cdb68d93151be15018afb` |
+| `sources.json` | `f78caa83ac48d0cb3ba400d8444adea2ab82061a07f76a701ac7a359bf17d575` |
+
+## Previous review
+
 # Independent review
 
 **Lesson** `foundations-003` · **Revision** 2 · **Date** 2026-12-08 · **Verdict** `pass` for draft readiness

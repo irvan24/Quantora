@@ -1,13 +1,13 @@
 {
   "id": "valuation-026",
   "slug": "market-cap-and-enterprise-value",
-  "title": "Market cap & enterprise value",
-  "level": "intermediate",
+  "title": "Market Capitalization & Enterprise Value",
+  "level": "beginner",
   "module": "valuation-fundamentals",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 3,
+  "estimatedMinutes": 3,
   "prerequisites": [
     "valuation-025"
   ],
@@ -15,9 +15,13 @@
     "enterprise-value"
   ],
   "sources": [
-    "multiples"
+    "multiples",
+    "sec-market-cap",
+    "nyu-options"
   ],
   "glossaryTerms": [
+    "market-capitalization",
+    "net-debt",
     "enterprise-value"
   ],
   "visualPlaceholders": [

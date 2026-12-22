@@ -1,27 +1,32 @@
 {
   "id": "financial-analysis-016",
   "slug": "financial-reports",
-  "title": "Financial reports",
+  "title": "Understanding Financial Reports",
   "level": "beginner",
   "module": "understanding-businesses",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 3,
+  "estimatedMinutes": 3,
   "prerequisites": [
-    "financial-analysis-015"
+    "financial-analysis-014"
   ],
   "topics": [
     "financial-statement"
   ],
   "sources": [
-    "filing"
+    "filing",
+    "sec-edgar",
+    "sec-frm",
+    "msft-10k",
+    "msft-10q",
+    "ifrs18"
   ],
   "glossaryTerms": [
-    "financial-statement"
+    "financial-statement",
+    "fiscal-year",
+    "trailing-twelve-months"
   ],
-  "visualPlaceholders": [
-    "financial-analysis-016-visual-01"
-  ],
+  "visualPlaceholders": [],
   "interactiveComponents": []
 }

@@ -1,3 +1,23 @@
+# Editorial review — Cash Flow, Debt & Capital Efficiency
+
+financial-analysis-024 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Financial Analysis review](../../../../curriculum/financial-analysis-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `f8b44e51702e03e5a6a7aea700ec0c62494f98ed847b4f16e5cc577a7486ae5f` |
+| `quiz.json` | `361e9302d31fbc91b5be7f71bc0f2f0e814f71c20d7322e0be73d8955dc18e57` |
+| `metadata.json` | `74eeeb000474c9c7ecd310f3846155f7f00cc416c058626a6faf6b7f6b091952` |
+| `research.md` | `bc4b293f673377fccd10be2b5854e567953f213759daf658149913e0d0d315de` |
+| `sources.json` | `e0bd91f9f92a642400a9275408e2814c6e8dc83e05e0867118479882f83670ab` |
+
+## Previous review
+
 # Review · financial-analysis-024
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

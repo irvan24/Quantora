@@ -5,7 +5,7 @@
   "difficulty": "Intermediate",
   "order": 3,
   "status": "draft",
-  "version": 1,
+  "version": 2,
   "language": "en",
   "overview": "overview.md",
   "objectives": [
@@ -16,6 +16,11 @@
       "id": "financial-analysis-021",
       "slug": "profitability-and-margins",
       "metadata": "profitability-and-margins/metadata.json"
+    },
+    {
+      "id": "financial-analysis-049",
+      "slug": "eps-and-share-dilution",
+      "metadata": "eps-and-share-dilution/metadata.json"
     },
     {
       "id": "financial-analysis-022",

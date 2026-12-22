@@ -1,36 +1,36 @@
 {
   "lessonId": "foundations-004",
-  "version": 2,
+  "version": 3,
   "questions": [
     {
       "id": "foundations-004-q01",
-      "objective": "Define inflation",
-      "prompt": "A single shop raises its sandwich price. What can you conclude?",
+      "objective": "Interpret a price basket",
+      "prompt": "The published price index rises 4%, but the electricity category alone falls. Can both be true?",
       "options": [
         {
           "id": "a",
-          "text": "That sandwich costs more at that shop"
+          "text": "Yes, other price changes can outweigh electricity’s decline."
         },
         {
           "id": "b",
-          "text": "The whole economy has the same inflation rate as the sandwich"
+          "text": "No, every price must rise by 4%."
         },
         {
           "id": "c",
-          "text": "Every household now faces the same price increase"
+          "text": "Only if households buy no electricity."
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The one price is an observation about that product. Inflation is a broader measure and household spending patterns differ."
+      "explanation": "The index is weighted across categories and individual prices can move differently."
     },
     {
       "id": "foundations-004-q02",
-      "objective": "Calculate a price change",
-      "prompt": "A fictional basket rises from €20 to €21. By what percentage did its cost rise?",
+      "objective": "Calculate inflation",
+      "prompt": "A fictional basket goes from €40 to €42 with the same contents. How much does its price increase?",
       "options": [
         {
           "id": "a",
-          "text": "1%"
+          "text": "2%"
         },
         {
           "id": "b",
@@ -38,53 +38,53 @@
         },
         {
           "id": "c",
-          "text": "21%"
+          "text": "4.76%"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "The increase is €1 on the starting cost of €20. Dividing 1 by 20 gives 5%. The euro increase and final price are different quantities."
+      "explanation": "The €2 increase is divided by the starting €40. Dividing by €42 uses the ending base."
     },
     {
       "id": "foundations-004-q03",
-      "objective": "Compare nominal and real changes",
-      "prompt": "A balance grows from €100 to €103 while a matching basket rises from €20 to €21. What happens to purchasing power for that basket?",
+      "objective": "Interpret real return",
+      "prompt": "A balance rises by 4% while the same basket rises by 6%. Roughly how does purchasing power change?",
       "options": [
         {
           "id": "a",
-          "text": "It grows because the balance is larger"
+          "text": "It rises by 4%."
         },
         {
           "id": "b",
-          "text": "It is unchanged"
+          "text": "It falls by 6%."
         },
         {
           "id": "c",
-          "text": "It falls because the balance buys fewer baskets"
+          "text": "It falls by 1.89%."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "At first €100 buys five baskets. Afterward €103 ÷ €21 is about 4.90 baskets. The balance grew more slowly than the price."
+      "explanation": "1.04 ÷ 1.06 − 1 ≈ −1.89%. Both nominal growth and price growth matter."
     },
     {
       "id": "foundations-004-q04",
-      "objective": "Interpret an inflation rate",
-      "prompt": "Annual inflation falls from 5% to 2%. What does the positive 2% describe?",
+      "objective": "Read disinflation",
+      "prompt": "Inflation slows from 5% to 2%. What happened to the price index in the later year?",
       "options": [
         {
           "id": "a",
-          "text": "The price level is still rising year over year, at a slower rate"
+          "text": "It rose more slowly."
         },
         {
           "id": "b",
-          "text": "The general price level fell by 3%"
+          "text": "It fell by 3%."
         },
         {
           "id": "c",
-          "text": "The general price level returned to its earlier value"
+          "text": "It returned to the earlier level."
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The rate decreased by three percentage points, but the latest annual rate still indicates a higher price level than a year earlier."
+      "explanation": "The later growth rate is still positive. The 3-percentage-point fall is in the rate, not the index."
     }
   ]
 }

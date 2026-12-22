@@ -1,3 +1,23 @@
+# Editorial review — Connecting Financial Statements
+
+financial-analysis-020 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Financial Analysis review](../../../../curriculum/financial-analysis-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `c7cf9ae1da388ad75efb80617704daed89331d736438109acd600bfa8ce9810a` |
+| `quiz.json` | `de0f5365cfbf361dd61ebb51ae9d78d928ef1c0e060dcd6ef69da8d37fd8a734` |
+| `metadata.json` | `7e31533b6159a319747151b2a376fda7bc668bcf3c2c792e3375119003fc9e93` |
+| `research.md` | `e1113a3c93836a9188996e51274b4ab38c92383353b08c7cd655725d971d0e32` |
+| `sources.json` | `4602b1b740c8abf8f48150003c393e0bf5ce5a1aba1b004b5509f4a79d2d9bac` |
+
+## Previous review
+
 # Review · financial-analysis-020
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

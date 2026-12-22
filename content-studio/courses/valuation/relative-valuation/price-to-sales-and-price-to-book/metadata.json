@@ -1,13 +1,13 @@
 {
   "id": "valuation-030",
   "slug": "price-to-sales-and-price-to-book",
-  "title": "Price-to-sales & price-to-book",
-  "level": "intermediate",
+  "title": "Understanding P/S & P/B",
+  "level": "beginner",
   "module": "relative-valuation",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 2,
+  "estimatedMinutes": 3,
   "prerequisites": [
     "valuation-029"
   ],
@@ -15,13 +15,14 @@
     "revenue"
   ],
   "sources": [
-    "multiples"
+    "multiples",
+    "openstax-multiples",
+    "ias38"
   ],
   "glossaryTerms": [
-    "revenue"
+    "price-to-sales",
+    "price-to-book"
   ],
-  "visualPlaceholders": [
-    "valuation-030-visual-01"
-  ],
+  "visualPlaceholders": [],
   "interactiveComponents": []
 }

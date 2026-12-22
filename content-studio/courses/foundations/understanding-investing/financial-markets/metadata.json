@@ -1,12 +1,12 @@
 {
   "id": "foundations-002",
   "slug": "financial-markets",
-  "title": "How financial markets work",
+  "title": "How Financial Markets Work",
   "level": "beginner",
   "module": "understanding-investing",
   "language": "en",
-  "estimatedMinutes": 3,
-  "version": 2,
+  "estimatedMinutes": 4,
+  "version": 3,
   "status": "draft",
   "prerequisites": [
     "foundations-001"
@@ -20,7 +20,9 @@
   "sources": [
     "openstax-markets",
     "sec-execution",
-    "sec-bid-ask"
+    "sec-bid-ask",
+    "os-supply-demand",
+    "sec-investing"
   ],
   "visualPlaceholders": [
     "foundations-002-visual-01"
@@ -36,6 +38,9 @@
     "execution-price",
     "bid",
     "ask",
-    "spread"
+    "spread",
+    "demand",
+    "supply",
+    "expectations"
   ]
 }

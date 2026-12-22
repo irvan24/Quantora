@@ -1,3 +1,23 @@
+# Editorial review — Finding Reliable Information & Reading a 10-K
+
+investment-research-042 · revision 2 · 19 December 2026 · draft
+
+Editorial verdict `pass`. Human approval pending.
+
+The independent reviewer checked teaching sequence, claims and source reuse, examples, assessments, glossary references, neutrality and visual alternatives where applicable. See the [milestone review](../../../../curriculum/investment-research-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `7285c81897ab37c84fab8eaeadea32b97b62e48bef30014e2d6576fa5655b2b5` |
+| `metadata.json` | `cbe517bc31984eb8d77c1bc22129f78b90d166289e8547b051bee437356fa7eb` |
+| `quiz.json` | `161de3006ad541a28c462960d9abe5a0945234912a2ffa7d410ceb48607e0213` |
+| `research.md` | `93f60959edfba4612c827639887a0a641225be58e24a89e25fd508c9dd1c500e` |
+| `sources.json` | `9a466137a016b5b6643313f8c5f98482bcf5819ef592628e5fd418cb74f0301a` |
+
+## Previous review
+
 # Review · investment-research-042
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

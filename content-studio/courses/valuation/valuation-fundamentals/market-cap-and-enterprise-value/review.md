@@ -1,3 +1,39 @@
+# Editorial review — Market Capitalization & Enterprise Value
+
+valuation-026 · revision 3 · 19 December 2026 · draft
+
+Independent verdict `pass` for the scoped corrections. Human approval is pending. See the [global independent review](../../../../curriculum/global-curriculum-review.md).
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `0ef364ab3b34e914e1dd6a50f88b23e776c99361957f300ad46532196ee6b661` |
+| `metadata.json` | `79c4b4feffeab9ab21a7c16ed402688a1106d0dc099e31b84e85d3f8678ef99a` |
+| `quiz.json` | `cfd0c23860c0bbb3233d16d51c17e862c77d81e4877c805b7eec968023ae7b9f` |
+| `research.md` | `8d922a6504637b9174042336cddc16c4b9bc1dfe681e2335df109cf861b927c2` |
+| `sources.json` | `5f8aee5a55d8d4e8a1cd2f33c5bcc34979cd3ce27d5e177e93a1ea45b0062dea` |
+
+## Previous review
+
+# Editorial review — Market Capitalization & Enterprise Value
+
+valuation-026 · revision 2 · 19 December 2026 · draft
+
+**Verdict:** `pass` for editorial readiness. Human approval is pending.
+
+The independent reviewer checked this draft’s source claims and rights decisions, teaching sequence, worked calculations, quiz keys and explanations, glossary references, neutrality and any visual specification. Findings and corrections are recorded in the [Valuation review](../../../../curriculum/valuation-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `117d1e1e8bb1184980a99b4d3f61967a2727e5399231a38f68593b9c1bf6faab` |
+| `quiz.json` | `70099de1dfa3a6d4d436f9d990d678cc1bd4fd29e7aeee886df58608b55109e3` |
+| `metadata.json` | `78dfed96a4f97cf03518aad1634ca0d1a8ccdc04cac47d35da095e70d8ffd2b3` |
+| `research.md` | `e7abba2e0b6b38564c7d33d10c89837a65b14386c17d0784ca508842da7b7c65` |
+| `sources.json` | `5f8aee5a55d8d4e8a1cd2f33c5bcc34979cd3ce27d5e177e93a1ea45b0062dea` |
+
+## Previous review
+
 # Review · valuation-026
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

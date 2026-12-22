@@ -1,13 +1,13 @@
 {
   "id": "financial-analysis-014",
   "slug": "revenue-and-cost-structure",
-  "title": "Revenue & cost structure",
+  "title": "Revenue, Costs & Operating Leverage",
   "level": "beginner",
   "module": "understanding-businesses",
   "language": "en",
   "status": "draft",
-  "version": 1,
-  "estimatedMinutes": 1,
+  "version": 2,
+  "estimatedMinutes": 3,
   "prerequisites": [
     "financial-analysis-013"
   ],
@@ -15,10 +15,16 @@
     "revenue"
   ],
   "sources": [
-    "statements"
+    "statements",
+    "os-cost",
+    "os-leverage"
   ],
   "glossaryTerms": [
-    "revenue"
+    "revenue",
+    "variable-cost",
+    "fixed-cost",
+    "contribution-margin",
+    "operating-leverage"
   ],
   "visualPlaceholders": [
     "financial-analysis-014-visual-01"

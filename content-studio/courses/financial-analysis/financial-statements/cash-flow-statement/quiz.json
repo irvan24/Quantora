@@ -1,69 +1,90 @@
 {
   "lessonId": "financial-analysis-019",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "financial-analysis-019-q01",
-      "objective": "Cash flow statement",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Classify cash flows",
+      "prompt": "Which payment is investing cash flow in the fictional Nova Technologies case?",
       "options": [
         {
           "id": "a",
-          "text": "A cash flow statement explains how cash changed during a period."
+          "text": "Paying a supplier for routine service delivery"
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "Paying cash for equipment"
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
-        }
-      ],
-      "correctOptionId": "a",
-      "explanation": "A cash flow statement explains how cash changed during a period."
-    },
-    {
-      "id": "financial-analysis-019-q02",
-      "objective": "Cash flow statement",
-      "prompt": "What is ending cash after the stated operating, equipment and debt flows?",
-      "options": [
-        {
-          "id": "a",
-          "text": "€55"
-        },
-        {
-          "id": "b",
-          "text": "€45"
-        },
-        {
-          "id": "c",
-          "text": "€75"
+          "text": "Repaying bond principal"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Start with €30, add €50, subtract €25 and subtract €10."
+      "explanation": "Equipment acquisition is investing. Routine supplier payments are operating and debt principal is financing."
     },
     {
-      "id": "financial-analysis-019-q03",
-      "objective": "Cash flow statement",
-      "prompt": "What is the key interpretation to keep in mind?",
+      "id": "financial-analysis-019-q02",
+      "objective": "Reconcile ending cash",
+      "prompt": "Opening cash is €500. Cash from operations is €250, equipment purchases €180, and net debt repayment €100. There are no other movements. What is ending cash?",
       "options": [
         {
           "id": "a",
-          "text": "A single example removes the need to check further evidence."
+          "text": "€470"
         },
         {
           "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
+          "text": "€570"
         },
         {
           "id": "c",
-          "text": "Buying equipment uses cash immediately, while its cost may affect profit over several periods."
+          "text": "€750"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "€500 + €250 − €180 − €100 = €470. Ending cash includes all three activity groups."
+    },
+    {
+      "id": "financial-analysis-019-q03",
+      "objective": "Interpret an adjustment",
+      "prompt": "Why is depreciation added back when starting indirect operating cash flow from net income?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Depreciation generates a cash receipt."
+        },
+        {
+          "id": "b",
+          "text": "Depreciation is debt repayment."
+        },
+        {
+          "id": "c",
+          "text": "Depreciation reduced profit without a current cash payment."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Buying equipment uses cash immediately, while its cost may affect profit over several periods."
+      "explanation": "The adjustment reverses a noncash deduction. A cash equipment purchase is covered separately in investing activities."
+    },
+    {
+      "id": "financial-analysis-019-q04",
+      "objective": "Distinguish two methods",
+      "prompt": "Which presentation directly shows cash received from customers and cash paid to suppliers as major line items?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Direct operating cash flow method"
+        },
+        {
+          "id": "b",
+          "text": "Indirect operating cash flow method"
+        },
+        {
+          "id": "c",
+          "text": "Balance sheet only"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The direct method shows major receipts and payments; the indirect method begins from earnings and reconciles."
     }
   ]
 }

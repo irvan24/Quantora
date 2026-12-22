@@ -1,18 +1,85 @@
 [
   {
-    "id": "statements",
-    "publisher": "SEC",
-    "title": "Beginners’ Guide to Financial Statements",
-    "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
-    "locator": "Balance Sheets; Income Statements; Cash Flow Statements; Financial Statement Ratios",
-    "accessedOn": "2026-12-09",
+    "id": "filing",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "How to Read a 10-K",
+    "url": "https://www.sec.gov/answers/reada10k.htm",
+    "locator": "Item 7 and Item 8, company explanation and financial statement notes",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC website dissemination and Webmaster FAQ allow reuse of government-created content and public EDGAR filings, with exceptions for third-party material, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
     "accessStatus": "consulted",
     "claimIds": [
       "C1"
+    ]
+  },
+  {
+    "id": "sec-statements",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Beginners’ Guide to Financial Statement",
+    "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+    "locator": "Balance Sheets and Cash Flow Statements; reading the footnotes",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC website dissemination and Webmaster FAQ allow reuse of government-created content and public EDGAR filings, with exceptions for third-party material, logos and artwork. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "msft-10k",
+    "publisher": "Microsoft Corporation, filed on SEC EDGAR",
+    "title": "Microsoft FY2025 Form 10-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+    "locator": "Item 8 Income Statements, Balance Sheets and Note 1, accounts receivable",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-07-30",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Webmaster FAQ permits reuse of EDGAR public filings. Use limited attributed numeric facts and navigational labels only. https://www.sec.gov/about/webmaster-frequently-asked-questions",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ],
+    "period": "FY ended 2025-06-30 and comparative FY ended 2024-06-30 as shown",
+    "currency": "USD",
+    "unit": "USD millions for statement amounts"
+  },
+  {
+    "id": "os-bias",
+    "publisher": "OpenStax, Rice University",
+    "title": "7.3 Problem Solving, Psychology 2e",
+    "url": "https://openstax.org/books/psychology-2e/pages/7-3-problem-solving",
+    "locator": "Pitfalls to Problem Solving, anchoring and confirmation bias",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2e",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Psychology 2e is CC BY-NC-SA 4.0 per edition preface with separate credits possible. No book wording, art or exercises adapted. https://openstax.org/books/psychology-2e/pages/preface",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  },
+  {
+    "id": "overconfidence",
+    "publisher": "Don A. Moore and Paul J. Healy, Journal of Personality and Social Psychology",
+    "title": "The Trouble With Overconfidence",
+    "url": "https://healy.econ.ohio-state.edu/papers/Moore_Healy-TroubleWithOverconfidence.pdf",
+    "locator": "Abstract and Problem 1, excessive precision versus overestimation",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2008",
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "APA copyright on journal article hosted by a coauthor. Cite findings and link only, with no protected text, figures or data reused.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
     ]
   }
 ]

@@ -1,69 +1,111 @@
 {
   "lessonId": "valuation-031",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "valuation-031-q01",
-      "objective": "EV/EBITDA & EV/Revenue",
-      "prompt": "Which statement describes the central idea of this lesson?",
+      "objective": "Choose comparables",
+      "prompt": "Two companies share an industry label. One sells subscriptions while the other sells equipment with substantial replacement needs. What should you do before comparing EV/EBITDA?",
       "options": [
         {
           "id": "a",
-          "text": "These multiples compare enterprise value with operating measures."
+          "text": "Assume they are comparable because the industry matches."
         },
         {
           "id": "b",
-          "text": "The topic can be understood from a single price quote."
+          "text": "Compare only stock prices."
         },
         {
           "id": "c",
-          "text": "The same definition automatically applies in every setting."
-        }
-      ],
-      "correctOptionId": "a",
-      "explanation": "These multiples compare enterprise value with operating measures."
-    },
-    {
-      "id": "valuation-031-q02",
-      "objective": "EV/EBITDA & EV/Revenue",
-      "prompt": "What is EV/EBITDA for enterprise value of €180 and EBITDA of €30?",
-      "options": [
-        {
-          "id": "a",
-          "text": "1.5 times"
-        },
-        {
-          "id": "b",
-          "text": "6 times"
-        },
-        {
-          "id": "c",
-          "text": "4 times"
-        }
-      ],
-      "correctOptionId": "b",
-      "explanation": "Divide €180 enterprise value by €30 EBITDA."
-    },
-    {
-      "id": "valuation-031-q03",
-      "objective": "EV/EBITDA & EV/Revenue",
-      "prompt": "What is the key interpretation to keep in mind?",
-      "options": [
-        {
-          "id": "a",
-          "text": "A single example removes the need to check further evidence."
-        },
-        {
-          "id": "b",
-          "text": "Inputs and conventions can be ignored once a number is calculated."
-        },
-        {
-          "id": "c",
-          "text": "A multiple denominated in EBITDA does not say how much cash is available to owners."
+          "text": "Check revenue drivers, investment needs and accounting definitions."
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A multiple denominated in EBITDA does not say how much cash is available to owners."
+      "explanation": "Industry is a starting point. Different business economics and accounting can drive different multiples."
+    },
+    {
+      "id": "valuation-031-q02",
+      "objective": "Calculate EV/EBITDA",
+      "prompt": "A fictional business has enterprise value of €180 and trailing EBITDA of €30. What is EV/EBITDA?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6×"
+        },
+        {
+          "id": "b",
+          "text": "0.167×"
+        },
+        {
+          "id": "c",
+          "text": "150×"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Divide 180 by 30. Subtracting the amounts produces a difference, not a multiple."
+    },
+    {
+      "id": "valuation-031-q03",
+      "objective": "Interpret a median",
+      "prompt": "A group of harmonized peers trades at 5×, 6× and 7× EBITDA. Applying the median to €2,200 thousand EBITDA yields what measure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€13,200 thousand of common equity after deducting debt"
+        },
+        {
+          "id": "b",
+          "text": "€13,200 thousand of implied operating EV"
+        },
+        {
+          "id": "c",
+          "text": "€11,000 thousand of observed operating EV"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "6 × €2,200k = €13,200k. EV/EBITDA implies EV under the peer convention and requires an equity bridge for common equity."
+    },
+    {
+      "id": "valuation-031-q04",
+      "objective": "Calculate the equity screen",
+      "prompt": "Reported CFO is €800, cash capex €300, and common market cap €10,000. What is the lesson’s simple equity cash-flow yield?",
+      "options": [
+        {
+          "id": "a",
+          "text": "8%"
+        },
+        {
+          "id": "b",
+          "text": "3%"
+        },
+        {
+          "id": "c",
+          "text": "5%"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The proxy numerator is €500. Divide by €10,000 to get 5%. Neither of the other percentages deducts capex from CFO before measuring the yield."
+    },
+    {
+      "id": "valuation-031-q05",
+      "objective": "Identify a capital-intensity limitation",
+      "prompt": "Two firms have equal EV/EBITDA, but one needs far more maintenance spending. What follows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The equal multiple does not establish that the firms generate equal free cash flow."
+        },
+        {
+          "id": "b",
+          "text": "The higher-spending firm must have higher FCF."
+        },
+        {
+          "id": "c",
+          "text": "Maintenance capex is already fully deducted in EBITDA."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "EBITDA excludes cash capex. Compare reinvestment and cash conversion before interpreting the equal ratios."
     }
   ]
 }

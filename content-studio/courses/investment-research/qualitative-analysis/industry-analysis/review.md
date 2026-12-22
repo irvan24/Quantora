@@ -1,3 +1,23 @@
+# Editorial review — Understanding Industries
+
+investment-research-038 · revision 2 · 19 December 2026 · draft
+
+Editorial verdict `pass`. Human approval pending.
+
+The independent reviewer checked teaching sequence, claims and source reuse, examples, assessments, glossary references, neutrality and visual alternatives where applicable. See the [milestone review](../../../../curriculum/investment-research-review.md).
+
+## Reviewed files
+
+| File | SHA-256 |
+| --- | --- |
+| `lesson.md` | `e4a10c2bedf3c61bd3a3998a1eee32819a7b0781eed1fef4e11a2f25f5433831` |
+| `metadata.json` | `2611cf7730726cbbb2662df27605d832477a5a670ac8087e4a0bbc349eeb1849` |
+| `quiz.json` | `b993576bfeeda48b90305040fcd5323f1cea80925351cce563b24660424e3693` |
+| `research.md` | `04e014593a9367ec05809c05d8395f332ad4b568016bcc22b53803aff86fd04e` |
+| `sources.json` | `1d04f1ce4a9598f6ee0f925d5f42faeb1df05e2e55c68f28dae9ee2ee659fead` |
+
+## Previous review
+
 # Review · investment-research-038
 
 **Revision** 1 · **Verdict** changes-required · **Publication** draft

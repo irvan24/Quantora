@@ -1,18 +1,117 @@
 [
   {
-    "id": "macro",
-    "publisher": "OpenStax",
-    "title": "Principles of Finance, Chapter 3 Summary",
-    "url": "https://openstax.org/books/principles-finance/pages/3-summary",
-    "locator": "Macroeconomics, interest rates and foreign exchange",
-    "accessedOn": "2026-12-09",
+    "id": "bea-method",
+    "publisher": "U.S. Bureau of Economic Analysis",
+    "title": "Gross Domestic Product Release—Additional Information",
+    "url": "https://www.bea.gov/news/gdp-release-additional-information",
+    "locator": "Definitions; Statistical conventions, real and nominal estimates and annual rates",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": null,
-    "licenseOrTerms": "CC BY-NC-SA 4.0, subject to T&Cs and third-party credits; citation only.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "BEA describes its material as public domain unless specified otherwise. Use isolated attributed release figures and original calculations. https://www.bea.gov/help/faq/145",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
     "accessStatus": "consulted",
     "claimIds": [
-      "C1"
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "bea-q3",
+    "publisher": "U.S. Bureau of Economic Analysis",
+    "title": "Gross Domestic Product (Third Estimate), Corporate Profits (Revised Estimate), and GDP by Industry, Third Quarter 2024",
+    "url": "https://www.bea.gov/sites/default/files/2024-12/gdp3q24-3rd.pdf#page=1",
+    "locator": "Release p. 1 real GDP; p. 2 current-dollar GDP and Updates to GDP comparison",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2024-12-19",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "BEA describes its material as public domain unless specified otherwise. Use isolated attributed release figures and original calculations. https://www.bea.gov/help/faq/145",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ],
+    "period": "United States 2024 Q3 compared with 2024 Q2 in the 19 December 2024 vintage",
+    "unit": "Seasonally adjusted annual rates, percent"
+  },
+  {
+    "id": "bls-cpi",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "title": "Consumer Price Index Frequently Asked Questions",
+    "url": "https://www.bls.gov/cpi/questions-and-answers.htm",
+    "locator": "What is the CPI? What goods and services does the CPI cover?",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "BLS public-domain policy excludes previously copyrighted photos and illustrations and restricts emblem use. https://www.bls.gov/bls/linksite.htm",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  },
+  {
+    "id": "bls-labor",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "title": "How the Government Measures Unemployment",
+    "url": "https://www.bls.gov/cps/cps_htgm.htm",
+    "locator": "Basic concepts of employment and unemployment; labor force and unemployment rate",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "BLS public-domain policy excludes previously copyrighted photos and illustrations and restricts emblem use. https://www.bls.gov/bls/linksite.htm",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  },
+  {
+    "id": "fed-cycle",
+    "publisher": "Federal Reserve Bank of St. Louis",
+    "title": "All About the Business Cycle: Where Do Recessions Come From?",
+    "url": "https://www.stlouisfed.org/publications/page-one-economics/2023/03/01/all-about-the-business-cycle-where-do-recessions-come-from",
+    "locator": "Stages of the Business Cycle; discussion of the two-quarter rule and the NBER committee",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2023-03-01",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "Link and independently explain the institution’s discussion. No figures, graphics or expression reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
+    ]
+  },
+  {
+    "id": "oecd-cli",
+    "publisher": "OECD",
+    "title": "Composite Leading Indicators (CLI)",
+    "url": "https://www.oecd.org/en/data/datasets/oecd-composite-leading-indicators-clis.html",
+    "locator": "About and Methodology, turning points relative to trend",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "OECD terms and resource-specific notices govern reuse. Cite methods or principles only. No OECD observations, charts or tables embedded. https://www.oecd.org/en/about/terms-conditions.html",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
+    ]
+  },
+  {
+    "id": "fed-policy",
+    "publisher": "Federal Reserve Board",
+    "title": "Monetary Policy: What Are Its Goals? How Does It Work?",
+    "url": "https://www.federalreserve.gov/monetarypolicy/monetary-policy-what-are-its-goals-how-does-it-work.htm",
+    "locator": "How does monetary policy work?; bank lending and business spending",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "Board disclaimer permits reuse of Board material unless indicated otherwise and excludes non-Board content and official insignia. Link without framing. https://www.federalreserve.gov/disclaimer.htm",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C5"
     ]
   }
 ]

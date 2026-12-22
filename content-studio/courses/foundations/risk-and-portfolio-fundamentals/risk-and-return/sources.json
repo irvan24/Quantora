@@ -1,18 +1,84 @@
 [
   {
     "id": "risk",
-    "publisher": "Investor.gov",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
     "title": "What is Risk?",
     "url": "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
-    "locator": "Business Risk; Volatility Risk; Interest Rate Risk",
-    "accessedOn": "2026-12-09",
+    "locator": "Business Risk, Volatility Risk and Liquidity Risk",
+    "accessedOn": "2026-12-19",
     "editionOrDate": null,
-    "jurisdiction": "United States publisher",
-    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
-    "reuseDecision": "Reference only",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
     "accessStatus": "consulted",
     "claimIds": [
-      "C1"
+      "R1"
+    ]
+  },
+  {
+    "id": "os-returns",
+    "publisher": "OpenStax (Rice University)",
+    "title": "15.1 Risk and Return to an Individual Asset",
+    "url": "https://openstax.org/books/principles-finance/pages/15-1-risk-and-return-to-an-individual-asset",
+    "locator": "Individual Investment Realized Return; Variance and Standard Deviation",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "R1",
+      "R2"
+    ]
+  },
+  {
+    "id": "os-probability",
+    "publisher": "OpenStax (Rice University)",
+    "title": "13.5 Probability Distributions",
+    "url": "https://openstax.org/books/principles-finance/pages/13-5-probability-distributions",
+    "locator": "Calculate and Interpret Expected Values; equation 13.39",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "R2"
+    ]
+  },
+  {
+    "id": "os-correlation",
+    "publisher": "OpenStax (Rice University)",
+    "title": "Chapter 14 Summary",
+    "url": "https://openstax.org/books/principles-finance/pages/14-summary",
+    "locator": "14.1 Correlation Analysis",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "R3"
+    ]
+  },
+  {
+    "id": "sec-allocation",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Asset Allocation and Diversification",
+    "url": "https://www.investor.gov/introduction-investing/getting-started/asset-allocation",
+    "locator": "Investing Timeframe or Time Horizon; What is diversification?",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "R4",
+      "R5"
     ]
   }
 ]

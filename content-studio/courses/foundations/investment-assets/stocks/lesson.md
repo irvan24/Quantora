@@ -1,34 +1,43 @@
-# Stocks
+# Understanding Stocks
 
-A stock gives its owner a residual interest in a business. After the company pays what it owes, shareholders may benefit from what remains. Returns can come from dividends or a higher sale price.
+Owning a stock means owning part of a business. The number of shares in existence determines how large that part is.
 
-Related concept: **Share** is used in this context.
+## What you’ll learn
 
-## Worked example
+- Explain share ownership and where shareholders rank.
+- Calculate dilution and market capitalization.
 
-A fictional company has 100 equal shares. One share represents 1% of the company. If it issues another 100 equal shares and your holding is unchanged, it represents 0.5%.
+## What a stock owns
 
-<!-- VISUAL_PLACEHOLDER
-id: foundations-005-visual-01
-type: comparison
-purpose: Make the inputs and result of the worked example easy to compare.
-description: Use labeled inputs and outputs from the fictional worked example above. Keep its currency or units where shown and mark any assumptions.
--->
+A common **share** gives its holder a small ownership stake in a company. A company may give common shareholders a vote on certain matters, depending on the share class. Shareholders can receive a **dividend** if one is declared and paid. They may also gain or lose if the market price changes. If a company is wound down, common shareholders have a residual claim: they receive what remains, if anything, after creditors and other senior claims are paid. Owning shares gives rights through the company rather than direct ownership of specific computers or bank accounts. [S1, S2]
+
+## Follow the share count
+
+Fictional Nova Technologies has 1,000,000 common shares. Someone holding 1,000 shares owns 0.10% of that class. Nova issues 250,000 additional shares at €10 each and raises €2.5 million before costs. The original holder still owns 1,000 shares but now owns 1,000 ÷ 1,250,000 = 0.08%. This reduction in percentage ownership is **dilution**. The company also received cash from the issuance, so the change in ownership percentage alone cannot tell you what happened to the value of the stake. [S3]
+
+If a share subsequently trades at €12, **market capitalization** in this single-class example is €12 × 1,250,000 = €15 million. This is the market’s implied value of the outstanding equity at that price. It is separate from the money raised in the issue and the cash Nova has on hand. [S3]
 
 ## Check your reasoning
 
-Suppose the company raises cash by issuing shares. Is the change in ownership alone enough to tell whether each share became less valuable?
+If an investor buys 500 shares from another shareholder after the issue, how much of the 1,250,000 shares does the buyer own?
 
-No. Your fraction fell, but the company received cash. The value of one share depends on what the company is worth after issuance, including those proceeds and how they are used.
+**Answer.** 500 ÷ 1,250,000 = 0.04%. A resale transfers shares without increasing the share count.
 
-## Key takeaway
+## Common misconceptions
 
-A rising number of shares can reduce ownership per share even when the business grows.
+A lower price per share does not by itself make a company’s equity cheaper overall. The share count matters too. Profits can be retained in the business, so a profitable year need not produce a dividend.
+
+## Key takeaways
+
+A common share is a claim on the business after senior claims. Price, ownership percentage and market capitalization answer different questions.
 
 ## Sources
 
-[What is Risk?](https://www.investor.gov/introduction-investing/investing-basics/what-risk)
+- U.S. Securities and Exchange Commission — Investor.gov, [Stocks – FAQs](https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks) · S1, S2
+- U.S. Securities and Exchange Commission — Investor.gov, [Corporate Bonds](https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products) · S1
+- OpenStax (Rice University), [12.1 Overview of US Financial Markets](https://openstax.org/books/principles-finance-2e/pages/12-1-overview-of-us-financial-markets) · S3
+- U.S. Securities and Exchange Commission — Investor.gov, [Market Capitalization](https://www.investor.gov/introduction-investing/investing-basics/glossary/market-capitalization) · S3
 
 ## Knowledge check
 
-[Check your understanding](quiz.json).
+[Try the quiz and read the explanations](quiz.json).
