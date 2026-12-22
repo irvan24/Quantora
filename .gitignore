@@ -84,6 +84,7 @@ coverage/
 !/AI_RELIABILITY_POLICY.md
 !/AI_USAGE_MONETIZATION_POLICY.md
 !/DEEP_RESEARCH.md
+!/HANDOFF.md
 !/backend/ECONOMY.md
 !/content-studio/**/*.md
 !frontend/README.md
@@ -97,3 +98,5 @@ backups/
 
 # Local Sapio AI evaluation reports
 /ai-service/app/evaluations/results/
+# Local Bedrock experiment dumps (full model responses and costs)
+/ai-service/experiments/*_results.json
