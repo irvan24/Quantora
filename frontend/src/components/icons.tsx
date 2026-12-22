@@ -13,14 +13,14 @@ export function GoogleIcon() {
 
 export function AppleIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="#ECECE8" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--foreground, #ECECE8)" aria-hidden="true">
       <path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7 1.4 0 1.8.7 3 .7 1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.8zM14.3 5.3c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z" />
     </svg>
   );
 }
 
 export function CheckIcon() {
-  return <Check size={13} strokeWidth={2.4} color="#6FA383" aria-hidden="true" />;
+  return <Check size={13} strokeWidth={2.4} color="var(--sapio-success, #6FA383)" aria-hidden="true" />;
 }
 
 export function ArrowIcon() {
@@ -32,5 +32,5 @@ export function SearchIcon({ className }: { className?: string }) {
 }
 
 export function SparkleIcon() {
-  return <Sparkles size={15} strokeWidth={1.7} color="#8E9CE0" aria-hidden="true" />;
+  return <Sparkles size={15} strokeWidth={1.7} color="var(--sapio-link, #8E9CE0)" aria-hidden="true" />;
 }

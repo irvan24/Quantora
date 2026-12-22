@@ -157,12 +157,12 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-[#0D0F12]" />;
+    return <div className="min-h-screen bg-app-background" />;
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0D0F12] text-[#F2F3F5]">
-      <header className="sticky top-0 z-10 bg-[#0D0F12]">
+    <div className="flex min-h-screen flex-col bg-app-background text-[#F2F3F5]">
+      <header className="sticky top-0 z-10 bg-app-background">
         <div className="mx-auto flex max-w-[1080px] items-center gap-5 px-8 pt-[22px] pb-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-[#1B1F26] text-xs font-semibold text-[#7C8CF8]">
@@ -435,7 +435,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
       </main>
 
       {inQuestions ? (
-        <footer className="sticky bottom-0 border-t border-[#1A1E23] bg-[#0D0F12]">
+        <footer className="sticky bottom-0 border-t border-[#1A1E23] bg-app-background">
           <div className="mx-auto flex max-w-[660px] items-center gap-4 px-8 py-[18px]">
             <button
               type="button"

@@ -23,7 +23,7 @@ export function ThesisEditorForm({ editor, displayName }: { editor: ThesisEditor
         <div className="min-w-0 flex-[1_1_320px]">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-[28px] font-normal tracking-[-0.02em] text-foreground">Your thesis</h2>
-            <span className={`rounded-md px-2 py-0.5 text-[11.5px] font-semibold ${savedClean ? "bg-[rgba(91,106,203,0.14)] text-link-hover" : "bg-hairline text-soft"}`}>
+            <span className={`rounded-md px-2 py-0.5 text-[11.5px] font-semibold ${savedClean ? "bg-link/14 text-link-hover" : "bg-hairline text-soft"}`}>
               {statusLabel}
             </span>
           </div>
@@ -49,7 +49,7 @@ export function ThesisEditorForm({ editor, displayName }: { editor: ThesisEditor
           onChange={(event) => editor.setView(event.target.value)}
           placeholder={`${displayName} is interesting because…`}
           maxLength={4000}
-          className="mt-4 block min-h-[132px] w-full resize-y rounded-xl border border-hairline bg-card px-[18px] py-4 text-[15.5px] leading-relaxed text-foreground outline-none placeholder:text-faint focus:border-[#2A3040] focus:bg-[#121418]"
+          className="mt-4 block min-h-[132px] w-full resize-y rounded-xl border border-hairline bg-card px-[18px] py-4 text-[15.5px] leading-relaxed text-foreground outline-none placeholder:text-faint focus:border-line-strong focus:bg-surface-raised"
         />
         <p className="mt-2 text-xs text-faint">This is the summary shown on your theses list.</p>
       </Section>
@@ -74,7 +74,7 @@ export function ThesisEditorForm({ editor, displayName }: { editor: ThesisEditor
                 value={point.text}
                 placeholder="A growth driver"
                 onChange={(event) => editor.updatePoint("drivers", point.id, event.target.value)}
-                className="min-w-0 flex-1 resize-none bg-transparent text-sm leading-snug text-[#DCDDD8] outline-none placeholder:text-faint"
+                className="min-w-0 flex-1 resize-none bg-transparent text-sm leading-snug text-foreground outline-none placeholder:text-faint"
               />
               <RemoveButton onClick={() => editor.removePoint("drivers", point.id)} />
             </div>
@@ -82,7 +82,7 @@ export function ThesisEditorForm({ editor, displayName }: { editor: ThesisEditor
           <button
             type="button"
             onClick={() => editor.addPoint("drivers")}
-            className="flex min-h-16 items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-edge text-[13px] font-medium text-soft hover:border-[#2A3040] hover:text-foreground"
+            className="flex min-h-16 items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-edge text-[13px] font-medium text-soft hover:border-line-strong hover:text-foreground"
           >
             + Add growth driver
           </button>
@@ -100,7 +100,7 @@ export function ThesisEditorForm({ editor, displayName }: { editor: ThesisEditor
         <AddButton label="Add risk" onClick={() => editor.addPoint("risks")} />
       </Section>
 
-      <section className="mt-1 rounded-2xl border border-[#1E2330] bg-card px-6 py-[22px]">
+      <section className="mt-1 rounded-2xl border border-edge bg-card px-6 py-[22px]">
         <div className="flex gap-3.5">
           <span className="w-5 shrink-0 text-xs font-semibold text-link">05</span>
           <div className="min-w-0 flex-1">
@@ -112,7 +112,7 @@ export function ThesisEditorForm({ editor, displayName }: { editor: ThesisEditor
             <p className="mt-1 text-[13.5px] text-dim">Name a signal you could actually check later.</p>
             <div className="mt-[18px] flex flex-col gap-2">
               {fields.conds.map((point) => (
-                <div key={point.id} className="flex items-start gap-3 rounded-[10px] bg-[#0E1013] px-4 py-3">
+                <div key={point.id} className="flex items-start gap-3 rounded-[10px] bg-surface-inset px-4 py-3">
                   <span className="mt-0.5 text-xs font-semibold text-link">If</span>
                   <textarea
                     rows={2}
@@ -141,7 +141,7 @@ export function ThesisEditorForm({ editor, displayName }: { editor: ThesisEditor
             type="button"
             disabled={saving || savedClean}
             onClick={() => editor.persist("saved")}
-            className="inline-flex h-11 items-center rounded-[10px] bg-link px-5 text-sm font-semibold text-background hover:bg-link-hover disabled:opacity-60"
+            className="inline-flex h-11 items-center rounded-[10px] bg-link px-5 text-sm font-semibold text-on-link hover:bg-link-hover disabled:opacity-60"
           >
             {saving ? "Saving…" : savedClean ? "Saved" : "Save thesis"}
           </button>
@@ -149,7 +149,7 @@ export function ThesisEditorForm({ editor, displayName }: { editor: ThesisEditor
             type="button"
             disabled={saving}
             onClick={() => editor.persist("draft")}
-            className="h-11 rounded-[10px] border border-edge px-[18px] text-sm font-medium text-secondary hover:bg-[#14171B] hover:text-foreground disabled:opacity-60"
+            className="h-11 rounded-[10px] border border-edge px-[18px] text-sm font-medium text-secondary hover:bg-surface-raised hover:text-foreground disabled:opacity-60"
           >
             Save as draft
           </button>
@@ -208,13 +208,13 @@ export function FilingsPanel({
             const added = attachedSources.has(insight.id);
             return (
               <div key={insight.id} className="border-t border-hairline py-3">
-                <p className="text-[13.5px] leading-snug text-[#C9CBC6]">{insight.text}</p>
+                <p className="text-[13.5px] leading-snug text-foreground">{insight.text}</p>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-[11.5px] text-faint">{insight.area}</span>
                   <button
                     type="button"
                     onClick={() => onAdd(insight)}
-                    className={`h-[26px] rounded-[7px] px-2 text-xs font-medium ${added ? "bg-[rgba(91,106,203,0.12)] text-link-hover" : "bg-hairline text-muted hover:text-foreground"}`}
+                    className={`h-[26px] rounded-[7px] px-2 text-xs font-medium ${added ? "bg-link/12 text-link-hover" : "bg-hairline text-muted hover:text-foreground"}`}
                   >
                     {added ? "Added" : "Add to thesis"}
                   </button>
@@ -272,15 +272,15 @@ function PointList({
   return (
     <div className="mt-4 flex flex-col gap-1.5">
       {points.map((point) => (
-        <div key={point.id} className={`flex items-start gap-3 rounded-[10px] px-4 py-2.5 ${tone === "risk" ? "bg-[rgba(194,162,122,0.05)]" : "bg-card"}`}>
-          <span className={`mt-2.5 shrink-0 ${tone === "risk" ? "mt-3 h-0.5 w-2 rounded-sm bg-[#B89A74]" : "h-[5px] w-[5px] rounded-full bg-dim"}`} />
+        <div key={point.id} className={`flex items-start gap-3 rounded-[10px] px-4 py-2.5 ${tone === "risk" ? "bg-warning/5" : "bg-card"}`}>
+          <span className={`mt-2.5 shrink-0 ${tone === "risk" ? "mt-3 h-0.5 w-2 rounded-sm bg-warning" : "h-[5px] w-[5px] rounded-full bg-dim"}`} />
           <textarea
             rows={1}
             value={point.text}
             placeholder={placeholder}
             onInput={grow}
             onChange={(event) => onChange(point.id, event.target.value)}
-            className="min-w-0 flex-1 resize-none bg-transparent text-[14.5px] leading-relaxed text-[#DCDDD8] outline-none placeholder:text-faint"
+            className="min-w-0 flex-1 resize-none bg-transparent text-[14.5px] leading-relaxed text-foreground outline-none placeholder:text-faint"
           />
           {point.source ? <span className="mt-0.5 shrink-0 rounded-[5px] bg-hairline px-1.5 py-0.5 text-[11px] whitespace-nowrap text-soft">From filings</span> : null}
           <RemoveButton onClick={() => onRemove(point.id)} />
@@ -292,7 +292,7 @@ function PointList({
 
 function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="mt-2.5 h-[30px] rounded-lg px-2.5 text-[13px] font-medium text-dim hover:bg-[#141719] hover:text-foreground">
+    <button type="button" onClick={onClick} className="mt-2.5 h-[30px] rounded-lg px-2.5 text-[13px] font-medium text-dim hover:bg-surface-raised hover:text-foreground">
       + {label}
     </button>
   );
@@ -300,7 +300,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
 
 function RemoveButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-label="Remove" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#484D55] hover:bg-[#1A1D22] hover:text-secondary">
+    <button type="button" onClick={onClick} aria-label="Remove" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-faint hover:bg-tooltip hover:text-secondary">
       <X size={11} strokeWidth={2.2} />
     </button>
   );

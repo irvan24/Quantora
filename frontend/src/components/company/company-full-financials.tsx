@@ -153,7 +153,7 @@ export function CompanyFullFinancials() {
 
       <CompanyFilingSources periods={visibleLines.map((line) => line.evidence)} />
 
-      <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-[#14171A] bg-background px-4 py-3 sm:-mx-10 sm:px-10">
+      <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-line bg-app-background px-4 py-3 sm:-mx-10 sm:px-10">
         <label className="flex h-9 max-w-[420px] min-w-[220px] flex-1 items-center gap-2.5 rounded-[10px] border border-hairline bg-input px-3">
           <Search size={14} className="text-faint" />
           <input
@@ -183,7 +183,7 @@ export function CompanyFullFinancials() {
           <button
             type="button"
             onClick={() => setOpen(allOpen ? {} : Object.fromEntries(categories.map((category) => [category.id, true])))}
-            className="h-[34px] rounded-lg border border-edge px-3 text-[12.5px] font-medium text-secondary hover:bg-[#14171B] hover:text-foreground"
+            className="h-[34px] rounded-lg border border-edge px-3 text-[12.5px] font-medium text-secondary hover:bg-surface-raised hover:text-foreground"
           >
             {allOpen ? "Collapse all" : "Expand all"}
           </button>
@@ -225,7 +225,7 @@ export function CompanyFullFinancials() {
                         ))}
                       </div>
                       {category.metrics.map((metric) => (
-                        <div key={metric.label} className={`grid items-center px-3 py-2.5 ${metric.emphasize === 2 ? "my-1 rounded-[9px] bg-[rgba(91,106,203,0.09)]" : "border-t border-[#15181B]"}`} style={{ gridTemplateColumns: columns }}>
+                        <div key={metric.label} className={`grid items-center px-3 py-2.5 ${metric.emphasize === 2 ? "my-1 rounded-[9px] bg-link/9" : "border-t border-line"}`} style={{ gridTemplateColumns: columns }}>
                           <span className={`sticky left-0 flex min-w-0 items-center gap-1.5 bg-card text-[13.5px] ${metric.emphasize ? "font-semibold text-foreground" : "text-muted"}`}>
                             {metric.label}
                             {metric.info ? (
@@ -258,7 +258,7 @@ export function CompanyFullFinancials() {
         <span className="ml-auto">{visibleLines.some((line) => Object.keys(line.evidence ?? {}).length > 0) ? "SEC filings" : "Reported financial data"} · {currency}</span>
       </div>
       {infoCard ? (
-        <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-[#1A1D22] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]" style={{ left: Math.min(info!.x, window.innerWidth - 270), top: info!.y }}>
+        <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-tooltip px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sapio-light:shadow-sm" style={{ left: Math.min(info!.x, window.innerWidth - 270), top: info!.y }}>
           <div className="text-[12.5px] font-semibold text-foreground">{infoCard.title}</div>
           <div className="mt-1 text-[12.5px] leading-snug text-muted">{infoCard.text}</div>
         </div>
@@ -274,12 +274,12 @@ function earlier(lines: StatementLine[], line: StatementLine, lag: number) {
 
 function cellTone(metric: Metric, value: number | null, index: number) {
   if (metric.format === "signed" && value != null) {
-    return value >= 0 ? "font-medium text-[#8DBA9F]" : "font-medium text-[#D19A94]";
+    return value >= 0 ? "font-medium text-positive" : "font-medium text-negative";
   }
   if (metric.emphasize || index === 0) {
     return metric.emphasize ? "font-semibold text-foreground" : "text-foreground";
   }
-  return "text-[#C9CBC6]";
+  return "text-foreground";
 }
 
 function buildCategories(scale: number): Category[] {
@@ -563,12 +563,12 @@ function add(left: number | null, right: number | null) {
 }
 
 function Seg({ children }: { children: ReactNode }) {
-  return <div className="flex gap-0.5 rounded-[9px] bg-[#0E1013] p-0.5">{children}</div>;
+  return <div className="flex gap-0.5 rounded-[9px] bg-surface-inset p-0.5">{children}</div>;
 }
 
 function SegBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`h-7 rounded-[7px] px-3 text-[12.5px] ${active ? "bg-[#1B1F25] font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}>
+    <button type="button" onClick={onClick} className={`h-7 rounded-[7px] px-3 text-[12.5px] ${active ? "bg-surface-strong font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}>
       {children}
     </button>
   );

@@ -60,22 +60,22 @@ export function SavedThesis({
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-[28px] font-normal tracking-[-0.02em] text-foreground">Your thesis</h2>
             {needsReview ? (
-              <span className="rounded-md bg-[rgba(201,176,142,0.12)] px-2 py-0.5 text-[11.5px] font-semibold text-[#C9B08E]">Needs review</span>
+              <span className="rounded-md bg-warning/12 px-2 py-0.5 text-[11.5px] font-semibold text-warning">Needs review</span>
             ) : (
-              <span className="rounded-md bg-[rgba(91,106,203,0.14)] px-2 py-0.5 text-[11.5px] font-semibold text-link-hover">Active</span>
+              <span className="rounded-md bg-link/14 px-2 py-0.5 text-[11.5px] font-semibold text-link-hover">Active</span>
             )}
           </div>
           <div className="mt-2 flex flex-wrap gap-2 text-[13px] text-soft">
             <span>Created {createdAt ?? "—"}</span>
-            <span className="text-[#484D55]">·</span>
+            <span className="text-faint">·</span>
             <span>Last reviewed {lastReviewed ?? "—"}</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <a href="#thesis-review" className="inline-flex h-9 items-center rounded-[9px] bg-[rgba(91,106,203,0.16)] px-4 text-[13.5px] font-semibold text-[#C3CBF0] hover:bg-[rgba(91,106,203,0.24)] hover:text-foreground">
+          <a href="#thesis-review" className="inline-flex h-9 items-center rounded-[9px] bg-link/16 px-4 text-[13.5px] font-semibold text-link-hover hover:bg-link/24 hover:text-foreground">
             Review thesis
           </a>
-          <button type="button" onClick={onEdit} className="h-9 rounded-[9px] border border-edge px-4 text-[13.5px] font-medium text-secondary hover:bg-[#14171B] hover:text-foreground">
+          <button type="button" onClick={onEdit} className="h-9 rounded-[9px] border border-edge px-4 text-[13.5px] font-medium text-secondary hover:bg-surface-raised hover:text-foreground">
             Edit
           </button>
         </div>
@@ -93,7 +93,7 @@ export function SavedThesis({
             {why.map((point) => (
               <div key={point.id} className="flex items-baseline gap-3.5 py-2.5">
                 <span className="h-[5px] w-[5px] shrink-0 translate-y-[-3px] rounded-full bg-dim" />
-                <span className="min-w-0 flex-1 text-[15px] leading-relaxed text-[#DCDDD8]">{point.text}</span>
+                <span className="min-w-0 flex-1 text-[15px] leading-relaxed text-foreground">{point.text}</span>
                 {point.source ? <SourceMark label={insights.find((item) => item.id === point.source)?.area ?? "Filings"} /> : null}
               </div>
             ))}
@@ -122,8 +122,8 @@ export function SavedThesis({
           <div className="mt-3 flex flex-col">
             {risks.map((point) => (
               <div key={point.id} className="flex items-baseline gap-3.5 py-2.5">
-                <span className="h-0.5 w-2 shrink-0 translate-y-[-3px] rounded-sm bg-[#B89A74]" />
-                <span className="text-[15px] leading-relaxed text-[#DCDDD8]">{point.text}</span>
+                <span className="h-0.5 w-2 shrink-0 translate-y-[-3px] rounded-sm bg-warning" />
+                <span className="text-[15px] leading-relaxed text-foreground">{point.text}</span>
               </div>
             ))}
           </div>
@@ -131,14 +131,14 @@ export function SavedThesis({
       ) : null}
 
       {conditions.length > 0 ? (
-        <section className="mt-1 rounded-2xl border border-[#1E2330] bg-card px-6 py-[22px]">
+        <section className="mt-1 rounded-2xl border border-edge bg-card px-6 py-[22px]">
           <h3 className="text-[17px] font-medium tracking-[-0.01em] text-foreground">What could prove me wrong</h3>
           <p className="mt-1 text-[13.5px] text-dim">Signals that would make me reconsider the thesis.</p>
           <div className="mt-4 flex flex-col">
             {conditions.map((point) => (
-              <div key={point.id} className="flex items-baseline gap-3.5 border-t border-[#181C22] py-2.5">
+              <div key={point.id} className="flex items-baseline gap-3.5 border-t border-line py-2.5">
                 <span className="text-xs font-semibold text-link">If</span>
-                <span className="text-[14.5px] leading-relaxed text-[#DCDDD8]">{point.text}</span>
+                <span className="text-[14.5px] leading-relaxed text-foreground">{point.text}</span>
               </div>
             ))}
           </div>
@@ -172,7 +172,7 @@ export function SavedThesis({
             {figures.map(([label, value], index) => (
               <div key={label} className={`pr-7 ${index < figures.length - 1 ? "mr-7 border-r border-hairline" : ""}`}>
                 <div className="text-xs text-soft">{label}</div>
-                <div className="mt-1 text-[15px] font-semibold text-[#DCDDD8]">{value}</div>
+                <div className="mt-1 text-[15px] font-semibold text-foreground">{value}</div>
               </div>
             ))}
           </div>
@@ -191,14 +191,14 @@ function ReviewHistory({ createdAt, reviews }: { createdAt: string | null; revie
       <div className="mt-4 flex items-baseline gap-3.5">
         <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-link" />
         <span className="w-24 shrink-0 text-[13px] text-soft">{createdAt ?? "—"}</span>
-        <span className="text-sm text-[#DCDDD8]">Thesis created</span>
+        <span className="text-sm text-foreground">Thesis created</span>
       </div>
       {[...reviews.reviews].reverse().map((review) => (
         <div key={review.id} className="mt-4 flex items-baseline gap-3.5">
           <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${verdictDot(review.verdict)}`} />
           <span className="w-24 shrink-0 text-[13px] text-soft">{formatShortDate(review.createdAt) ?? "—"}</span>
           <div className="min-w-0 flex-1">
-            <span className="text-sm text-[#DCDDD8]">{verdictLabel(review.verdict)}</span>
+            <span className="text-sm text-foreground">{verdictLabel(review.verdict)}</span>
             {review.note ? <p className="mt-1 text-[13.5px] leading-relaxed text-dim">{review.note}</p> : null}
           </div>
         </div>
@@ -213,7 +213,7 @@ function ReviewHistory({ createdAt, reviews }: { createdAt: string | null; revie
               key={option.value}
               type="button"
               onClick={() => reviews.setVerdict(option.value)}
-              className={`h-8 rounded-[8px] px-3 text-[13px] font-medium ${reviews.verdict === option.value ? "bg-link text-background" : "bg-hairline text-muted hover:text-foreground"}`}
+              className={`h-8 rounded-[8px] px-3 text-[13px] font-medium ${reviews.verdict === option.value ? "bg-link text-on-link" : "bg-hairline text-muted hover:text-foreground"}`}
             >
               {option.label}
             </button>
@@ -225,18 +225,18 @@ function ReviewHistory({ createdAt, reviews }: { createdAt: string | null; revie
           onChange={(event) => reviews.setNote(event.target.value)}
           placeholder="What did you check? Anything that changed?"
           maxLength={2000}
-          className="min-w-0 resize-none rounded-[10px] bg-[#0E1013] px-4 py-3 text-[14px] leading-relaxed text-foreground outline-none placeholder:text-faint"
+          className="min-w-0 resize-none rounded-[10px] bg-surface-inset px-4 py-3 text-[14px] leading-relaxed text-foreground outline-none placeholder:text-faint"
         />
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             disabled={reviews.adding}
             onClick={reviews.submit}
-            className="inline-flex h-9 items-center rounded-[9px] bg-[rgba(91,106,203,0.16)] px-4 text-[13.5px] font-semibold text-[#C3CBF0] hover:bg-[rgba(91,106,203,0.24)] hover:text-foreground disabled:opacity-60"
+            className="inline-flex h-9 items-center rounded-[9px] bg-link/16 px-4 text-[13.5px] font-semibold text-link-hover hover:bg-link/24 hover:text-foreground disabled:opacity-60"
           >
             {reviews.adding ? "Saving…" : "Log this review"}
           </button>
-          {reviews.error ? <span className="text-[12.5px] text-[#B88A74]">{reviews.error}</span> : null}
+          {reviews.error ? <span className="text-[12.5px] text-warning">{reviews.error}</span> : null}
         </div>
       </div>
     </section>
@@ -260,7 +260,7 @@ export function EvidencePanel({ points, insights, symbol }: { points: Point[]; i
           const href = area === "Growth" || area === "Profitability" ? instrumentFinancialsPath(symbol) : instrumentResearchPath(symbol);
           return (
             <div key={point.id} className="border-t border-hairline py-3">
-              <p className="text-[13.5px] leading-snug text-[#C9CBC6]">“{point.text}”</p>
+              <p className="text-[13.5px] leading-snug text-foreground">“{point.text}”</p>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-[11.5px]">
                 <span className="rounded-[5px] bg-hairline px-1.5 py-0.5 text-muted">{area}</span>
                 <Link href={href} className="text-subtle hover:text-link-hover">

@@ -86,12 +86,12 @@ export function PriceChart({ points, currency }: { points: PricePoint[]; currenc
       <div className="flex flex-wrap items-center gap-3.5">
         <div className="flex items-baseline gap-2.5">
           <h3 className="text-[15px] font-semibold text-foreground">Price history</h3>
-          <span className={`text-[13px] font-medium ${change >= 0 ? "text-[#56A177]" : "text-[#C1605A]"}`}>
+          <span className={`text-[13px] font-medium ${change >= 0 ? "text-positive" : "text-negative"}`}>
             {`${change >= 0 ? "+" : ""}${(change * 100).toFixed(2)}%`}
           </span>
           <span className="text-[12.5px] text-subtle">{PERIOD_LABEL[period]}</span>
         </div>
-        <div className="ml-auto flex gap-0.5 rounded-[9px] bg-[#0E1013] p-[3px]">
+        <div className="ml-auto flex gap-0.5 rounded-[9px] bg-surface-inset p-[3px]">
           {PERIODS.map((key) => (
             <button
               key={key}
@@ -101,7 +101,7 @@ export function PriceChart({ points, currency }: { points: PricePoint[]; currenc
                 setHover(null);
               }}
               className={`h-7 min-w-[38px] rounded-[7px] px-2.5 text-[12.5px] ${
-                key === period ? "bg-[#1B1F25] font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"
+                key === period ? "bg-surface-strong font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"
               }`}
             >
               {key}
@@ -125,15 +125,15 @@ export function PriceChart({ points, currency }: { points: PricePoint[]; currenc
         <svg viewBox="0 0 1000 280" preserveAspectRatio="none" width="100%" height="280" className="block overflow-visible">
           <defs>
             <linearGradient id="qArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#8E9CE0" stopOpacity="0.16" />
-              <stop offset="1" stopColor="#8E9CE0" stopOpacity="0" />
+              <stop offset="0" stopColor="var(--sapio-link)" stopOpacity="0.16" />
+              <stop offset="1" stopColor="var(--sapio-link)" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <line x1="0" x2="1000" y1="20" y2="20" stroke="#191C20" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <line x1="0" x2="1000" y1="140" y2="140" stroke="#191C20" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <line x1="0" x2="1000" y1="260" y2="260" stroke="#191C20" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2="1000" y1="20" y2="20" stroke="var(--sapio-line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2="1000" y1="140" y2="140" stroke="var(--sapio-line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2="1000" y1="260" y2="260" stroke="var(--sapio-line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           <path d={geometry.area} fill="url(#qArea)" />
-          <path d={geometry.line} fill="none" stroke="#8E9CE0" strokeWidth="1.75" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path d={geometry.line} fill="none" stroke="var(--sapio-link)" strokeWidth="1.75" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
         <div className="pointer-events-none absolute right-0 top-1 text-[11.5px] text-subtle">
           {formatPrice(geometry.max, currency)}
@@ -146,13 +146,13 @@ export function PriceChart({ points, currency }: { points: PricePoint[]; currenc
         </div>
         {hover != null && hoverClose != null ? (
           <>
-            <div className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#2A2F37]" style={{ left: `${hoverX}%` }} />
+            <div className="pointer-events-none absolute top-0 bottom-0 w-px bg-surface-strong" style={{ left: `${hoverX}%` }} />
             <div
-              className="pointer-events-none absolute h-2 w-2 rounded-full bg-link shadow-[0_0_0_3px_#111316]"
+              className="pointer-events-none absolute h-2 w-2 rounded-full bg-link shadow-[0_0_0_3px_var(--sapio-card)]"
               style={{ left: `calc(${hoverX}% - 4px)`, top: `${hoverY - 4}px` }}
             />
             <div
-              className="pointer-events-none absolute rounded-lg bg-[#1A1D22] px-[11px] py-2"
+              className="pointer-events-none absolute rounded-lg bg-tooltip px-[11px] py-2"
               style={hoverX > 80 ? { right: `${100 - hoverX}%`, marginRight: 12, top: -4 } : { left: `calc(${hoverX}% + 12px)`, top: -4 }}
             >
               <div className="text-[13.5px] font-semibold text-foreground">{formatPrice(hoverClose, currency)}</div>

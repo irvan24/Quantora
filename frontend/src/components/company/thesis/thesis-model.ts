@@ -253,10 +253,10 @@ export function verdictLabel(verdict: ReviewVerdict) {
 
 export function verdictDot(verdict: ReviewVerdict) {
   if (verdict === "INVALIDATED") {
-    return "bg-[#B89A74]";
+    return "bg-warning";
   }
   if (verdict === "WATCHING") {
-    return "bg-[#7C828B]";
+    return "bg-soft";
   }
-  return "bg-[#8E9CE0]";
+  return "bg-link";
 }

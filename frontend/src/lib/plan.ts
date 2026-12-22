@@ -160,8 +160,8 @@ export function cadenceSummary(answers: OnboardingAnswers) {
 }
 
 export const TONE_COLOR = {
-  good: "#56A177",
-  warn: "#C79A4E",
-  bad: "#C98484",
-  muted: "#6F7680",
+  good: "var(--sapio-positive)",
+  warn: "var(--sapio-warning)",
+  bad: "var(--sapio-negative)",
+  muted: "var(--sapio-faint)",
 };

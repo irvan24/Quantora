@@ -94,7 +94,7 @@ export function CompanyResearch() {
       </div>
 
       {filingsNote ? <p className="text-sm text-dim">{filingsNote}</p> : null}
-      {progressError ? <p className="text-sm text-[#D7A3A3]">{progressError}</p> : null}
+      {progressError ? <p className="text-sm text-danger-text">{progressError}</p> : null}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">
         {areas.map((item) => {
@@ -105,12 +105,12 @@ export function CompanyResearch() {
               key={item.id}
               type="button"
               onClick={() => setArea(item.id)}
-              className={`flex min-h-[122px] flex-col rounded-xl px-4 py-3.5 text-left ${active ? "border border-[#2A3040] bg-[#171A1F]" : "border border-transparent bg-card hover:bg-line"}`}
+              className={`flex min-h-[122px] flex-col rounded-xl px-4 py-3.5 text-left ${active ? "border border-line-strong bg-surface-selected" : "border border-transparent bg-card hover:bg-line"}`}
             >
               <span className="text-sm font-semibold text-foreground">{item.name}</span>
               <span className="mt-1.5 text-[12.5px] leading-snug text-dim">{item.question}</span>
               <span className="mt-auto flex items-center gap-2.5 pt-3.5">
-                <span className="h-[3px] flex-1 overflow-hidden rounded-sm bg-[#1C1F24]">
+                <span className="h-[3px] flex-1 overflow-hidden rounded-sm bg-surface-hover">
                   <span className="block h-full bg-link" style={{ width: done ? "100%" : "0%" }} />
                 </span>
                 <span className="text-[11.5px] text-subtle">{done ? "Reviewed" : "Open"}</span>
@@ -130,7 +130,7 @@ export function CompanyResearch() {
           <button
             type="button"
             onClick={() => toggleReviewed(selected.id)}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ${reviewed.includes(selected.id) ? "bg-[rgba(91,106,203,0.14)] text-link-hover" : "border border-edge text-soft hover:text-foreground"}`}
+            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ${reviewed.includes(selected.id) ? "bg-link/14 text-link-hover" : "border border-edge text-soft hover:text-foreground"}`}
           >
             <Check size={12} strokeWidth={2.4} />
             {reviewed.includes(selected.id) ? "Reviewed" : "Mark as reviewed"}
@@ -141,7 +141,7 @@ export function CompanyResearch() {
           {selected.tiles.length > 0 ? (
             <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2">
               {selected.tiles.map((tile) => (
-                <div key={tile.label} className="rounded-[10px] bg-[#0E1013] px-3.5 py-3">
+                <div key={tile.label} className="rounded-[10px] bg-surface-inset px-3.5 py-3">
                   <div className="text-xs text-soft">{tile.label}</div>
                   <div className="mt-1.5 text-[19px] font-light tracking-[-0.01em] text-foreground">{tile.value}</div>
                 </div>
@@ -152,8 +152,8 @@ export function CompanyResearch() {
           {selected.facts.length > 0 ? (
             <ul className="flex flex-col gap-2.5">
               {selected.facts.map((fact) => (
-                <li key={fact} className="flex gap-3 text-sm leading-relaxed text-[#C9CBC6]">
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-sm bg-[#3A4048]" />
+                <li key={fact} className="flex gap-3 text-sm leading-relaxed text-foreground">
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-sm bg-track" />
                   {fact}
                 </li>
               ))}
@@ -204,7 +204,7 @@ export function CompanyResearch() {
             {reviewed.length > 0 ? `You’ve reviewed ${reviewed.length} of ${areas.length} areas.` : "You can start with any area."}
           </p>
         </div>
-        <Link href={instrumentThesisPath(company.symbol)} className="inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-link px-4 text-sm font-semibold text-background hover:bg-link-hover">
+        <Link href={instrumentThesisPath(company.symbol)} className="inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-link px-4 text-sm font-semibold text-on-link hover:bg-link-hover">
           Write a thesis
           <ArrowRight size={14} strokeWidth={2.1} />
         </Link>
@@ -238,14 +238,14 @@ function CaseList({
   onOpen: (area: AreaId) => void;
 }) {
   return (
-    <div className="rounded-xl bg-[#0E1013] px-5 pt-4 pb-2">
+    <div className="rounded-xl bg-surface-inset px-5 pt-4 pb-2">
       <div className="text-sm font-semibold text-foreground">{title}</div>
       <div className="mt-0.5 text-[12.5px] text-subtle">{note}</div>
       {items.length === 0 ? <p className="mt-4 border-t border-hairline py-3 text-sm text-dim">Nothing in the filings stands out on this side yet.</p> : null}
       {items.map((item) => (
         <div key={item.text} className="flex items-baseline gap-3 border-t border-hairline py-2.5">
           <span className="w-3 text-[15px] text-dim">{mark}</span>
-          <span className="min-w-0 flex-1 text-sm leading-relaxed text-[#C9CBC6]">{item.text}</span>
+          <span className="min-w-0 flex-1 text-sm leading-relaxed text-foreground">{item.text}</span>
           <button type="button" onClick={() => onOpen(item.area)} className="text-[11.5px] text-subtle hover:text-link-hover">
             {labelFor(item.area)}
           </button>
@@ -268,10 +268,10 @@ function EvidenceTable({ table }: { table: Table }) {
         ))}
       </div>
       {table.rows.map((row) => (
-        <div key={row.label} className="grid border-b border-[#15181B] py-2 text-[13.5px]" style={{ gridTemplateColumns: columns }}>
+        <div key={row.label} className="grid border-b border-line py-2 text-[13.5px]" style={{ gridTemplateColumns: columns }}>
           <span className="text-muted">{row.label}</span>
           {row.cells.map((cell, index) => (
-            <span key={`${row.label}-${index}`} className={`text-right ${index === row.cells.length - 1 ? "font-medium text-secondary" : "text-[#C9CBC6]"}`}>
+            <span key={`${row.label}-${index}`} className={`text-right ${index === row.cells.length - 1 ? "font-medium text-secondary" : "text-foreground"}`}>
               {cell}
             </span>
           ))}

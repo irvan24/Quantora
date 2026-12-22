@@ -69,7 +69,7 @@ export function JournalView() {
         </p>
       </header>
 
-      {shownError ? <p className="text-[13px] text-[#D7A3A3]">{shownError}</p> : null}
+      {shownError ? <p className="text-[13px] text-danger-text">{shownError}</p> : null}
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <textarea
@@ -101,12 +101,12 @@ export function JournalView() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[12px] text-dim">{formatDateTime(entry.createdAt) ?? ""}</div>
-                    <p className="mt-2 text-[14px] leading-relaxed text-[#DDDDD8] whitespace-pre-wrap">{entry.body}</p>
+                    <p className="mt-2 text-[14px] leading-relaxed text-foreground whitespace-pre-wrap">{entry.body}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onDelete(entry.id)}
-                    className="shrink-0 rounded-lg p-2 text-dim hover:bg-[#1A1D22] hover:text-foreground"
+                    className="shrink-0 rounded-lg p-2 text-dim hover:bg-tooltip hover:text-foreground"
                     aria-label="Delete entry"
                   >
                     <Trash2 size={16} strokeWidth={1.7} />

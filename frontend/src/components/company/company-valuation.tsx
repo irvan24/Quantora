@@ -115,7 +115,7 @@ export function CompanyValuation() {
           </div>
           <div className="mt-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-y-[18px]">
             {snapshot.map((card, index) => (
-              <div key={card.key} className={`min-w-0 px-5 sm:px-7 ${index > 0 ? "sm:border-l sm:border-[#191C20]" : ""}`}>
+              <div key={card.key} className={`min-w-0 px-5 sm:px-7 ${index > 0 ? "sm:border-l sm:border-line" : ""}`}>
                 <div className="flex items-center gap-1.5 text-[13px] text-muted">
                   {card.label}
                   <TipButton label={card.label} onEnter={(event) => showInfo(card.key, event)} onLeave={() => setInfo(null)} />
@@ -183,24 +183,24 @@ export function CompanyValuation() {
           >
             <svg viewBox="0 0 1000 260" preserveAspectRatio="none" width="100%" height="240" className="block overflow-visible">
               {chart.ticks.map((tick) => (
-                <line key={tick} x1="0" x2="1000" y1={chart.y(tick)} y2={chart.y(tick)} stroke="#191C20" />
+                <line key={tick} x1="0" x2="1000" y1={chart.y(tick)} y2={chart.y(tick)} stroke="var(--sapio-line)" />
               ))}
-              <path d={`${chart.line} L1000 250 L0 250 Z`} fill="rgba(142,156,224,0.07)" />
-              {average != null ? <line x1="0" x2="1000" y1={chart.y(average)} y2={chart.y(average)} stroke="#8A9199" strokeWidth="1.25" strokeDasharray="5 5" /> : null}
-              <path d={chart.line} fill="none" stroke="#8E9CE0" strokeWidth="1.9" strokeLinejoin="round" />
+              <path d={`${chart.line} L1000 250 L0 250 Z`} fill="var(--sapio-link)" fillOpacity={0.07} />
+              {average != null ? <line x1="0" x2="1000" y1={chart.y(average)} y2={chart.y(average)} stroke="var(--sapio-dim)" strokeWidth="1.25" strokeDasharray="5 5" /> : null}
+              <path d={chart.line} fill="none" stroke="var(--sapio-link)" strokeWidth="1.9" strokeLinejoin="round" />
             </svg>
             {average != null ? (
               <div className="pointer-events-none absolute left-0 bg-card pr-1.5 text-[11px] text-muted" style={{ top: `calc(${chart.top(average)}% - 20px)` }}>
                 Avg {multiple(average)}
               </div>
             ) : null}
-            <span className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-link shadow-[0_0_0_3px_#111316]" style={{ left: "100%", top: `${chart.top(current ?? 0)}%`, margin: "-5px 0 0 -5px" }} />
+            <span className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-link shadow-[0_0_0_3px_var(--sapio-card)]" style={{ left: "100%", top: `${chart.top(current ?? 0)}%`, margin: "-5px 0 0 -5px" }} />
             {hoverIndex != null ? (
               <>
-                <span className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#262B33]" style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%` }} />
-                <span className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-foreground shadow-[0_0_0_3px_#111316]" style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%`, top: `${chart.top(values[hoverIndex])}%`, margin: "-5px 0 0 -5px" }} />
+                <span className="pointer-events-none absolute top-0 bottom-0 w-px bg-surface-strong" style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%` }} />
+                <span className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-foreground shadow-[0_0_0_3px_var(--sapio-card)]" style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%`, top: `${chart.top(values[hoverIndex])}%`, margin: "-5px 0 0 -5px" }} />
                 <div
-                  className="pointer-events-none absolute -top-1.5 rounded-lg bg-[#1A1D22] px-2.5 py-1.5 text-xs whitespace-nowrap shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+                  className="pointer-events-none absolute -top-1.5 rounded-lg bg-tooltip px-2.5 py-1.5 text-xs whitespace-nowrap shadow-[0_8px_24px_rgba(0,0,0,0.4)] sapio-light:shadow-sm"
                   style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%`, transform: hoverIndex > series.length * 0.8 ? "translateX(-100%)" : hoverIndex < 1 ? "none" : "translateX(-50%)" }}
                 >
                   <span className="text-dim">{series[hoverIndex].label}</span>
@@ -235,7 +235,7 @@ export function CompanyValuation() {
               <div className="text-[12.5px] text-muted">P/E</div>
               <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-foreground">{multiple(growth.pe)}</div>
             </div>
-            <span className="pt-4 text-lg font-light text-[#484D55]">÷</span>
+            <span className="pt-4 text-lg font-light text-faint">÷</span>
             <div className="min-w-[150px]">
               <div className="flex items-center gap-1.5 text-[12.5px] text-muted">
                 EPS growth · {growth.spanYears}Y CAGR
@@ -245,8 +245,8 @@ export function CompanyValuation() {
             </div>
             {growth.peg != null ? (
               <>
-                <span className="pt-4 text-lg font-light text-[#484D55]">=</span>
-                <div className="min-w-[110px] rounded-[10px] bg-[rgba(91,106,203,0.09)] px-4 py-2.5">
+                <span className="pt-4 text-lg font-light text-faint">=</span>
+                <div className="min-w-[110px] rounded-[10px] bg-link/9 px-4 py-2.5">
                   <div className="flex items-center gap-1.5 text-[12.5px] text-secondary">
                     PEG ratio
                     <TipButton label="PEG ratio" onEnter={(event) => showInfo("peg", event)} onLeave={() => setInfo(null)} />
@@ -269,7 +269,7 @@ export function CompanyValuation() {
       ) : null}
 
       <div className="flex justify-center">
-        <Link href={instrumentFinancialsPath(company.symbol)} className="inline-flex h-9 items-center rounded-[9px] border border-edge px-4 text-[13px] font-medium text-secondary hover:bg-[#14171B] hover:text-foreground">
+        <Link href={instrumentFinancialsPath(company.symbol)} className="inline-flex h-9 items-center rounded-[9px] border border-edge px-4 text-[13px] font-medium text-secondary hover:bg-surface-raised hover:text-foreground">
           See financial statements
         </Link>
       </div>
@@ -278,7 +278,7 @@ export function CompanyValuation() {
         <span className="ml-auto">{price == null ? "Market data unavailable" : "Market data may be delayed"} · {currency}</span>
       </div>
       {infoCard ? (
-        <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-[#1A1D22] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]" style={{ left: Math.min(info!.x, globalThis.innerWidth - 270), top: info!.y }}>
+        <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-tooltip px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sapio-light:shadow-sm" style={{ left: Math.min(info!.x, globalThis.innerWidth - 270), top: info!.y }}>
           <div className="text-[12.5px] font-semibold text-foreground">{infoCard.title}</div>
           <div className="mt-1 text-[12.5px] leading-snug text-muted">{infoCard.text}</div>
         </div>
@@ -460,12 +460,12 @@ function TipButton({ label, onEnter, onLeave }: { label: string; onEnter: (event
 }
 
 function Seg({ children }: { children: ReactNode }) {
-  return <div className="flex gap-0.5 rounded-[9px] bg-[#0E1013] p-0.5">{children}</div>;
+  return <div className="flex gap-0.5 rounded-[9px] bg-surface-inset p-0.5">{children}</div>;
 }
 
 function SegBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`h-7 rounded-[7px] px-3 text-[12.5px] whitespace-nowrap ${active ? "bg-[#1B1F25] font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}>
+    <button type="button" onClick={onClick} className={`h-7 rounded-[7px] px-3 text-[12.5px] whitespace-nowrap ${active ? "bg-surface-strong font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}>
       {children}
     </button>
   );

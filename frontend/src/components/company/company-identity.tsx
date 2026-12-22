@@ -44,7 +44,7 @@ export function CompanyIdentity({ company, tab }: { company: CompanyProfile; tab
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13.5px] text-dim">
               {[company.exchange, company.sector, company.industry].filter(Boolean).map((item, index) => (
                 <span key={item} className="flex items-center gap-2">
-                  {index > 0 ? <span className="text-[#3A4048]">·</span> : null}
+                  {index > 0 ? <span className="text-faint">·</span> : null}
                   {item}
                 </span>
               ))}
@@ -55,7 +55,7 @@ export function CompanyIdentity({ company, tab }: { company: CompanyProfile; tab
         <div className="flex flex-col items-end gap-1">
           <div className="text-[30px] font-light tracking-[-0.02em] text-foreground">{formatPrice(quote?.price, currency) ?? "—"}</div>
           {changePercent != null || quote?.change != null ? (
-            <div className={`flex gap-2.5 text-[13.5px] font-medium ${up ? "text-[#56A177]" : "text-[#C1605A]"}`}>
+            <div className={`flex gap-2.5 text-[13.5px] font-medium ${up ? "text-positive" : "text-negative"}`}>
               {changePercent != null ? <span>{`${changePercent >= 0 ? "+" : ""}${changePercent.toFixed(2)}%`}</span> : null}
               {formatSignedMoney(quote?.change, currency) ? <span>{formatSignedMoney(quote?.change, currency)}</span> : null}
               <span className="font-normal text-subtle">today</span>
@@ -67,7 +67,7 @@ export function CompanyIdentity({ company, tab }: { company: CompanyProfile; tab
           <WatchlistToggle symbol={company.symbol} />
           <Link
             href={instrumentResearchPath(company.symbol)}
-            className="flex h-[38px] items-center gap-2 rounded-[10px] bg-hairline px-3.5 text-[13.5px] font-medium text-secondary hover:bg-[#1C2027] hover:text-foreground"
+            className="flex h-[38px] items-center gap-2 rounded-[10px] bg-hairline px-3.5 text-[13.5px] font-medium text-secondary hover:bg-surface-hover hover:text-foreground"
           >
             Start Research
           </Link>
@@ -132,8 +132,8 @@ function WatchlistToggle({ symbol }: { symbol: string }) {
       disabled={watching === null || busy}
       className={`flex h-[38px] items-center gap-2 rounded-[10px] border px-3.5 text-[13.5px] font-medium disabled:opacity-60 ${
         watching
-          ? "border-transparent bg-[rgba(142,156,224,0.14)] text-link-hover hover:bg-[rgba(142,156,224,0.2)]"
-          : "border-edge text-secondary hover:bg-[#14171B] hover:text-foreground"
+          ? "border-transparent bg-link/14 text-link-hover hover:bg-link/20"
+          : "border-edge text-secondary hover:bg-surface-raised hover:text-foreground"
       }`}
     >
       <Star size={14} strokeWidth={1.7} fill={watching ? "currentColor" : "none"} aria-hidden="true" />
@@ -168,13 +168,13 @@ export function CompanyMark({ symbol, name, size = 52 }: { symbol: string; name:
   if (src) {
     // An object URL of a blob fetched with the user's session: next/image has nothing to optimize or fetch.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" style={{ ...box, padding: Math.round(size * 0.115) }} className="shrink-0 bg-[#191C21] object-contain" />;
+    return <img src={src} alt="" style={{ ...box, padding: Math.round(size * 0.115) }} className="shrink-0 bg-surface-hover object-contain" />;
   }
 
   return (
     <div
       style={{ ...box, fontSize: Math.round(size * 0.4) }}
-      className="flex shrink-0 items-center justify-center bg-[#191C21] font-semibold text-secondary"
+      className="flex shrink-0 items-center justify-center bg-surface-hover font-semibold text-secondary"
     >
       {name[0]?.toUpperCase()}
     </div>

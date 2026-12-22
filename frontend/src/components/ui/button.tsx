@@ -8,9 +8,9 @@ type Variant = "primary" | "accent" | "secondary" | "quiet";
  */
 const VARIANTS: Record<Variant, string> = {
   primary: "rounded-[10px] bg-cta font-semibold text-white hover:bg-cta-hover disabled:opacity-60",
-  accent: "rounded-[10px] bg-link font-semibold text-background hover:bg-link-hover disabled:opacity-60",
+  accent: "rounded-[10px] bg-link font-semibold text-on-link hover:bg-link-hover disabled:opacity-60",
   secondary: "rounded-[10px] border border-edge font-medium text-secondary hover:bg-hairline hover:text-foreground disabled:opacity-60",
-  quiet: "rounded-[10px] bg-hairline font-medium text-secondary hover:bg-[#1C2027] hover:text-foreground disabled:opacity-60",
+  quiet: "rounded-[10px] bg-hairline font-medium text-secondary hover:bg-surface-hover hover:text-foreground disabled:opacity-60",
 };
 
 export function buttonClass(variant: Variant, className = "") {

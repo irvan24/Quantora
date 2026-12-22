@@ -57,8 +57,8 @@ export type HoldingInput = {
   purchaseDate: string | null;
 };
 
-export const GAIN_COLOR = "#86B89A";
-export const LOSS_COLOR = "#C98F86";
+export const GAIN_COLOR = "var(--sapio-gain)";
+export const LOSS_COLOR = "var(--sapio-loss)";
 
 export function formatMoney(value: number | null | undefined, currency: string | null, digits = 2) {
   if (value == null || Number.isNaN(value)) {
@@ -103,7 +103,7 @@ export function formatShares(value: number) {
 
 export function signColor(value: number | null | undefined) {
   if (value == null) {
-    return "#8A9199";
+    return "var(--sapio-dim)";
   }
   return value >= 0 ? GAIN_COLOR : LOSS_COLOR;
 }

@@ -194,7 +194,7 @@ export function HoldingDialog({
         aria-label={editing ? "Edit holding" : "Add holding"}
         onMouseDown={(event) => event.stopPropagation()}
         onSubmit={onSubmit}
-        className="w-full max-w-[460px] rounded-2xl border border-edge bg-card px-6 pb-5 pt-6 shadow-[0_32px_72px_rgba(0,0,0,0.6)]"
+        className="w-full max-w-[460px] rounded-2xl border border-edge bg-card px-6 pb-5 pt-6 shadow-[0_32px_72px_rgba(0,0,0,0.6)] sapio-light:shadow-sm"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -216,12 +216,12 @@ export function HoldingDialog({
         </div>
 
         <div className="mt-5 flex flex-col gap-4">
-          {error ? <p className="text-[13px] text-[#D7A3A3]">{error}</p> : null}
+          {error ? <p className="text-[13px] text-danger-text">{error}</p> : null}
 
           <div className="relative flex flex-col gap-[7px]">
             <span className="text-[12.5px] text-muted">Company</span>
             {pick ? (
-              <div className="flex h-11 items-center gap-2.5 rounded-[10px] border border-edge bg-[#0E1013] pl-2.5 pr-2">
+              <div className="flex h-11 items-center gap-2.5 rounded-[10px] border border-edge bg-surface-inset pl-2.5 pr-2">
                 <CompanyMark symbol={pick.symbol} name={pick.name} size={26} />
                 <span className="min-w-0 truncate text-[14.5px] text-foreground">{pick.name}</span>
                 <span className="text-[12px] font-semibold text-subtle">{pick.symbol}</span>
@@ -259,11 +259,11 @@ export function HoldingDialog({
               />
             )}
             {!pick && query.trim() ? (
-              <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-10 rounded-xl border border-edge bg-[#13161A] p-[5px] shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+              <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-10 rounded-xl border border-edge bg-surface-raised p-[5px] shadow-[0_18px_40px_rgba(0,0,0,0.5)] sapio-light:shadow-sm">
                 {searching && matches.length === 0 ? (
                   <p className="px-2.5 py-2 text-[13px] text-dim">Searching…</p>
                 ) : searchError ? (
-                  <p className="px-2.5 py-2 text-[13px] text-[#D7A3A3]">{searchError}</p>
+                  <p className="px-2.5 py-2 text-[13px] text-danger-text">{searchError}</p>
                 ) : matches.length === 0 ? (
                   <p className="px-2.5 py-2 text-[13px] text-dim">No matching company.</p>
                 ) : (
@@ -275,9 +275,9 @@ export function HoldingDialog({
                         event.preventDefault();
                         void choose(match);
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-[#1A1D22]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-tooltip"
                     >
-                      <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] bg-[#191C21] text-[12px] font-semibold text-secondary">
+                      <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] bg-surface-hover text-[12px] font-semibold text-secondary">
                         {match.name[0]?.toUpperCase()}
                       </span>
                       <span className="min-w-0 truncate text-[14px] text-foreground">{match.name}</span>
@@ -328,7 +328,7 @@ export function HoldingDialog({
               value={purchaseDate}
               max={today}
               onChange={(event) => setPurchaseDate(event.target.value)}
-              className={`${tallFieldClass} [color-scheme:dark]`}
+              className={tallFieldClass}
             />
           </label>
 
@@ -342,7 +342,7 @@ export function HoldingDialog({
                 type="button"
                 disabled={saving}
                 onClick={onRemove}
-                className="mr-auto h-10 rounded-[10px] bg-[#7A3B3B] px-4 text-[14px] font-semibold text-white hover:bg-[#8A4747] disabled:opacity-60"
+                className="mr-auto h-10 rounded-[10px] bg-danger-fill px-4 text-[14px] font-semibold text-white hover:bg-danger-hover disabled:opacity-60"
               >
                 Confirm remove
               </button>
@@ -350,7 +350,7 @@ export function HoldingDialog({
               <button
                 type="button"
                 onClick={() => setConfirmRemove(true)}
-                className="mr-auto h-10 rounded-[10px] px-2 text-[14px] font-medium text-[#DCA9A9] hover:text-foreground"
+                className="mr-auto h-10 rounded-[10px] px-2 text-[14px] font-medium text-danger-text hover:text-foreground"
               >
                 Remove holding
               </button>
@@ -366,7 +366,7 @@ export function HoldingDialog({
           <button
             type="submit"
             disabled={!valid || saving}
-            className="h-10 rounded-[10px] bg-link px-[18px] text-[14px] font-semibold text-background hover:bg-link-hover disabled:cursor-not-allowed disabled:bg-[#1A1D22] disabled:text-faint"
+            className="h-10 rounded-[10px] bg-link px-[18px] text-[14px] font-semibold text-on-link hover:bg-link-hover disabled:cursor-not-allowed disabled:bg-tooltip disabled:text-faint"
           >
             {saving ? "Saving…" : editing ? "Save changes" : "Add holding"}
           </button>

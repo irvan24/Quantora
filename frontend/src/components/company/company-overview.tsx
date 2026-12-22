@@ -102,7 +102,7 @@ export function CompanyOverview() {
             {metrics.map((metric, index) => (
               <div
                 key={metric.label}
-                className={`py-3.5 ${index % 2 === 0 ? "pr-3.5" : "border-l border-[#191C20] pl-4"} ${index < metrics.length - 2 ? "border-b border-[#191C20]" : ""}`}
+                className={`py-3.5 ${index % 2 === 0 ? "pr-3.5" : "border-l border-line pl-4"} ${index < metrics.length - 2 ? "border-b border-line" : ""}`}
               >
                 <div className="text-[21px] font-normal tracking-[-0.01em] text-foreground">{metric.value ?? "—"}</div>
                 <div className="mt-1 text-[12.5px] text-soft">{metric.label}</div>
@@ -110,7 +110,7 @@ export function CompanyOverview() {
               </div>
             ))}
             {range ? (
-              <div className="border-l border-[#191C20] py-3.5 pl-4">
+              <div className="border-l border-line py-3.5 pl-4">
                 <div className="pt-1 text-[15px] font-normal text-foreground">
                   {formatPrice(range.week52Low, currency)} — {formatPrice(range.week52High, currency)}
                 </div>
@@ -152,7 +152,7 @@ export function CompanyOverview() {
           {facts.map((fact) => (
             <div key={fact.label}>
               <div className="text-xs text-subtle">{fact.label}</div>
-              <div className="mt-1.5 text-sm text-[#DDDDD8]">{fact.value}</div>
+              <div className="mt-1.5 text-sm text-foreground">{fact.value}</div>
             </div>
           ))}
           {company.website ? (
@@ -188,7 +188,7 @@ export function CompanyOverview() {
                         className="rounded-t-[3px]"
                         style={{
                           height: `${bar.height}px`,
-                          background: index === series.bars.length - 1 ? "#8E9CE0" : "#2A3040",
+                          background: index === series.bars.length - 1 ? "var(--sapio-link)" : "var(--sapio-line-strong)",
                         }}
                       />
                     </div>
@@ -243,8 +243,8 @@ export function CompanyOverview() {
           {cash != null && debt != null ? (
             <div className="mt-5 flex flex-col gap-2">
               <div className="flex h-1.5 gap-0.5">
-                <div className="rounded-[3px] bg-[#56A177] opacity-85" style={{ flex: Math.max(cash, 1) }} />
-                <div className="rounded-[3px] bg-[#3A4048]" style={{ flex: Math.max(debt, 1) }} />
+                <div className="rounded-[3px] bg-positive opacity-85" style={{ flex: Math.max(cash, 1) }} />
+                <div className="rounded-[3px] bg-track" style={{ flex: Math.max(debt, 1) }} />
               </div>
               <div className="flex justify-between text-xs text-soft">
                 <span>Cash & investments</span>
@@ -262,7 +262,7 @@ export function CompanyOverview() {
         </section>
       </div>
 
-      <section className="flex flex-wrap items-center gap-x-10 gap-y-6 rounded-2xl border border-hairline bg-[#0E1013] px-8 py-[30px]">
+      <section className="flex flex-wrap items-center gap-x-10 gap-y-6 rounded-2xl border border-hairline bg-surface-inset px-8 py-[30px]">
         <div className="min-w-0 flex-[1_1_420px]">
           <div className="text-[11px] font-semibold tracking-[0.15em] text-link uppercase">Research</div>
           <h3 className="mt-2.5 text-2xl font-light tracking-[-0.02em] text-foreground">Go beyond the numbers</h3>
@@ -297,7 +297,7 @@ export function CompanyOverview() {
 
 function Row({ label, value, last = false }: { label: string; value: string | null; last?: boolean }) {
   return (
-    <div className={`flex items-baseline py-3 ${last ? "border-y" : "border-t"} border-[#191C20]`}>
+    <div className={`flex items-baseline py-3 ${last ? "border-y" : "border-t"} border-line`}>
       <span className="min-w-0 flex-1 text-[13.5px] text-muted">{label}</span>
       <span className="w-[72px] text-right text-[15px] text-foreground">{value ?? "—"}</span>
     </div>
@@ -308,7 +308,7 @@ function MarginRow({ label, value, last = false }: { label: string; value: numbe
   const formatted = formatRatioPercent(value);
   const width = value == null ? 0 : Math.min(100, Math.abs(value) <= 1 ? value * 100 : value);
   return (
-    <div className={`flex items-center py-[11px] ${last ? "border-y" : "border-t"} border-[#191C20]`}>
+    <div className={`flex items-center py-[11px] ${last ? "border-y" : "border-t"} border-line`}>
       <span className="min-w-0 flex-1 text-[13.5px] text-muted">{label}</span>
       <span className="mr-1 h-[3px] w-14 overflow-hidden rounded-sm bg-edge">
         <span className="block h-[3px] bg-cta" style={{ width: `${width}%` }} />

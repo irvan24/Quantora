@@ -29,9 +29,9 @@ export function WatchlistView() {
       </div>
 
       {workspace.watchlistError ? (
-        <div className="flex items-center gap-3 rounded-xl border border-[#3A2A2A] bg-[#1A1212] px-4 py-2.5 text-[13px] text-[#D7A3A3]">
+        <div className="flex items-center gap-3 rounded-xl border border-danger-edge bg-danger-surface px-4 py-2.5 text-[13px] text-danger-text">
           <span className="flex-1">{workspace.watchlistError}</span>
-          <button type="button" onClick={workspace.dismissWatchlistError} className="text-[#D7A3A3] hover:text-foreground">
+          <button type="button" onClick={workspace.dismissWatchlistError} className="text-danger-text hover:text-foreground">
             <X size={13} strokeWidth={2.2} />
           </button>
         </div>
@@ -94,9 +94,9 @@ function WatchlistRow({
   }
 
   return (
-    <div className="flex items-center gap-4 border-b border-[#131518] py-3.5">
+    <div className="flex items-center gap-4 border-b border-line py-3.5">
       <Link href={instrumentPath(company.symbol)} className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#191C21] text-[13.5px] font-semibold text-muted">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-surface-hover text-[13.5px] font-semibold text-muted">
           {company.initial}
         </div>
         <span className="min-w-0">

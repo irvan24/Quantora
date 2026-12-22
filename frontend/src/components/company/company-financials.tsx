@@ -55,19 +55,22 @@ export function CompanyFinancials() {
   const [quarterlyNote, setQuarterlyNote] = useState<string | null>(null);
 
   useEffect(() => {
+    const workspace = document.getElementById("sapio-content");
+    const scrollTarget = workspace ?? window;
     function onScroll() {
       const ids = ["fin-perf", "fin-is", "fin-bs", "fin-cf", "fin-mg"];
       let current = ids[0];
+      const viewportTop = workspace?.getBoundingClientRect().top ?? 0;
       for (const id of ids) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < 140) {
+        if (el && el.getBoundingClientRect().top - viewportTop < 140) {
           current = id;
         }
       }
       setActive(current);
     }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    scrollTarget.addEventListener("scroll", onScroll, { passive: true });
+    return () => scrollTarget.removeEventListener("scroll", onScroll);
   }, []);
 
   const usingQuarterly = period === "QUARTERLY" && Boolean(quarterly);
@@ -184,10 +187,10 @@ export function CompanyFinancials() {
   ];
 
   const marginSeries = [
-    { label: "Gross margin", color: "#8E9CE0", pick: (line: Enriched) => line.grossMargin, info: undefined },
-    { label: "Operating margin", color: "#C9CBC6", pick: (line: Enriched) => line.operatingMargin, info: undefined },
-    { label: "Net margin", color: "#6FA8B8", pick: (line: Enriched) => line.netMargin, info: undefined },
-    { label: "FCF margin", color: "#B49ADB", pick: (line: Enriched) => line.fcfMargin, info: "fm" },
+    { label: "Gross margin", color: "var(--sapio-link)", pick: (line: Enriched) => line.grossMargin, info: undefined },
+    { label: "Operating margin", color: "var(--foreground)", pick: (line: Enriched) => line.operatingMargin, info: undefined },
+    { label: "Net margin", color: "var(--sapio-chart-cyan)", pick: (line: Enriched) => line.netMargin, info: undefined },
+    { label: "FCF margin", color: "var(--sapio-chart-violet)", pick: (line: Enriched) => line.fcfMargin, info: "fm" },
   ];
   const marginValues = slice.map(enrich).flatMap((line) => marginSeries.map((series) => series.pick(line)).filter((value): value is number => value != null));
   const mMin = marginValues.length ? Math.floor((Math.min(...marginValues) - 2) / 5) * 5 : 0;
@@ -237,7 +240,8 @@ export function CompanyFinancials() {
   function go(id: string) {
     const el = document.getElementById(id);
     if (el) {
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: "smooth" });
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+      el.scrollIntoView({ block: "start", behavior });
     }
     setActive(id);
   }
@@ -295,11 +299,11 @@ export function CompanyFinancials() {
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] overflow-hidden rounded-2xl bg-card">
           {highlights.map((item) => (
-            <div key={item.label} className="px-5 py-[18px] shadow-[1px_0_0_#191C20,0_1px_0_#191C20]">
+            <div key={item.label} className="px-5 py-[18px] shadow-[1px_0_0_var(--sapio-line),0_1px_0_var(--sapio-line)]">
               <div className="text-[12.5px] text-soft">{item.label}</div>
               <div className="mt-2 text-[21px] font-normal tracking-[-0.01em] text-foreground">{item.value}</div>
               {item.yoy != null ? (
-                <div className={`mt-1.5 text-[12.5px] font-medium ${item.stock ? "text-dim" : item.yoy >= 0 ? "text-[#7FAE92]" : "text-[#C98A84]"}`}>
+                <div className={`mt-1.5 text-[12.5px] font-medium ${item.stock ? "text-dim" : item.yoy >= 0 ? "text-positive" : "text-negative"}`}>
                   {signedPct(item.yoy)} {deltaLabel}
                 </div>
               ) : null}
@@ -308,7 +312,7 @@ export function CompanyFinancials() {
         </div>
       </section>
 
-      <div className="sticky top-0 z-10 -mx-4 border-b border-[#14171A] bg-background px-4 py-2.5 sm:-mx-10 sm:px-10">
+      <div className="sticky top-0 z-10 -mx-4 border-b border-line bg-app-background px-4 py-2.5 sm:-mx-10 sm:px-10">
         <div className="flex flex-wrap gap-1">
           {anchors.map(([id, label]) => (
             <button
@@ -345,7 +349,7 @@ export function CompanyFinancials() {
                       className="rounded-t-[3px]"
                       style={{
                         height: `${bar.height}px`,
-                        background: bar.negative ? "#6A3E3C" : index === item.bars.length - 1 ? "#8E9CE0" : "#2A3040",
+                        background: bar.negative ? "var(--sapio-negative)" : index === item.bars.length - 1 ? "var(--sapio-link)" : "var(--sapio-line-strong)",
                       }}
                     />
                   </div>
@@ -433,9 +437,9 @@ export function CompanyFinancials() {
         </div>
         <div className="relative mt-[18px] h-[220px] pr-11">
           <svg viewBox="0 0 1000 220" preserveAspectRatio="none" width="100%" height="220" className="block overflow-visible">
-            <line x1="0" x2="1000" y1="10" y2="10" stroke="#191C20" />
-            <line x1="0" x2="1000" y1="110" y2="110" stroke="#191C20" />
-            <line x1="0" x2="1000" y1="210" y2="210" stroke="#191C20" />
+            <line x1="0" x2="1000" y1="10" y2="10" stroke="var(--sapio-line)" />
+            <line x1="0" x2="1000" y1="110" y2="110" stroke="var(--sapio-line)" />
+            <line x1="0" x2="1000" y1="210" y2="210" stroke="var(--sapio-line)" />
             {marginSeries.map((series) => {
               const points = slice.map(enrich).map((line, index) => {
                 const value = series.pick(line);
@@ -488,7 +492,7 @@ export function CompanyFinancials() {
               ))}
             </div>
             {growthRows.map(([label, pick]) => (
-              <div key={label} className="grid items-center border-t border-[#15181B] px-3 py-2.5" style={{ gridTemplateColumns: columns }}>
+              <div key={label} className="grid items-center border-t border-line px-3 py-2.5" style={{ gridTemplateColumns: columns }}>
                 <span className="text-sm text-muted">{label}</span>
                 {newest.map((line) => {
                   const source = lines;
@@ -499,7 +503,7 @@ export function CompanyFinancials() {
                     <span key={line.label} className="flex justify-end">
                       <span
                         className={`min-w-[62px] rounded-md px-2 py-0.5 text-right text-[13px] font-medium ${
-                          value == null ? "text-faint" : value >= 0 ? "bg-[rgba(86,161,119,0.08)] text-[#8DBA9F]" : "bg-[rgba(193,96,90,0.10)] text-[#D19A94]"
+                          value == null ? "text-faint" : value >= 0 ? "bg-positive/8 text-positive" : "bg-negative/10 text-negative"
                         }`}
                       >
                         {value == null ? "—" : signedPct(value)}
@@ -522,7 +526,7 @@ export function CompanyFinancials() {
 
       {infoCard ? (
         <div
-          className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-[#1A1D22] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+          className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-tooltip px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sapio-light:shadow-sm"
           style={{ left: Math.min(info!.x, typeof window === "undefined" ? info!.x : window.innerWidth - 270), top: info!.y }}
         >
           <div className="text-[12.5px] font-semibold text-foreground">{infoCard.title}</div>
@@ -569,7 +573,7 @@ function StatementTable({
           <button
             type="button"
             onClick={onToggle}
-            className="ml-auto flex h-[30px] items-center rounded-lg bg-hairline px-3 text-[12.5px] font-medium text-secondary hover:bg-[#1C2027] hover:text-foreground"
+            className="ml-auto flex h-[30px] items-center rounded-lg bg-hairline px-3 text-[12.5px] font-medium text-secondary hover:bg-surface-hover hover:text-foreground"
           >
             {expanded ? "Show key lines" : "Show full statement"}
           </button>
@@ -593,7 +597,7 @@ function StatementTable({
             ) : (
             <div
               key={row.label}
-              className={`grid items-center px-3 ${row.emphasize === 2 ? "my-1 rounded-[9px] bg-[rgba(91,106,203,0.09)] py-2.5" : row.emphasize ? "border-t border-edge py-2.5" : "border-t border-[#15181B] py-2"}`}
+              className={`grid items-center px-3 ${row.emphasize === 2 ? "my-1 rounded-[9px] bg-link/9 py-2.5" : row.emphasize ? "border-t border-edge py-2.5" : "border-t border-line py-2"}`}
               style={{ gridTemplateColumns: columns }}
             >
               <span className={`sticky left-0 flex min-w-0 items-center gap-1.5 bg-card text-sm ${row.emphasize ? "font-semibold text-foreground" : "text-muted"}`}>
@@ -618,7 +622,7 @@ function StatementTable({
                 return (
                   <span
                     key={line.date || line.label}
-                    className={`text-right text-[13.5px] whitespace-nowrap ${row.emphasize ? "font-semibold text-foreground" : index === 0 ? "text-foreground" : "text-[#C9CBC6]"}`}
+                    className={`text-right text-[13.5px] whitespace-nowrap ${row.emphasize ? "font-semibold text-foreground" : index === 0 ? "text-foreground" : "text-foreground"}`}
                   >
                     {formatted}
                   </span>
@@ -634,7 +638,7 @@ function StatementTable({
 }
 
 function Seg({ children }: { children: ReactNode }) {
-  return <div className="flex gap-0.5 rounded-[9px] bg-[#0E1013] p-0.5">{children}</div>;
+  return <div className="flex gap-0.5 rounded-[9px] bg-surface-inset p-0.5">{children}</div>;
 }
 
 function SegBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
@@ -642,7 +646,7 @@ function SegBtn({ active, onClick, children }: { active: boolean; onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className={`h-7 rounded-[7px] px-3 text-[12.5px] ${active ? "bg-[#1B1F25] font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}
+      className={`h-7 rounded-[7px] px-3 text-[12.5px] ${active ? "bg-surface-strong font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}
     >
       {children}
     </button>

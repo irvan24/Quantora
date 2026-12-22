@@ -29,7 +29,7 @@ export function AskQuantora({ open, onClose }: { open: boolean; onClose: () => v
   }
 
   return (
-    <div className="fixed right-6 bottom-6 z-40 w-[min(380px,calc(100vw-32px))] rounded-[14px] bg-[#171A20] p-[18px] shadow-[0_18px_44px_rgba(0,0,0,.5)]">
+    <div className="fixed right-6 bottom-6 z-40 w-[min(380px,calc(100vw-32px))] rounded-[14px] bg-surface-selected p-[18px] shadow-[0_18px_44px_rgba(0,0,0,.5)] sapio-light:shadow-sm">
       <div className="flex items-center gap-2.5">
         <SparkleIcon />
         <span className="text-[13.5px] font-semibold text-foreground">Ask Quantora</span>
@@ -48,13 +48,13 @@ export function AskQuantora({ open, onClose }: { open: boolean; onClose: () => v
             key={prompt}
             type="button"
             onClick={() => openChat(prompt)}
-            className="rounded-[9px] bg-[#1B1F25] px-3 py-2.5 text-left text-[13.5px] text-[#DDDDD8] hover:bg-[#20242B] hover:text-white"
+            className="rounded-[9px] bg-surface-strong px-3 py-2.5 text-left text-[13.5px] text-foreground hover:bg-surface-hover hover:text-foreground"
           >
             {prompt}
           </button>
         ))}
       </div>
-      <form className="mt-3.5 flex h-10 items-center gap-2.5 rounded-[10px] bg-[#0E1013] px-3" onSubmit={(event) => { event.preventDefault(); openChat(draft); }}>
+      <form className="mt-3.5 flex h-10 items-center gap-2.5 rounded-[10px] bg-surface-inset px-3" onSubmit={(event) => { event.preventDefault(); openChat(draft); }}>
         <input
           type="text"
           aria-label="Question for Sapio AI"
@@ -64,7 +64,7 @@ export function AskQuantora({ open, onClose }: { open: boolean; onClose: () => v
           placeholder="Ask anything — nothing is too basic"
           className="flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-dim"
         />
-        <button type="submit" aria-label="Open in Sapio AI"><ArrowRight size={15} strokeWidth={1.9} color="#8E9CE0" aria-hidden="true" /></button>
+        <button type="submit" aria-label="Open in Sapio AI"><ArrowRight size={15} strokeWidth={1.9} color="var(--sapio-link)" aria-hidden="true" /></button>
       </form>
     </div>
   );

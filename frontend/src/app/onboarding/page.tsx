@@ -23,7 +23,7 @@ export default function OnboardingPage() {
   }, [ready, user, router]);
 
   if (!ready || !user || user.onboardingCompleted) {
-    return <div className="min-h-screen bg-[#0D0F12]" />;
+    return <div className="min-h-screen bg-app-background" />;
   }
 
   return <OnboardingWizard firstName={user.firstName} />;

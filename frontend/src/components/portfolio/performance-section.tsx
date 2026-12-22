@@ -54,13 +54,13 @@ export function PerformanceSection({ version }: { version: number }) {
               className="flex h-[30px] items-center gap-2 rounded-lg px-2.5 text-[13px] text-dim hover:text-foreground"
             >
               <span
-                className="inline-block h-[13px] w-[13px] rounded-[4px] border-[1.5px] shadow-[inset_0_0_0_2px_#0A0B0C]"
-                style={{ borderColor: showBenchmark ? "#8E9CE0" : "#3A404A", background: showBenchmark ? "#8E9CE0" : "transparent" }}
+                className="inline-block h-[13px] w-[13px] rounded-[4px] border-[1.5px] shadow-[inset_0_0_0_2px_var(--background)]"
+                style={{ borderColor: showBenchmark ? "var(--sapio-link)" : "var(--sapio-surface-strong)", background: showBenchmark ? "var(--sapio-link)" : "transparent" }}
               />
               Compare with {data.benchmark.label}
             </button>
           ) : null}
-          <div className="flex gap-0.5 rounded-[10px] bg-[#0E1013] p-[3px]">
+          <div className="flex gap-0.5 rounded-[10px] bg-surface-inset p-[3px]">
             {RANGES.map((item) => (
               <button
                 key={item}
@@ -68,7 +68,7 @@ export function PerformanceSection({ version }: { version: number }) {
                 onClick={() => setRange(item)}
                 aria-pressed={range === item}
                 className={`h-7 rounded-lg px-[11px] text-[12.5px] ${
-                  range === item ? "bg-[#1B1F25] font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"
+                  range === item ? "bg-surface-strong font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"
                 }`}
               >
                 {item}
@@ -95,14 +95,14 @@ export function PerformanceSection({ version }: { version: number }) {
         <>
           <div className="grid grid-cols-[minmax(0,1fr)_56px] gap-3">
             <svg viewBox="0 0 1000 200" preserveAspectRatio="none" className="block h-[200px] w-full overflow-visible" role="img" aria-label="Value of your current positions over time">
-              <line x1="0" y1="10" x2="1000" y2="10" stroke="#15181C" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="100" x2="1000" y2="100" stroke="#15181C" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="190" x2="1000" y2="190" stroke="#1A1D22" vectorEffect="non-scaling-stroke" />
-              <path d={`${chart.line} L1000 190 L0 190 Z`} fill="rgba(142,156,224,.06)" />
+              <line x1="0" y1="10" x2="1000" y2="10" stroke="var(--sapio-line)" vectorEffect="non-scaling-stroke" />
+              <line x1="0" y1="100" x2="1000" y2="100" stroke="var(--sapio-line)" vectorEffect="non-scaling-stroke" />
+              <line x1="0" y1="190" x2="1000" y2="190" stroke="var(--sapio-tooltip)" vectorEffect="non-scaling-stroke" />
+              <path d={`${chart.line} L1000 190 L0 190 Z`} fill="var(--sapio-link)" fillOpacity={0.06} />
               {chart.bench ? (
-                <path d={chart.bench} fill="none" stroke="#5E646D" strokeWidth="1.3" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                <path d={chart.bench} fill="none" stroke="var(--sapio-faint)" strokeWidth="1.3" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
               ) : null}
-              <path d={chart.line} fill="none" stroke="#8E9CE0" strokeWidth="1.8" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <path d={chart.line} fill="none" stroke="var(--sapio-link)" strokeWidth="1.8" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             </svg>
             <div className="-mt-1.5 flex h-[200px] flex-col justify-between text-[11.5px] text-faint">
               {chart.yLabels.map((label, i) => (

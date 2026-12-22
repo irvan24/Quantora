@@ -2,48 +2,231 @@
 
 :root {
   --background: #0a0b0c;
+  --app-background: #08090B;
   --foreground: #ecece8;
+  --sapio-panel: #0c0e10;
+  --sapio-card: #111316;
+  --sapio-card-alt: #0f1114;
+  --sapio-secondary: #bdc3cb;
+  --sapio-muted: #9ba1a9;
+  --sapio-dim: #8a9199;
+  --sapio-soft: #7c828b;
+  --sapio-subtle: #6c727b;
+  --sapio-faint: #5e646d;
+  --sapio-line: #15181c;
+  --sapio-hairline: #16191d;
   --sapio-edge: #1e2228;
+  --sapio-input: #101215;
+  --sapio-accent: #4b57a8;
+  --sapio-accent-hover: #5a67bc;
+  --sapio-cta: #5b6acb;
+  --sapio-cta-hover: #6b79d6;
   --sapio-link: #8e9ce0;
+  --sapio-link-hover: #aab5ea;
+  --sapio-success: #6fa383;
+  --sapio-on-link: #0a0b0c;
+  --sapio-on-primary: #E0E9FA;
+  --sapio-primary: #18253F;
+  --sapio-primary-hover: #26395D;
+  --sapio-editorial: #121416;
   --sapio-surface-inset: #0e1013;
   --sapio-surface-raised: #14171B;
   --sapio-surface-hover: #191C21;
+  --sapio-surface-strong: #1B1F25;
   --sapio-surface-selected: #171A1F;
+  --sapio-line-strong: #23272E;
+  --sapio-track: #252A32;
+  --sapio-chart-neutral: #4B535F;
+  --sapio-chart-cyan: #6FA8B8;
+  --sapio-chart-violet: #B49ADB;
+  --sapio-chart-secondary: #C9CBC6;
+  --sapio-chart-step-2: #6E7BBE;
+  --sapio-chart-step-3: #535D92;
+  --sapio-chart-step-4: #3D4567;
+  --sapio-chart-step-5: #2B303D;
+  --sapio-positive: #719F8D;
+  --sapio-gain: #86B89A;
+  --sapio-loss: #C98F86;
+  --sapio-negative: #D18181;
+  --sapio-warning: #C9B08E;
   --sapio-danger-text: #D7A3A3;
   --sapio-danger-surface: #1A1212;
+  --sapio-danger-edge: #3A2A2A;
+  --sapio-danger-fill: #7A3B3B;
+  --sapio-danger-hover: #8A4747;
+  --sapio-chart-accent: #91A9D0;
+  --sapio-art-surface: #171F2C;
+  --sapio-art-line: #334764;
+  --sapio-art-detail: #4F678B;
+  --sapio-tooltip: #1A1D22;
+  --sapio-outline-accent: #91A9D0;
 }
+
+/* Inheritance is confined to the signed-in shell, including native top-layer dialogs. */
+html[data-sapio-theme="light"] .sapio-app {
+  --background: #F7F7F5;
+  --app-background: #F7F7F5;
+  --foreground: #17191D;
+  --sapio-panel: #F0F1F3;
+  --sapio-card: #F4F5F6;
+  --sapio-card-alt: #F4F5F6;
+  --sapio-secondary: #4F5661;
+  --sapio-muted: #626872;
+  --sapio-dim: #626872;
+  --sapio-soft: #616974;
+  --sapio-subtle: #616974;
+  --sapio-faint: #616974;
+  --sapio-line: #E8E9EB;
+  --sapio-hairline: #F0F1F3;
+  --sapio-edge: #DADDE3;
+  --sapio-input: #F0F1F3;
+  --sapio-accent: #536B92;
+  --sapio-accent-hover: #435A80;
+  --sapio-cta: #18253F;
+  --sapio-cta-hover: #263956;
+  --sapio-link: #4C6288;
+  --sapio-link-hover: #344B70;
+  --sapio-success: #36775E;
+  --sapio-on-link: #FFFFFF;
+  --sapio-on-primary: #FFFFFF;
+  --sapio-primary: #18253F;
+  --sapio-primary-hover: #283D60;
+  --sapio-editorial: #FFFFFF;
+  --sapio-surface-inset: #F0F1F3;
+  --sapio-surface-raised: #F0F1F3;
+  --sapio-surface-hover: #E9EBEF;
+  --sapio-surface-strong: #E5E8ED;
+  --sapio-surface-selected: #E5EBF4;
+  --sapio-line-strong: #D1D5DD;
+  --sapio-track: #DCE1E8;
+  --sapio-chart-neutral: #687482;
+  --sapio-chart-cyan: #397786;
+  --sapio-chart-violet: #74518F;
+  --sapio-chart-secondary: #667181;
+  --sapio-chart-step-2: #6179A3;
+  --sapio-chart-step-3: #755A90;
+  --sapio-chart-step-4: #448175;
+  --sapio-chart-step-5: #8C6D40;
+  --sapio-positive: #317257;
+  --sapio-gain: var(--sapio-positive);
+  --sapio-loss: var(--sapio-negative);
+  --sapio-negative: #A63840;
+  --sapio-warning: #805922;
+  --sapio-danger-text: #9B343A;
+  --sapio-danger-surface: #F8E9E8;
+  --sapio-danger-edge: #E7C7C7;
+  --sapio-danger-fill: #A63840;
+  --sapio-danger-hover: #8D292F;
+  --sapio-chart-accent: #536B92;
+  --sapio-art-surface: #EDF1F7;
+  --sapio-art-line: #8DA0BC;
+  --sapio-art-detail: #60789A;
+  --sapio-tooltip: #FFFFFF;
+  --sapio-outline-accent: #536B92;
+  color-scheme: light;
+}
+
+.sapio-app {
+  --sapio-shell: #08090B;
+  color-scheme: dark;
+}
+
+html:has(.app-workspace-shell),
+body:has(.app-workspace-shell) {
+  height: 100%;
+  overflow: clip;
+  overscroll-behavior: none;
+}
+
+.app-workspace-shell {
+  --sapio-workspace: #101215;
+  --sapio-card: #191B20;
+  --sapio-surface-raised: #242830;
+  --sapio-workspace-height: calc(100dvh - 76px);
+}
+
+html[data-sapio-theme="light"] .sapio-app {
+  --sapio-shell: #EDEEF0;
+  --sapio-workspace: #FAFAFA;
+}
+
+@media (max-height: 640px) {
+  .sapio-navigation { overflow-y: auto; }
+  .sapio-rail-tooltip {
+    position: fixed;
+    top: auto;
+    left: 64px;
+    translate: 0 0;
+  }
+}
+
+html[data-sapio-theme="light"]:has(.sapio-app),
+html[data-sapio-theme="light"] body:has(.sapio-app) {
+  background: #F7F7F5;
+}
+
+@custom-variant sapio-light (&:where(html[data-sapio-theme="light"] .sapio-app, html[data-sapio-theme="light"] .sapio-app *));
 
 @theme inline {
   --color-background: var(--background);
+  --color-app-shell: var(--sapio-shell);
+  --color-workspace: var(--sapio-workspace);
+  --color-app-background: var(--app-background);
   --color-foreground: var(--foreground);
-  --color-panel: #0c0e10;
-  --color-card: #111316;
-  --color-card-alt: #0f1114;
-  /* Text greys, lightest to darkest: foreground, secondary, muted, dim, soft, subtle, faint. */
-  --color-secondary: #bdc3cb;
-  --color-muted: #9ba1a9;
-  --color-dim: #8a9199;
-  --color-soft: #7c828b;
-  --color-subtle: #6c727b;
-  --color-faint: #5e646d;
-  /* Borders and dividers. */
-  --color-line: #15181c;
-  --color-hairline: #16191d;
-  --color-edge: #1e2228;
-  --color-input: #101215;
-  --color-accent: #4b57a8;
-  --color-accent-hover: #5a67bc;
-  --color-cta: #5b6acb;
-  --color-cta-hover: #6b79d6;
-  --color-link: #8e9ce0;
-  --color-link-hover: #aab5ea;
-  --color-success: #6fa383;
+  --color-panel: var(--sapio-panel);
+  --color-card: var(--sapio-card);
+  --color-card-alt: var(--sapio-card-alt);
+  --color-secondary: var(--sapio-secondary);
+  --color-muted: var(--sapio-muted);
+  --color-dim: var(--sapio-dim);
+  --color-soft: var(--sapio-soft);
+  --color-subtle: var(--sapio-subtle);
+  --color-faint: var(--sapio-faint);
+  --color-line: var(--sapio-line);
+  --color-hairline: var(--sapio-hairline);
+  --color-edge: var(--sapio-edge);
+  --color-input: var(--sapio-input);
+  --color-accent: var(--sapio-accent);
+  --color-accent-hover: var(--sapio-accent-hover);
+  --color-cta: var(--sapio-cta);
+  --color-cta-hover: var(--sapio-cta-hover);
+  --color-link: var(--sapio-link);
+  --color-link-hover: var(--sapio-link-hover);
+  --color-success: var(--sapio-success);
+  --color-on-link: var(--sapio-on-link);
+  --color-on-primary: var(--sapio-on-primary);
+  --color-primary: var(--sapio-primary);
+  --color-primary-hover: var(--sapio-primary-hover);
+  --color-editorial: var(--sapio-editorial);
   --color-surface-inset: var(--sapio-surface-inset);
   --color-surface-raised: var(--sapio-surface-raised);
   --color-surface-hover: var(--sapio-surface-hover);
+  --color-surface-strong: var(--sapio-surface-strong);
   --color-surface-selected: var(--sapio-surface-selected);
+  --color-line-strong: var(--sapio-line-strong);
+  --color-track: var(--sapio-track);
+  --color-chart-neutral: var(--sapio-chart-neutral);
+  --color-chart-cyan: var(--sapio-chart-cyan);
+  --color-chart-violet: var(--sapio-chart-violet);
+  --color-chart-secondary: var(--sapio-chart-secondary);
+  --color-chart-step-2: var(--sapio-chart-step-2);
+  --color-chart-step-3: var(--sapio-chart-step-3);
+  --color-chart-step-4: var(--sapio-chart-step-4);
+  --color-chart-step-5: var(--sapio-chart-step-5);
+  --color-positive: var(--sapio-positive);
+  --color-negative: var(--sapio-negative);
+  --color-warning: var(--sapio-warning);
   --color-danger-text: var(--sapio-danger-text);
   --color-danger-surface: var(--sapio-danger-surface);
+  --color-danger-edge: var(--sapio-danger-edge);
+  --color-danger-fill: var(--sapio-danger-fill);
+  --color-danger-hover: var(--sapio-danger-hover);
+  --color-chart-accent: var(--sapio-chart-accent);
+  --color-art-surface: var(--sapio-art-surface);
+  --color-art-line: var(--sapio-art-line);
+  --color-art-detail: var(--sapio-art-detail);
+  --color-tooltip: var(--sapio-tooltip);
+  --color-outline-accent: var(--sapio-outline-accent);
   --font-sans: var(--font-mulish);
   --font-serif: var(--font-newsreader);
 }
@@ -70,9 +253,36 @@ body {
   background: rgba(107, 123, 214, 0.32);
 }
 
-a {
+a:not(:where(.sapio-app a)) {
   color: inherit;
   text-decoration: none;
+}
+
+@layer base {
+  .sapio-app a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+:where(.sapio-app :is(a, button, summary, input, select, textarea)):focus-visible {
+  outline: 2px solid var(--sapio-outline-accent);
+  outline-offset: 2px;
+}
+
+[data-global-search] input[type="search"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.sapio-chat-composer > textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.sapio-chat-composer:has(> textarea:focus-visible) {
+  outline: 1px solid var(--sapio-outline-accent);
+  outline-offset: 2px;
 }
 
 input,
@@ -109,29 +319,29 @@ summary::-webkit-details-marker {
 }
 
 .sapio-markdown blockquote {
-  border-inline-start: 2px solid var(--color-link);
+  border-inline-start: 2px solid var(--sapio-link);
   padding-inline-start: 0.9em;
-  color: var(--color-secondary);
+  color: var(--sapio-secondary);
 }
 
 .sapio-markdown a {
-  color: var(--color-link);
+  color: var(--sapio-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .sapio-markdown pre {
   overflow: auto;
-  border: 1px solid var(--color-hairline);
+  border: 1px solid var(--sapio-hairline);
   border-radius: 0.65rem;
-  background: var(--color-card);
+  background: var(--sapio-card);
   padding: 0.9em;
   tab-size: 4;
 }
 
 .sapio-markdown :not(pre) > code {
   border-radius: 0.25rem;
-  background: var(--color-card);
+  background: var(--sapio-card);
   padding: 0.1em 0.35em;
 }
 
@@ -144,8 +354,8 @@ summary::-webkit-details-marker {
 }
 
 .sapio-markdown :is(th, td) {
-  border: 1px solid var(--color-edge);
+  border: 1px solid var(--sapio-edge);
   padding: 0.4em 0.7em;
 }
 
-.sapio-markdown th { background: var(--color-card); }
+.sapio-markdown th { background: var(--sapio-card); }

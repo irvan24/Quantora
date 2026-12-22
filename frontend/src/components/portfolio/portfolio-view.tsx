@@ -25,13 +25,13 @@ import {
 } from "@/lib/portfolio";
 import { useApiQuery } from "@/lib/use-api-query";
 
-const ALLOCATION_COLORS = ["#8E9CE0", "#6E7BBE", "#535D92", "#3D4567", "#2B303D"];
+const ALLOCATION_COLORS = ["var(--sapio-link)", "var(--sapio-chart-step-2)", "var(--sapio-chart-step-3)", "var(--sapio-chart-step-4)", "var(--sapio-chart-step-5)"];
 
 const THESIS_LABEL: Record<ThesisStatus | "NONE", { label: string; text: string; dot: string | null }> = {
-  ACTIVE: { label: "Active", text: "#AAB5EA", dot: "#8E9CE0" },
-  DRAFT: { label: "Draft", text: "#BDC3CB", dot: "#7C828B" },
-  NEEDS_REVIEW: { label: "Needs review", text: "#C9B08E", dot: "#B89A74" },
-  NONE: { label: "No thesis", text: "#6C727B", dot: null },
+  ACTIVE: { label: "Active", text: "var(--sapio-link-hover)", dot: "var(--sapio-link)" },
+  DRAFT: { label: "Draft", text: "var(--sapio-secondary)", dot: "var(--sapio-soft)" },
+  NEEDS_REVIEW: { label: "Needs review", text: "var(--sapio-warning)", dot: "var(--sapio-warning)" },
+  NONE: { label: "No thesis", text: "var(--sapio-subtle)", dot: null },
 };
 
 const TABLE_COLUMNS = "grid-cols-[minmax(190px,2fr)_76px_96px_104px_110px_80px_70px_minmax(200px,1.7fr)_36px]";
@@ -93,7 +93,7 @@ export function PortfolioView() {
           <button
             type="button"
             onClick={() => setDialog({ kind: "add" })}
-            className="flex h-[42px] items-center gap-2 rounded-[10px] bg-link px-[18px] text-[14px] font-semibold text-background hover:bg-link-hover"
+            className="flex h-[42px] items-center gap-2 rounded-[10px] bg-link px-[18px] text-[14px] font-semibold text-on-link hover:bg-link-hover"
           >
             <span className="-mt-px text-[17px] font-medium">+</span> Add holding
           </button>
@@ -101,7 +101,7 @@ export function PortfolioView() {
       </div>
 
       {error ? (
-        <p className="mb-6 rounded-xl border border-[#3A2A2A] bg-[#1A1212] px-4 py-2.5 text-[13px] text-[#D7A3A3]">
+        <p className="mb-6 rounded-xl border border-danger-edge bg-danger-surface px-4 py-2.5 text-[13px] text-danger-text">
           Could not refresh your portfolio: {error}
         </p>
       ) : null}
@@ -133,7 +133,7 @@ export function PortfolioView() {
       {toast ? (
         <div
           role="status"
-          className="fixed bottom-7 left-1/2 z-[60] -translate-x-1/2 rounded-[11px] border border-edge bg-hairline px-4 py-[11px] text-[13.5px] text-[#DCDDD8] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+          className="fixed bottom-7 left-1/2 z-[60] -translate-x-1/2 rounded-[11px] border border-edge bg-hairline px-4 py-[11px] text-[13.5px] text-foreground shadow-[0_16px_40px_rgba(0,0,0,0.5)] sapio-light:shadow-sm"
         >
           {toast}
         </div>
@@ -162,7 +162,7 @@ function SummaryStrip({ summary }: { summary: PortfolioSummary }) {
               {formatMoney(summary.marketValue, summary.currency, 0)}
             </span>
           </div>
-          <div className="hidden h-9 w-px bg-[#1A1D22] sm:block" />
+          <div className="hidden h-9 w-px bg-tooltip sm:block" />
           <Figure
             label="Unrealized gain"
             value={joinParts(formatSignedMoney(summary.totalReturn, summary.currency, 0), formatSignedRatio(summary.totalReturnPercent))}
@@ -192,7 +192,7 @@ function Figure({ label, value, color }: { label: string; value: string | null; 
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[12.5px] text-dim">{label}</span>
-      <span className="text-[18px] font-normal" style={{ color: value ? color : "#5E646D" }}>
+      <span className="text-[18px] font-normal" style={{ color: value ? color : "var(--sapio-faint)" }}>
         {value ?? "Not available"}
       </span>
     </div>
@@ -235,8 +235,8 @@ function AllocationSection({ holdings, summary }: { holdings: Holding[]; summary
             {slices.map((slice, i) => (
               <div key={slice.name + i} className="grid grid-cols-[10px_minmax(0,1fr)_minmax(60px,2fr)_56px] items-center gap-3.5">
                 <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: ALLOCATION_COLORS[Math.min(i, 4)] }} />
-                <span className="truncate text-[14px] text-[#DCDDD8]">{slice.name}</span>
-                <span className="h-[3px] overflow-hidden rounded-sm bg-[#191C21]">
+                <span className="truncate text-[14px] text-foreground">{slice.name}</span>
+                <span className="h-[3px] overflow-hidden rounded-sm bg-surface-hover">
                   <span
                     className="block h-full rounded-sm"
                     style={{ width: `${maxWeight ? (slice.weight / maxWeight) * 100 : 0}%`, background: ALLOCATION_COLORS[Math.min(i, 4)] }}
@@ -264,7 +264,7 @@ function Donut({ slices }: { slices: { name: string; weight: number }[] }) {
   }, []);
   return (
     <svg width="168" height="168" viewBox="0 0 168 168" className="block" aria-hidden="true">
-      <circle cx="84" cy="84" r={radius} fill="none" stroke="#16191D" strokeWidth="14" />
+      <circle cx="84" cy="84" r={radius} fill="none" stroke="var(--sapio-line)" strokeWidth="14" />
       {slices.map((slice, i) => {
         const length = slice.weight * circumference;
         return (
@@ -319,7 +319,7 @@ function HoldingRow({ holding, onEdit }: { holding: Holding; onEdit: () => void 
 
   return (
     <div
-      className={`group grid ${TABLE_COLUMNS} items-center gap-4 rounded-[10px] border-b border-[#131518] px-3.5 py-[13px] text-[14px] text-[#DCDDD8] transition-colors hover:bg-card`}
+      className={`group grid ${TABLE_COLUMNS} items-center gap-4 rounded-[10px] border-b border-line px-3.5 py-[13px] text-[14px] text-foreground transition-colors hover:bg-card`}
     >
       <Link href={instrumentPath(holding.symbol)} className="flex min-w-0 items-center gap-3 text-inherit hover:text-inherit">
         <CompanyMark symbol={holding.symbol} name={name} size={32} />
@@ -413,7 +413,7 @@ function StructureSection({ holdings }: { holdings: Holding[] }) {
         {facts.map((fact) => (
           <div key={fact.label} className="flex flex-col rounded-[14px] border border-hairline p-[18px]">
             <span className="text-[12.5px] text-dim">{fact.label}</span>
-            <span className="mt-2 truncate text-[20px] font-normal tracking-[-0.01em]" style={{ color: fact.warn ? "#C9B08E" : "#ECECE8" }}>
+            <span className="mt-2 truncate text-[20px] font-normal tracking-[-0.01em]" style={{ color: fact.warn ? "var(--sapio-warning)" : "var(--foreground)" }}>
               {fact.value}
             </span>
             <span className="mt-2.5 text-[12.5px] leading-normal text-soft">{fact.note}</span>
@@ -429,7 +429,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
     <div className="flex flex-col items-center gap-16 border-t border-hairline pb-2 pt-12">
       <div className="flex max-w-[520px] flex-col items-center pt-6 text-center">
         <svg width="112" height="112" viewBox="0 0 112 112" fill="none" aria-hidden="true">
-          {["#8E9CE0", "#22262E", "#1C1F25", "#181B20", "#15181C"].map((stroke, i) => (
+          {["var(--sapio-link)", "var(--sapio-surface-strong)", "var(--sapio-surface-strong)", "var(--sapio-surface-hover)", "var(--sapio-line)"].map((stroke, i) => (
             <circle
               key={stroke}
               cx="56"
@@ -442,7 +442,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
               transform="rotate(-90 56 56)"
             />
           ))}
-          <path d="M56 49v14M49 56h14" stroke="#5E646D" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M56 49v14M49 56h14" stroke="var(--sapio-faint)" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
         <h2 className="mt-7 text-[30px] font-light tracking-[-0.02em] text-foreground">Build your portfolio</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-dim">
@@ -452,7 +452,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
           <button
             type="button"
             onClick={onAdd}
-            className="flex h-11 items-center rounded-[10px] bg-link px-5 text-[14px] font-semibold text-background hover:bg-link-hover"
+            className="flex h-11 items-center rounded-[10px] bg-link px-5 text-[14px] font-semibold text-on-link hover:bg-link-hover"
           >
             Add your first holding
           </button>
@@ -475,7 +475,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
 function Benefit({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[14px] font-semibold text-[#DCDDD8]">{title}</span>
+      <span className="text-[14px] font-semibold text-foreground">{title}</span>
       <span className="text-[13px] leading-relaxed text-soft">{body}</span>
     </div>
   );

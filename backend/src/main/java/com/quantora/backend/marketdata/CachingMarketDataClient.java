@@ -5,15 +5,21 @@ import com.quantora.backend.marketdata.model.CompanyProfile;
 import com.quantora.backend.marketdata.model.CompanyStatements;
 import com.quantora.backend.marketdata.model.InstrumentMatch;
 import com.quantora.backend.marketdata.model.LogoImage;
+import com.quantora.backend.marketdata.model.MarketSnapshot;
 import com.quantora.backend.marketdata.model.PricePoint;
 import com.quantora.backend.marketdata.model.StatementPeriod;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 
 /**
@@ -25,6 +31,9 @@ import java.util.function.Supplier;
  */
 public class CachingMarketDataClient implements MarketDataClient {
 
+    private static final int SNAPSHOT_SESSIONS = 7;
+    private static final ZoneId US_MARKET_ZONE = ZoneId.of("America/New_York");
+    private static final Duration SNAPSHOT_TTL = Duration.ofMinutes(3);
     private static final Duration MISS_TTL = Duration.ofMinutes(15);
     static final Duration FAILURE_TTL = Duration.ofMinutes(1);
 
@@ -40,6 +49,45 @@ public class CachingMarketDataClient implements MarketDataClient {
     private final ConcurrentHashMap<String, FinancialRead.Batch<InstrumentMatch>> listings = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, FinancialRead.Batch<FinancialRead.Identity>> identities = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, FinancialRead.Batch<FinancialRead.Fact>> facts = new ConcurrentHashMap<>();
+
+    private final ConcurrentHashMap<MarketSnapshot.Category, MarketSnapshot> snapshots = new ConcurrentHashMap<>();
+
+    @Override
+    public MarketSnapshot fetchMarketSnapshot(MarketSnapshot.Category category) {
+        return snapshots.compute(category, (key, cached) -> {
+            if (cached != null && cached.retrievedAt().plus(SNAPSHOT_TTL).isAfter(Instant.now())) {
+                return cached;
+            }
+            var snapshot = guarded("market-snapshot:" + key, () -> delegate.fetchMarketSnapshot(key));
+            if (snapshot.companies().isEmpty()) return snapshot;
+
+            try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+                var history = snapshot.companies().stream()
+                        .map(mover -> CompletableFuture.supplyAsync(() -> withDailyCloses(mover, snapshot.retrievedAt()), executor))
+                        .toList();
+                return new MarketSnapshot(snapshot.available(), snapshot.retrievedAt(),
+                        history.stream().map(CompletableFuture::join).toList());
+            }
+        });
+    }
+
+    private MarketSnapshot.Mover withDailyCloses(MarketSnapshot.Mover mover, Instant retrievedAt) {
+        Instant asOf = mover.quoteAt() == null ? retrievedAt : mover.quoteAt();
+        LocalDate latestDate = asOf.atZone(US_MARKET_ZONE).toLocalDate();
+        var bySession = new TreeMap<LocalDate, PricePoint>();
+        try {
+            for (var point : fetchPrices(mover.symbol())) {
+                if (!point.date().isAfter(latestDate) && point.close().signum() > 0) {
+                    bySession.put(point.date(), point);
+                }
+            }
+        } catch (MarketDataUnavailableException | TooManyRequestsException ex) {
+            return mover;
+        }
+        var dailyCloses = bySession.values().stream().skip(Math.max(0, bySession.size() - SNAPSHOT_SESSIONS)).toList();
+        return new MarketSnapshot.Mover(mover.symbol(), mover.name(), mover.price(), mover.changePercent(),
+                mover.quoteAt(), dailyCloses);
+    }
 
     @Override
     public FinancialRead.Batch<InstrumentMatch> searchListings(String query) {

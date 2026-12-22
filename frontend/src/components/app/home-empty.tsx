@@ -1,29 +1,24 @@
 "use client";
 
+import { Settings } from "lucide-react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { ArrowIcon } from "@/components/icons";
+import { DashboardWatchlist } from "@/components/app/dashboard-watchlist";
+import { MarketSnapshot } from "@/components/app/market-snapshot";
+import { ResearchWorkspaceCard } from "@/components/app/research-workspace-card";
+import { ThesisHealth } from "@/components/app/thesis-health";
 import { type AuthUser, displayName } from "@/lib/auth";
 import { homeModel, type HomeModel } from "@/lib/home";
-import { asLessonTopic, isLessonCompleted, lessonPath } from "@/lib/learn";
-import { getOnboarding, type InvestmentKnowledge } from "@/lib/onboarding";
-import { getThesisSummary } from "@/lib/theses";
+import { getLesson, lessonPath, readCompletedLessons } from "@/lib/learn";
+import { getOnboarding } from "@/lib/onboarding";
 import { useApiQuery } from "@/lib/use-api-query";
 
 export function HomeDashboard({ user }: { user: AuthUser }) {
   const home = useApiQuery(
     "home",
-    async (signal) => {
-      const [profile, summary] = await Promise.all([
-        getOnboarding(signal),
-        getThesisSummary(signal).catch(() => ({ count: 0, needingReview: 0 })),
-      ]);
-      return { model: homeModel(profile), thesisCount: summary.count };
-    },
+    async (signal) => ({ model: homeModel(await getOnboarding(signal)) }),
     "Could not load your plan.",
   );
   const model: HomeModel | null = home.data?.model ?? null;
-  const thesisCount = home.data?.thesisCount ?? 0;
   const error = home.error;
   const loading = home.loading;
 
@@ -33,328 +28,185 @@ export function HomeDashboard({ user }: { user: AuthUser }) {
     month: "long",
   }).format(new Date());
 
-  const firstLesson = model?.lessons[0] ?? null;
-  const completedCount =
-    model?.lessons.filter((l) => {
-      const topic = asLessonTopic(l.topic);
-      return topic ? isLessonCompleted(topic) : false;
-    }).length ?? 0;
-  const firstLessonTopic = firstLesson ? asLessonTopic(firstLesson.topic) : null;
-  const firstLessonDone = firstLessonTopic ? isLessonCompleted(firstLessonTopic) : false;
-
   return (
     <div className="mx-auto flex w-full max-w-[1420px] flex-col gap-5 px-4 py-8 sm:px-10 sm:py-[38px]">
       <div className="flex flex-col gap-[22px]">
-        <div>
-          <div className="text-xs font-medium tracking-[0.09em] text-dim uppercase">{today}</div>
-          <h1 className="mt-3 text-[34px] font-light tracking-[-0.02em] text-foreground leading-[1.15]">
-            Welcome, {displayName(user)}.
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="text-[34px] font-light leading-[1.15] tracking-[-0.02em] text-foreground">
+            Welcome, {displayName(user)}
           </h1>
-          <p className="mt-[11px] text-[15.5px] text-muted">
-            Your plan is written. Nothing needs monitoring yet — that starts with your first thesis.
-          </p>
+          <span className="rounded-full bg-card px-3 py-1 text-xs font-medium text-secondary">
+            {today}
+          </span>
         </div>
 
-        {error ? <p className="text-[13px] text-[#D7A3A3]">{error}</p> : null}
+        {error ? <p className="text-[13px] text-danger-text">{error}</p> : null}
 
-        <div className="flex flex-wrap gap-4">
-          <StatCard
-            label="Plan"
-            value={model?.plan?.value}
-            meta={model?.plan?.meta || "Complete onboarding to write your starting plan."}
-            empty={!model?.plan}
-            dot={Boolean(model?.plan)}
-            loading={loading}
-          />
-          <StatCard
-            label="Discipline"
-            value={thesisCount > 0 ? `${thesisCount} thesis${thesisCount === 1 ? "" : "es"}` : "Not started"}
-            meta={thesisCount > 0 ? "Keep your reasoning up to date" : "Begins with your first thesis"}
-            empty={thesisCount === 0}
-            dot={thesisCount > 0}
-            loading={loading}
-          />
-          <StatCard
-            label="Contribution"
-            value={model?.contribution?.value}
-            meta={model?.contribution?.meta || "Set a target when you know how you want to invest."}
-            empty={!model?.contribution}
-            loading={loading}
-          />
-        </div>
-      </div>
-
-      <div className="mt-1.5 flex flex-wrap items-stretch gap-5">
-        <section className="flex min-w-0 flex-[1_1_580px] flex-col rounded-2xl bg-card px-[30px] pt-7 pb-[26px]">
-          <div className="flex items-center gap-2.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-cta" />
-            <span className="text-[10.5px] font-semibold tracking-[0.16em] text-link uppercase">Start here</span>
-          </div>
-          {loading ? (
-            <div className="mt-[18px] flex animate-pulse flex-col gap-2.5" aria-busy="true">
-              <div className="h-7 w-72 max-w-full rounded bg-[#1A1D22]" />
-              <div className="h-4 w-full max-w-[58ch] rounded bg-[#1A1D22]" />
-              <div className="mt-3.5 flex flex-col gap-px overflow-hidden rounded-xl bg-[#1A1D22]">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-[52px] bg-[#141619]" />
-                ))}
-              </div>
-            </div>
-          ) : firstLesson ? (
-            <>
-              <h2 className="mt-[18px] text-[27px] font-medium tracking-[-0.015em] text-foreground">
-                {firstLesson.title}
-              </h2>
-              <p className="mt-[11px] max-w-[58ch] text-[15px] leading-relaxed text-muted">{firstLesson.body}</p>
-              <div className="mt-6 flex flex-col gap-px overflow-hidden rounded-xl bg-[#1A1D22]">
-                {model?.lessons.map((lesson, index) => (
-                  <LessonRow
-                    key={lesson.topic}
-                    topic={lesson.topic}
-                    index={String(index + 1).padStart(2, "0")}
-                    title={lesson.title}
-                    current={index === 0}
-                    done={(() => {
-                      const topic = asLessonTopic(lesson.topic);
-                      return topic ? isLessonCompleted(topic) : false;
-                    })()}
-                  />
-                ))}
-              </div>
-            </>
-          ) : (
-            <EmptyBlock
-              title="Nothing to learn yet"
-              body="Your first lessons will appear here from your plan."
-            />
-          )}
-
-          <div className="mt-[26px] flex flex-wrap items-center gap-3.5">
+        <section aria-labelledby="investment-plan-heading" className="rounded-2xl border border-hairline bg-card px-5 py-5 sm:px-7">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="investment-plan-heading" className="text-[17px] font-semibold text-foreground">
+              Your investment plan
+            </h2>
             <Link
-              href={firstLessonTopic ? lessonPath(firstLessonTopic) : "/learn"}
-              className="flex h-[42px] items-center gap-[9px] rounded-[10px] bg-cta px-5 text-sm font-semibold text-white hover:bg-cta-hover"
+              href="/plan"
+              aria-label="View plan"
+              className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-link"
             >
-              {firstLessonDone ? "Continue learning" : "Start the first lesson"}
-              <ArrowIcon />
-            </Link>
-            <Link href="/research" className="flex h-[42px] items-center gap-2 px-1.5 text-[13.5px] font-medium text-dim hover:text-link">
-              Or look at a company first
+              <Settings aria-hidden="true" className="size-4" />
             </Link>
           </div>
-        </section>
-
-        <section className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl bg-card px-[26px] pt-[26px] pb-6">
-          <div className="flex items-baseline gap-3">
-            <h3 className="text-[15.5px] font-semibold text-foreground">Thesis health</h3>
-            <span className="text-[12.5px] text-dim">No theses yet</span>
-          </div>
-          <div className="mt-[22px] flex justify-center">
-            <div className="relative h-[158px] w-[158px]">
-              <svg width="158" height="158" viewBox="0 0 158 158">
-                <circle cx="79" cy="79" r="70" fill="none" stroke="#1A1D22" strokeWidth="7" strokeDasharray="2 8" strokeLinecap="round" />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[40px] font-light tracking-[-0.03em] text-[#3A4048] leading-none">—</span>
-                <span className="mt-[7px] text-[12.5px] font-medium leading-none text-dim">Nothing to monitor</span>
-              </div>
-            </div>
-          </div>
-          <p className="mt-[22px] text-[13px] leading-relaxed text-muted">
-            This score follows how well you keep your reasoning up to date. It appears once you&apos;ve written your first thesis.
-          </p>
-          <div className="mt-5 border-t border-[#1A1D22] pt-[18px]">
-            <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">A thesis is</div>
-            <p className="mt-2.5 text-[13px] leading-relaxed text-muted">
-              Why you would invest, what needs to stay true, and what would make you change your mind.
-            </p>
-          </div>
-          <div className="mt-auto pt-[18px]">
-            <TextLink href="/theses">See what goes into one</TextLink>
-          </div>
+          <dl className="mt-4 grid divide-y divide-foreground/5 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <PlanMetric
+              label="Plan status"
+              value={model?.plan?.value}
+              meta={model?.plan?.written}
+              loading={loading}
+            />
+            <PlanMetric
+              label="Monthly contribution"
+              value={model?.contribution?.value}
+              meta={model?.contribution?.value ? model.plan?.written ?? model.contribution.meta : undefined}
+              loading={loading}
+            />
+            <PlanMetric
+              label="Time horizon"
+              value={model?.horizon ?? undefined}
+              meta={model?.horizon ? model.plan?.written : undefined}
+              loading={loading}
+            />
+          </dl>
         </section>
       </div>
 
-      <div className="flex flex-wrap items-stretch gap-5">
-        <section className="flex min-w-0 flex-[1_1_580px] flex-col rounded-2xl bg-card px-[30px] pt-6 pb-[22px]">
-          <div className="flex flex-wrap items-center gap-3.5">
-            <h3 className="text-[15.5px] font-semibold text-foreground">Your holdings</h3>
-            <span className="text-[12.5px] text-dim">Nothing tracked yet</span>
-          </div>
-          <div className="mt-[18px] flex flex-col items-center gap-3.5 border-y border-[#191C20] py-[34px] text-center">
-            <svg width="72" height="26" viewBox="0 0 72 26" fill="none" aria-hidden="true">
-              <path d="M0 22h72" stroke="#22262C" strokeWidth="1.6" strokeDasharray="3 6" strokeLinecap="round" />
-            </svg>
-            <p className="max-w-[40ch] text-[13.5px] leading-relaxed text-muted">
-              When you own something — here or elsewhere — add it so Quantora can watch the reasoning behind it.
-            </p>
-            <div className="flex flex-wrap justify-center gap-2.5">
-              <Link
-                href="/portfolio"
-                className="flex h-[38px] items-center gap-2 rounded-[10px] border border-[#232830] bg-[#14171B] px-4 text-[13px] font-medium text-[#DDDDD8] hover:bg-[#191C21] hover:text-white"
-              >
-                Add an investment I already own
-              </Link>
-              <Link href="/research" className="flex h-[38px] items-center gap-2 px-4 text-[13px] font-medium text-link hover:text-link-hover">
-                Research something new
-              </Link>
-            </div>
-          </div>
-          <div className="mt-[18px] text-xs text-dim">
-            Adding what you own doesn&apos;t connect a broker. It&apos;s for tracking your own reasoning.
-          </div>
-        </section>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)]">
+        <ContinueExploring lessons={model?.lessons} loading={loading} />
 
-        <section className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl bg-card px-[26px] pt-6 pb-[22px]">
-          <h3 className="text-[15.5px] font-semibold text-foreground">Upcoming</h3>
-          <EmptyBlock
-            title="Nothing scheduled"
-            body="Contribution dates, thesis reviews and earnings will appear here once you have something to track."
-          />
-          <div className="mt-auto pt-[18px]">
-            <TextLink href="/plan">View calendar</TextLink>
-          </div>
-        </section>
+        <ThesisHealth userId={user.id} />
+
+        <ResearchWorkspaceCard userId={user.id} />
+
+        <MarketSnapshot />
+
+        <DashboardWatchlist userId={user.id} />
       </div>
-
-      <div className="flex flex-wrap items-stretch gap-5">
-        <section className="flex min-w-0 flex-[1_1_580px] flex-col rounded-2xl border border-[#171A1E] bg-card-alt px-[30px] pt-6 pb-[22px]">
-          <h3 className="text-[15.5px] font-semibold text-foreground">Your learning path</h3>
-          {loading ? null : firstLesson ? (
-            <>
-              <div className="mt-[18px] flex flex-wrap items-center gap-3.5">
-                <span className="min-w-0 flex-[1_1_200px] text-sm font-medium text-[#DDDDD8]">From your plan</span>
-                <span className="text-[12.5px] text-dim">
-                  {completedCount > 0
-                    ? `${completedCount} of ${model?.lessons.length ?? 0} complete`
-                    : "Not started"}
-                </span>
-              </div>
-              <div className="mt-3 h-[3px] rounded-sm bg-edge" />
-              <div className="mt-6 border-t border-[#191C20] pt-5">
-                <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">First lesson</div>
-                <div className="mt-3 text-[17px] font-medium tracking-[-0.01em] text-foreground">{firstLesson.title}</div>
-                <p className="mt-[9px] max-w-[52ch] text-sm leading-relaxed text-muted">{firstLesson.body}</p>
-              </div>
-            </>
-          ) : (
-            <EmptyBlock title="No path yet" body="Lessons will be chosen from what you still want to understand." />
-          )}
-          <div className="mt-auto pt-5">
-            <TextLink href="/learn">Start learning</TextLink>
-          </div>
-        </section>
-
-        <section className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl border border-[#171A1E] bg-card-alt px-[26px] pt-6 pb-[22px]">
-          <h3 className="text-[15.5px] font-semibold text-foreground">Research</h3>
-          <div className="mt-[18px] text-sm text-muted">Nothing started yet.</div>
-          <div className="mt-3.5 flex gap-[5px]">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div key={index} className="h-[3px] flex-1 rounded-sm bg-edge" />
-            ))}
-          </div>
-          <div className="mt-[22px] border-t border-[#191C20] pt-[18px]">
-            <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">Five steps</div>
-            <div className="mt-3 text-[13.5px] leading-[1.7] text-muted">
-              Understand the business · Review financials · Define your assumptions · Identify risks · Decide
-            </div>
-          </div>
-          <div className="mt-auto pt-5">
-            <TextLink href="/research">Start your first research</TextLink>
-          </div>
-        </section>
-      </div>
-
-      <div className="pt-2 text-[12.5px] text-dim">Quantora helps you think. It never tells you what to buy.</div>
     </div>
   );
 }
 
-function StatCard({
-  label,
-  value,
-  meta,
-  empty,
-  dot,
-  loading,
-}: {
+function ContinueExploring({ lessons, loading }: { lessons?: HomeModel["lessons"]; loading: boolean }) {
+  const recommendations = (lessons ?? []).flatMap(({ topic }) => {
+    const lesson = getLesson(topic);
+    return lesson ? [lesson] : [];
+  });
+  const completed = readCompletedLessons();
+  const completedCount = recommendations.filter(({ topic }) => completed.has(topic)).length;
+  const nextLesson = recommendations.find(({ topic }) => !completed.has(topic));
+
+  return (
+    <section aria-labelledby="continue-exploring-heading" className="min-h-56 rounded-2xl border border-hairline bg-card px-5 py-5 sm:px-7">
+      <h2 id="continue-exploring-heading" className="text-[17px] font-medium text-foreground">Continue exploring</h2>
+      <div className="mt-5 grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3 sm:gap-5" aria-busy={loading}>
+        <div aria-hidden="true" className="size-28 rounded-lg bg-app-background" />
+        {loading ? (
+          <div className="min-w-0">
+            <p role="status" className="sr-only">Loading lessons…</p>
+            <div aria-hidden="true" className="space-y-2.5 motion-safe:animate-pulse">
+              <div className="h-2.5 w-24 max-w-full rounded-full bg-foreground/8" />
+              <div className="h-4 w-44 max-w-full rounded-full bg-foreground/8" />
+              <div className="h-2.5 w-28 max-w-full rounded-full bg-foreground/8" />
+            </div>
+          </div>
+        ) : (
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-muted">Learn · Foundations</p>
+            <h3 className="mt-1 text-[17px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+              {nextLesson?.title ?? (completedCount > 0 ? "Recommended lessons complete" : "Explore the lesson catalog")}
+            </h3>
+            {completedCount > 0 && <ExplorationProgress completed={completedCount} total={recommendations.length} />}
+            <Link
+              href={nextLesson ? lessonPath(nextLesson.topic) : "/learn"}
+              className="group mt-2 inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-sm text-xs font-semibold text-chart-accent! transition-colors hover:text-foreground! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-outline-accent [overflow-wrap:anywhere] motion-reduce:transition-none"
+            >
+              <span className="underline-offset-4 group-hover:underline">
+                {completed.size > 0 ? "Continue learning" : "Start learning"}
+              </span>
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/*
+ * Determinate Progress track adapted from BoardUI.
+ * MIT License
+ * Copyright (c) 2026 Mertcan Dundar Esmergul (BoardUI)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+function ExplorationProgress({ completed, total }: { completed: number; total: number }) {
+  const percentage = (completed / total) * 100;
+  const formattedPercentage = `${Math.round(percentage)}%`;
+
+  return (
+    <div className="mt-2 max-w-56">
+      <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] leading-tight text-muted">
+        <span id="continue-exploring-progress-label">{completed} of {total} lessons complete</span>
+        <span aria-hidden="true" className="tabular-nums">{formattedPercentage}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-labelledby="continue-exploring-progress-label"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={completed}
+        aria-valuetext={formattedPercentage}
+        className="relative h-1 w-full overflow-hidden rounded-full bg-track"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 origin-left rounded-full bg-chart-accent transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{ transform: `scaleX(${percentage / 100})` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function PlanMetric({ label, value, meta, loading }: {
   label: string;
   value?: string;
-  meta: string;
-  empty?: boolean;
-  dot?: boolean;
-  loading?: boolean;
+  meta?: string;
+  loading: boolean;
 }) {
-  if (loading) {
-    return (
-      <div
-        className="flex min-w-0 flex-[1_1_240px] animate-pulse flex-col gap-3 rounded-[14px] border border-[#171A1E] bg-card-alt px-5 py-[18px]"
-        aria-busy="true"
-      >
-        <div className="h-3 w-16 rounded bg-card" />
-        <div className="h-5 w-24 rounded bg-card" />
-        <div className="h-3 w-32 rounded bg-card" />
-      </div>
-    );
-  }
   return (
-    <div className="min-w-0 flex-[1_1_240px] rounded-[14px] border border-[#171A1E] bg-card-alt px-5 py-[18px]">
-      <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">{label}</div>
-      <div className="mt-[13px] flex items-baseline gap-[9px]">
-        {dot ? <span className="mt-1 h-[7px] w-[7px] shrink-0 rounded-full bg-[#56A177]" /> : null}
-        <span className={`text-[19px] font-normal tracking-[-0.01em] ${empty ? "text-dim" : "text-foreground"}`}>
-          {value || "Not set yet"}
-        </span>
-      </div>
-      <div className="mt-3 text-[12.5px] text-dim">{meta}</div>
+    <div className="flex min-w-0 flex-col py-3 sm:px-6 sm:first:pl-0 sm:last:pr-0 xl:px-12" aria-busy={loading}>
+      <dt className="text-[13px] text-muted">{label}</dt>
+      {loading ? (
+        <dd className="mt-2 h-6 w-24 animate-pulse rounded bg-edge" />
+      ) : (
+        <dd className="mt-2 flex flex-1 flex-col items-start">
+          <span className={`text-xl leading-tight tracking-tight sm:text-[22px] ${value ? "text-foreground" : "text-muted"}`}>
+            {value ?? "Not set yet"}
+          </span>
+          {meta ? <p className="mt-auto pt-6 text-[11px] text-dim">{meta}</p> : null}
+        </dd>
+      )}
     </div>
-  );
-}
-
-function LessonRow({
-  index,
-  title,
-  topic,
-  current,
-  done,
-}: {
-  index: string;
-  title: string;
-  topic: InvestmentKnowledge;
-  current?: boolean;
-  done?: boolean;
-}) {
-  const lessonTopic = asLessonTopic(topic);
-  if (!lessonTopic) {
-    return null;
-  }
-  return (
-    <Link
-      href={lessonPath(lessonTopic)}
-      className="flex flex-wrap items-center gap-3.5 bg-[#141619] px-[17px] py-[15px] hover:bg-[#181B20]"
-    >
-      <span className={`w-[18px] shrink-0 text-[11px] font-semibold tracking-[0.1em] ${current ? "text-link" : "text-dim"}`}>
-        {index}
-      </span>
-      <span className={`min-w-0 flex-[1_1_220px] text-sm ${current ? "text-[#DDDDD8]" : "text-muted"}`}>{title}</span>
-      {done ? <span className="text-[11px] font-medium text-[#8BC4A8]">Done</span> : null}
-    </Link>
-  );
-}
-
-function EmptyBlock({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="mt-[18px] rounded-xl border border-dashed border-[#232830] px-4 py-5">
-      <div className="text-[15px] font-medium text-foreground">{title}</div>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{body}</p>
-    </div>
-  );
-}
-
-function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className="flex items-center gap-2 text-[13px] font-medium text-link hover:text-link-hover">
-      {children}
-      <ArrowRight size={13} strokeWidth={1.9} aria-hidden="true" />
-    </Link>
   );
 }

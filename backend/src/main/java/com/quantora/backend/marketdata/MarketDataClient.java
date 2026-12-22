@@ -3,6 +3,7 @@ package com.quantora.backend.marketdata;
 import com.quantora.backend.marketdata.model.CompanyProfile;
 import com.quantora.backend.marketdata.model.InstrumentMatch;
 import com.quantora.backend.marketdata.model.LogoImage;
+import com.quantora.backend.marketdata.model.MarketSnapshot;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +13,10 @@ import java.util.Optional;
  * must map into Quantora models and never leak vendor DTOs past this boundary.
  */
 public interface MarketDataClient extends HistoricalPriceProvider, FinancialStatementProvider, FinancialReadProvider {
+
+    default MarketSnapshot fetchMarketSnapshot(MarketSnapshot.Category category) {
+        throw new MarketDataUnavailableException();
+    }
 
     Optional<CompanyProfile> fetchCompany(String symbol);
 

@@ -8,6 +8,7 @@ import com.quantora.backend.marketdata.model.CompanyProfile;
 import com.quantora.backend.marketdata.model.CompanyStatements;
 import com.quantora.backend.marketdata.model.InstrumentMatch;
 import com.quantora.backend.marketdata.model.LogoImage;
+import com.quantora.backend.marketdata.model.MarketSnapshot;
 import com.quantora.backend.marketdata.model.PricePoint;
 import com.quantora.backend.marketdata.model.StatementPeriod;
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -73,6 +75,47 @@ public class FmpMarketDataClient implements MarketDataClient {
 
     private synchronized void backOff() {
         blockedUntil = System.nanoTime() + java.util.concurrent.TimeUnit.MINUTES.toNanos(1);
+    }
+
+    @Override
+    public MarketSnapshot fetchMarketSnapshot(MarketSnapshot.Category category) {
+        String endpoint = switch (category) {
+            case MOST_ACTIVE -> "/most-actives";
+            case GAINERS -> "/biggest-gainers";
+            case LOSERS -> "/biggest-losers";
+        };
+        var ranked = strict(endpoint).stream().limit(4).toList();
+        if (ranked.stream().anyMatch(row -> FmpJson.text(row, "symbol") == null)) {
+            throw new MarketDataUnavailableException();
+        }
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var movers = ranked.stream().map(row -> executor.submit(() -> snapshotMover(row))).toList();
+            var companies = movers.stream().map(FmpMarketDataClient::get).toList();
+            return new MarketSnapshot(true, Instant.now(), companies);
+        }
+    }
+
+    private MarketSnapshot.Mover snapshotMover(JsonNode ranked) {
+        String symbol = FmpJson.text(ranked, "symbol");
+        String name = Optional.ofNullable(FmpJson.text(ranked, "name")).orElse(symbol);
+        BigDecimal rankedPrice = FmpJson.decimal(ranked, "price");
+        BigDecimal rankedChange = FmpJson.decimal(ranked, "changesPercentage", "changePercentage");
+        try {
+            var quote = strict("/quote", "symbol", symbol).stream()
+                    .filter(row -> symbol.equals(FmpJson.text(row, "symbol"))).findFirst().orElse(null);
+            if (quote != null) {
+                BigDecimal price = FmpJson.decimal(quote, "price");
+                BigDecimal change = FmpJson.decimal(quote, "changePercentage", "changesPercentage");
+                long timestamp = quote.path("timestamp").asLong(0);
+                if (price != null && change != null && timestamp > 0) {
+                    Instant quoteAt = Instant.ofEpochSecond(timestamp);
+                    return new MarketSnapshot.Mover(symbol, name, price, change, quoteAt, List.of());
+                }
+            }
+        } catch (MarketDataUnavailableException | TooManyRequestsException ex) {
+            // The ranked feed still supplies a price and change, without a trade timestamp.
+        }
+        return new MarketSnapshot.Mover(symbol, name, rankedPrice, rankedChange, null, List.of());
     }
 
     @Override
@@ -263,7 +306,7 @@ public class FmpMarketDataClient implements MarketDataClient {
         return () -> getJson(path, query);
     }
 
-    private static Optional<JsonNode> get(java.util.concurrent.Future<Optional<JsonNode>> future) {
+    private static <T> T get(java.util.concurrent.Future<T> future) {
         try {
             return future.get();
         } catch (InterruptedException ex) {

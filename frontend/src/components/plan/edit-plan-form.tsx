@@ -31,12 +31,12 @@ import {
 import { useApiQuery } from "@/lib/use-api-query";
 
 const SELECTED = "border-cta";
-const IDLE = "border-[#292D33]";
+const IDLE = "border-line-strong";
 
 export function EditPlanForm() {
   const plan = useApiQuery("plan-answers", async (signal) => answersFromResponse(await getOnboarding(signal)), "Could not load your plan.");
   if (plan.error && !plan.data) {
-    return <p className="px-6 py-16 text-[13px] text-[#D7A3A3] sm:px-11">{plan.error}</p>;
+    return <p className="px-6 py-16 text-[13px] text-danger-text sm:px-11">{plan.error}</p>;
   }
   if (!plan.data) {
     return <EditPlanSkeleton />;
@@ -69,12 +69,12 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
 
   const status = useMemo(() => {
     if (saved && !dirty) {
-      return { label: "Saved", color: "#56A177" };
+      return { label: "Saved", color: "var(--sapio-positive)" };
     }
     if (dirty) {
-      return { label: "Unsaved changes", color: "#C79A4E" };
+      return { label: "Unsaved changes", color: "var(--sapio-warning)" };
     }
-    return { label: "No changes yet", color: "#6F7680" };
+    return { label: "No changes yet", color: "var(--sapio-faint)" };
   }, [dirty, saved]);
 
   function patch(partial: Partial<OnboardingAnswers>) {
@@ -123,12 +123,12 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-[18px] border-b border-line bg-[rgba(10,11,12,.92)] px-4 py-4 backdrop-blur-sm sm:px-11">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-[18px] border-b border-line bg-app-background/92 px-4 py-4 backdrop-blur-sm sm:px-11">
         <Link href="/plan" className="flex items-center gap-2.5 text-[13.5px] font-medium text-dim hover:text-foreground">
           <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
           My Plan
         </Link>
-        <div className="h-[18px] w-px bg-[#22262C]" />
+        <div className="h-[18px] w-px bg-line-strong" />
         <div className="text-sm font-semibold text-foreground">Edit plan</div>
         <div className="ml-auto flex items-center gap-3.5">
           <span className="text-[12.5px]" style={{ color: status.color }}>
@@ -157,9 +157,9 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
             </p>
           </div>
 
-          {error ? <p className="text-[13px] text-[#D7A3A3]">{error}</p> : null}
+          {error ? <p className="text-[13px] text-danger-text">{error}</p> : null}
 
-          <section id="strategy" className="overflow-hidden rounded-2xl border border-[#171A1E] bg-card-alt">
+          <section id="strategy" className="overflow-hidden rounded-2xl border border-line bg-card-alt">
             <SectionHeader title="Strategy" body="What you're investing for, and how you want to go about it." />
             <FieldRow title="Goal" note="One primary intention.">
               <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-2.5">
@@ -205,7 +205,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
               </div>
               {answers.contributionPlan === "REGULARLY" ? (
                 <div className="mt-4">
-                  <div className="flex h-11 max-w-[220px] items-center gap-2.5 rounded-[10px] border border-[#23272E] bg-input px-3.5 focus-within:border-cta">
+                  <div className="flex h-11 max-w-[220px] items-center gap-2.5 rounded-[10px] border border-line-strong bg-input px-3.5 focus-within:border-cta">
                     <span className="text-[15px] text-dim">€</span>
                     <input
                       value={answers.monthlyContribution}
@@ -233,7 +233,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
                         key={value}
                         type="button"
                         onClick={() => patch({ monthlyContribution: String(value), amountSkipped: false })}
-                        className="rounded-full border border-[#22262C] px-3 py-1.5 text-[12.5px] font-medium text-muted hover:border-[#2F343C] hover:text-foreground"
+                        className="rounded-full border border-line-strong px-3 py-1.5 text-[12.5px] font-medium text-muted hover:border-line-strong hover:text-foreground"
                       >
                         €{value}
                       </button>
@@ -267,7 +267,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
             </FieldRow>
           </section>
 
-          <section id="foundation" className="overflow-hidden rounded-2xl border border-[#171A1E] bg-card-alt">
+          <section id="foundation" className="overflow-hidden rounded-2xl border border-line bg-card-alt">
             <SectionHeader title="Financial foundation" body="The basics you want in place before investing consistently." />
             <FieldRow title="Emergency savings" note="Money set aside for the unexpected.">
               <StackedChoices
@@ -293,7 +293,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
             </FieldRow>
           </section>
 
-          <section id="allocation" className="overflow-hidden rounded-2xl border border-[#171A1E] bg-card-alt">
+          <section id="allocation" className="overflow-hidden rounded-2xl border border-line bg-card-alt">
             <div className="flex flex-wrap items-baseline gap-3.5 px-[26px] pt-[22px] pb-[19px]">
               <div className="min-w-0 flex-[1_1_260px]">
                 <h2 className="text-base font-semibold text-foreground">Target allocation</h2>
@@ -301,14 +301,14 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
               </div>
               <span className="text-[11.5px] font-semibold tracking-[0.06em] text-dim uppercase">Optional</span>
             </div>
-            <div className="border-t border-[#171A1E] px-[26px] py-6">
+            <div className="border-t border-line px-[26px] py-6">
               {allocOpen ? (
                 <div className="flex flex-col gap-2.5">
                   {ALLOCATION_BUCKETS.map((bucket) => {
                     const allocation = answers.allocation ?? emptyAllocation();
                     const value = allocation[bucket.key];
                     return (
-                      <div key={bucket.key} className="flex flex-wrap items-center gap-4 rounded-[11px] bg-[#121418] px-4 py-3">
+                      <div key={bucket.key} className="flex flex-wrap items-center gap-4 rounded-[11px] bg-surface-raised px-4 py-3">
                         <div className="min-w-0 flex-[1_1_190px]">
                           <div className="text-sm font-medium text-foreground">{bucket.label}</div>
                           <div className="mt-1 text-xs text-dim">{bucket.note}</div>
@@ -316,7 +316,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
                         <div className="h-1 min-w-0 flex-[1_1_150px] overflow-hidden rounded-sm bg-edge">
                           <div className="h-full rounded-sm bg-cta" style={{ width: `${Math.min(100, value)}%` }} />
                         </div>
-                        <label className="flex h-9 w-24 shrink-0 items-center gap-1.5 rounded-[9px] border border-[#23272E] bg-[#0D0F12] px-2.5 focus-within:border-cta">
+                        <label className="flex h-9 w-24 shrink-0 items-center gap-1.5 rounded-[9px] border border-line-strong bg-surface-inset px-2.5 focus-within:border-cta">
                           <input
                             value={value || ""}
                             onChange={(event) => {
@@ -338,7 +338,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
                   })}
                   <div className="flex flex-wrap items-center gap-3 px-4 pt-3.5">
                     <span className="text-[12.5px] text-dim">Total</span>
-                    <span className={`text-[15px] font-semibold ${total === 100 ? "text-[#56A177]" : "text-foreground"}`}>
+                    <span className={`text-[15px] font-semibold ${total === 100 ? "text-positive" : "text-foreground"}`}>
                       {total}%
                     </span>
                     <span className="text-[12.5px] text-dim">
@@ -371,7 +371,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
                         setAllocOpen(true);
                         patch({ allocation: answers.allocation ?? emptyAllocation() });
                       }}
-                      className="flex h-10 items-center rounded-[10px] border border-[#23272E] bg-[#14171B] px-[18px] text-[13.5px] font-medium text-[#DDDDD8] hover:bg-[#191C21] hover:text-white"
+                      className="flex h-10 items-center rounded-[10px] border border-line-strong bg-surface-raised px-[18px] text-[13.5px] font-medium text-foreground hover:bg-surface-hover hover:text-foreground"
                     >
                       Define it now
                     </button>
@@ -384,7 +384,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
             </div>
           </section>
 
-          <section id="rules" className="overflow-hidden rounded-2xl border border-[#171A1E] bg-card-alt">
+          <section id="rules" className="overflow-hidden rounded-2xl border border-line bg-card-alt">
             <div className="flex flex-wrap items-baseline gap-3.5 px-[26px] pt-[22px] pb-[19px]">
               <div className="min-w-0 flex-[1_1_260px]">
                 <h2 className="text-base font-semibold text-foreground">Your rules</h2>
@@ -394,22 +394,22 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
                 {answers.rules.length === 0 ? "None yet" : `${answers.rules.length} ${answers.rules.length === 1 ? "rule" : "rules"}`}
               </span>
             </div>
-            <div className="border-t border-[#171A1E] px-[26px] py-6">
+            <div className="border-t border-line px-[26px] py-6">
               <div className="flex flex-col gap-2.5">
                 {answers.rules.map((rule) => (
-                  <div key={rule} className="flex items-center gap-3 rounded-[11px] bg-[#121418] px-[15px] py-3">
-                    <Check size={15} strokeWidth={2} color="#56A177" className="shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 text-[13.5px] text-[#DDDDD8]">{rule}</span>
+                  <div key={rule} className="flex items-center gap-3 rounded-[11px] bg-surface-raised px-[15px] py-3">
+                    <Check size={15} strokeWidth={2} color="var(--sapio-positive)" className="shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 text-[13.5px] text-foreground">{rule}</span>
                     <button
                       type="button"
                       onClick={() => patch({ rules: answers.rules.filter((item) => item !== rule) })}
-                      className="text-[12.5px] text-[#6F7680] hover:text-[#C98484]"
+                      className="text-[12.5px] text-faint hover:text-negative"
                     >
                       Remove
                     </button>
                   </div>
                 ))}
-                <div className="flex h-[46px] items-center gap-2.5 rounded-[11px] border border-[#23272E] bg-input px-2 pl-[15px] focus-within:border-cta">
+                <div className="flex h-[46px] items-center gap-2.5 rounded-[11px] border border-line-strong bg-input px-2 pl-[15px] focus-within:border-cta">
                   <input
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
@@ -425,7 +425,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
                   <button
                     type="button"
                     onClick={() => addRule(draft)}
-                    className="flex h-8 items-center rounded-lg bg-[#1B1F25] px-3.5 text-[12.5px] font-semibold text-[#DDDDD8] hover:bg-[#232830] hover:text-white"
+                    className="flex h-8 items-center rounded-lg bg-surface-strong px-3.5 text-[12.5px] font-semibold text-foreground hover:bg-surface-strong hover:text-foreground"
                   >
                     Add
                   </button>
@@ -433,7 +433,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
               </div>
             </div>
             {suggestions.length > 0 ? (
-              <div className="border-t border-[#171A1E] bg-[#0D0F12] px-[26px] pt-5 pb-[22px]">
+              <div className="border-t border-line bg-surface-inset px-[26px] pt-5 pb-[22px]">
                 <div className="text-[10px] font-semibold tracking-[0.16em] text-dim uppercase">
                   Examples, not recommendations
                 </div>
@@ -443,7 +443,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
                       key={text}
                       type="button"
                       onClick={() => addRule(text)}
-                      className="flex items-center gap-2 rounded-full border border-[#22262C] bg-[#14171B] px-3 py-1.5 text-[12.5px] text-secondary hover:bg-[#191C21] hover:text-white"
+                      className="flex items-center gap-2 rounded-full border border-line-strong bg-surface-raised px-3 py-1.5 text-[12.5px] text-secondary hover:bg-surface-hover hover:text-foreground"
                     >
                       <Plus size={13} strokeWidth={2.2} className="text-link" aria-hidden="true" />
                       {text}
@@ -454,7 +454,7 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
             ) : null}
           </section>
 
-          <section id="review" className="overflow-hidden rounded-2xl border border-[#171A1E] bg-card-alt">
+          <section id="review" className="overflow-hidden rounded-2xl border border-line bg-card-alt">
             <SectionHeader title="Review cadence" body="How often you want to revisit this plan." />
             <FieldRow title="Reminder" note="How often this plan should come back on your radar.">
               <div className="flex flex-wrap gap-2.5">
@@ -482,13 +482,13 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
             <Link href="/plan" className="text-[13.5px] font-medium text-dim hover:text-foreground">
               Cancel
             </Link>
-            <span className="ml-auto text-[12.5px] text-[#6F7680]">Editing your plan never changes anything you already own.</span>
+            <span className="ml-auto text-[12.5px] text-faint">Editing your plan never changes anything you already own.</span>
           </div>
         </div>
 
         <aside className="sticky top-[104px] hidden w-[232px] shrink-0 flex-col gap-[26px] xl:flex">
           <div>
-            <div className="text-[10px] font-semibold tracking-[0.16em] text-[#6F7680] uppercase">Sections</div>
+            <div className="text-[10px] font-semibold tracking-[0.16em] text-faint uppercase">Sections</div>
             <div className="mt-3 flex flex-col">
               {[
                 ["#strategy", "Strategy"],
@@ -503,12 +503,12 @@ function PlanFields({ initialAnswers }: { initialAnswers: OnboardingAnswers }) {
               ))}
             </div>
           </div>
-          <div className="rounded-xl border border-[#171A1E] bg-card-alt px-[18px] py-4">
+          <div className="rounded-xl border border-line bg-card-alt px-[18px] py-4">
             <div className="text-[10px] font-semibold tracking-[0.16em] text-dim uppercase">Summary</div>
-            <div className="mt-3 text-[13.5px] leading-relaxed text-[#DDDDD8]">{planSummaryLine(answers)}</div>
+            <div className="mt-3 text-[13.5px] leading-relaxed text-foreground">{planSummaryLine(answers)}</div>
             <div className="mt-3 text-[12.5px] text-dim">{cadenceSummary(answers)}</div>
           </div>
-          <div className="text-xs leading-relaxed text-[#6F7680]">
+          <div className="text-xs leading-relaxed text-faint">
             Big changes are worth sleeping on. You can come back to this page any time.
           </div>
         </aside>
@@ -546,7 +546,7 @@ function SectionHeader({ title, body }: { title: string; body: string }) {
 
 function FieldRow({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap gap-7 border-t border-[#171A1E] px-[26px] py-6">
+    <div className="flex flex-wrap gap-7 border-t border-line px-[26px] py-6">
       <div className="w-[190px] shrink-0">
         <div className="text-sm font-semibold text-foreground">{title}</div>
         <div className="mt-1.5 text-[12.5px] leading-relaxed text-dim">{note}</div>
@@ -571,10 +571,10 @@ function ChoiceCard({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-xl border bg-[#14171B] px-[15px] py-3.5 text-left hover:bg-[#181B20] ${selected ? SELECTED : IDLE}`}
+      className={`rounded-xl border bg-surface-raised px-[15px] py-3.5 text-left hover:bg-surface-hover ${selected ? SELECTED : IDLE}`}
     >
-      <div className="text-sm font-semibold text-[#F2F3F5]">{title}</div>
-      <div className="mt-1 text-[12.5px] leading-relaxed text-[#949BA5]">{note}</div>
+      <div className="text-sm font-semibold text-foreground">{title}</div>
+      <div className="mt-1 text-[12.5px] leading-relaxed text-muted">{note}</div>
     </button>
   );
 }
@@ -584,8 +584,8 @@ function Chip({ selected, label, onClick }: { selected: boolean; label: string; 
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-[17px] py-2 text-[13.5px] font-medium hover:bg-[#181B20] ${
-        selected ? `${SELECTED} text-[#F2F3F5]` : `${IDLE} text-muted`
+      className={`rounded-full border px-[17px] py-2 text-[13.5px] font-medium hover:bg-surface-hover ${
+        selected ? `${SELECTED} text-foreground` : `${IDLE} text-muted`
       }`}
     >
       {label}
@@ -603,7 +603,7 @@ function StackedChoices<T extends string>({
   onSelect: (value: T) => void;
 }) {
   return (
-    <div className="flex flex-col gap-px overflow-hidden rounded-[11px] bg-[#22262C]">
+    <div className="flex flex-col gap-px overflow-hidden rounded-[11px] bg-line-strong">
       {options.map((option) => {
         const active = option.value === selected;
         return (
@@ -611,13 +611,13 @@ function StackedChoices<T extends string>({
             key={option.value}
             type="button"
             onClick={() => onSelect(option.value)}
-            className={`flex items-center gap-2.5 px-[15px] py-3 text-left text-[13.5px] font-medium hover:bg-[#181B20] ${
-              active ? "bg-[#181B20] text-[#F2F3F5]" : "bg-[#14171B] text-muted"
+            className={`flex items-center gap-2.5 px-[15px] py-3 text-left text-[13.5px] font-medium hover:bg-surface-hover ${
+              active ? "bg-surface-hover text-foreground" : "bg-surface-raised text-muted"
             }`}
           >
             <span
               className="h-1.5 w-1.5 shrink-0 rounded-full"
-              style={{ background: active ? (option.tone ? TONE_COLOR[option.tone] : "#5B6ACB") : "#2F343C" }}
+              style={{ background: active ? (option.tone ? TONE_COLOR[option.tone] : "var(--sapio-cta)") : "var(--sapio-line-strong)" }}
             />
             {option.label}
           </button>

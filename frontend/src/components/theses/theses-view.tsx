@@ -125,20 +125,20 @@ export function ThesesView() {
         <button
           type="button"
           onClick={focusSearch}
-          className="inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-link px-[18px] text-sm font-semibold text-background hover:bg-link-hover"
+          className="inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-link px-[18px] text-sm font-semibold text-on-link hover:bg-link-hover"
         >
           <span className="text-[17px] leading-none font-medium">+</span>
           New thesis
         </button>
       </div>
 
-      {error ? <p className="text-[13px] text-[#D7A3A3]">{error}</p> : null}
+      {error ? <p className="text-[13px] text-danger-text">{error}</p> : null}
 
       {loading ? (
         <ThesesSkeleton />
       ) : cards.length === 0 && data.error ? null : cards.length === 0 ? (
         <section className="flex flex-col items-center rounded-[18px] bg-card px-8 py-16 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-[13px] bg-[#171A1F] text-link">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[13px] bg-surface-selected text-link">
             <FileText size={20} strokeWidth={1.7} />
           </div>
           <h2 className="mt-[22px] text-[22px] font-normal tracking-[-0.015em] text-foreground">Build your first investment thesis</h2>
@@ -148,16 +148,16 @@ export function ThesesView() {
           <button
             type="button"
             onClick={focusSearch}
-            className="mt-[26px] inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-hairline px-[18px] text-sm font-semibold text-foreground hover:bg-[#1C2027]"
+            className="mt-[26px] inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-hairline px-[18px] text-sm font-semibold text-foreground hover:bg-surface-hover"
           >
             Research a company
             <ArrowRight size={14} strokeWidth={2.1} />
           </button>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-2.5 text-[12.5px] text-faint">
             <span>Research</span>
-            <span className="text-[#3A4048]">→</span>
+            <span className="text-faint">→</span>
             <span>Thesis</span>
-            <span className="text-[#3A4048]">→</span>
+            <span className="text-faint">→</span>
             <span>Review over time</span>
           </div>
         </section>
@@ -169,19 +169,19 @@ export function ThesesView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div className="flex flex-wrap gap-0.5 rounded-[10px] bg-[#0E1013] p-[3px]">
+            <div className="flex flex-wrap gap-0.5 rounded-[10px] bg-surface-inset p-[3px]">
               {FILTERS.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setFilter(item.id)}
-                  className={`h-[30px] rounded-lg px-3 text-[13px] whitespace-nowrap ${filter === item.id ? "bg-[#1B1F25] font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}
+                  className={`h-[30px] rounded-lg px-3 text-[13px] whitespace-nowrap ${filter === item.id ? "bg-surface-strong font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}
                 >
                   {item.label}
                 </button>
               ))}
             </div>
-            <label className="ml-auto flex h-9 min-w-[200px] flex-[0_1_260px] items-center gap-2 rounded-[9px] bg-[#0E1013] px-3">
+            <label className="ml-auto flex h-9 min-w-[200px] flex-[0_1_260px] items-center gap-2 rounded-[9px] bg-surface-inset px-3">
               <Search size={13} className="text-faint" strokeWidth={1.9} />
               <input
                 value={query}
@@ -263,7 +263,7 @@ function ThesisCard({ card, onOpen, onDelete }: { card: Card; onOpen: () => void
         {card.symbol ? (
           <CompanyMark symbol={card.symbol} name={card.company} size={40} />
         ) : (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#191C21] text-[15px] font-semibold text-secondary">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-surface-hover text-[15px] font-semibold text-secondary">
             {(card.company[0] ?? "?").toUpperCase()}
           </div>
         )}
@@ -272,7 +272,7 @@ function ThesisCard({ card, onOpen, onDelete }: { card: Card; onOpen: () => void
             <span className="text-[13.5px] font-semibold text-secondary">{card.company}</span>
             {card.ticker ? <span className="text-xs font-semibold tracking-[0.02em] text-subtle">{card.ticker}</span> : null}
             <span className="ml-auto flex items-center gap-3">
-              <span className={`inline-flex h-[22px] items-center gap-1.5 rounded-md px-2 text-[11.5px] font-semibold ${draft ? "bg-hairline text-secondary" : "bg-[rgba(91,106,203,0.12)] text-link-hover"}`}>
+              <span className={`inline-flex h-[22px] items-center gap-1.5 rounded-md px-2 text-[11.5px] font-semibold ${draft ? "bg-hairline text-secondary" : "bg-link/12 text-link-hover"}`}>
                 <span className={`h-[5px] w-[5px] rounded-full ${draft ? "bg-soft" : "bg-link"}`} />
                 {draft ? "Draft" : "Active"}
               </span>
@@ -291,13 +291,13 @@ function ThesisCard({ card, onOpen, onDelete }: { card: Card; onOpen: () => void
                 <span className="text-subtle">Research</span>
                 {card.progress.map((step) => (
                   <span key={step.label} className={step.done ? "text-muted" : "text-faint"}>
-                    {step.label} <span className={step.done ? "text-link" : "text-[#484D55]"}>{step.done ? "✓" : "—"}</span>
+                    {step.label} <span className={step.done ? "text-link" : "text-faint"}>{step.done ? "✓" : "—"}</span>
                   </span>
                 ))}
               </span>
             ) : null}
             <span className="ml-auto flex items-center gap-2">
-              <button type="button" onClick={onDelete} aria-label="Delete thesis" className="rounded-lg p-1.5 text-faint hover:bg-[#1A1D22] hover:text-secondary">
+              <button type="button" onClick={onDelete} aria-label="Delete thesis" className="rounded-lg p-1.5 text-faint hover:bg-tooltip hover:text-secondary">
                 <Trash2 size={14} strokeWidth={1.7} />
               </button>
               <button type="button" onClick={onOpen} disabled={!card.symbol} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-link-hover hover:text-link disabled:opacity-40">
