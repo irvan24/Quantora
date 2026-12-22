@@ -125,6 +125,38 @@ class ConversationStreamingTest extends ApiTestSupport {
     }
 
     @Test
+    void persistsPublicActivityAndStreamsItToClientsThatOptIn() throws Exception {
+        Session owner = register(uniqueEmail("stream-activity"));
+        BEHAVIOR.set(exchange -> {
+            assertThat(exchange.getRequestHeaders().getFirst("X-Chat-Activity")).isEqualTo("1");
+            try (var out = stream(exchange)) {
+                write(out, "event: activity\ndata: {\"stage\":\"documents\"}\n\n"
+                        + "event: delta\ndata: {\"text\":\"Café\"}\n\n"
+                        + "event: done\ndata: {}\n\n");
+            }
+        });
+        UUID key = UUID.randomUUID();
+        var enabled = CLIENT.send(request(owner, input(null, key, "Question"), true),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(enabled.statusCode()).isEqualTo(200);
+        assertThat(enabled.body()).containsSubsequence("event: accepted", "event: activity",
+                "\"stage\":\"documents\"", "event: delta", "event: done", "\"activity\":[\"documents\",\"writing\"]");
+        var replay = events(owner, input(null, key, "Question"));
+        UUID conversation = id(replay.getFirst(), "conversationId");
+        assertThat(replay.getLast().data().path("replayed").asBoolean()).isTrue();
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].activity").doesNotExist())
+                .andExpect(jsonPath("$.items[1].activity[0]").value("documents"))
+                .andExpect(jsonPath("$.items[1].activity[1]").value("writing"));
+
+        var legacy = CLIENT.send(request(owner, input(null, UUID.randomUUID(), "Question")),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(legacy.statusCode()).isEqualTo(200);
+        assertThat(legacy.body()).doesNotContain("event: activity").contains("event: done");
+    }
+
+    @Test
     void financialCallbackIsAuthorizedDuringStreamAndRevokedAfterCompletion() throws Exception {
         Session owner = register(uniqueEmail("stream-financial-grant"));
         var attempt = new AtomicReference<HttpRequest.Builder>();
@@ -213,7 +245,7 @@ class ConversationStreamingTest extends ApiTestSupport {
         assertThat(frames).extracting(Event::name).containsExactly("accepted", "delta", "done");
         var done = frames.getLast();
         var conversation = id(done, "conversationId");
-        assertThat(done.data().path("components").path(0).path("resourceId").asString()).isEqualTo("learn");
+        assertThat(done.data().path("components").path(0).path("resourceId").asString()).isEqualTo("research");
         var replay = events(owner, request);
         assertThat(replay).extracting(Event::name).containsExactly("accepted", "done");
         assertThat(id(replay.getLast(), "assistantMessageId")).isEqualTo(id(done, "assistantMessageId"));
@@ -221,8 +253,53 @@ class ConversationStreamingTest extends ApiTestSupport {
         assertThat(CALLS.get()).isZero();
         assertThat(messageCount(conversation)).isEqualTo(2);
         mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
-                .andExpect(jsonPath("$.items[1].components[0].resourceId").value("learn"))
-                .andExpect(jsonPath("$.items[1].components[1].resourceId").value("research"));
+                .andExpect(jsonPath("$.items[1].components[0].resourceId").value("research"))
+                .andExpect(jsonPath("$.items[1].components[1]").doesNotExist());
+    }
+
+    @Test
+    void persistsAProactiveCardWithTheGeneratedAnswerAndSuppressesItOnTheNextTurn() throws Exception {
+        Session owner = register(uniqueEmail("proactive-navigation"));
+        String question = "I want to organize my company research.";
+        var frames = events(owner, input(null, UUID.randomUUID(), question));
+        assertThat(frames).extracting(Event::name).containsExactly("accepted", "delta", "done");
+        assertThat(frames.get(1).data().path("text").asString()).isEqualTo("Café");
+        assertThat(frames.getLast().data().path("components").path(0).path("resourceId").asString()).isEqualTo("research");
+        UUID conversation = id(frames.getLast(), "conversationId");
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
+                .andExpect(jsonPath("$.items[1].components[0].resourceId").value("research"));
+        var next = events(owner, input(conversation, UUID.randomUUID(), question));
+        assertThat(next.getLast().data().path("components").isMissingNode()).isTrue();
+        assertThat(CALLS.get()).isEqualTo(2);
+        var explicit = events(owner, input(conversation, UUID.randomUUID(), "Where can I find Research?"));
+        assertThat(explicit.getLast().data().path("components").path(0).path("resourceId").asString()).isEqualTo("research");
+    }
+
+    @Test
+    void aCourseClaimInAssistantHistoryDoesNotBecomeCatalogueEvidence() throws Exception {
+        Session owner = register(uniqueEmail("catalogue-history"));
+        Long id = userId(owner);
+        UUID conversation = conversations.create(id, new ConversationTitleRequest("Old roadmap")).id();
+        conversations.appendUserMessage(id, conversation, "Suggest a roadmap.", null);
+        conversations.appendAssistantMessage(id, conversation, "Orbital Trading is a course available in Sapio Learn.");
+        var frames = events(owner, input(conversation, UUID.randomUUID(),
+                "Which Sapio courses do you offer on Orbital Trading?"));
+        assertThat(frames).extracting(Event::name).containsExactly("accepted", "delta", "done");
+        assertThat(frames.get(1).data().path("text").asString()).contains("no matching course")
+                .doesNotContain("Orbital Trading");
+        assertThat(frames.getLast().data().path("components").isMissingNode()).isTrue();
+        assertThat(CALLS.get()).isZero();
+    }
+
+    @Test
+    void mixedLearningRequestStillUsesTheAssistantAndForwardsVerifiedAvailability() throws Exception {
+        Session owner = register(uniqueEmail("mixed-learning"));
+        String question = "Could you explain index funds and tell me if Sapio Learn has courses?";
+        var frames = events(owner, input(null, UUID.randomUUID(), question));
+        assertThat(frames).extracting(Event::name).containsExactly("accepted", "delta", "done");
+        assertThat(CALLS.get()).isEqualTo(1);
+        assertThat(objectMapper.readTree(CONTEXT.get()).path("learn_available").asBoolean(true)).isFalse();
+        assertThat(frames.getLast().data().path("components").path(0).path("resourceId").asString()).isEqualTo("learn");
     }
 
     @Test
@@ -294,10 +371,14 @@ class ConversationStreamingTest extends ApiTestSupport {
         assertThat(streamed).extracting(Event::name).containsExactly("accepted", "delta", "done");
         assertThat(streamed.get(1).data().path("text").asString()).isEqualTo("Café");
         assertThat(id(streamed.getFirst(), "conversationId")).isEqualTo(conversation);
-        assertThat(objectMapper.readTree(CONTEXT.get())).isEqualTo(objectMapper.readTree("""
-                {"messages":[{"role":"user","content":"Recent question"},
-                {"role":"assistant","content":"Recent answer"},{"role":"user","content":"Now?"}]}
+        var upstream = objectMapper.readTree(CONTEXT.get());
+        assertThat(upstream.path("messages")).isEqualTo(objectMapper.readTree("""
+                [{"role":"user","content":"Recent question"},
+                {"role":"assistant","content":"Recent answer"},{"role":"user","content":"Now?"}]
                 """));
+        assertThat(upstream.has("platform_reference")).isFalse();
+        assertThat(upstream.path("platform_capabilities").toString()).contains("Learn", "Valuation", "Thesis Builder");
+        assertThat(upstream.path("platform_capabilities").toString()).doesNotContain("learn:");
         assertJsonError(owner, input(null, key, "Now?"), 409);
 
     }
@@ -466,7 +547,7 @@ class ConversationStreamingTest extends ApiTestSupport {
     void neverEmitsDoneWhenAssistantPersistenceFails() throws Exception {
         Session owner = register(uniqueEmail("stream-commit"));
         doThrow(new DataIntegrityViolationException("sensitive persistence details"))
-                .when(transactions).complete(eq(userId(owner)), any(), any());
+                .when(transactions).complete(eq(userId(owner)), any(), any(), any(), any(), any());
         assertFailure(owner, "PERSISTENCE_FAILED");
     }
 
@@ -533,7 +614,12 @@ class ConversationStreamingTest extends ApiTestSupport {
     }
 
     private HttpRequest request(Session session, Map<String, ?> input) {
-        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + PATH))
+        return request(session, input, false);
+    }
+
+    private HttpRequest request(Session session, Map<String, ?> input, boolean activity) {
+        String suffix = activity ? "?activity=true" : "";
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + PATH + suffix))
                 .header("Content-Type", "application/json").header("Accept", "text/event-stream")
                 .timeout(Duration.ofSeconds(10)).POST(HttpRequest.BodyPublishers.ofString(json(input)));
         if (session != null) {

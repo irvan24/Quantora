@@ -3,13 +3,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    llm_model: str = "qwen3:8b"
+    llm_model: str = Field(default="eu.amazon.nova-lite-v1:0", min_length=1)
+    bedrock_region: str = Field(default="eu-west-3", min_length=1)
+    bedrock_aws_profile: str | None = None
+    ollama_eval_model: str = "qwen3:8b"
     llm_temperature: float = 0.3
     llm_timeout_seconds: float = Field(default=60.0, gt=0, allow_inf_nan=False)
     llm_stream_max_seconds: float = Field(default=300.0, gt=0, allow_inf_nan=False)
     llm_context_window: int = Field(default=8192, gt=0)
     llm_max_output_tokens: int = Field(default=1024, gt=0)
-    llm_context_safety_tokens: int = Field(default=64, ge=0)
+    llm_context_safety_tokens: int = Field(default=256, ge=0)
     ollama_base_url: str = "http://localhost:11434"
 
     llm_max_tool_rounds: int = Field(default=3, ge=1, le=10)

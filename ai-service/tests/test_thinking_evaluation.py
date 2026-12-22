@@ -10,7 +10,7 @@ from app.evaluations.scoring import BaselineEvaluator
 from app.evaluations.thinking import (
     EvaluationChatService, apply_blind_reviews, blind_packet, comparison_summary, evaluate_case,
 )
-from app.services import chat_service
+from app.evaluations import thinking as experiment
 
 
 @pytest.mark.parametrize("thinking", [True, False])
@@ -29,13 +29,13 @@ def test_comparison_sets_wire_think_and_only_keeps_visible_output(monkeypatch, t
         ]
         return httpx.Response(200, content="\n".join(map(json.dumps, entries)) + "\n")
 
-    model = chat_service.ChatOllama
-    monkeypatch.setattr(chat_service, "ChatOllama", lambda *, async_client_kwargs, **kwargs: model(
+    model = experiment.ChatOllama
+    monkeypatch.setattr(experiment, "ChatOllama", lambda *, async_client_kwargs, **kwargs: model(
         async_client_kwargs={**async_client_kwargs, "transport": httpx.MockTransport(upstream)}, **kwargs
     ))
     service = EvaluationChatService(thinking, 1024)
     def encode(prompt, **_kwargs):
-        assert (" /think<|im_end|>" if thinking else " /no_think<|im_end|>") in prompt
+        assert "assistant:" in prompt
         return SimpleNamespace(ids=[1])
 
     service.context.tokenizer = SimpleNamespace(encode=encode)

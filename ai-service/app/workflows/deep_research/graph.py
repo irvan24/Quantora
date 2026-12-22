@@ -11,7 +11,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import Send
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
-from app.services.chat_service import GenerationTimeoutError, OllamaUnavailableError
+from app.services.bedrock import BedrockUnavailableError, GenerationTimeoutError
 from app.services.citations import publish_citations, validate_web_text
 from app.services.evidence_routing import CURRENT
 
@@ -243,7 +243,7 @@ async def synthesize(state: ResearchState, runtime: Runtime[ResearchRuntime]):
         )
         if review.advisory or set(review.supported) != set(range(1, len(draft.claims) + 1)):
             raise ValueError
-    except (ValidationError, BudgetExhausted, ValueError, TimeoutError, GenerationTimeoutError, OllamaUnavailableError):
+    except (ValidationError, BudgetExhausted, ValueError, TimeoutError, GenerationTimeoutError, BedrockUnavailableError):
         event("verification", phase="release", accepted=False)
         packed_ids = {source_id for source_id in aliases.values()}
         partial = _observed_partial([item for item in evidence if set(item["sources"]) <= packed_ids], ctx)

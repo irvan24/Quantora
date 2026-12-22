@@ -62,7 +62,11 @@ public class Message {
     @Column(name = "citation_metadata", updatable = false, columnDefinition = "text")
     private String citationMetadata;
 
-    public Message(Conversation conversation, MessageRole role, String content, long sequenceNumber, UUID clientMessageId, String platformResources, String citationMetadata) {
+    @Column(name = "activity_stages", updatable = false, length = 128)
+    private String activityStages;
+
+    public Message(Conversation conversation, MessageRole role, String content, long sequenceNumber, UUID clientMessageId, String platformResources, String citationMetadata, String activityStages) {
+        this.activityStages = activityStages;
         this.citationMetadata = citationMetadata;
         this.platformResources = platformResources;
         this.conversation = conversation;

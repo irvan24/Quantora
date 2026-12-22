@@ -154,10 +154,19 @@ export function sapioCitations(value: unknown): SapioCitation[] {
   return citations;
 }
 
+const sapioActivities = ["documents", "web", "financial_data", "calculation", "learning_resources", "writing"] as const;
+export type SapioActivity = typeof sapioActivities[number];
+
+export function sapioActivityList(value: unknown): SapioActivity[] {
+  return Array.isArray(value) ? value.slice(-6).filter((stage): stage is SapioActivity =>
+    sapioActivities.some((allowed) => allowed === stage)) : [];
+}
+
 export type SapioEvent =
   | { type: "accepted"; conversationId: string; userMessageId: string; clientMessageId: string; title: string }
+  | { type: "activity"; stage: SapioActivity }
   | { type: "delta"; text: string }
-  | { type: "done"; conversationId: string; assistantMessageId: string; replayed: boolean; components?: PlatformComponent[]; citations?: SapioCitation[] }
+  | { type: "done"; conversationId: string; assistantMessageId: string; replayed: boolean; activity?: SapioActivity[]; components?: PlatformComponent[]; citations?: SapioCitation[] }
   | { type: "error"; code: string; detail: string; retryable: boolean };
 
 export class IncompleteStreamError extends Error {
@@ -188,6 +197,11 @@ function decodeEvent(name: string, lines: string[]): SapioEvent {
           clientMessageId: data.clientMessageId, title: data.title };
       }
       break;
+    case "activity":
+      if (sapioActivities.some((stage) => stage === data.stage)) {
+        return { type: name, stage: data.stage as SapioActivity };
+      }
+      break;
     case "delta":
       if (typeof data.text === "string") return { type: name, text: data.text };
       break;
@@ -195,8 +209,9 @@ function decodeEvent(name: string, lines: string[]): SapioEvent {
       if (isUuid(data.conversationId) && isUuid(data.assistantMessageId) && typeof data.replayed === "boolean") {
         const components = platformComponents(data.components);
         const citations = sapioCitations(data.citations);
+        const activity = sapioActivityList(data.activity);
         return { type: name, conversationId: data.conversationId, assistantMessageId: data.assistantMessageId,
-          replayed: data.replayed, ...(components.length ? { components } : {}), ...(citations.length ? { citations } : {}) };
+          replayed: data.replayed, ...(activity.length ? { activity } : {}), ...(components.length ? { components } : {}), ...(citations.length ? { citations } : {}) };
       }
       break;
     case "error":

@@ -52,8 +52,9 @@ public class ConversationController {
     @PostMapping(value = "/messages/stream", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public void stream(@CurrentUserId Long userId, @Valid @RequestBody SubmitMessageRequest request,
+                       @RequestParam(defaultValue = "false") boolean activity,
                        HttpServletResponse response) {
-        streaming.stream(userId, request, response);
+        streaming.stream(userId, request, response, activity);
     }
 
     @PostMapping

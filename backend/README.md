@@ -319,3 +319,12 @@ and `ticker` filters on the stored document origin.
 - The supported metrics remain revenue, net income, total assets/liabilities, operating cash flow, and PP&E capital expenditure. Unsupported forms, absent tags or periods, and observations that cannot be tied to a validated filing are returned as unavailable. SEC profile data only contains verified catalog identity fields. Quotes, TTM tool requests, macro data, and new metric families remain out of scope. The existing generic calculator still handles user-requested percentage changes from comparable evidence; SEC observation calculations remain in Spring.
 - SEC evidence includes CIK, accession, form, filing date, XBRL taxonomy/tag, observation dates, currency/unit, and validated official filing links. A derived quarter retains its input filings. Spring and the frontend validate the relationship between the issuer/accession and the URL. Existing linkless FMP citations and evidence identifiers remain supported. There is no history migration.
 - Validation covered Spring grants and provider behavior, standard chat and Deep Research evidence, and a cross-language round trip with real Apple fiscal-quarter observations from the isolated SEC catalog. NVIDIA FY2026 pure PP&E capex remained unavailable. The running backend and its tunneled database were not touched. Remaining work includes deployment verification with an approved test account, broader SEC coverage, and a licensed historical price provider.
+
+### Optional Learn tools in Sapio AI
+
+Set `SAPIO_LEARN_TOOLS_ENABLED=true` on Spring to enable catalogue search and
+model-selected Learn cards in the classic chat. FastAPI uses the existing
+`FINANCIAL_API_BASE_URL` and matching `SAPIO_FINANCIAL_SERVICE_KEY` to call
+Spring. The feature flag defaults to off. This setting does not enable
+financial reads or change catalogue visibility. For local draft validation,
+use Spring's `dev` profile with the existing `LEARN_DRAFT_PREVIEW=true` setting.

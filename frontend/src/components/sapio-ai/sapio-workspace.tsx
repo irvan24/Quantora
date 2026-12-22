@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowDown, ArrowUp, BookOpen, Compass, LoaderCircle, PanelLeftOpen, Scale, Square, Target } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Compass, FastForward, PanelLeftOpen, Scale, Square, Target } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { SparkleIcon } from "@/components/icons";
 import { deleteConversation, renameConversation, type Conversation } from "@/lib/sapio-api";
 import { canSend, MAX_MESSAGE_LENGTH } from "@/lib/sapio-state";
 import { MAX_RESEARCH_QUESTION } from "@/lib/sapio-research";
+import { AgentThinking } from "./agent-thinking";
 import { iconButton, SapioHistoryPanel } from "./sapio-history";
 import { SapioMessage } from "./sapio-message";
 import { SapioResearchProgress } from "./sapio-research-progress";
@@ -72,7 +73,7 @@ function Workspace({ userId }: { userId: number }) {
     } else if (follow.current) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [thread.id, thread.messages, optimistic, partial, recovery, research.run?.status, research.progress]);
+  }, [thread.id, thread.messages, optimistic, partial, live?.stages, recovery, research.run?.status, research.progress]);
 
   useEffect(() => {
     if (action && actionRef.current && !actionRef.current.open) actionRef.current.showModal();
@@ -150,6 +151,10 @@ function Workspace({ userId }: { userId: number }) {
     setNearBottom(atBottom);
   }
 
+  const stopLabel = live?.finishing
+    ? live.french ? "Afficher toute la réponse" : "Show full response"
+    : "Stop generation";
+
   const composer = (
     <div>
       {recovery && (
@@ -166,7 +171,7 @@ function Workspace({ userId }: { userId: number }) {
         </div>
       )}
       {research.problem && !research.run && <p role="alert" className="mb-2 text-sm text-secondary">{research.problem}</p>}
-      <form className="rounded-[18px] border border-edge bg-card px-4 pt-3 pb-2.5 focus-within:border-link/45 sm:px-5"
+      <form className="sapio-chat-composer rounded-[18px] bg-card px-4 pt-3 pb-2.5 focus-within:bg-card-alt sm:px-5"
         onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <label htmlFor="sapio-draft" className="sr-only">Message Sapio AI</label>
         <textarea
@@ -184,7 +189,7 @@ function Workspace({ userId }: { userId: number }) {
           }}
           rows={1}
           placeholder={deepResearch ? "Enter a financial research question…" : "Ask anything about investing..."}
-          className="block field-sizing-content min-h-8 max-h-40 w-full resize-none bg-transparent pt-1.5 text-base leading-6 text-foreground outline-none placeholder:text-muted sm:text-sm"
+          className="block field-sizing-content min-h-8 max-h-40 w-full resize-none bg-transparent pt-1.5 text-base leading-6 text-foreground placeholder:text-soft/96 sm:text-sm"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
@@ -196,24 +201,26 @@ function Workspace({ userId }: { userId: number }) {
               </button>
             )}
             <span role="status" className="text-xs text-muted">
-              {research.busy ? "Updating research…" : live && partial ? "Generating response…" :
+              {research.busy ? "Updating research…" :
                 draft.length > draftLimit - 200 ? `${draft.length} / ${draftLimit}` : ""}
             </span>
           </div>
           {live ? (
-            <button type="button" onClick={chat.stop} aria-label="Stop generation" title="Stop generation"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-link text-background hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link">
-              <Square size={14} fill="currentColor" aria-hidden="true" />
+            <button type="button" onClick={chat.stop} aria-label={stopLabel} title={stopLabel}
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-link text-on-link hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link">
+              {live.finishing
+                ? <FastForward size={15} aria-hidden="true" />
+                : <Square size={14} fill="currentColor" aria-hidden="true" />}
             </button>
           ) : (
             <button type="submit" disabled={!allowSend} aria-label="Send message" title="Send message"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-link text-background hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link disabled:bg-link/15 disabled:text-link/60">
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-link text-on-link hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link disabled:bg-link/15 disabled:text-link/60">
               <ArrowUp size={18} aria-hidden="true" />
             </button>
           )}
         </div>
       </form>
-      <p className="mt-2.5 text-center text-xs leading-relaxed text-muted">
+      <p className="mt-2.5 text-center text-xs leading-relaxed text-soft/92">
         AI-generated insights may contain errors. Always verify important financial information.
       </p>
     </div>
@@ -249,7 +256,7 @@ function Workspace({ userId }: { userId: number }) {
             <div className="mt-5 flex justify-end gap-3">
               <button type="button" onClick={() => actionRef.current?.close()} className="min-h-9 rounded-lg px-3 text-sm text-muted hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-link">Cancel</button>
               <button type="submit" disabled={actionBusy || (action.kind === "rename" && !title.trim())}
-                className="min-h-9 rounded-lg bg-link px-3 text-sm font-bold text-background hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link disabled:opacity-50">
+                className="min-h-9 rounded-lg bg-link px-3 text-sm font-bold text-on-link hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link disabled:opacity-50">
                 {actionBusy ? "Saving…" : action.kind === "rename" ? "Save title" : "Delete"}
               </button>
             </div>
@@ -298,18 +305,10 @@ function Workspace({ userId }: { userId: number }) {
                   {thread.messages.map((message) => <SapioMessage key={message.id} message={message} />)}
                   {optimistic && <SapioMessage message={optimistic} />}
                   <SapioResearchProgress research={research} />
-                  {live && !partial && (
-                    <div className="flex items-start gap-3 sm:gap-4">
-                      <div aria-hidden="true" className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border border-link/25 bg-card">
-                        <SparkleIcon />
-                      </div>
-                      <p role="status" className="flex min-h-9 items-center gap-2 text-sm text-secondary">
-                        <LoaderCircle size={16} aria-hidden="true" className="shrink-0 text-link motion-safe:animate-spin" />
-                        Sapio AI is preparing a response…
-                      </p>
-                    </div>
+                  {live && (
+                    <SapioMessage message={{ id: "stream", role: "ASSISTANT", content: live.partial }} streaming
+                      activity={<AgentThinking stages={live.stages} french={live.french} />} />
                   )}
-                  {partial && <SapioMessage message={{ id: "stream", role: "ASSISTANT", content: partial }} streaming />}
                 </div>
               </div>
               {!nearBottom && !blocked && (
@@ -320,7 +319,7 @@ function Workspace({ userId }: { userId: number }) {
                 </button>
               )}
             </div>
-            {!blocked && <div className="mx-auto w-full max-w-[820px] shrink-0 bg-background px-5 pt-2 pb-4 sm:px-10">{composer}</div>}
+            {!blocked && <div className="mx-auto w-full max-w-[820px] shrink-0 px-5 pt-2 pb-4 sm:px-10">{composer}</div>}
           </>
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto">

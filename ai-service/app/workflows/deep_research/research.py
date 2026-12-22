@@ -18,7 +18,8 @@ from app.core.config import settings
 from app.core.telemetry import GenerationMetrics
 from app.prompts.chats import SYSTEM_PROMPT
 from app.schemas.chat import ChatMessage
-from app.services.chat_service import ChatService, GenerationTimeoutError, OllamaUnavailableError
+from app.services.bedrock import BedrockUnavailableError, GenerationTimeoutError, VisibleText, translate_bedrock_errors
+from app.services.chat_service import ChatService
 from app.services.citations import document_metadata, financial_metadata, web_metadata
 from app.services.evidence_routing import FILING, TICKER, route_evidence
 from app.services.tool_service import WebState
@@ -70,23 +71,29 @@ class ResearchRuntime:
 
     async def model(self, name: str, instruction: str, body: str, *, schema=None, output: int):
         context = self.chat.context
+        if schema:
+            instruction += "\nReturn only JSON matching this schema: " + json.dumps(schema.model_json_schema())
         payload = MODEL_MARKUP.sub("", body)
         size = await asyncio.to_thread(context.count_tokens, SYSTEM_PROMPT + instruction + payload)
         output = min(output, settings.llm_max_output_tokens)
         if size + 96 > min(config.max_context_tokens, context.prompt_budget):
             raise BudgetExhausted
         await self.budget.reserve(name, llm=1, input_tokens=size + 96, output_tokens=output)
-        options = {"num_ctx": settings.llm_context_window, "num_predict": output,
-                   "temperature": settings.llm_temperature}
-        with self.chat._translate_ollama_errors():
+        # Nova Lite v1 has no native JSON-schema output; validate the requested JSON locally.
+        with translate_bedrock_errors():
             async with asyncio.timeout(min(settings.llm_timeout_seconds, config.max_seconds)):
-                answer = await self.chat.llm.ainvoke(
+                model = await asyncio.to_thread(lambda: self.chat.llm)
+                answer = await model.ainvoke(
                     [("system", SYSTEM_PROMPT + "\n" + instruction), ("human", payload)],
-                    reasoning=False, options=options, format=schema.model_json_schema() if schema else "",
+                    max_tokens=output,
                 )
         usage = answer.usage_metadata or {}
         await self.budget.reconcile_tokens(name, usage.get("input_tokens"), usage.get("output_tokens"))
-        return schema.model_validate_json(answer.text) if schema else answer.text
+        text = VisibleText().feed(answer.text, final=True).strip()
+        if schema:
+            text = re.sub(r"^`{3}(?:json)?\s*|\s*`{3}$", "", text, flags=re.I)
+            return schema.model_validate_json(text)
+        return text
 
     async def check_document_sources(self, sources: list[dict], stage: str) -> set[str]:
         passages = {p["chunkId"]: {"document_id": source["documentIdentifier"],
@@ -160,7 +167,7 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchRuntime]):
             json.dumps({"question": question, "available": available, "evidence_route": route.kind}, ensure_ascii=False),
             schema=Plan, output=800,
         )
-    except (GenerationTimeoutError, OllamaUnavailableError):
+    except (GenerationTimeoutError, BedrockUnavailableError):
         return {"status": "failed", "report": "The research planner is unavailable."}
     except (ValidationError, BudgetExhausted):
         return {"status": "abstained", "report": "A bounded research plan could not be established. Specify the company, period and evidence needed."}

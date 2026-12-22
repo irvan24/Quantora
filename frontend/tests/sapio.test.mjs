@@ -4,8 +4,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Markdown from "react-markdown";
 import { IncompleteStreamError, readSapioEvents } from "../src/lib/sapio-sse.ts";
-import { canSend, httpFailure, mergeMessages, sapioScope } from "../src/lib/sapio-state.ts";
+import { canSend, frenchChat, httpFailure, mergeMessages, sapioScope, streamFailureDetail } from "../src/lib/sapio-state.ts";
 import { sapioMarkdownOptions } from "../src/lib/sapio-markdown.ts";
+
+import { forgetConversationContext, readConversationContext, rememberConversationContext } from "../src/lib/sapio-platform.ts";
 
 const conversationId = "16d95365-e89f-4e15-95f5-a92ec938391f";
 const userMessageId = "16d95365-e89f-4e15-95f5-a92ec938392f";
@@ -30,6 +32,16 @@ async function collect(stream) {
   for await (const event of readSapioEvents(stream)) values.push(event);
   return values;
 }
+
+test("streams public activity separately from the answer and rejects unrecognized stages", async () => {
+  const beginning = frame("accepted", accepted);
+  const end = frame("delta", { text: "Answer" }) + frame("done", done);
+  const events = await collect(body([encode(beginning + frame("activity", { stage: "documents" }) + end)]));
+  assert.deepEqual(events.slice(1).map((event) => event.type), ["activity", "delta", "done"]);
+  assert.deepEqual(events[1], { type: "activity", stage: "documents" });
+  await assert.rejects(collect(body([encode(beginning + frame("activity", { stage: "internal_reasoning" }) + end)])),
+    IncompleteStreamError);
+});
 
 test("decodes UTF-8 and CRLF split byte by byte, including comments and multiline data", async () => {
   const text = frame("accepted", accepted)
@@ -161,4 +173,37 @@ test("indexed document citations keep distinct cited passages through SSE", asyn
   assert.deepEqual(await decode(citation), [citation]);
   assert.equal(await decode({ ...citation, passages: [passages[0], passages[0]] }), undefined);
   assert.equal(await decode({ ...citation, passages: [{ ...passages[0], page: 0 }] }), undefined);
+});
+
+test("conversation page context persists only for the accepting account and thread, until expiry", (t) => {
+  const values = new Map();
+  t.mock.method(Date, "now", () => now);
+  let now = 100;
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: {
+    getItem: (key) => values.get(key),
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  } });
+  t.after(() => previous ? Object.defineProperty(globalThis, "sessionStorage", previous) : delete globalThis.sessionStorage);
+  const reference = { section: "financial-statements", resourceType: "listing", symbol: "AAPL" };
+  rememberConversationContext(1, conversationId, reference);
+  assert.deepEqual(readConversationContext(1, conversationId), reference);
+  assert.equal(readConversationContext(2, conversationId), undefined);
+  assert.equal(readConversationContext(1, assistantMessageId), undefined);
+  now += 2 * 60 * 60 * 1000;
+  assert.equal(readConversationContext(1, conversationId), undefined);
+  assert.equal(values.size, 0);
+  rememberConversationContext(1, conversationId, reference);
+  forgetConversationContext(1, conversationId);
+  assert.equal(readConversationContext(1, conversationId), undefined);
+});
+
+test("conversation errors use the language of the current request or recent user history", () => {
+  const history = [{ role: "USER", content: "Donne le cours actuel d’Apple." }];
+  assert.equal(frenchChat("AAPL ?", history), true);
+  assert.equal(frenchChat("What is a bond?", history), false);
+  assert.equal(streamFailureDetail("GENERATION_TIMEOUT", "Timeout", true), "La réponse a pris trop de temps.");
+  assert.equal(streamFailureDetail("GENERATION_TIMEOUT", "Timeout", false), "Timeout");
+  assert.equal(httpFailure(409, true).retryable, true);
 });

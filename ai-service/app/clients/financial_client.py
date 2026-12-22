@@ -41,6 +41,26 @@ class FinancialClient:
             await self.http.aclose()
             self.http = None
 
+    async def search_learn(self, query, beginner, metrics):
+        key = settings.sapio_financial_service_key
+        if self.http is None or not metrics.learn_grant or key is None:
+            return None
+        headers = {"X-Request-ID": metrics.request_id, "X-Learn-Grant": metrics.learn_grant,
+                   "X-Financial-Service-Key": key.get_secret_value()}
+        try:
+            async with asyncio.timeout(min(5, settings.financial_api_timeout_seconds)):
+                async with self.http.stream("POST", "/internal/ai/learn/search", headers=headers,
+                                            json={"query": query, "beginner": beginner}) as response:
+                    response.raise_for_status()
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes(chunk_size=4096):
+                        body.extend(chunk)
+                        if len(body) > MAX_RESPONSE_BYTES:
+                            return None
+                    return json.loads(body)
+        except (TimeoutError, httpx.HTTPError, ValueError):
+            return None
+
     async def read(self, name, args, metrics):
         if self.http is None or not metrics.financial_grant:
             return {"error": "not_authorized"}

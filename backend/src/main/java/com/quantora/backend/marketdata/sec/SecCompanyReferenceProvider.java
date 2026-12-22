@@ -28,7 +28,10 @@ public class SecCompanyReferenceProvider implements CompanyReferenceProvider {
             """;
     private static final String ORDER = """
             ORDER BY CASE WHEN lower(l.ticker) = :query THEN 0
-                          WHEN lower(l.ticker) LIKE :prefix THEN 1 ELSE 2 END,
+                          WHEN lower(i.name) = :query THEN 1
+                          WHEN lower(l.ticker) LIKE :prefix THEN 2
+                          WHEN lower(i.name) LIKE :name_prefix THEN 3 ELSE 4 END,
+                     CASE WHEN :query <> '' AND lower(i.name) LIKE :name_prefix THEN char_length(i.name) END,
                      lower(i.name), l.ticker, l.exchange, l.cik
             """;
 
@@ -52,7 +55,7 @@ public class SecCompanyReferenceProvider implements CompanyReferenceProvider {
         long total = base("SELECT count(*) " + FROM + FILTER, term, exchange)
                 .query(Long.class).single();
         var rows = base(SELECT + FILTER + ORDER + " LIMIT :limit OFFSET :offset", term, exchange)
-                .param("prefix", term + "%").param("limit", size).param("offset", (long) page * size);
+                .param("prefix", term + "%").param("name_prefix", term + " %").param("limit", size).param("offset", (long) page * size);
         var exchanges = jdbc.sql("""
                 SELECT DISTINCT exchange FROM sec_catalog_listing WHERE exchange <> '' ORDER BY exchange
                 """).query(String.class).list();

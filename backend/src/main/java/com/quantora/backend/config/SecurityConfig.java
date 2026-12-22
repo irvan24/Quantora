@@ -67,7 +67,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, PUBLIC_AUTH_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         // The financial controller enforces a single-use attempt grant on each read.
-                        .requestMatchers(HttpMethod.POST, "/internal/ai/financial/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/internal/ai/financial/*", "/internal/ai/learn/search").permitAll()
                         // The indexing controller requires a dedicated service credential.
                         .requestMatchers(HttpMethod.POST, "/internal/ai/rag/index", "/internal/ai/rag/activate",
                                 "/internal/ai/rag/search", "/internal/ai/rag/visible-passages").permitAll()

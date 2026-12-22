@@ -1,16 +1,21 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import Markdown from "react-markdown";
 import { SparkleIcon } from "@/components/icons";
 import { sapioMarkdownOptions } from "@/lib/sapio-markdown";
 import { PlatformCards } from "./platform-cards";
+import { AgentThinking } from "./agent-thinking";
 import { CitationSource, CitationSources } from "./citation-sources";
-import { platformComponents, sapioCitations } from "@/lib/sapio-sse";
-import type { DisplayMessage } from "@/lib/sapio-state";
+import { platformComponents, sapioActivityList, sapioCitations } from "@/lib/sapio-sse";
+import { frenchChat, type DisplayMessage } from "@/lib/sapio-state";
 
-export function SapioMessage({ message, streaming = false }: { message: DisplayMessage; streaming?: boolean }) {
+export function SapioMessage({ message, streaming = false, activity }: {
+  message: DisplayMessage;
+  streaming?: boolean;
+  activity?: ReactNode;
+}) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const [selected, setSelected] = useState<number>();
@@ -19,13 +24,14 @@ export function SapioMessage({ message, streaming = false }: { message: DisplayM
   if (message.role === "USER") {
     return (
       <article aria-label="Your message" className="flex justify-end">
-        <p className={`max-w-[85%] rounded-2xl bg-[#171A1F] px-4 py-3 text-sm leading-6 break-words whitespace-pre-wrap sm:max-w-[76%] sm:text-[15px] ${message.pending ? "text-secondary" : "text-foreground"}`}>
+        <p className={`max-w-[85%] rounded-2xl bg-surface-selected px-4 py-3 text-sm leading-6 break-words whitespace-pre-wrap sm:max-w-[76%] sm:text-[15px] ${message.pending ? "text-secondary" : "text-foreground"}`}>
           {message.content}
         </p>
       </article>
     );
   }
 
+  const steps = sapioActivityList(message.activity);
   const components = platformComponents(message.components);
   const citations = sapioCitations(message.citations);
   const preview = citations.find((item) => item.number === selected);
@@ -35,6 +41,9 @@ export function SapioMessage({ message, streaming = false }: { message: DisplayM
         <SparkleIcon />
       </div>
       <div className="min-w-0 flex-1">
+        {activity ?? (steps.length > 0 && (
+          <AgentThinking stages={steps} french={frenchChat(message.content, [])} completed />
+        ))}
         <div className="sapio-markdown text-sm leading-7 break-words text-foreground sm:text-[15px]">
           <Markdown {...sapioMarkdownOptions} components={{
             a: ({ href, children }) => {

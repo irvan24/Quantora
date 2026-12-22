@@ -4,6 +4,7 @@ import com.quantora.backend.common.exception.ConflictException;
 import com.quantora.backend.common.exception.NotFoundException;
 import com.quantora.backend.config.AiServiceProperties;
 import com.quantora.backend.conversation.client.FastApiClient.ContextMessage;
+import com.quantora.backend.platform.PlatformComponent;
 import com.quantora.backend.conversation.dto.ConversationTitleRequest;
 import com.quantora.backend.conversation.dto.SubmitMessageRequest;
 import com.quantora.backend.conversation.entity.Conversation;
@@ -47,7 +48,10 @@ public class GenerationTransactions {
     }
 
     public record Generation(UUID submissionId, UUID attemptId, UUID conversationId, UUID userMessageId,
-                             UUID clientMessageId, String title, UUID assistantMessageId, List<ContextMessage> context) {}
+                             UUID clientMessageId, String title, UUID assistantMessageId, List<ContextMessage> context,
+                             List<String> recentResources) {}
+
+    private record History(List<ContextMessage> context, List<String> recentResources) {}
 
     @Transactional
     public Generation begin(Long userId, SubmitMessageRequest request) {
@@ -62,7 +66,7 @@ public class GenerationTransactions {
         if (submission != null) {
             checkRetry(submission, request);
             if (submission.getStatus() == SubmissionStatus.COMPLETED) {
-                return result(submission, List.of());
+                return result(submission, new History(List.of(), List.of()));
             }
         }
 
@@ -100,11 +104,12 @@ public class GenerationTransactions {
 
     @Transactional
     public UUID complete(Long userId, Generation generation, String answer, String platformResources) {
-        return complete(userId, generation, answer, platformResources, null);
+        return complete(userId, generation, answer, platformResources, null, null);
     }
 
     @Transactional
-    public UUID complete(Long userId, Generation generation, String answer, String platformResources, String citationMetadata) {
+    public UUID complete(Long userId, Generation generation, String answer, String platformResources,
+                         String citationMetadata, String activityStages) {
         lock(userId, generation.conversationId());
         ConversationSubmission submission = submissions.findById(generation.submissionId())
                 .orElseThrow(() -> new NotFoundException("Submission not found"));
@@ -112,7 +117,7 @@ public class GenerationTransactions {
                 || !submission.getLeaseUntil().isAfter(Instant.now())) {
             throw new ConflictException("Generation attempt expired");
         }
-        UUID assistantId = conversationService.appendAssistantMessage(userId, generation.conversationId(), answer, platformResources, citationMetadata).id();
+        UUID assistantId = conversationService.appendAssistantMessage(userId, generation.conversationId(), answer, platformResources, citationMetadata, activityStages).id();
         submission.complete(assistantId);
         return assistantId;
     }
@@ -136,7 +141,7 @@ public class GenerationTransactions {
                 .orElseThrow(() -> new NotFoundException("Conversation not found"));
     }
 
-    private List<ContextMessage> context(Long userId, UUID conversationId, Message current) {
+    private History context(Long userId, UUID conversationId, Message current) {
         List<Message> recent = messages.findByConversationIdAndConversationUserIdAndSequenceNumberLessThanEqualOrderBySequenceNumberDesc(
                 conversationId, userId, current.getSequenceNumber(), PageRequest.of(0, properties.contextMessageLimit()));
         List<ContextMessage> selected = new ArrayList<>(recent.size());
@@ -145,17 +150,20 @@ public class GenerationTransactions {
         while (selected.size() > 1 && selected.getLast().role().equals("assistant")) {
             selected.removeLast();
         }
-        return List.copyOf(selected.reversed());
+        List<String> recentResources = recent.stream().filter(message -> message.getRole() == MessageRole.ASSISTANT)
+                .limit(4).flatMap(message -> PlatformComponent.decode(message.getPlatformResources()).stream())
+                .map(PlatformComponent::resourceId).distinct().toList();
+        return new History(List.copyOf(selected.reversed()), recentResources);
     }
 
     private static ContextMessage toContext(Message message) {
         return new ContextMessage(message.getRole().name().toLowerCase(Locale.ROOT), message.getContent());
     }
 
-    private static Generation result(ConversationSubmission submission, List<ContextMessage> context) {
+    private static Generation result(ConversationSubmission submission, History history) {
         return new Generation(submission.getId(), submission.getAttemptId(), submission.getConversation().getId(),
                 submission.getUserMessage().getId(), submission.getClientMessageId(), submission.getConversation().getTitle(),
-                submission.getAssistantMessageId(), context);
+                submission.getAssistantMessageId(), history.context(), history.recentResources());
     }
 
     private static String title(String content) {

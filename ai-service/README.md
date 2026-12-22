@@ -6,10 +6,24 @@ les fragments progressivement en SSE (`Content-Type: text/event-stream`).
 
 ## Essayer en local
 
-Avec Ollama démarré et le modèle configuré disponible, lancer
-`.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 18000` depuis `ai-service`, puis lancer cette commande.
+Depuis `ai-service`, installez les dépendances dans l’environnement Python
+existant, puis démarrez le service avec votre session SSO.
 
 ```sh
+.venv/bin/python -m pip install -r requirements.txt
+aws sso login --profile sapio-dev
+LLM_MODEL=eu.amazon.nova-lite-v1:0 BEDROCK_REGION=eu-west-3 BEDROCK_AWS_PROFILE=sapio-dev \
+  .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 18000
+```
+
+En production, laisser `BEDROCK_AWS_PROFILE` vide et fournir un rôle IAM par
+la chaîne de résolution standard de boto3. Le rôle doit pouvoir invoquer le
+profil et ses modèles de destination. `/ready` utilise en plus
+`bedrock:GetInferenceProfile` pour ce profil. Ollama reste nécessaire pour la
+recherche documentaire lorsque les embeddings sont activés.
+
+```sh
+curl -fsS http://127.0.0.1:18000/ready
 curl -N -i http://127.0.0.1:18000/chat/stream \
   -H 'Content-Type: application/json' \
   -H 'Accept: text/event-stream' \
@@ -46,7 +60,7 @@ data: {}
   reste `200`. Le texte déjà reçu constitue une réponse partielle.
 
 Avant l’ouverture du flux, l’API répond en JSON avec `422` pour une requête
-invalide ou un dernier message trop volumineux, `503` pour une erreur de connexion à Ollama, `504` pour un délai
+invalide ou un dernier message trop volumineux, `503` pour une indisponibilité de Bedrock, `504` pour un délai
 dépassé ou `500` pour une autre erreur.
 
 Pour l’intégration web, utiliser `fetch` avec un corps JSON et lire
@@ -56,92 +70,56 @@ progressivement et accumuler jusqu’à la ligne vide avant de parser le JSON.
 Considérer une fermeture sans `done` ni `error` comme une interruption.
 Un `AbortController` permet d’annuler une requête depuis le navigateur.
 
-## Délai et limites
+## Délai, readiness et métriques
 
-`LLM_TIMEOUT_SECONDS` vaut 60 secondes par défaut. Pour `POST /chat`,
-il limite la génération entière. Pour `POST /chat/stream`, il limite
-l’attente du premier fragment de texte et l’inactivité entre deux fragments.
-`LLM_STREAM_MAX_SECONDS` plafonne la durée totale du flux à 300 secondes
-par défaut. Régler le délai Spring au-dessus de ce plafond. La déconnexion annule la lecture côté microservice.
-L’arrêt du calcul côté Ollama dépend du serveur.
+`LLM_TIMEOUT_SECONDS` limite la génération JSON et les lectures du SDK.
+Le flux SSE conserve sa limite totale `LLM_STREAM_MAX_SECONDS`. Le parcours
+avec outils met chaque tour en tampon jusqu’à ce qu’il sache si ce tour
+déclenche un outil. La déconnexion ferme le flux Bedrock côté client.
+Si les en-têtes ne sont pas encore arrivés, le délai réseau borne la
+lecture en cours. Aucun retry automatique de génération n’est activé.
 
-Les deux routes demandent explicitement à Ollama de désactiver le raisonnement
-et transmettent uniquement le texte de la réponse. Utiliser une version d’Ollama qui prend en charge
-l’option `think` du modèle configuré. Le point d’accès ne lance aucun
-heartbeat et ne propose aucune reprise de flux. Un client lent peut
-accumuler temporairement des fragments en mémoire, et un proxy peut retarder
-leur livraison s’il met la réponse en tampon.
+`GET /health` vérifie FastAPI. `GET /ready` contrôle les métadonnées Bedrock sans
+génération. Il renvoie `503` si le modèle ou le profil est introuvable, inactif
+ou inaccessible. Une lecture réussie des métadonnées ne valide pas les droits
+d’invocation ni les dépendances RAG. Utiliser une question synthétique pour un
+smoke test de génération.
 
-## Diagnostic et métriques
+Les logs structurés conservent le délai au premier texte, le code d’erreur et
+les compteurs d’entrée et de sortie de Bedrock si disponibles. Les compteurs
+sont cumulés sur les tours d’outils. `tokens_per_second` reste vide pour Bedrock,
+car la durée d’inférence reçue ne mesure pas uniquement le décodage. Le traçage
+LangSmith garde son activation explicite. Pour éviter la journalisation de
+contenus, conserver les logs LangChain AWS en INFO ou au-dessus.
 
-`GET /health` vérifie uniquement que FastAPI répond. `GET /ready` interroge
-Ollama avec le modèle configuré, sans générer de texte. Il renvoie `200 ready`,
-ou `503` avec `ollama_unavailable` ou `model_unavailable`. Un modèle installé
-peut encore avoir besoin d’être chargé en mémoire lors de la première génération.
-
-Les logs Uvicorn de niveau INFO contiennent une ligne JSON par génération.
-`ttft_ms` mesure le temps avant le premier fragment de texte dans FastAPI.
-`context_utf16_units` compte le texte reçu, hors prompt système et gabarit.
-`prompt_tokens` et `generated_tokens` proviennent uniquement des compteurs
-Ollama. `estimated_prompt_tokens` donne le comptage Hugging Face pour le
-prompt retenu et `selected_messages` donne le nombre de messages utilisateur
-et assistant transmis. `prompt_token_delta` vaut le compte Ollama moins
-l’estimation quand les deux valeurs sont disponibles. `tokens_per_second` utilise `eval_count / eval_duration`. Les valeurs
-indisponibles, notamment après annulation, restent nulles. Le temps au premier
-fragment reste également nul sur la route JSON, qui reçoit la réponse complète.
-La file SSE contient au maximum 16 fragments, avec un fragment supplémentaire
-éventuellement tenu par le producteur. Une déconnexion ferme la réponse HTTP
-Ollama, même quand le producteur attend de la place dans la file. Le plafond total
-de génération ferme aussi la lecture Ollama pendant cette attente.
-
-```json
-{"event":"ai_generation","service":"fastapi","request_id":"50000000-0000-4000-8000-000000000001","streaming":true,"input_messages":1,"context_utf16_units":10,"ttft_ms":255.1,"duration_ms":682.4,"outcome":"completed","error_code":null,"provider_completion_reason":"stop","estimated_prompt_tokens":298,"selected_messages":1,"prompt_token_delta":0,"prompt_tokens":298,"generated_tokens":8,"tokens_per_second":20.0,"token_source":"ollama"}
-```
-
-Valeurs d’illustration. Aucun contenu, prompt, jeton d’authentification
-ni identifiant de compte ou de conversation n’est inclus.
-
-
-## Budget de contexte Qwen3
+## Budget de contexte
 
 | Variable | Défaut | Rôle |
 | --- | ---: | --- |
-| `LLM_CONTEXT_WINDOW` | 8192 | Fenêtre demandée à Ollama via `num_ctx` |
-| `LLM_MAX_OUTPUT_TOKENS` | 1024 | Réserve de génération et limite Ollama `num_predict` |
-| `LLM_CONTEXT_SAFETY_TOKENS` | 64 | Marge pour un écart de comptage |
+| `LLM_CONTEXT_WINDOW` | 8192 | Plafond applicatif de l’ensemble du tour |
+| `LLM_MAX_OUTPUT_TOKENS` | 1024 | Réserve locale et limite de sortie Bedrock |
+| `LLM_CONTEXT_SAFETY_TOKENS` | 256 | Marge entre l’estimation locale et le compteur Bedrock |
 
-Le prompt complet dispose de **7 104 tokens** avec ces valeurs. FastAPI
-compte le prompt système, le contenu, les marqueurs de rôle et l’amorce
-de génération selon le gabarit texte d’Ollama pour `qwen3:8b`. Les deux routes
-utilisent le gabarit Non-Thinking. Le comptage inclut les marqueurs propres à
-ce mode.
+Le budget initial estimé du prompt est de **6 912 tokens**, avant la réserve des
+schémas et instructions d’outils. Le chat conserve le dernier tour entier et
+ajoute les tours antérieurs complets qui tiennent dans ce budget. L’estimateur
+utilise le tokenizer Qwen existant avec une représentation des rôles et
+messages. C’est une approximation indépendante du compteur Bedrock et de la
+fenêtre native de Nova. `prompt_token_delta` permet de suivre l’écart. Le
+service prend aussi en compte le compte Bedrock constaté avant le tour d’outils
+suivant. Si le dernier message dépasse le budget local, l’API conserve la
+réponse HTTP 422.
 
-Spring conserve la sélection autorisée en base, avec un maximum de 20
-messages candidats par défaut. FastAPI garde le message utilisateur le plus
-récent entier et retient les tours précédents complets tant qu’ils tiennent
-dans le budget. La sélection concerne uniquement le prompt envoyé au modèle.
-Les messages déjà persistés restent dans la conversation. Une requête dont
-le dernier tour dépasse le budget reçoit HTTP 422 avant tout appel à Ollama.
-Sur le flux Spring, le même cas donne un événement `error` avec
-`retryable: false` et le code `CONTEXT_BUDGET_EXCEEDED`.
-
-Le tokenizer Hugging Face Qwen3 est chargé une fois par processus au premier
-chat. Seul `tokenizer.json` est téléchargé, depuis une révision fixée. Pour
-précharger le cache de la machine, exécuter depuis `ai-service` avec le même
-compte et le même `HF_HOME` qu’Uvicorn.
+Pour précharger le tokenizer dans le cache de la machine, depuis `ai-service` :
 
 ```sh
 .venv/bin/python -c 'from app.core.config import settings; from app.services.context_service import ContextService; ContextService(settings).tokenizer'
 ```
 
-`HF_HUB_OFFLINE=1` permet ensuite d’utiliser le cache local. `GET /ready`
-contrôle Ollama et le modèle. Le préchargement vérifie séparément le tokenizer.
-Le gabarit et la marge ont été validés pour `qwen3:8b`. Refaire la comparaison
-des compteurs avant de changer de modèle, de gabarit ou de version Ollama.
-[Tokenizer Qwen3](https://huggingface.co/Qwen/Qwen3-8B)
-[Compteurs Ollama](https://docs.ollama.com/api/chat)
+`HF_HUB_OFFLINE=1` permet ensuite d’utiliser ce cache. Le tokenizer, le modèle
+d’embedding, les dimensions, le reranking et les index RAG restent en place.
 
-### Mesures locales
+### Mesures historiques avec le chat Ollama
 
 Apple M2 Pro, 16 Go, Ollama 0.40.19 et `qwen3:8b` Q4_K_M.
 Un appel à la fois avec du texte synthétique multilingue et une consigne de
@@ -242,14 +220,10 @@ couvre des formulations courantes. La politique V2 reste nécessaire pour
 les formulations indirectes et le contrôle sémantique exhaustif demeure
 une condition de mise en production.
 
-Le gabarit Qwen3 d’Ollama injecte les schémas dans le système et sérialise
-les appels assistant en `<tool_call>` et les résultats en
-`<tool_response>`. Le budget conserve un suffixe de conversation et réserve
-de la place pour les schémas, le bloc d’instructions et les enveloppes.
-Les tours d’outils restent groupés. Ils sont pris en compte avant chaque
-nouvelle inférence et le service arrête la boucle si la réserve est
-insuffisante. Cette estimation est conservative pour le gabarit testé,
-avec une fenêtre de 8 192 et un plafond de 1 024 pour chaque inférence.
+Converse transmet les schémas d’outils et les blocs `toolUse` et
+`toolResult` séparément. LangChain regroupe les résultats d’un même tour
+et conserve les identifiants. Le budget réserve de la place pour les
+schémas, les instructions et les résultats avant un appel suivant.
 
 En SSE, tous les fragments d’un tour sont mis en tampon jusqu’à ce que sa
 nature soit connue. Seuls les fragments de la réponse finale, ou le résultat

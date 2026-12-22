@@ -69,16 +69,16 @@ export function SapioHistoryPanel({ history, activeId, onClose, onNew, onSelect,
             <h3 className="mb-1.5 px-2 text-xs font-semibold text-muted">{label}</h3>
             <ul>
               {items.map((item) => (
-                <li key={item.id} className={`group flex items-center rounded-lg pr-1 ${item.id === activeId ? "bg-[#171A1F]" : "hover:bg-card"}`}>
+                <li key={item.id} className={`group flex items-center rounded-lg pr-1 ${item.id === activeId ? "bg-surface-selected" : "hover:bg-card"}`}>
                   <button type="button" aria-current={item.id === activeId ? "page" : undefined}
                     className="min-h-10 min-w-0 flex-1 truncate rounded-lg px-2 text-left text-sm text-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-link"
                     title={item.title} onClick={() => onSelect(item.id)}>{item.title}</button>
                   <div className="flex shrink-0 items-center gap-0.5 opacity-100 focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100">
                     <button type="button" aria-label={`Rename ${item.title}`} title="Rename conversation"
-                      className="grid size-8 place-items-center rounded-md text-muted hover:bg-[#191C21] hover:text-foreground focus-visible:outline-2 focus-visible:outline-link"
+                      className="grid size-8 place-items-center rounded-md text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-link"
                       onClick={() => onEdit(item, "rename")}><Pencil size={14} aria-hidden="true" /></button>
                     <button type="button" aria-label={`Delete ${item.title}`} title="Delete conversation"
-                      className="grid size-8 place-items-center rounded-md text-muted hover:bg-[#191C21] hover:text-foreground focus-visible:outline-2 focus-visible:outline-link"
+                      className="grid size-8 place-items-center rounded-md text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-link"
                       onClick={() => onEdit(item, "delete")}><Trash2 size={14} aria-hidden="true" /></button>
                   </div>
                 </li>

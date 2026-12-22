@@ -5,9 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { getConversation, getLatestMessages, getMessagePage, openSubmission, StreamHttpError } from "@/lib/sapio-api";
 import { fingerprint, readPending, removePending, savePending, type PendingSubmission } from "@/lib/sapio-retry";
-import { takePlatformQuestion, type PlatformContext } from "@/lib/sapio-platform";
-import { IncompleteStreamError, isUuid } from "@/lib/sapio-sse";
-import { canSend, httpFailure, mergeMessages, sapioPath, sapioScope, type DisplayMessage } from "@/lib/sapio-state";
+import { forgetConversationContext, readConversationContext, rememberConversationContext, takePlatformQuestion, type PlatformContext } from "@/lib/sapio-platform";
+import { IncompleteStreamError, isUuid, type SapioActivity, type SapioEvent } from "@/lib/sapio-sse";
+import { canSend, frenchChat, httpFailure, mergeMessages, sapioPath, sapioScope, streamFailureDetail, type DisplayMessage } from "@/lib/sapio-state";
 
 type Thread = {
   id: string | null;
@@ -22,8 +22,18 @@ type Recovery = { detail: string; pending?: PendingSubmission; content?: string 
 type Run = {
   scope: string | null;
   controller: AbortController;
+  revealAll?: () => void;
 };
-type LiveResponse = { optimistic?: DisplayMessage; partial: string };
+type LiveResponse = {
+  optimistic?: DisplayMessage;
+  partial: string;
+  french: boolean;
+  stages: SapioActivity[];
+  finishing?: boolean;
+};
+
+const revealIntervalMs = 35;
+const revealTargetFrames = 110;
 
 function emptyThread(id: string | null): Thread {
   return { id, messages: [], olderPage: -1, loading: id !== null };
@@ -140,21 +150,72 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
 
   async function start(content: string, previous?: PendingSubmission) {
     if (active.current || !canSend(content) || scope.current === undefined) return;
-    const run = { scope: scope.current, controller: new AbortController() };
+    const run: Run = { scope: scope.current, controller: new AbortController() };
     const originalScope = run.scope;
     const clientMessageId = previous?.clientMessageId ?? crypto.randomUUID();
-    const platformContext = previous ? previous.platformContext : incomingContext.current;
+    const platformContext = previous ? previous.platformContext
+      : run.scope ? readConversationContext(userId, run.scope) : incomingContext.current;
+    const french = frenchChat(content, thread.messages);
     incomingContext.current = undefined;
     let pending = previous;
     let accepted = Boolean(previous?.userMessageId);
     let responseText = "";
+    let completed: Extract<SapioEvent, { type: "done" }> | undefined;
+    let revealFinished: Promise<void> | undefined;
+    let visibleLength = 0;
+    let revealTimer: number | undefined;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const optimistic: DisplayMessage = { id: clientMessageId, clientMessageId, role: "USER", content, pending: true };
     const current = () => active.current === run && sapioScope(window.location.pathname) === run.scope;
 
     active.current = run;
-    setLive({ optimistic: accepted ? undefined : optimistic, partial: "" });
+    setLive({ optimistic: accepted ? undefined : optimistic, partial: "", french, stages: [] });
     setRecovery(null);
     setDraft("");
+
+    function publishPartial(end: number) {
+      visibleLength = end;
+      const partial = responseText.slice(0, end);
+      setLive((response) => response && { ...response, partial });
+    }
+
+    function cancelReveal() {
+      window.clearTimeout(revealTimer);
+      revealTimer = undefined;
+      run.revealAll?.();
+    }
+
+    function scheduleReveal() {
+      if (revealTimer !== undefined || visibleLength === responseText.length) return;
+      if (reducedMotion.matches) {
+        publishPartial(responseText.length);
+        run.revealAll?.();
+        return;
+      }
+      revealTimer = window.setTimeout(() => {
+        revealTimer = undefined;
+        if (!current() || run.controller.signal.aborted) {
+          cancelReveal();
+          return;
+        }
+        // Give a long, already-buffered answer more characters per frame.
+        const stride = Math.max(2, Math.ceil(responseText.length / revealTargetFrames));
+        let end = reducedMotion.matches ? responseText.length : Math.min(responseText.length, visibleLength + stride);
+        // Keep UTF-16 surrogate pairs together when a frame ends inside one.
+        const next = responseText.charCodeAt(end);
+        if (next >= 0xdc00 && next <= 0xdfff) end++;
+        publishPartial(end);
+        if (end === responseText.length) run.revealAll?.();
+        else scheduleReveal();
+      }, revealIntervalMs);
+    }
+
+    run.controller.signal.addEventListener("abort", cancelReveal, { once: true });
+
+    function reportActivity(stage: SapioActivity) {
+      setLive((response) => response && response.stages.at(-1) !== stage
+        ? { ...response, stages: [...response.stages.slice(-5), stage] } : response);
+    }
 
     function fail(detail: string, retryable: boolean) {
       if (!current()) return;
@@ -171,7 +232,7 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
         return;
       }
       if (previous && hash !== previous.fingerprint) {
-        setRecovery({ detail: "Enter the exact original message to retry this submission.", pending: previous });
+        setRecovery({ detail: french ? "Saisis le message original à l’identique pour réessayer." : "Enter the exact original message to retry this submission.", pending: previous });
         setDraft(content);
         return;
       }
@@ -194,6 +255,7 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
             removePending(userId, originalScope, clientMessageId);
             run.scope = event.conversationId;
             scope.current = event.conversationId;
+            if (platformContext) rememberConversationContext(userId, event.conversationId, platformContext);
             window.history.replaceState(null, "", sapioPath(event.conversationId));
           }
           const persisted = { ...optimistic, id: event.userMessageId, pending: false };
@@ -202,36 +264,54 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
             messages: state.messages.some((message) => message.id === persisted.id)
               ? state.messages : mergeMessages(state.messages, [persisted]),
           }));
-          setLive({ partial: "" });
+          setLive((response) => response && { ...response, optimistic: undefined });
           onHistoryChanged();
+        } else if (event.type === "activity") {
+          reportActivity(event.stage);
         } else if (event.type === "delta") {
+          if (!responseText && event.text) reportActivity("writing");
           responseText += event.text;
-          setLive({ partial: responseText });
+          scheduleReveal();
         } else if (event.type === "done") {
           removePending(userId, run.scope, clientMessageId);
-          if (!event.replayed) {
-            const answer: DisplayMessage = { id: event.assistantMessageId, role: "ASSISTANT", content: responseText, components: event.components, citations: event.citations };
-            setThread((state) => ({ ...state, messages: mergeMessages(state.messages, [answer]) }));
+          completed = event;
+          if (!event.replayed && visibleLength < responseText.length && !reducedMotion.matches) {
+            revealFinished = new Promise<void>((resolve) => { run.revealAll = resolve; });
+            setLive((response) => response && { ...response, finishing: true });
           }
-          // Reconcile assigned sequence numbers, or load the prior answer on a completed replay.
-          void refresh(event.conversationId, true);
-          onHistoryChanged();
           break;
         } else {
-          fail(event.detail, event.retryable);
+          fail(streamFailureDetail(event.code, event.detail, french), event.retryable);
           break;
         }
       }
+      if (completed && current()) {
+        if (!completed.replayed) {
+          if (revealFinished) await revealFinished;
+          if (!current() || run.controller.signal.aborted) return;
+          const answer: DisplayMessage = {
+            id: completed.assistantMessageId, role: "ASSISTANT", content: responseText,
+            activity: completed.activity, components: completed.components, citations: completed.citations,
+          };
+          setThread((state) => ({ ...state, messages: mergeMessages(state.messages, [answer]) }));
+        }
+        // Reconcile assigned sequence numbers, or load the prior answer on a completed replay.
+        void refresh(completed.conversationId, true);
+        onHistoryChanged();
+      }
     } catch (error) {
       if (run.controller.signal.aborted) {
-        fail("Generation stopped. Retry to resume this submission.", true);
+        fail(french ? "Génération arrêtée. Réessaie pour reprendre l’envoi." : "Generation stopped. Retry to resume this submission.", true);
       } else if (error instanceof StreamHttpError) {
-        const problem = httpFailure(error.status);
+        const problem = httpFailure(error.status, french);
         fail(problem.detail, problem.retryable);
       } else {
-        fail("The response was interrupted or could not be confirmed. Retry to check its status.", true);
+        fail(french ? "La réponse a été interrompue ou n’a pas pu être confirmée. Réessaie pour vérifier son état."
+          : "The response was interrupted or could not be confirmed. Retry to check its status.", true);
       }
     } finally {
+      run.controller.signal.removeEventListener("abort", cancelReveal);
+      cancelReveal();
       if (active.current === run) {
         active.current = null;
         setLive(null);
@@ -258,6 +338,7 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
 
   function forget(target: string) {
     removePending(userId, target);
+    forgetConversationContext(userId, target);
     if (scope.current === target) select(null);
   }
 
@@ -265,7 +346,11 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
     thread: thread.id === id ? thread : emptyThread(id), draft, setDraft, live, recovery, loadingOlder, olderProblem,
     select, loadOlder, retry, dismissRecovery, forget,
     send: () => recovery?.pending ? retry() : start(draft),
-    stop: () => active.current?.controller.abort(),
+    stop: () => {
+      const run = active.current;
+      if (run?.revealAll) run.revealAll();
+      else run?.controller.abort();
+    },
     refresh: () => { if (thread.id) void refresh(thread.id); },
     rename: (target: string, title: string) => setThread((state) => state.id === target ? { ...state, title } : state),
   };

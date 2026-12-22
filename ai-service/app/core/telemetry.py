@@ -1,6 +1,8 @@
 import json
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from enum import StrEnum
 from time import monotonic
 from uuid import UUID, uuid4
 
@@ -22,6 +24,15 @@ def correlation_id(value: str | None) -> str:
     return str(uuid4())
 
 
+class ChatActivity(StrEnum):
+    DOCUMENTS = "documents"
+    WEB = "web"
+    FINANCIAL_DATA = "financial_data"
+    CALCULATION = "calculation"
+    LEARNING_RESOURCES = "learning_resources"
+    WRITING = "writing"
+
+
 @dataclass
 class GenerationMetrics:
     request_id: str
@@ -38,12 +49,18 @@ class GenerationMetrics:
     prompt_tokens: int | None = None
     generated_tokens: int | None = None
     tokens_per_second: float | None = None
+    token_source: str | None = None
 
+    activity_sink: Callable[[ChatActivity], Awaitable[None]] | None = field(default=None, repr=False)
+    language: str = field(default="en", repr=False)
+    platform_titles: tuple[str, ...] = field(default=(), repr=False)
     platform_reference: str = field(default="", repr=False)
     platform_symbol: str | None = field(default=None, repr=False)
     evidence_route: str | None = None
     document_grant: str | None = field(default=None, repr=False)
     financial_grant: str | None = field(default=None, repr=False)
+    learn_grant: str | None = field(default=None, repr=False)
+    learn_selection: list[str] = field(default_factory=list, repr=False)
     financial_sequence: int = 0
     financial_evidence: list[dict] = field(default_factory=list, repr=False)
     citations: list["Citation"] = field(default_factory=list, repr=False)
@@ -63,7 +80,23 @@ class GenerationMetrics:
         if self.first_text_ms is None:
             self.first_text_ms = round((monotonic() - self.started) * 1000, 2)
 
-    def provider(self, metadata: dict):
+    def provider(self, metadata: dict, usage: dict | None = None):
+        reason = metadata.get("stopReason")
+        if isinstance(reason, str):
+            self.provider_reason = reason
+        if usage is None:
+            return
+        self.token_source = "bedrock"
+        for key, name, total in (
+            ("input_tokens", "prompt_tokens", "prompt_tokens_total"),
+            ("output_tokens", "generated_tokens", "generated_tokens_total"),
+        ):
+            value = usage.get(key)
+            if type(value) is int and value >= 0:
+                setattr(self, name, value)
+                setattr(self, total, (getattr(self, total) or 0) + value)
+
+    def ollama_evaluation_usage(self, metadata: dict):
         def count(name):
             value = metadata.get(name)
             return value if type(value) is int and value >= 0 else None
@@ -76,6 +109,8 @@ class GenerationMetrics:
         for name, value in (("prompt_tokens_total", self.prompt_tokens), ("generated_tokens_total", self.generated_tokens)):
             if value is not None:
                 setattr(self, name, (getattr(self, name) or 0) + value)
+        if self.prompt_tokens is not None or self.generated_tokens is not None:
+            self.token_source = "ollama"
         duration = count("eval_duration")
         if self.generated_tokens is not None and duration:
             self.tokens_per_second = round(self.generated_tokens * 1_000_000_000 / duration, 2)
@@ -86,6 +121,10 @@ class GenerationMetrics:
             503: ("error", "AI_SERVICE_UNAVAILABLE"),
             504: ("timeout", "GENERATION_TIMEOUT"),
         }.get(status, ("error", "INTERNAL_ERROR"))
+
+    async def report_activity(self, activity: ChatActivity) -> None:
+        if self.activity_sink is not None:
+            await self.activity_sink(activity)
 
     def emit(self):
         logger.info("%s", json.dumps({
@@ -110,5 +149,5 @@ class GenerationMetrics:
             "prompt_tokens_total": self.prompt_tokens_total,
             "generated_tokens_total": self.generated_tokens_total,
             "tokens_per_second": self.tokens_per_second,
-            "token_source": "ollama" if self.prompt_tokens is not None or self.generated_tokens is not None else None,
+            "token_source": self.token_source,
         }))

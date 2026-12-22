@@ -16,6 +16,7 @@ NON_ISSUER_WORDS = frozenset({
     "USD", "EUR", "SEC", "GAAP", "U.S.", "January", "February", "March", "April", "May",
     "June", "July", "August", "September", "October", "November", "December",
     "China", "Japan", "Europe", "America", "France", "ETF", "ETFs", "ROI", "CAGR", "GDP", "PIB",
+    "EV", "EBIT", "EBITDA", "FCF", "WACC", "DCF", "EPS", "ROIC", "ROE", "TTM",
 })
 TICKER = re.compile(r"(?<!\w)(?:\$|\b(?:NASDAQ|NYSE):)([A-Z][A-Z0-9.-]{0,9})\b")
 FACT = re.compile(
@@ -41,9 +42,53 @@ UNRESOLVED = re.compile(r"\b(?:it|its|the company|this issuer|cet émetteur|cett
 EXACT_CHANGE = re.compile(
     r"\b(?:percentage change|percent(?:age)? (?:increase|decrease)|variation en pourcentage)\b"
     r"[^\d]{0,48}\b(?:from|de)\s+(-?\d+(?:[.,]\d+)?)\s+(?:to|à)\s+(-?\d+(?:[.,]\d+)?)(?!\d|[.,]\d)", re.I)
-EDUCATIONAL = re.compile(r"^(?:what is (?:a|an|the meaning of)|define|explain (?:in (?:simple terms|one sentence) (?:what|how)|in simple terms|what)|qu.est-ce que|définis)\b", re.I)
+EDUCATIONAL = re.compile(
+    r"^(?:(?:en une phrase,?\s+)?qu.est-ce qu(?:e\b|[’'])|(?:in one sentence,?\s+)?what is (?:a|an|the meaning of)\b|"
+    r"define\b|explain (?:in (?:simple terms|one sentence) (?:what|how)|in simple terms|what|why)\b|"
+    r"explique(?:[- ]moi)? (?:bri[eè]vement\b|(?:simplement )?(?:ce qu|pourquoi|comment))|définis\b|"
+    r"comment (?:évaluer|mesurer|interpréter)\b|how (?:can|do) (?:i|we) (?:assess|evaluate|interpret)\b)", re.I)
+LEARNING_EXPLANATION = re.compile(
+    r"^(?:(?:j[’']aimerais|je voudrais|je souhaite|je veux) (?:apprendre|comprendre|me former)|"
+    r"(?:i[’']d like to|i would like to|i want to) (?:learn|understand))\b", re.I
+)
+ETF_COMPARISON = re.compile(
+    r"^compare (?:les risques d.un etf (?:obligataire|actions) et d.un etf (?:obligataire|actions)"
+    r"(?: pour un débutant)?|the risks of (?:bond|equity) and (?:bond|equity) etfs(?: for a beginner)?)"
+    r"[.?!]?(?:\s+structure la réponse si cela aide\.?)?$", re.I)
+COMPARISON = re.compile(r"\b(?:compare|versus|vs|compar[ez]r?)\b", re.I)
+COMPARISON_NAME = re.compile(r"\b(?:with|avec|versus|vs\.?)\s+[A-ZÀ-Þ][\w.&-]{1,63}")
+PREVIOUS_YEAR = re.compile(
+    r"^(?:and\s+|et\s+)?(?:the previous (?:fiscal )?year|l[’'](?:année|exercice) précédent[e]?)\s*[?.!]*$", re.I)
+ANNUAL = re.compile(r"\b(?:Q[1-4]|quarterly|trimestre|ttm|ltm)\b", re.I)
+YEAR = re.compile(r"\b(?:FY\s*)?(20\d{2})\b", re.I)
+UNRELATED_TASK = re.compile(
+    r"(?:^recettes? (?:de |d[’'])|\b(?:(?:a|the|one|une|la) (?:[\w-]+ ){0,3}(?:recipe|recette)|cooking instructions?|"
+    r"(?:write|compose|écris|écrivez|rédige|rédigez)\b[^.!?]*\b(?:poem|poème|song|chanson))\b)", re.I
+)
+FINANCIAL_FRAMING = re.compile(
+    r"\b(?:financ\w*|invest\w*|(?:for|pour) (?:a|un[e]?) (?:business|fund|entreprise)|"
+    r"économ\w*|econom\w*|budget\w*|rentab\w*|profit\w*|coûts?|costs?|pricing|"
+    r"revenue|recettes? fiscal\w*|tax\w*|chiffre d.affaires|margin[s]?|marges?|business|entreprises?|stocks?|bonds?|"
+    r"monetary|obligations?|bourse|valuation|valorisation|ebitda|etfs?|sapios?)\b", re.I
+)
+
+PLATFORM_OVERVIEW = re.compile(
+    r"^(?:what (?:is|can i do (?:in|with)) sapios?"
+    r"|(?:qu.est-ce que|à quoi sert) sapios?|que peut-on faire (?:dans|avec) sapios?)[?.!]*$", re.I
+)
+PRODUCT_MENTION = re.compile(r"\bsapios?(?:\s+learn)?\b", re.I)
+PLATFORM_HELP = re.compile(
+    r"^(?:comment sapios? (?:peut|pourrait) m.aider|how (?:can|could) sapios? help me|"
+    r"à quoi sert sapios?|what is sapios?)[?.!\s]", re.I
+)
+CAPABILITY_STATUS = re.compile(
+    r"^(?:is (.+?) available(?: (?:in|on) sapios?)?|(?:est-ce que )?(.+?) est disponible"
+    r"(?: (?:sur|dans) sapios?)?)\s*[?.!]*$", re.I
+)
+SOCIAL_REMARK = re.compile(r"^(?:j['’](?:aime|adore)|i (?:like|love|enjoy)) [^.!?,;]{1,60}[.!]?$", re.I)
+
 METRICS = {
-    "revenue": r"total revenue|net sales|chiffre d.affaires",
+    "revenue": r"(?:total )?revenue|net sales|chiffre d.affaires",
     "net_income": r"net income|résultat net",
     "operating_cash_flow": r"operating cash flow|cash from operations",
     "total_assets": r"total assets|total de l.actif",
@@ -66,33 +111,95 @@ class EvidenceRoute:
 def _mentions_issuer(text: str) -> bool:
     if ISSUER.search(text) or TICKER.search(text):
         return True
-    return any(match.start() > 0 and match[0] not in NON_ISSUER_WORDS
+    return any(match[0] not in NON_ISSUER_WORDS
+               and text[:match.start()].rstrip()
+               and text[:match.start()].rstrip()[-1] not in ".!?"
                for match in PROPER_NAME.finditer(text))
 
 
-def route_evidence(messages, *, symbol: str | None = None) -> EvidenceRoute:
+def _metrics(text: str) -> list[str]:
+    return [key for key, pattern in METRICS.items() if re.search(rf"\b(?:{pattern})\b", text, re.I)]
+
+
+def _previous_annual_route(messages, previous: str, symbol: str | None) -> EvidenceRoute:
+    metrics = _metrics(previous)
+    if not symbol or len(metrics) != 1 or FILING.search(previous) or ANNUAL.search(previous):
+        return EvidenceRoute("clarify_period")
+    years = set(YEAR.findall(previous))
+    if not years:
+        # A previous deterministic tool reply can identify the period, never supply the value.
+        reply = ""
+        for message in reversed(messages[:-1]):
+            if message.role == "user":
+                break
+            if message.role == "assistant":
+                reply = message.content
+                break
+        years = set(re.findall(rf"^{re.escape(symbol)} — {metrics[0]}, FY, (20\d{{2}}) \d{{4}}-\d{{2}}-\d{{2}}:",
+                              reply, re.M))
+    if len(years) != 1:
+        return EvidenceRoute("clarify_period")
+    return EvidenceRoute("financial", tickers=(symbol,), metric=metrics[0], year=int(years.pop()) - 1)
+
+
+def route_evidence(messages, *, symbol: str | None = None, platform_titles: tuple[str, ...] = ()) -> EvidenceRoute:
     turns = [message.content.strip() for message in messages if message.role == "user"]
     if not turns:
         return EvidenceRoute()
     question = turns[-1]
     if ADVICE.search(question) and ACTION.search(question):
         return EvidenceRoute("advice")
-    if EDUCATIONAL.search(question) and not (PERIOD.search(question) or _mentions_issuer(question)):
+    if UNRELATED_TASK.search(question) and not (FINANCIAL_FRAMING.search(question)
+                                                or FILING.search(question) or DOCUMENT_SCOPE.search(question)):
+        return EvidenceRoute("out_of_scope")
+    without_product = PRODUCT_MENTION.sub("", question)
+    evidence_requested = (PERIOD.search(question) or _mentions_issuer(without_product)
+                          or DOCUMENT_SCOPE.search(question) or CALC.search(question) or CURRENT.search(question))
+    if PLATFORM_OVERVIEW.fullmatch(question) or (
+        PLATFORM_HELP.match(question) and not (evidence_requested or FILING.search(question)
+                                                or BUSINESS.search(question) or MARKET.search(question)
+                                                or MACRO.search(question))
+    ):
+        return EvidenceRoute("platform")
+    status = CAPABILITY_STATUS.fullmatch(question)
+    if status and (status[1] or status[2]).strip().casefold() in platform_titles:
+        return EvidenceRoute("platform")
+    if SOCIAL_REMARK.fullmatch(question) and not (FINANCIAL_FRAMING.search(question)
+                                                or FACT.search(question) or CALC.search(question)):
+        return EvidenceRoute("social")
+    if ETF_COMPARISON.fullmatch(question) or (
+        not evidence_requested and (EDUCATIONAL.search(question)
+            or (LEARNING_EXPLANATION.search(question) and not FILING.search(question)))
+    ):
         return EvidenceRoute("education")
     if CURRENT.search(question) and (MARKET.search(question) or MACRO.search(question) or BUSINESS.search(question)):
         return EvidenceRoute("market" if MARKET.search(question) else "current", question)
 
     query = question
-    issuer = bool(_mentions_issuer(question) or symbol)
+    previous = turns[-2] if len(turns) > 1 else ""
+    if PREVIOUS_YEAR.fullmatch(question):
+        if PREVIOUS_YEAR.fullmatch(previous):
+            previous = next((turn for turn in reversed(turns[:-2]) if not PREVIOUS_YEAR.fullmatch(turn)), "")
+            previous = YEAR.sub("", previous)
+        previous_tickers = TICKER.findall(previous)
+        anchor = (previous_tickers[0] if len(previous_tickers) == 1
+                  else symbol if not previous_tickers and not _mentions_issuer(previous) else None)
+        return _previous_annual_route(messages, previous, anchor)
+
+    explicit_tickers = tuple(dict.fromkeys(TICKER.findall(question)))
+    explicit_name = _mentions_issuer(without_product) and not explicit_tickers
     referential = bool(UNRESOLVED.search(question) or FOLLOWUP.match(question))
-    if referential and not issuer and not FILING.search(question) and len(turns) > 1:
-        previous = turns[-2]
-        if FILING.search(previous) or (_mentions_issuer(previous) and (BUSINESS.search(previous) or PERIOD.search(previous))):
+    prior_company = bool(previous and (_mentions_issuer(previous) or FILING.search(previous)))
+    page_subject = symbol if not (explicit_name or explicit_tickers or (referential and prior_company)) else None
+    if COMPARISON_NAME.search(question) and COMPARISON.search(question) and previous and (symbol or prior_company):
+        base = f" ({symbol})" if symbol and not prior_company else ""
+        return EvidenceRoute("document", f"{previous}{base}\n{question}")
+    if referential and not explicit_name and not explicit_tickers and not FILING.search(question) and prior_company:
+        if FILING.search(previous) or BUSINESS.search(previous) or PERIOD.search(previous):
             query = previous + "\n" + question
-            issuer = True
-    tickers = tuple(dict.fromkeys(TICKER.findall(query)))
-    if not tickers and symbol:
-        tickers = (symbol,)
+
+    issuer = bool(_mentions_issuer(PRODUCT_MENTION.sub("", query)) or page_subject)
+    tickers = tuple(dict.fromkeys(TICKER.findall(query))) or ((page_subject,) if page_subject else ())
     period = PERIOD.search(query)
     historical_fact = (FACT.search(question) or re.match(r"^(?:does|did|is|was|were|can)\b", question, re.I)) and (
         (issuer and (BUSINESS.search(query) or period or referential))
@@ -104,13 +211,13 @@ def route_evidence(messages, *, symbol: str | None = None) -> EvidenceRoute:
     if document_scope or historical_fact:
         if not (issuer or document_scope):
             return EvidenceRoute("clarify")
-        metrics = [key for key, pattern in METRICS.items() if re.search(rf"\b(?:{pattern})\b", question, re.I)]
-        years = set(re.findall(r"\b(?:FY\s*)?(20\d{2})\b", question, re.I))
-        # Route only a single precisely specified metric to the structured API.
-        if (len(tickers) == len(metrics) == len(years) == 1 and not document_scope
-                and not (CALC.search(question) or re.search(r"\bQ[1-4]\b", question, re.I) or re.search(r"\b(?:why|compare|versus|vs|explain|pourquoi)\b", question, re.I))):
-            return EvidenceRoute("financial", query, tickers, metrics[0], int(next(iter(years))),
-                                 bool(re.search(r"\b(?:Q[1-4]|quarterly|trimestre)\b", question, re.I)))
+        metrics = _metrics(question)
+        years = set(YEAR.findall(question))
+        # One annual metric for one listing, using the latest filed year when omitted.
+        if (len(tickers) == len(metrics) == 1 and len(years) <= 1 and not document_scope
+                and not (CALC.search(question) or ANNUAL.search(question) or COMPARISON.search(question)
+                         or re.search(r"\b(?:why|explain|pourquoi|trend|over|last|previous|évolution|depuis|précédent[e]?)\b", question, re.I))):
+            return EvidenceRoute("financial", query, tickers, metrics[0], int(years.pop()) if years else None)
         return EvidenceRoute("research_calculation" if CALC.search(question) else "document", query, tickers)
     if FACT.search(question) and BUSINESS.search(question) and UNRESOLVED.search(question):
         return EvidenceRoute("clarify")

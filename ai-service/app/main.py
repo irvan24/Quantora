@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
 
-import httpx
+import asyncio
+
+from botocore.exceptions import BotoCoreError, ClientError
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -53,18 +55,26 @@ async def validation_error(_request: Request, exc: RequestValidationError):
 def health_check():
     return {"status": "healthy"}
 
-@app.get("/ready", responses={503: {"description": "Ollama or configured model is unavailable"}})
+@app.get("/ready", responses={503: {"description": "Configured Bedrock model is unavailable"}})
 async def readiness_check():
+    def model_status():
+        model = chat_service.llm
+        control = model.bedrock_client
+        if ":foundation-model/" in model.model_id or model.model_id.startswith(("amazon.", "anthropic.", "openai.")):
+            control.get_foundation_model(modelIdentifier=model.model_id)
+            return True
+        profile = control.get_inference_profile(inferenceProfileIdentifier=model.model_id)
+        return profile["status"] == "ACTIVE"
+
     try:
-        async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=2.0) as client:
-            response = await client.post("api/show", json={"model": settings.llm_model})
-            if response.status_code == 404:
-                state = "model_unavailable"
-            else:
-                response.raise_for_status()
-                return {"status": "ready", "ollama": "available", "model": "available"}
-    except (httpx.HTTPError, httpx.InvalidURL):
-        state = "ollama_unavailable"
+        if await asyncio.wait_for(asyncio.to_thread(model_status), 2):
+            return {"status": "ready", "bedrock": "available", "model": "available"}
+        state = "model_unavailable"
+    except ClientError as error:
+        state = ("model_unavailable" if error.response.get("Error", {}).get("Code") == "ResourceNotFoundException"
+                 else "bedrock_unavailable")
+    except (TimeoutError, BotoCoreError, ValueError):
+        state = "bedrock_unavailable"
     return JSONResponse({"status": state}, status_code=503)
 
 

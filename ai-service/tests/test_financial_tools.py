@@ -8,7 +8,7 @@ from app.clients.financial_client import FinancialClient, financial_client
 from app.core.telemetry import GenerationMetrics
 from app.services.tool_service import ToolService
 from app.tools.financial_data import FinancialStatements
-from test_chat import MESSAGES, client, mock_ollama, ollama_chunk, ollama_tool_call, sse_events
+from test_chat import MESSAGES, client, mock_bedrock, bedrock_fixture_chunk, bedrock_fixture_tool_call, sse_events
 
 SOURCE = {"provider": "fixture", "retrievedAt": "2026-01-01T00:00:00Z"}
 PROFILE = {"symbol": "DEMO", "name": "Demo Systems", "exchange": "NASDAQ",
@@ -43,18 +43,18 @@ def test_profile_uses_attempt_grant_without_exposing_model_draft(client, monkeyp
         payload = json.loads(request.content)
         payloads.append(payload)
         assert len(payload["tools"]) == 8
-        assert payload["options"]["num_ctx"] == 8192
+        assert payload["inferenceConfig"]["maxTokens"] == 1024
         if len(payloads) == 1:
-            return httpx.Response(200, content=ollama_tool_call(
-                "get_company_profile", {"symbol": "DEMO"}, text="private draft") + ollama_chunk(done=True))
+            return httpx.Response(200, content=bedrock_fixture_tool_call(
+                "get_company_profile", {"symbol": "DEMO"}, text="private draft") + bedrock_fixture_chunk(done=True))
         assert "Technology" in payload["messages"][-1]["content"]
         assert "synthetic" not in request.content.decode()
-        return httpx.Response(200, content=ollama_chunk("wrong sector") + ollama_chunk(done=True))
+        return httpx.Response(200, content=bedrock_fixture_chunk("wrong sector") + bedrock_fixture_chunk(done=True))
 
     http = httpx.AsyncClient(base_url="http://fixture", transport=httpx.MockTransport(lookup))
     monkeypatch.setattr(financial_client, "http", http)
     try:
-        mock_ollama(monkeypatch, model, enable_tools=True)
+        mock_bedrock(monkeypatch, model, enable_tools=True)
         response = client.post(endpoint, json={"messages": MESSAGES}, headers={
             "X-Financial-Grant": "synthetic", "X-Request-ID": "a42e8970-c649-413d-99ab-f01a5a8b90f8"
         })
@@ -135,9 +135,9 @@ def test_statement_page_stream_keeps_fmp_attribution_and_typed_observation(clien
         assert "Financial Statements" in payload["messages"][0]["content"]
         calls.append(payload)
         if len(calls) == 1 and not routed:
-            return httpx.Response(200, content=ollama_tool_call("get_financial_statements", {
+            return httpx.Response(200, content=bedrock_fixture_tool_call("get_financial_statements", {
                 "symbol": "DEMO", "exchange": "NASDAQ", "period": "annual", "metric": "revenue", "fiscal_year": 2025,
-            }) + ollama_chunk(done=True))
+            }) + bedrock_fixture_chunk(done=True))
         assert payload["messages"][-1]["role"] == "tool"
         evidence = json.loads(payload["messages"][-1]["content"])
         assert evidence["sourceId"] == "fmp"
@@ -150,18 +150,18 @@ def test_statement_page_stream_keeps_fmp_attribution_and_typed_observation(clien
         assert fact["metric"] == "revenue" and fact["unit"] == "currency"
         assert fact["evidenceId"].startswith("fmp:")
         assert "sec.gov" not in json.dumps(evidence)
-        return httpx.Response(200, content=ollama_chunk("wrong number 500") + ollama_chunk(done=True))
+        return httpx.Response(200, content=bedrock_fixture_chunk("wrong number 500") + bedrock_fixture_chunk(done=True))
 
     http = httpx.AsyncClient(base_url="http://fixture", transport=httpx.MockTransport(lookup))
     monkeypatch.setattr(financial_client, "http", http)
     try:
-        mock_ollama(monkeypatch, model, enable_tools=True)
+        mock_bedrock(monkeypatch, model, enable_tools=True)
         question = "What was total revenue here in FY2025?" if routed else "Use the financial statements tool for this listing."
         response = client.post("/chat/stream", json={
             "messages": [{"role": "user", "content": question}],
             "platform_reference": {"section": "Financial Statements", "symbol": "DEMO"},
         }, headers={"X-Financial-Grant": "fixture-grant"})
-        assert response.status_code == 200 and len(calls) == (1 if routed else 2)
+        assert response.status_code == 200 and len(calls) == (0 if routed else 2)
         events = sse_events(response)
         assert [event for event, _ in events] == ["delta", "done"]
         assert "FY, 2025" in events[0][1]["text"]
@@ -173,5 +173,36 @@ def test_statement_page_stream_keeps_fmp_attribution_and_typed_observation(clien
         assert citation["observations"][0]["reportingPeriod"] == "FY 2025"
         assert citation["observations"][0]["currency"] == "USD"
         assert "wrong number" not in response.text
+    finally:
+        asyncio.run(http.aclose())
+
+
+def test_page_revenue_and_previous_year_are_fetched_separately_without_model(client, monkeypatch):
+    queries = []
+
+    async def lookup(request):
+        query = json.loads(request.content)
+        queries.append(query)
+        assert query["symbol"] == "DEMO" and query["period"] == "annual" and query["metric"] == "revenue"
+        year = query.get("fiscalYear", 2025)
+        return httpx.Response(200, json=statements([(year, 100 if year == 2025 else 80, "USD")]))
+
+    def unexpected_model(_request):
+        pytest.fail("A deterministic financial read should not invoke the model")
+
+    http = httpx.AsyncClient(base_url="http://fixture", transport=httpx.MockTransport(lookup))
+    monkeypatch.setattr(financial_client, "http", http)
+    try:
+        mock_bedrock(monkeypatch, unexpected_model, enable_tools=True)
+        reference = {"section": "Financial Statements", "symbol": "DEMO"}
+        headers = {"X-Financial-Grant": "fixture-grant"}
+        messages = [{"role": "user", "content": "Quel est son chiffre d’affaires ?"}]
+        initial = client.post("/chat", json={"messages": messages, "platform_reference": reference}, headers=headers)
+        assert initial.status_code == 200 and "2025-12-31: 100 USD" in initial.json()["response"]
+        messages.extend([{"role": "assistant", "content": initial.json()["response"]},
+                         {"role": "user", "content": "Et l’année précédente ?"}])
+        follow_up = client.post("/chat", json={"messages": messages, "platform_reference": reference}, headers=headers)
+        assert follow_up.status_code == 200 and "2024-12-31: 80 USD" in follow_up.json()["response"]
+        assert [query.get("fiscalYear") for query in queries] == [None, 2024]
     finally:
         asyncio.run(http.aclose())

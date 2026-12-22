@@ -29,13 +29,39 @@ public class PlatformRegistry {
     private final FinancialReadProvider market;
     private final ThesisDraftRepository drafts;
     private final boolean companyContextEnabled;
+    @Value("${SAPIO_DEEP_RESEARCH_ENABLED:false}")
+    private boolean deepResearchEnabled;
 
     public record Feature(String id, String title, String description, String route, String availability, String type,
                           List<String> capabilities, List<String> limitations, List<String> requiredParameters,
                           List<String> related, String access) {}
 
+    public record Capability(String id, String title, String description, boolean available,
+                             boolean listingRequired) {}
+
     public record Card(String type, String resourceId, String title, String description, String route,
                        String detail, String symbol, String exchange, String sector, LearnMetadata learnMetadata) {}
+
+    public record LearnResult(String resourceId, String title, String kind, String detail,
+                              List<String> topics, List<String> prerequisites) {}
+
+    public List<LearnResult> searchLearn(String query, boolean beginner) {
+        return featureAvailable(features.get("learn")) ? catalog.search(query, beginner) : List.of();
+    }
+
+    public List<String> orderLearnSelection(List<String> ids) {
+        return ids.isEmpty() || !featureAvailable(features.get("learn")) ? List.of() : catalog.orderSelection(ids);
+    }
+
+    public record LearnEvidence(String resourceId, String title, List<String> topics) {}
+
+    public List<LearnEvidence> learnEvidence(List<String> resources) {
+        return resources.stream().filter(id -> id.startsWith("learn:")).limit(3)
+                .map(this::resolve).filter(java.util.Objects::nonNull)
+                .map(card -> new LearnEvidence(card.resourceId(), card.title(),
+                        card.learnMetadata().topics().stream().limit(3).toList()))
+                .toList();
+    }
 
     public record LearnMetadata(String status, List<String> topics, List<String> glossaryTerms) {}
 
@@ -62,14 +88,27 @@ public class PlatformRegistry {
         }
     }
 
+    public List<Capability> publicCapabilities() {
+        var result = new java.util.ArrayList<Capability>();
+        features.values().stream().filter(feature -> feature.access().equals("authenticated"))
+                .sorted(java.util.Comparator.comparing(Feature::id)).forEach(feature -> {
+                    boolean available = featureAvailable(feature);
+                    String description = feature.id().equals("learn") && available && !learningAvailable()
+                            ? "Open the financial learning workspace. No course listing is currently verified."
+                            : available ? feature.description() : "";
+                    result.add(new Capability(feature.id(), feature.title(), description, available,
+                            !feature.requiredParameters().isEmpty()));
+                });
+        if (!deepResearchEnabled) result.add(new Capability("deep-research", "Deep Research", "", false, false));
+        return List.copyOf(result);
+    }
+
     public Card resolve(String key) {
         if (key == null || key.length() > 123) return null;
         if (key.startsWith("learn:")) return catalog.find(key.substring(6));
         String[] parts = key.split(":", -1);
         Feature feature = features.get(parts[0]);
-        if (feature == null || !feature.access().equals("authenticated") || parts.length > 2
-                || !List.of("available", "preview").contains(feature.availability())) return null;
-        if (key.equals("glossary") && !catalog.glossaryAvailable()) return null;
+        if (feature == null || parts.length > 2 || !featureAvailable(feature)) return null;
 
         if (feature.requiredParameters().isEmpty()) {
             return parts.length == 1 ? new Card(feature.type(), key, feature.title(), feature.description(),
@@ -80,6 +119,24 @@ public class PlatformRegistry {
         return new Card(feature.type(), key, feature.type().equals("company_card") ? identity.name() : feature.title(),
                 feature.description(), feature.route().replace("{symbol}", identity.symbol()), null,
                 identity.symbol(), identity.exchange(), identity.sector(), null);
+    }
+
+    private boolean featureAvailable(Feature feature) {
+        return feature != null && feature.access().equals("authenticated")
+                && List.of("available", "preview").contains(feature.availability())
+                && (!feature.id().equals("glossary") || catalog.glossaryAvailable());
+    }
+
+    public List<Card> learningSubjects() {
+        return catalog.subjects();
+    }
+
+    public List<Card> studyPlan(Card focus, boolean beyondBasics) {
+        return catalog.studyPlan(focus, beyondBasics);
+    }
+
+    public Card relevantCourse(String topic, boolean beginner) {
+        return catalog.relevantCourse(topic, beginner);
     }
 
     public Card beginner() {

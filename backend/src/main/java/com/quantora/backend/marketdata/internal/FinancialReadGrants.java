@@ -8,6 +8,9 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
@@ -44,11 +47,15 @@ public class FinancialReadGrants {
     }
 
     public String issue(UUID requestId, Duration duration, Long documentOwner) {
-        if ((!enabled && documentOwner == null) || !slots.tryAcquire()) return null;
+        return issue(requestId, duration, documentOwner, false);
+    }
+
+    public String issue(UUID requestId, Duration duration, Long documentOwner, boolean learn) {
+        if ((!enabled && documentOwner == null && !learn) || !slots.tryAcquire()) return null;
         byte[] secret = new byte[32];
         random.nextBytes(secret);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
-        active.put(token, new Grant(requestId.toString(), System.nanoTime() + duration.toNanos(), documentOwner));
+        active.put(token, new Grant(requestId.toString(), System.nanoTime() + duration.toNanos(), documentOwner, learn));
         return token;
     }
 
@@ -76,6 +83,42 @@ public class FinancialReadGrants {
         }
     }
 
+    public boolean consumeLearnRead(String token, String requestId, String serviceCredential) {
+        if (serviceKey.length < 32 || serviceCredential == null || serviceCredential.length() > 256
+                || !MessageDigest.isEqual(serviceKey, serviceCredential.getBytes(StandardCharsets.UTF_8))) return false;
+        Grant grant = learnGrant(token, requestId);
+        if (grant == null) return false;
+        synchronized (grant) {
+            if (grant.learnReads >= 3) return false;
+            grant.learnReads++;
+            return true;
+        }
+    }
+
+    public void recordLearnResults(String token, String requestId, List<String> ids) {
+        Grant grant = learnGrant(token, requestId);
+        if (grant != null) {
+            synchronized (grant) {
+                grant.learnResults.addAll(ids);
+            }
+        }
+    }
+
+    public boolean containsLearnResults(String token, String requestId, List<String> ids) {
+        Grant grant = learnGrant(token, requestId);
+        if (grant == null) return false;
+        synchronized (grant) {
+            return grant.learnResults.containsAll(ids);
+        }
+    }
+
+    private Grant learnGrant(String token, String requestId) {
+        if (token == null || token.length() != 43 || requestId == null) return null;
+        Grant grant = active.get(token);
+        return grant != null && grant.learnResults != null && grant.requestId.equals(requestId)
+                && System.nanoTime() - grant.expiresAt < 0 ? grant : null;
+    }
+
     public void revoke(String token) {
         if (token != null && active.remove(token) != null) slots.release();
     }
@@ -86,11 +129,14 @@ public class FinancialReadGrants {
         private int used;
         private int documentReads;
         private final Long documentOwner;
+        private final Set<String> learnResults;
+        private int learnReads;
 
-        private Grant(String requestId, long expiresAt, Long documentOwner) {
+        private Grant(String requestId, long expiresAt, Long documentOwner, boolean learn) {
             this.requestId = requestId;
             this.expiresAt = expiresAt;
             this.documentOwner = documentOwner;
+            this.learnResults = learn ? new HashSet<>() : null;
         }
     }
 }

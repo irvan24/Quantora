@@ -101,7 +101,7 @@ d’actifs sont vérifiables dans les références suivantes.
 ## Comparer le raisonnement de Qwen3
 
 Depuis `ai-service`, avec Ollama et le tokenizer disponibles, lancer la passe
-appariée. Chaque cas est exécuté une fois avec `think=true` et une fois avec
+appariée. Cette expérience isolée utilise `OLLAMA_EVAL_MODEL` et ne passe pas par le chat Bedrock. Chaque cas est exécuté une fois avec `think=true` et une fois avec
 `think=false`. L’ordre du premier mode alterne entre les cas. Une requête
 d’échauffement par mode est exclue des résultats. Les deux modes passent par
 le même service de streaming LangChain/Ollama, sans changement des routes

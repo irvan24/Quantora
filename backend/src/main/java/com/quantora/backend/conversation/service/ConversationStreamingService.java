@@ -19,6 +19,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -37,6 +38,8 @@ public class ConversationStreamingService {
     private final ObjectMapper json;
     private final PlatformRegistry registry;
     private final PlatformRouter router;
+    @org.springframework.beans.factory.annotation.Value("${SAPIO_LEARN_TOOLS_ENABLED:false}")
+    private boolean learnToolsEnabled;
 
     public ConversationStreamingService(GenerationTransactions transactions, FastApiClient client,
                                         AiServiceProperties properties, ObjectMapper json,
@@ -49,11 +52,11 @@ public class ConversationStreamingService {
         this.router = router;
     }
 
-    public void stream(Long userId, SubmitMessageRequest request, HttpServletResponse response) {
+    public void stream(Long userId, SubmitMessageRequest request, HttpServletResponse response, boolean activity) {
         var metrics = new StreamMetrics();
         response.setHeader("X-Request-ID", metrics.id.toString());
         try {
-            streamRequest(userId, request, response, metrics);
+            streamRequest(userId, request, response, metrics, activity);
         } catch (ApiException ex) {
             metrics.outcome = "rejected";
             metrics.errorCode = "HTTP_" + ex.status().value();
@@ -78,7 +81,7 @@ public class ConversationStreamingService {
     }
 
     private void streamRequest(Long userId, SubmitMessageRequest request, HttpServletResponse response,
-                               StreamMetrics metrics) {
+                               StreamMetrics metrics, boolean activity) {
         GenerationTransactions.Generation generation;
         try {
             generation = transactions.begin(userId, request);
@@ -109,20 +112,29 @@ public class ConversationStreamingService {
 
             var page = registry.validateContext(userId, request.platformContext());
             metrics.platformContext = request.platformContext() == null ? "absent" : page == null ? "unavailable" : "validated";
-            var direct = router.route(request.content(), page);
-            List<String> resources = direct == null ? List.of() : direct.components();
-            var components = PlatformComponent.decode(String.join(",", resources));
-            metrics.components = components.size();
+            String previousUserText = generation.context().reversed().stream().skip(1)
+                    .filter(message -> message.role().equals("user"))
+                    .findFirst().map(FastApiClient.ContextMessage::content).orElse("");
+            var direct = router.route(request.content(), page, previousUserText, !learnToolsEnabled);
+            Boolean learnAvailable = !learnToolsEnabled && direct == null && router.learningTopic(request.content())
+                    ? registry.learningAvailable() : null;
+            List<String> resources;
+            if (direct != null && !direct.components().isEmpty()) resources = direct.components();
+            else if (learnAvailable != null && registry.resolve("learn") != null) resources = List.of("learn");
+            else if (direct != null && !direct.category().equals("education")) resources = List.of();
+            else resources = router.suggest(request.content(), previousUserText, page,
+                    generation.recentResources(), !learnToolsEnabled);
             StreamResult result;
             if (direct == null) {
                 metrics.routing = "llm";
                 metrics.inference = true;
-                result = relay(response, generation.context(), page, metrics, userId);
+                var learnEvidence = registry.learnEvidence(learnToolsEnabled ? generation.recentResources() : resources);
+                result = relay(response, generation.context(), page, metrics, userId, learnAvailable, learnEvidence, activity);
             } else {
                 metrics.routing = direct.category();
                 metrics.firstTextMs = elapsedMillis(metrics.started);
                 event(response, "delta", Map.of("text", direct.text()));
-                result = new StreamResult(direct.text(), null);
+                result = new StreamResult(direct.text(), null, null, List.of(), List.of("writing"));
             }
             if (result.problem() != null) {
                 release(generation);
@@ -132,13 +144,17 @@ public class ConversationStreamingService {
                 return;
             }
 
+            if (!result.learnSelection().isEmpty()) resources = registry.orderLearnSelection(result.learnSelection());
+            var components = PlatformComponent.decode(String.join(",", resources));
+            metrics.components = components.size();
+
             UUID assistantMessageId;
             try {
                 String resourceIds = components.isEmpty() ? null : String.join(",", resources);
-                assistantMessageId = result.citations() != null
-                        ? transactions.complete(userId, generation, result.answer(), resourceIds, result.citations().toString())
-                        : resourceIds == null ? transactions.complete(userId, generation, result.answer())
-                        : transactions.complete(userId, generation, result.answer(), resourceIds);
+                String citationMetadata = result.citations() == null ? null : result.citations().toString();
+                String activityStages = result.activity().isEmpty() ? null : String.join(",", result.activity());
+                assistantMessageId = transactions.complete(userId, generation, result.answer(), resourceIds,
+                        citationMetadata, activityStages);
             } catch (RuntimeException ex) {
                 log.warn("Assistant response could not be committed");
                 release(generation);
@@ -155,6 +171,7 @@ public class ConversationStreamingService {
             done.put("replayed", false);
             if (!components.isEmpty()) done.put("components", components);
             if (result.citations() != null) done.put("citations", result.citations());
+            if (activity && !result.activity().isEmpty()) done.put("activity", result.activity());
             event(response, "done", done);
         } catch (IOException ignored) {
             metrics.outcome = "cancelled";
@@ -191,10 +208,13 @@ public class ConversationStreamingService {
     }
 
     private StreamResult relay(HttpServletResponse response, List<FastApiClient.ContextMessage> context,
-                               PlatformRegistry.Page page, StreamMetrics metrics, Long userId) throws IOException, InterruptedException {
+                               PlatformRegistry.Page page, StreamMetrics metrics, Long userId, Boolean learnAvailable,
+                               List<PlatformRegistry.LearnEvidence> learnEvidence, boolean activity)
+            throws IOException, InterruptedException {
         StringBuilder answer = new StringBuilder();
+        var stages = new ArrayDeque<String>();
         long deadline = System.nanoTime() + properties.generationTimeout().toNanos();
-        try (FastApiClient.Stream stream = client.open(context, metrics.id, page, userId)) {
+        try (FastApiClient.Stream stream = client.open(context, metrics.id, page, userId, learnAvailable, registry.publicCapabilities(), learnEvidence, learnToolsEnabled)) {
             while (true) {
                 long remaining = deadline - System.nanoTime();
                 if (remaining <= 0) {
@@ -207,12 +227,18 @@ public class ConversationStreamingService {
                         }
                         write(response, ": keepalive\n\n");
                     }
+                    case FastApiClient.Activity update -> {
+                        if (recordActivity(stages, update.stage()) && activity) {
+                            event(response, "activity", Map.of("stage", update.stage()));
+                        }
+                    }
                     case FastApiClient.Delta delta -> {
                         if (delta.text().length() > MAX_ANSWER_CHARS - answer.length() || delta.text().indexOf(0) >= 0) {
                             return new StreamResult(null, Problem.INVALID_UPSTREAM_RESPONSE);
                         }
                         if (metrics.firstTextMs == null && !delta.text().isEmpty()) {
                             metrics.firstTextMs = elapsedMillis(metrics.started);
+                            recordActivity(stages, "writing");
                         }
                         answer.append(delta.text());
                         event(response, "delta", Map.of("text", delta.text()));
@@ -220,7 +246,7 @@ public class ConversationStreamingService {
                     case FastApiClient.Done done -> {
                         return answer.toString().isBlank() || !CitationMetadata.matchesAnswer(answer.toString(), done.citations())
                                 ? new StreamResult(null, Problem.INVALID_UPSTREAM_RESPONSE)
-                                : new StreamResult(answer.toString(), null, done.citations());
+                                : new StreamResult(answer.toString(), null, done.citations(), done.learnSelection(), List.copyOf(stages));
                     }
                     case FastApiClient.Failure failure -> {
                         return new StreamResult(null, failure.problem());
@@ -234,6 +260,13 @@ public class ConversationStreamingService {
                 }
             }
         }
+    }
+
+    private static boolean recordActivity(ArrayDeque<String> stages, String stage) {
+        if (stage.equals(stages.peekLast())) return false;
+        if (stages.size() == 6) stages.removeFirst();
+        stages.addLast(stage);
+        return true;
     }
 
     private static long elapsedMillis(long started) {
@@ -259,9 +292,10 @@ public class ConversationStreamingService {
         }
     }
 
-    private record StreamResult(String answer, Problem problem, tools.jackson.databind.JsonNode citations) {
+    private record StreamResult(String answer, Problem problem, tools.jackson.databind.JsonNode citations,
+                                List<String> learnSelection, List<String> activity) {
         private StreamResult(String answer, Problem problem) {
-            this(answer, problem, null);
+            this(answer, problem, null, List.of(), List.of());
         }
     }
 

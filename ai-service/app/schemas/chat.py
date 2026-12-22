@@ -21,9 +21,26 @@ class PlatformReference(BaseModel):
     detail: str | None = Field(default=None, max_length=220, pattern=r"^[^<>\x00-\x1f]*$")
 
 
+class PlatformCapability(BaseModel):
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,40}$")
+    title: str = Field(min_length=1, max_length=80, pattern=r"^[^<>\x00-\x1f]*$")
+    description: str = Field(max_length=180, pattern=r"^[^<>\x00-\x1f]*$")
+    available: bool
+    listingRequired: bool
+
+
+class LearnEvidence(BaseModel):
+    resourceId: str = Field(pattern=r"^learn:[a-z0-9][a-z0-9-]{0,80}$")
+    title: str = Field(min_length=1, max_length=220, pattern=r"^[^<>\x00-\x1f]*$")
+    topics: list[str] = Field(max_length=3)
+
+
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1)
     platform_reference: PlatformReference | None = None
+    learn_available: bool | None = None
+    platform_capabilities: list[PlatformCapability] = Field(default_factory=list, max_length=16)
+    learn_evidence: list[LearnEvidence] = Field(default_factory=list, max_length=3)
 
 
 class FinancialFiling(BaseModel):

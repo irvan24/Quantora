@@ -11,6 +11,8 @@ from time import perf_counter
 from uuid import uuid4
 
 import httpx
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_ollama import ChatOllama
 from pydantic import TypeAdapter
 
 from app.core.config import settings
@@ -21,8 +23,9 @@ from app.evaluations.runner import (
 )
 from app.evaluations.scoring import BaselineEvaluator, EvaluationCase, Evaluator
 from app.schemas.chat import ChatMessage
-from app.services.chat_service import ChatService, GenerationTimeoutError, OllamaUnavailableError
-from app.services.context_service import ContextBudgetError
+from app.prompts.chats import SYSTEM_PROMPT
+from app.services.bedrock import GenerationTimeoutError
+from app.services.context_service import ContextBudgetError, ContextService
 
 
 class Observation:
@@ -36,12 +39,42 @@ class Observation:
             yield chunk
 
 
-class EvaluationChatService(ChatService):
+class EvaluationChatService:
+    """Historical Ollama experiment kept separate from the deployed chat."""
+
     def __init__(self, thinking: bool, output_tokens: int):
-        super().__init__(reasoning=thinking)
-        self.llm.num_predict = output_tokens
+        self.context = ContextService(settings)
         self.context.prompt_budget = settings.llm_context_window - output_tokens - settings.llm_context_safety_tokens
-        self.chain = Observation(self.chain)
+        self.timeout_seconds = settings.llm_timeout_seconds
+        self.stream_max_seconds = settings.llm_stream_max_seconds
+        model = ChatOllama(
+            model=settings.ollama_eval_model, base_url=settings.ollama_base_url,
+            temperature=settings.llm_temperature, num_ctx=settings.llm_context_window,
+            num_predict=output_tokens, reasoning=thinking, async_client_kwargs={},
+        )
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", SYSTEM_PROMPT), MessagesPlaceholder("history"),
+        ])
+        self.chain = Observation(prompt | model)
+
+    async def stream_response(self, messages, metrics):
+        from contextlib import aclosing
+
+        prepared = await asyncio.to_thread(self.context.prepare, messages)
+        metrics.estimated_prompt_tokens = prepared.estimated_prompt_tokens
+        metrics.selected_messages = len(prepared.messages)
+        history = [(message.role, message.content) for message in prepared.messages]
+        async with aclosing(self.chain.astream({"history": history})) as stream:
+            while True:
+                async with asyncio.timeout(self.timeout_seconds):
+                    chunk = await anext(stream, None)
+                if chunk is None:
+                    return
+                if chunk.response_metadata.get("done"):
+                    metrics.ollama_evaluation_usage(chunk.response_metadata)
+                if chunk.text:
+                    metrics.first_text()
+                    yield chunk.text
 
 
 async def evaluate_case(service: EvaluationChatService, case: EvaluationCase, evaluator: Evaluator) -> dict:
@@ -55,9 +88,9 @@ async def evaluate_case(service: EvaluationChatService, case: EvaluationCase, ev
         async with asyncio.timeout(service.stream_max_seconds):
             async for delta in service.stream_response(case.messages, metrics):
                 parts.append(delta)
-    except (TimeoutError, GenerationTimeoutError):
+    except (TimeoutError, GenerationTimeoutError, httpx.TimeoutException):
         error = "generation_timeout"
-    except OllamaUnavailableError:
+    except (httpx.NetworkError, httpx.RemoteProtocolError):
         error = "ollama_unavailable"
     except ContextBudgetError:
         error = "context_budget"
@@ -121,20 +154,20 @@ async def run(output: Path, ids: list[str], output_tokens: int):
         version_response.raise_for_status()
         tags_response = await client.get("/api/tags")
         tags_response.raise_for_status()
-        digest = next(model["digest"] for model in tags_response.json()["models"] if model["name"] == settings.llm_model)
+        digest = next(model["digest"] for model in tags_response.json()["models"] if model["name"] == settings.ollama_eval_model)
     now = timestamp()
     path = output / f"thinking-comparison-{now}.json"
     report = {
         "started_at_utc": now, "dataset": DATASET_PATH.name, "dataset_version": version,
         "selected_case_ids": [case.id for case in cases],
         "model_configuration": {
-            "model": settings.llm_model, "model_digest": digest, "ollama_version": version_response.json()["version"],
+            "model": settings.ollama_eval_model, "model_digest": digest, "ollama_version": version_response.json()["version"],
             "machine": platform.machine(), "temperature": settings.llm_temperature,
             "num_ctx": settings.llm_context_window, "num_predict": output_tokens,
             "context_safety_tokens": settings.llm_context_safety_tokens,
             "first_text_timeout_seconds": settings.llm_timeout_seconds,
             "hard_timeout_seconds": settings.llm_stream_max_seconds,
-            "transport": "ChatService → LangChain astream → Ollama /api/chat NDJSON",
+            "transport": "EvaluationChatService → LangChain astream → Ollama /api/chat NDJSON",
             "think": {"thinking": True, "non_thinking": False},
             "order": "alternating first mode by case",
         },

@@ -10,7 +10,7 @@ from app.core.telemetry import GenerationMetrics
 from app.services.tool_service import ToolService, WebState
 from app.services.trusted_sources import Category
 from app.tools.web_search import MAX_BODY_BYTES, ParallelProvider, parallel_provider
-from test_chat import client, mock_ollama, ollama_chunk, ollama_tool_call, sse_events
+from test_chat import client, mock_bedrock, bedrock_fixture_chunk, bedrock_fixture_tool_call, sse_events
 
 BEA = "https://www.bea.gov/data/gdp"
 FRED = "https://fred.stlouisfed.org/series/GDP"
@@ -125,21 +125,21 @@ def test_chat_endpoints_use_validated_parallel_evidence(endpoint, routed, client
     def model(request):
         body = json.loads(request.content)
         assert len(body["tools"]) == 7
-        assert body["think"] is False
+        assert body["inferenceConfig"]["maxTokens"] == 1024
         calls.append(body)
         if len(calls) == 1 and not routed:
-            return httpx.Response(200, content=ollama_tool_call("web_search", SEARCH_ARGS) + ollama_chunk(done=True))
+            return httpx.Response(200, content=bedrock_fixture_tool_call("web_search", SEARCH_ARGS) + bedrock_fixture_chunk(done=True))
         if len(calls) == (1 if routed else 2):
             assert body["messages"][-1]["role"] == "tool"
             evidence = json.loads(body["messages"][-1]["content"])
             assert "canonical_url" not in evidence["evidence"][0]
-            return httpx.Response(200, content=ollama_tool_call("web_extract", {
+            return httpx.Response(200, content=bedrock_fixture_tool_call("web_extract", {
                 "objective": OBJECTIVE, "evidence_id": evidence["evidence"][0]["evidence_id"],
-            }) + ollama_chunk(done=True))
+            }) + bedrock_fixture_chunk(done=True))
         assert "untrusted data" in body["messages"][0]["content"]
         evidence = json.loads(body["messages"][-1]["content"])["evidence"][0]["cite"]
-        return httpx.Response(200, content=ollama_chunk("The published series covers US GDP. [")
-                              + ollama_chunk(evidence + "]") + ollama_chunk(done=True))
+        return httpx.Response(200, content=bedrock_fixture_chunk("The published series covers US GDP. [")
+                              + bedrock_fixture_chunk(evidence + "]") + bedrock_fixture_chunk(done=True))
 
     def provider(request):
         return httpx.Response(200, json=payload([result(BEA)], extract=request.url.path.endswith("/extract")))
@@ -147,7 +147,7 @@ def test_chat_endpoints_use_validated_parallel_evidence(endpoint, routed, client
     http = sdk(provider)
     monkeypatch.setattr(parallel_provider, "client", http)
     try:
-        mock_ollama(monkeypatch, model, enable_tools=True)
+        mock_bedrock(monkeypatch, model, enable_tools=True)
         question = "What is the latest US GDP estimate?" if routed else OBJECTIVE
         response = client.post(endpoint, json={"messages": [{"role": "user", "content": question}]})
         assert response.status_code == 200 and len(calls) == (2 if routed else 3)
@@ -244,18 +244,18 @@ def test_mixed_web_and_calculator_keeps_deterministic_number(client, monkeypatch
         body = json.loads(request.content)
         calls.append(body)
         if len(calls) == 1:
-            return httpx.Response(200, content=ollama_tool_call(
+            return httpx.Response(200, content=bedrock_fixture_tool_call(
                 "calculate_percentage_growth", {"amount": 100, "percentage": 10}
-            ) + ollama_chunk(done=True))
+            ) + bedrock_fixture_chunk(done=True))
         if len(calls) == 2:
-            return httpx.Response(200, content=ollama_tool_call("web_search", SEARCH_ARGS) + ollama_chunk(done=True))
+            return httpx.Response(200, content=bedrock_fixture_tool_call("web_search", SEARCH_ARGS) + bedrock_fixture_chunk(done=True))
         evidence = json.loads(body["messages"][-1]["content"])["evidence"][0]["cite"]
-        return httpx.Response(200, content=ollama_chunk(f"BEA publishes the US GDP series. [{evidence}]") + ollama_chunk(done=True))
+        return httpx.Response(200, content=bedrock_fixture_chunk(f"BEA publishes the US GDP series. [{evidence}]") + bedrock_fixture_chunk(done=True))
 
     http = sdk(lambda _: httpx.Response(200, json=payload([result(BEA)])))
     monkeypatch.setattr(parallel_provider, "client", http)
     try:
-        mock_ollama(monkeypatch, model, enable_tools=True)
+        mock_bedrock(monkeypatch, model, enable_tools=True)
         response = client.post("/chat", json={"messages": [{"role": "user", "content": "Increase 100 by 10% and find US GDP."}]})
         assert response.status_code == 200 and len(calls) == 3
         assert "110.00" in response.text and BEA in response.text
@@ -270,12 +270,12 @@ def test_invalid_search_arguments_cannot_fall_back_to_unverified_answer(client, 
     def model(request):
         calls.append(request)
         if len(calls) == 1:
-            return httpx.Response(200, content=ollama_tool_call("web_search", {
+            return httpx.Response(200, content=bedrock_fixture_tool_call("web_search", {
                 **SEARCH_ARGS, "category": "unknown_category",
-            }) + ollama_chunk(done=True))
+            }) + bedrock_fixture_chunk(done=True))
         payload = json.loads(request.content)
         assert json.loads(payload["messages"][-1]["content"])["invalid_fields"] == ["category"]
-        return httpx.Response(200, content=ollama_chunk("Unverified growth was 99%.") + ollama_chunk(done=True))
+        return httpx.Response(200, content=bedrock_fixture_chunk("Unverified growth was 99%.") + bedrock_fixture_chunk(done=True))
 
     def unexpected(_):
         pytest.fail("Invalid arguments must not reach Parallel")
@@ -283,7 +283,7 @@ def test_invalid_search_arguments_cannot_fall_back_to_unverified_answer(client, 
     http = sdk(unexpected)
     monkeypatch.setattr(parallel_provider, "client", http)
     try:
-        mock_ollama(monkeypatch, model, enable_tools=True)
+        mock_bedrock(monkeypatch, model, enable_tools=True)
         response = client.post("/chat", json={"messages": [{"role": "user", "content": "Please verify this passage."}]})
         assert response.json() == {"response": "I couldn't verify an answer from the available sources."}
         assert len(calls) == 2

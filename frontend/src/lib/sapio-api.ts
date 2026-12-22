@@ -1,6 +1,6 @@
 import { api, apiResponse } from "@/lib/auth";
 import type { PlatformContext } from "@/lib/sapio-platform";
-import { readSapioEvents, type PlatformComponent, type SapioCitation } from "@/lib/sapio-sse";
+import { readSapioEvents, type PlatformComponent, type SapioActivity, type SapioCitation } from "@/lib/sapio-sse";
 
 const conversationsPath = "/api/conversations";
 const messagePageSize = 25;
@@ -23,6 +23,7 @@ export type Message = {
   createdAt: string;
   sequenceNumber: number;
   clientMessageId: string | null;
+  activity?: SapioActivity[];
   components?: PlatformComponent[];
   citations?: SapioCitation[];
 };
@@ -57,14 +58,21 @@ export function getMessagePage(id: string, page: number, signal?: AbortSignal) {
   return api<Page<Message>>(`${conversationsPath}/${encodeURIComponent(id)}/messages?page=${page}&size=${messagePageSize}`, { signal });
 }
 
-export async function getLatestMessages(id: string, signal: AbortSignal) {
+export async function getLatestMessages(id: string, signal: AbortSignal): Promise<Pick<Page<Message>, "page" | "items">> {
   const first = await getMessagePage(id, 0, signal);
-  return first.hasNext ? getMessagePage(id, first.totalPages - 1, signal) : first;
+  if (!first.hasNext) return first;
+
+  const latest = await getMessagePage(id, first.totalPages - 1, signal);
+  if (latest.items[0]?.role !== "ASSISTANT") return latest;
+
+  // If pagination split a turn, include the question and its server sequence.
+  const previous = latest.page === 1 ? first : await getMessagePage(id, latest.page - 1, signal);
+  return { page: previous.page, items: [...previous.items, ...latest.items] };
 }
 
 export async function openSubmission(input: { conversationId?: string; clientMessageId: string; content: string; platformContext?: PlatformContext },
                                      signal: AbortSignal) {
-  const response = await apiResponse(`${conversationsPath}/messages/stream`, {
+  const response = await apiResponse(`${conversationsPath}/messages/stream?activity=true`, {
     method: "POST",
     body: JSON.stringify(input),
     headers: { Accept: "text/event-stream" },

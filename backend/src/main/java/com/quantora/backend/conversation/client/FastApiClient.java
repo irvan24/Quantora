@@ -22,6 +22,7 @@ import java.net.http.HttpTimeoutException;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -40,9 +41,10 @@ public class FastApiClient implements AutoCloseable {
 
     public record ContextMessage(String role, String content) {}
 
-    public sealed interface Event permits Delta, Done, Failure, Progress, ResearchDone {}
+    public sealed interface Event permits Delta, Activity, Done, Failure, Progress, ResearchDone {}
     public record Delta(String text) implements Event {}
-    public record Done(JsonNode citations) implements Event {}
+    public record Activity(String stage) implements Event {}
+    public record Done(JsonNode citations, List<String> learnSelection) implements Event {}
     public record Failure(Problem problem) implements Event {}
     public record Progress(String name, JsonNode data) implements Event {}
     public record ResearchDone(String status, JsonNode citations) implements Event {}
@@ -112,13 +114,26 @@ public class FastApiClient implements AutoCloseable {
     }
 
     public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner) {
-        String payload = json.writeValueAsString(page == null ? Map.of("messages", context)
-                : Map.of("messages", context, "platform_reference", page));
+        return open(context, requestId, page, owner, null, List.of(), List.of(), false);
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner,
+                       Boolean learnAvailable, List<PlatformRegistry.Capability> capabilities,
+                       List<PlatformRegistry.LearnEvidence> learnEvidence, boolean learnTools) {
+        var fields = new LinkedHashMap<String, Object>();
+        fields.put("messages", context);
+        if (page != null) fields.put("platform_reference", page);
+        if (learnAvailable != null) fields.put("learn_available", learnAvailable);
+        if (!capabilities.isEmpty()) fields.put("platform_capabilities", capabilities);
+        if (!learnEvidence.isEmpty()) fields.put("learn_evidence", learnEvidence);
+        String payload = json.writeValueAsString(fields);
         Long documentOwner = documentSearchEnabled ? owner : null;
-        String grant = financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos), documentOwner);
-        var request = requestTemplate.copy().header("X-Request-ID", requestId.toString());
-        if (grant != null && (financialToolsEnabled || documentOwner == null)) request.header("X-Financial-Grant", grant);
+        String grant = financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos), documentOwner, learnTools);
+        var request = requestTemplate.copy().header("X-Request-ID", requestId.toString())
+                .header("X-Chat-Activity", "1");
+        if (grant != null && (financialToolsEnabled || (!learnTools && documentOwner == null))) request.header("X-Financial-Grant", grant);
         if (grant != null && documentOwner != null) request.header("X-Document-Grant", grant);
+        if (grant != null && learnTools) request.header("X-Learn-Grant", grant);
         try {
             return new Stream(request.POST(HttpRequest.BodyPublishers.ofString(payload)).build(), grant, generationNanos, false);
         } catch (RuntimeException ex) {
@@ -192,7 +207,14 @@ public class FastApiClient implements AutoCloseable {
                         offer(new Failure(Problem.INVALID_UPSTREAM_RESPONSE));
                         return;
                     }
-                    parse(input, this::offer, research);
+                    parse(input, event -> {
+                        if (event instanceof Done done && !done.learnSelection().isEmpty()
+                                && !financialGrants.containsLearnResults(financialGrant,
+                                request.headers().firstValue("X-Request-ID").orElse(null), done.learnSelection())) {
+                            throw new BadStreamException();
+                        }
+                        offer(event);
+                    }, research);
                 } finally {
                     body.set(null);
                 }
@@ -263,7 +285,7 @@ public class FastApiClient implements AutoCloseable {
                     }
                     Event event = decode(type, data.toString(), research);
                     emit.accept(event);
-                    if (!(event instanceof Delta) && !(event instanceof Progress)) {
+                    if (!(event instanceof Delta) && !(event instanceof Progress) && !(event instanceof Activity)) {
                         return;
                     }
                 }
@@ -331,12 +353,34 @@ public class FastApiClient implements AutoCloseable {
                 }
                 yield new Delta(node.path("text").asString());
             }
+            case "activity" -> {
+                String stage = node.path("stage").asString("");
+                if (research || node.size() != 1 || !java.util.Set.of(
+                        "documents", "web", "financial_data", "calculation", "learning_resources", "writing").contains(stage)) {
+                    throw new BadStreamException();
+                }
+                yield new Activity(stage);
+            }
             case "done" -> {
                 if (research) throw new BadStreamException();
-                if (node.isEmpty()) yield new Done(null);
                 var citations = node.path("citations");
-                if (node.size() != 1 || !CitationMetadata.valid(citations)) throw new BadStreamException();
-                yield new Done(citations.isEmpty() ? null : citations);
+                var selected = node.path("learn_selection");
+                int knownFields = (citations.isMissingNode() ? 0 : 1) + (selected.isMissingNode() ? 0 : 1);
+                if (node.size() != knownFields || (!citations.isMissingNode() && !CitationMetadata.valid(citations))) {
+                    throw new BadStreamException();
+                }
+                List<String> ids = new java.util.ArrayList<>();
+                if (!selected.isMissingNode()) {
+                    if (!selected.isArray() || selected.isEmpty() || selected.size() > 3) throw new BadStreamException();
+                    for (var item : selected) {
+                        String id = item.asString("");
+                        if (!item.isString() || !id.matches("learn:[a-z0-9][a-z0-9-]{0,80}") || ids.contains(id)) {
+                            throw new BadStreamException();
+                        }
+                        ids.add(id);
+                    }
+                }
+                yield new Done(citations.isMissingNode() || citations.isEmpty() ? null : citations, List.copyOf(ids));
             }
             case "research_done" -> {
                 var citations = node.path("citations");

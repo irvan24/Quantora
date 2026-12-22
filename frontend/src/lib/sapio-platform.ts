@@ -46,3 +46,40 @@ export function takePlatformQuestion(userId: number): { draft: string; context?:
     // Handoff is optional.
   }
 }
+
+const contextLifetime = 2 * 60 * 60 * 1000;
+
+function contextKey(userId: number, conversationId: string) {
+  return `sapio.context.${userId}.${conversationId}`;
+}
+
+export function rememberConversationContext(userId: number, conversationId: string, context: PlatformContext) {
+  try {
+    sessionStorage.setItem(contextKey(userId, conversationId), JSON.stringify({
+      context, expires: Date.now() + contextLifetime,
+    }));
+  } catch {
+    // The conversation remains usable when session storage is denied.
+  }
+}
+
+export function readConversationContext(userId: number, conversationId: string): PlatformContext | undefined {
+  try {
+    const key = contextKey(userId, conversationId);
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return;
+    const value = JSON.parse(raw);
+    if (value.expires > Date.now()) return value.context;
+    sessionStorage.removeItem(key);
+  } catch {
+    // The backend still validates every reference sent by the client.
+  }
+}
+
+export function forgetConversationContext(userId: number, conversationId: string) {
+  try {
+    sessionStorage.removeItem(contextKey(userId, conversationId));
+  } catch {
+    // Storage is optional.
+  }
+}

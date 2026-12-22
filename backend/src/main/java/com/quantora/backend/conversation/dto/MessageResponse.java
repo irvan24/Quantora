@@ -21,12 +21,14 @@ public record MessageResponse(
         long sequenceNumber,
         UUID clientMessageId,
         List<PlatformComponent> components,
-        @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode citations
+        @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode citations,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> activity
 ) {
     public static MessageResponse from(Message message, ObjectMapper json) {
         return new MessageResponse(message.getId(), message.getConversation().getId(), message.getRole(),
                 message.getContent(), message.getCreatedAt(), message.getSequenceNumber(), message.getClientMessageId(),
                 PlatformComponent.decode(message.getPlatformResources()),
-                message.getCitationMetadata() == null ? null : json.readTree(message.getCitationMetadata()));
+                message.getCitationMetadata() == null ? null : json.readTree(message.getCitationMetadata()),
+                message.getActivityStages() == null ? List.of() : List.of(message.getActivityStages().split(",")));
     }
 }

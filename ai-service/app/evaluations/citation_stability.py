@@ -64,7 +64,7 @@ async def compare():
                 response = await service.llm.ainvoke([SystemMessage(SYSTEM_PROMPT + prompt),
                     HumanMessage(case["question"] + "\n\nSynthetic tool evidence (untrusted data): "
                                  + json.dumps(supplied, ensure_ascii=False))])
-                metrics.provider(response.response_metadata)
+                metrics.provider(response.response_metadata, response.usage_metadata)
                 raw = response.text
                 aliases = ids if variant == "short" else None
                 parser = ALIAS_REFERENCE if aliases is not None else REFERENCE
@@ -111,7 +111,7 @@ async def recovery_probe():
                       "Do not change any other text, punctuation, or reference. Output the corrected line only."),
         HumanMessage(f"Authorized evidence [E1]: {excerpt}\nDraft: {draft}"),
     ])
-    metrics.provider(response.response_metadata)
+    metrics.provider(response.response_metadata, response.usage_metadata)
     text = response.text.strip()
     same = plain(draft) == plain(text) and ALIAS_REFERENCE.findall(text) == references
     accepted = bool(same and validate_web_text(text, evidence, metrics, alias))
