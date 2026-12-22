@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
+import { readSession } from "@/lib/auth";
 import { platformContextFor, stagePlatformQuestion } from "@/lib/sapio-platform";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Circle, PanelLeft } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -40,16 +41,27 @@ function GlossaryTerm({ term, children }: { term: Term; children: ReactNode }) {
   );
 }
 
-export function StudioReader({ module, lesson, previousPath, nextPath }: {
+export function StudioReader({ module, lesson, previousPath, nextPath, preview, supplemental }: {
   module: LearnModule; lesson: StudioLesson; previousPath?: string; nextPath?: string;
+  preview: boolean; supplemental: boolean;
 }) {
   const { summary, terms, questions } = lesson;
+  // Keep the reviewed sources in Markdown, but show them only once in the reader.
+  const sourceUrls = new Set(lesson.sources.map(({ url }) => url));
+  const markdown = lesson.markdown
+    .replace(/^## What you['\u2019]ll learn[ \t]*\r?\n(?:^(?!##[ \t]).*(?:\r?\n|$))*/gim, "")
+    .replace(/\s*\[C\d+\]/g, "")
+    .replace(/^## Sources[ \t]*\r?\n(?:^(?!##[ \t]).*(?:\r?\n|$))*/m, (section) => {
+      const links = [...section.matchAll(/\]\((https?:\/\/[^\s)]+)\)/g)];
+      return links.length && links.every(([, url]) => sourceUrls.has(url)) ? "" : section;
+    });
   const { user } = useAuth();
   const pathname = usePathname();
   const index = module.lessons.findIndex(({ id }) => id === summary.id);
   const query = useLearnProgress(true);
   const saved = query.data?.find(({ lessonId }) => lessonId === summary.id);
-  const ready = !!query.data;
+  const accountId = user?.id;
+  const ready = !!query.data && accountId !== undefined;
   const wide = useSyncExternalStore(subscribeToWidth, () => window.matchMedia(desktop).matches, () => false);
   const [sidebarOverride, setSidebarOverride] = useState<boolean | null>(null);
   const [quiz, setQuiz] = useState(false);
@@ -78,20 +90,28 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
     }
     const content = article.current;
     if (!content || !ready) return;
+    const workspace = content.closest<HTMLElement>("#sapio-content");
+    const scrollTarget = workspace ?? window;
+    const getScrollTop = () => workspace?.scrollTop ?? window.scrollY;
     const measure = () => {
       const bounds = content.getBoundingClientRect();
-      const start = bounds.top + window.scrollY - (bar.current?.offsetHeight ?? 0);
-      return { start, distance: Math.max(1, bounds.bottom + window.scrollY - window.innerHeight - start) };
+      const viewportTop = workspace?.getBoundingClientRect().top ?? 0;
+      const viewportHeight = workspace?.clientHeight ?? window.innerHeight;
+      const scrollTop = getScrollTop();
+      const start = bounds.top - viewportTop + scrollTop - (bar.current?.offsetHeight ?? 0);
+      return { start, distance: Math.max(1, bounds.bottom - viewportTop + scrollTop - viewportHeight - start) };
     };
     if (!restored.current) {
       restored.current = true;
       if (saved && !saved.completed && saved.position > 0) {
         const { start, distance } = measure();
-        window.scrollTo(0, start + saved.position * distance / 100);
+        scrollTarget.scrollTo(0, start + saved.position * distance / 100);
       }
     }
     if (!saved) {
-      queue.current = queue.current.then(() => saveLearnProgress(summary.id, 0, false)).catch(() => {
+      queue.current = queue.current.then(async () => {
+        if (readSession()?.user.id === accountId) await saveLearnProgress(summary.id, 0, false);
+      }).catch(() => {
         setError("Reading position could not be saved.");
       });
     }
@@ -101,16 +121,16 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
       const value = latest.current;
       if (value === checkpoint.current) return;
       checkpoint.current = value;
-      queue.current = queue.current.then(() =>
-        saveLearnProgress(summary.id, value, false)
-      ).catch(() => {
+      queue.current = queue.current.then(async () => {
+        if (readSession()?.user.id === accountId) await saveLearnProgress(summary.id, value, false);
+      }).catch(() => {
         if (checkpoint.current === value) checkpoint.current = -1;
         if (active) setError("Reading position could not be saved.");
       });
     };
     const update = () => {
       const { start, distance } = measure();
-      const value = Math.round(Math.min(1, Math.max(0, (window.scrollY - start) / distance)) * 100);
+      const value = Math.round(Math.min(1, Math.max(0, (getScrollTop() - start) / distance)) * 100);
       latest.current = value;
       setPosition(value);
     };
@@ -121,7 +141,7 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
     };
     const observer = new ResizeObserver(update);
     observer.observe(content);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    scrollTarget.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", update);
     update();
     checkpoint.current = latest.current;
@@ -129,17 +149,18 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
       active = false;
       clearTimeout(timer);
       observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      scrollTarget.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", update);
       persist();
     };
-  }, [quiz, ready, saved, summary.id]);
+  }, [accountId, quiz, ready, saved, summary.id]);
 
   async function complete() {
     setSaving(true);
     setError("");
     try {
       await queue.current;
+      if (readSession()?.user.id !== accountId) return;
       const result = quiz && attempt.current
         ? await submitLearnQuiz(summary.id, attempt.current, score, questions.length)
         : await saveLearnProgress(summary.id, 100, true);
@@ -160,10 +181,10 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
       <div className={styles.top} ref={bar}>
         <nav className={styles.nav} aria-label="Lesson controls">
           <Link href={modulePath(module)}><ArrowLeft size={17} aria-hidden="true" /> <span>{module.title}</span></Link>
-          <span className={styles.position}>Lesson {index + 1} of {module.lessons.length}</span>
-          <Link href="/sapio-ai" className="shrink-0 text-link" onClick={() => {
+          <span className={styles.position}>{supplemental ? "Supplemental" : `Lesson ${index + 1} of ${module.lessons.length}`}</span>
+          {!preview && <Link href="/sapio-ai" className="shrink-0 text-link" onClick={() => {
             if (user) stagePlatformQuestion(user.id, "", platformContextFor(pathname));
-          }}>Ask Sapio</Link>
+          }}>Ask Sapio</Link>}
           <button type="button" aria-label="Lesson sidebar" aria-controls="lesson-sidebar" aria-expanded={sidebar}
             onClick={() => setSidebarOverride(!sidebar)}><PanelLeft size={18} aria-hidden="true" /></button>
         </nav>
@@ -234,7 +255,7 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
           ) : (
             <article className={styles.article} ref={article}>
               <header>
-                <p className={styles.meta}>Lesson {String(index + 1).padStart(2, "0")} · {summary.estimatedMinutes} min read · Editorial preview</p>
+                <p className={styles.meta}>{supplemental ? "Supplemental" : `Lesson ${String(index + 1).padStart(2, "0")}`}</p>
                 <h1>{summary.title}</h1>
               </header>
               <Markdown remarkPlugins={[remarkGfm]} components={{
@@ -244,16 +265,18 @@ export function StudioReader({ module, lesson, previousPath, nextPath }: {
                   return term ? <GlossaryTerm term={term}>{children}</GlossaryTerm> : <strong>{children}</strong>;
                 },
                 img({ src }) {
-                  const purpose = typeof src === "string" && lesson.visuals[src.replace("./visual/", "")];
-                  return purpose ? <figure className={styles.learningCard}><figcaption>{purpose}</figcaption></figure> : null;
+                  const spec = typeof src === "string" && lesson.visuals[src.replace("./visual/", "")];
+                  return spec ? <span className={styles.visualNote} data-visual-id={spec.id} data-visual-type={spec.type}
+                    data-visual-purpose={spec.purpose} data-visual-description={spec.description}>Planned visual · {spec.type}</span> : null;
                 },
-              }}>{lesson.markdown}</Markdown>
+              }}>{markdown}</Markdown>
               {!!lesson.sources.length && <details className={styles.sources}>
                 <summary>Sources &amp; references</summary>
                 <ul>{lesson.sources.map((source) => <li key={source.id}><a href={source.url}>{source.publisher} · {source.title}</a></li>)}</ul>
               </details>}
               <footer className={styles.footer}>
                 {previousPath ? <Link href={previousPath}><ArrowLeft size={16} aria-hidden="true" /> Previous lesson</Link> : <span />}
+                {nextPath && <Link href={nextPath}>Next lesson <ArrowRight size={16} aria-hidden="true" /></Link>}
                 {!!questions.length
                   ? <button className={styles.primary} type="button" onClick={() => setQuiz(true)}>Take quiz <ArrowRight size={16} aria-hidden="true" /></button>
                   : <button className={styles.primary} type="button" disabled={saving || !ready || saved?.completed} onClick={() => void complete()}>{saved?.completed ? "Completed" : "Complete lesson"}</button>}

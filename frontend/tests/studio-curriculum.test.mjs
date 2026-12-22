@@ -13,7 +13,7 @@ test("the complete editorial curriculum resolves without duplicate IDs or broken
   const ids = new Set();
   const ledger = new Map();
   const prerequisites = [];
-  let moduleCount = 0;
+  const routes = new Map();
   assert.equal(subjects.length, 4);
   const subjectOrders = new Set();
   for (const subject of subjects) {
@@ -24,7 +24,6 @@ test("the complete editorial curriculum resolves without duplicate IDs or broken
     subjectOrders.add(info.order);
     const orders = new Set();
     for (const moduleId of folders(base)) {
-      moduleCount++;
       const path = base + moduleId + "/";
       const manifest = json(path + "module.json");
       assert.equal(manifest.id, moduleId);
@@ -32,9 +31,8 @@ test("the complete editorial curriculum resolves without duplicate IDs or broken
       assert.equal(manifest.status, "draft");
       assert.ok(!orders.has(manifest.order ?? 1));
       orders.add(manifest.order ?? 1);
-      assert.equal(manifest.lessons.length, 4);
       assert.ok(read(path + manifest.overview).length);
-      assert.equal(new Set(manifest.lessons.map((lesson) => lesson.slug)).size, 4);
+      assert.equal(new Set(manifest.lessons.map((lesson) => lesson.slug)).size, manifest.lessons.length);
       for (const entry of manifest.lessons) {
         const lessonPath = path + entry.slug + "/";
         const meta = json(path + entry.metadata);
@@ -43,6 +41,7 @@ test("the complete editorial curriculum resolves without duplicate IDs or broken
         assert.equal(meta.status, "draft");
         assert.ok(!ids.has(entry.id), entry.id);
         ids.add(entry.id);
+        routes.set(entry.id, { meta, entry, path });
         prerequisites.push(...meta.prerequisites);
         const quiz = json(lessonPath + "quiz.json");
         assert.equal(quiz.lessonId, entry.id);
@@ -61,8 +60,37 @@ test("the complete editorial curriculum resolves without duplicate IDs or broken
       }
     }
   }
-  assert.equal(moduleCount, 12);
-  assert.equal(ids.size, 48);
+  const beta = json("curriculum/beta-curriculum-manifest.json");
+  assert.deepEqual(beta.counts, { "Investment Foundations": 9, "Financial Analysis": 10, Valuation: 7, "Investment Research": 8 });
+  assert.equal(beta.supplementalRoutes.length, 17);
+  const seen = new Set();
+  const counts = {};
+  const visualIds = new Set();
+  for (const [index, unit] of [...beta.units, ...beta.supplementalRoutes].entries()) {
+    const { meta, entry, path } = routes.get(unit.id);
+    assert.equal(unit.slug, entry.slug);
+    assert.equal(unit.moduleManifestPath, `content-studio/${path}module.json`);
+    assert.equal(unit.metadataPath, `content-studio/${path}${entry.metadata}`);
+    assert.ok(!seen.has(unit.id), unit.id);
+    if ("sequence" in unit) {
+      assert.equal(unit.sequence, index + 1);
+      assert.equal(unit.revision, meta.version);
+      assert.deepEqual(unit.existingPrerequisites, meta.prerequisites);
+      assert.ok([...unit.existingPrerequisites, ...unit.recommendedBridgeReview].every((id) => seen.has(id)));
+      counts[unit.discipline] = (counts[unit.discipline] ?? 0) + 1;
+      const body = read(unit.path.replace(/^content-studio\//, ""));
+      const specs = Array.from(body.matchAll(/<!-- VISUAL_PLACEHOLDER\n([\s\S]*?)-->/g), (match) => match[1]);
+      assert.deepEqual(specs.map((spec) => /^id: (.+)$/m.exec(spec)?.[1]), meta.visualPlaceholders);
+      for (const id of meta.visualPlaceholders) {
+        assert.ok(!visualIds.has(id));
+        visualIds.add(id);
+      }
+    }
+    seen.add(unit.id);
+  }
+  assert.deepEqual(seen, ids);
+  assert.deepEqual(counts, beta.counts);
+  assert.equal(visualIds.size, 19);
   for (const id of prerequisites) assert.ok(ids.has(id), id);
   const glossary = json("glossary/terms.json").terms;
   const terms = new Map(glossary.map((term) => [term.id, term]));

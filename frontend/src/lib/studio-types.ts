@@ -14,10 +14,12 @@ export type Question = {
   id: string; prompt: string; options: { id: string; text: string }[];
   correctOptionId: string; explanation: string;
 };
+export type OrderedLesson = { module: LearnModule; lesson: LessonSummary };
+export type VisualSpec = { id: string; type: string; purpose: string; description: string };
 export type StudioLesson = {
   summary: LessonSummary; markdown: string; terms: Term[]; questions: Question[];
   sources: { id: string; title: string; publisher: string; url: string }[];
-  visuals: Record<string, string>;
+  visuals: Record<string, VisualSpec>;
 };
 
 export function modulePath(module: LearnModule) {

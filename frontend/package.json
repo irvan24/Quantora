@@ -15,6 +15,7 @@
     "next": "16.3.8",
     "ogl": "^1.0.11",
     "react": "19.2.8",
+    "react-aria-components": "1.17.0",
     "react-dom": "19.2.8",
     "react-markdown": "^10.1.0",
     "recharts": "3.8.0",

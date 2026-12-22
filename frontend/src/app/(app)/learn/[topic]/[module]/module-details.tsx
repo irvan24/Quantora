@@ -39,7 +39,6 @@ export function ModuleDetails({ module }: { module: LearnModule }) {
 
         <section aria-labelledby="module-lessons">
           <h2 id="module-lessons">Lessons</h2>
-          <p className={styles.notice}>Editorial preview · {module.status}</p>
           {progress.error && <p role="alert">Progress unavailable. <button onClick={progress.reload}>Retry</button></p>}
           {!lessons.length && <p>No lessons available.</p>}
           <ol className={styles.lessons}>

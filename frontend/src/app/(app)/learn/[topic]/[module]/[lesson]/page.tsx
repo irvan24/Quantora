@@ -8,14 +8,18 @@ export default async function LessonPage({ params }: {
 }) {
   const { topic, module: id, lesson: slug } = await params;
   const studio = await loadStudio();
-  const course = studio.modules.find((entry) => entry.level === topic && entry.id === id);
-  const summary = course?.lessons.find((entry) => entry.slug === slug);
-  const lesson = summary && studio.lessons.get(summary.id);
-  if (!course || !lesson) notFound();
-  const ordered = studio.modules.flatMap((module) => module.lessons.map((item) => ({
-    id: item.id, path: studioLessonPath(module, item),
-  })));
-  const index = ordered.findIndex((entry) => entry.id === lesson.summary.id);
-  return <StudioReader key={lesson.summary.id} module={course} lesson={lesson}
-    previousPath={ordered[index - 1]?.path} nextPath={ordered[index + 1]?.path} />;
+  const route = [...studio.routes.values()].find(({ module, lesson }) =>
+    module.level === topic && module.id === id && lesson.slug === slug);
+  if (!route) notFound();
+  const lesson = studio.lessons.get(route.lesson.id);
+  if (!lesson) notFound();
+  const index = studio.ordered.findIndex(({ lesson: item }) => item.id === lesson.summary.id);
+  const pathAt = (position: number) => {
+    const adjacent = studio.ordered[position];
+    return adjacent && studioLessonPath(adjacent.module, adjacent.lesson);
+  };
+  return <StudioReader key={lesson.summary.id} module={route.module} lesson={lesson}
+    preview={studio.preview} supplemental={index < 0}
+    previousPath={index >= 0 ? pathAt(index - 1) : undefined}
+    nextPath={index >= 0 ? pathAt(index + 1) : undefined} />;
 }

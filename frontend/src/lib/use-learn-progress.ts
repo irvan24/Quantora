@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { api } from "./auth";
 import { useApiQuery } from "./use-api-query";
 
@@ -9,7 +10,8 @@ export type LessonProgress = {
 
 const endpoint = "/api/learn/progress";
 export function useLearnProgress(enabled: boolean) {
-  return useApiQuery(enabled ? "learn-progress" : null, (signal) => enabled
+  const { user } = useAuth();
+  return useApiQuery(enabled && user ? `learn-progress:${user.id}` : null, (signal) => enabled
     ? api<LessonProgress[]>(endpoint, { signal, cache: "no-store" })
     : Promise.resolve([]));
 }
@@ -28,7 +30,8 @@ export function submitLearnQuiz(lessonId: string, attemptId: string, score: numb
 
 type QuizAttempt = { attemptId: string; score: number; questionCount: number };
 export function useLearnQuizAttempts(lessonId: string | null) {
-  return useApiQuery(lessonId ? `learn-quiz-attempts:${lessonId}` : null, (signal) => lessonId
+  const { user } = useAuth();
+  return useApiQuery(lessonId && user ? `learn-quiz-attempts:${user.id}:${lessonId}` : null, (signal) => lessonId
     ? api<QuizAttempt[]>(`${endpoint}/quiz/${encodeURIComponent(lessonId)}`, { signal, cache: "no-store" })
     : Promise.resolve([]));
 }

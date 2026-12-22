@@ -51,14 +51,14 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[#232830] bg-card px-6 py-5">
+      <div className="rounded-2xl border border-surface-strong bg-card px-6 py-5">
         <div className="text-[10.5px] font-semibold tracking-[0.16em] text-link uppercase">Takeaway</div>
-        <p className="mt-2.5 text-[15px] leading-relaxed text-[#DDDDD8]">{lesson.takeaway}</p>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-foreground">{lesson.takeaway}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         {completed ? (
-          <span className="flex h-[42px] items-center gap-2 rounded-[10px] border border-[#2A3D32] bg-[#141A17] px-5 text-sm font-medium text-[#8BC4A8]">
+          <span className="flex h-[42px] items-center gap-2 rounded-[10px] border border-positive/20 bg-positive/8 px-5 text-sm font-medium text-positive">
             <Check size={16} strokeWidth={2} aria-hidden="true" />
             Completed
           </span>

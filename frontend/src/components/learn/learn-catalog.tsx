@@ -65,13 +65,13 @@ function LessonCard({ lesson, done }: { lesson: Lesson; done: boolean }) {
   return (
     <Link
       href={lessonPath(lesson.topic)}
-      className="flex items-center gap-4 rounded-xl border border-edge bg-card px-4 py-4 hover:border-[#2A3040] hover:bg-[#14171B]"
+      className="flex items-center gap-4 rounded-xl border border-edge bg-card px-4 py-4 hover:border-line-strong hover:bg-surface-raised"
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[15px] font-medium text-foreground">{lesson.title}</span>
           {done ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8BC4A8]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-positive">
               <Check size={12} strokeWidth={2} aria-hidden="true" />
               Done
             </span>
