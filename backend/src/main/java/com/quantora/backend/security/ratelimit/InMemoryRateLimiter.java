@@ -1,6 +1,7 @@
 package com.quantora.backend.security.ratelimit;
 
 import com.quantora.backend.config.ApiSecurityProperties;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -11,6 +12,10 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Fixed-window counter keyed by an arbitrary string (client IP, e-mail, ...).
+ * <p>
+ * Windows are aligned to the UTC epoch ({@code millis / window}), so a burst that
+ * straddles a boundary starts a fresh counter. Tests should inject a fixed
+ * {@link Clock} when asserting limits across multiple slow requests.
  * <p>
  * Deliberately dependency-free and per-instance: it protects a single JVM against
  * brute force and credential stuffing. Behind several replicas, move this to the
@@ -28,8 +33,8 @@ public class InMemoryRateLimiter implements RateLimiter {
     private final Clock clock;
 
     @Autowired
-    public InMemoryRateLimiter(ApiSecurityProperties properties) {
-        this(properties, Clock.systemUTC());
+    public InMemoryRateLimiter(ApiSecurityProperties properties, ObjectProvider<Clock> clock) {
+        this(properties, clock.getIfAvailable(Clock::systemUTC));
     }
 
     InMemoryRateLimiter(ApiSecurityProperties properties, Clock clock) {

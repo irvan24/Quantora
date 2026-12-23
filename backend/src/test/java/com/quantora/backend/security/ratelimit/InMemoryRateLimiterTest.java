@@ -51,6 +51,20 @@ class InMemoryRateLimiterTest {
     }
 
     @Test
+    void calendarAlignedWindowResetsWhenABurstCrossesTheBoundary() {
+        // Same failure mode as RateLimitTest when wall-clock crosses a minute mid-burst.
+        AtomicLong now = new AtomicLong(Duration.ofMinutes(1).toMillis() - 1);
+        InMemoryRateLimiter limiter = new InMemoryRateLimiter(properties(true), mutableClock(now));
+
+        assertThat(limiter.tryAcquire("ip:a", 3)).isTrue();
+        now.incrementAndGet();
+        assertThat(limiter.tryAcquire("ip:a", 3)).isTrue();
+        assertThat(limiter.tryAcquire("ip:a", 3)).isTrue();
+        assertThat(limiter.tryAcquire("ip:a", 3)).isTrue();
+        assertThat(limiter.tryAcquire("ip:a", 3)).isFalse();
+    }
+
+    @Test
     void canBeDisabled() {
         InMemoryRateLimiter limiter = new InMemoryRateLimiter(properties(false), Clock.systemUTC());
 
