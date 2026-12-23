@@ -1,0 +1,33 @@
+{
+  "id": "financial-analysis-020",
+  "slug": "connecting-the-statements",
+  "title": "Connecting Financial Statements",
+  "level": "beginner",
+  "module": "financial-statements",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "financial-analysis-019"
+  ],
+  "topics": [
+    "cash-flow"
+  ],
+  "sources": [
+    "statements",
+    "os-bridge",
+    "fasb-606",
+    "os-accrual"
+  ],
+  "glossaryTerms": [
+    "accounts-receivable",
+    "contract-liability",
+    "capital-expenditure",
+    "depreciation"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-020-visual-01"
+  ],
+  "interactiveComponents": []
+}

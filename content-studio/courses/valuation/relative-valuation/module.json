@@ -1,0 +1,36 @@
+{
+  "id": "relative-valuation",
+  "title": "Relative Valuation",
+  "level": "valuation",
+  "difficulty": "Intermediate",
+  "order": 2,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Use valuation ratios with comparable periods, businesses and financial definitions."
+  ],
+  "lessons": [
+    {
+      "id": "valuation-029",
+      "slug": "price-to-earnings-ratio",
+      "metadata": "price-to-earnings-ratio/metadata.json"
+    },
+    {
+      "id": "valuation-030",
+      "slug": "price-to-sales-and-price-to-book",
+      "metadata": "price-to-sales-and-price-to-book/metadata.json"
+    },
+    {
+      "id": "valuation-031",
+      "slug": "ev-ebitda-and-ev-revenue",
+      "metadata": "ev-ebitda-and-ev-revenue/metadata.json"
+    },
+    {
+      "id": "valuation-032",
+      "slug": "comparable-company-analysis",
+      "metadata": "comparable-company-analysis/metadata.json"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "statements",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Beginners’ Guide to Financial Statement",
+    "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+    "locator": "Income Statements; Financial Statement Ratios, operating margin",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2007-02-04",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Website Dissemination and Webmaster FAQ permit reuse of SEC-created public information and public EDGAR filings. Logos, illustration and third-party material are excluded. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "os-ratios",
+    "publisher": "OpenStax, Rice University",
+    "title": "A Financial Statement Analysis",
+    "url": "https://openstax.org/books/principles-managerial-accounting/pages/a-financial-statement-analysis",
+    "locator": "Horizontal Analysis; Profitability Ratios, Profit Margin",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic reference, U.S. accounting context",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per book preface. Separately credited art can have different terms. No text, examples or figures adapted. https://openstax.org/books/principles-managerial-accounting/pages/preface",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "msft-10k",
+    "publisher": "Microsoft Corporation, filed on SEC EDGAR",
+    "title": "Microsoft FY2025 Form 10-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+    "locator": "Part II Item 8, Income Statements, revenue and net income FY2024 and FY2025",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-06-30 period end",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "SEC Webmaster FAQ permits reuse of EDGAR public filings. Use only a few attributed numerical facts and navigational labels, with no full tables, exhibit text, XBRL feed, graphics or third-party assets. https://www.sec.gov/about/webmaster-frequently-asked-questions",
+    "reuseDecision": "Cite and link with original explanation and limited attributed filing facts.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ],
+    "period": "Fiscal year ended 2025-06-30 with comparative years where presented",
+    "currency": "USD",
+    "unit": "USD millions, shares in millions or USD per share as labeled"
+  }
+]

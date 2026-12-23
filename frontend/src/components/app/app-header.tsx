@@ -1,42 +1,56 @@
 "use client";
 
-import { Bell, Menu } from "lucide-react";
+import { ChevronRight, Menu } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { navigation, railButton } from "@/components/app/app-sidebar";
 import { InstrumentSearch } from "@/components/app/instrument-search";
-import { type AuthUser, displayName, initials } from "@/lib/auth";
+import { researchSections } from "@/components/research/research-sections";
 
-type AppHeaderProps = {
-  user: AuthUser;
-  onMenu: () => void;
-};
+function getBreadcrumb(pathname: string) {
+  const [section, detail, subsection, leaf] = pathname.split("/").filter(Boolean);
+  if (section === "company" && detail) {
+    const page = { financials: "Financials", research: "Research", valuation: "Valuation", thesis: "Thesis" }[subsection];
+    return { label: page ? `${detail.toUpperCase()} · ${page}` : detail.toUpperCase(), parent: "Research", href: "/research" };
+  }
 
-export function AppHeader({ user, onMenu }: AppHeaderProps) {
+  const href = `/${section}`;
+  const label = navigation.flat().find((item) => item.href === href)?.label ?? "Settings";
+  if (section === "research" && detail) {
+    const space = researchSections.find((item) => item.href === `/research/${detail}`);
+    if (space) return { label: space.label, parent: label, href };
+  }
+  if (section === "plan" && detail === "edit") return { label: "Edit plan", parent: label, href };
+  if (section === "learn" && detail) {
+    const segment = leaf ?? subsection ?? detail;
+    const name = segment.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+    return { label: name, parent: label, href };
+  }
+  return { label };
+}
+
+export function AppHeader({ onMenu }: { onMenu: () => void }) {
+  const crumb = getBreadcrumb(usePathname());
+
   return (
-    <header className="flex items-center gap-4 border-b border-line px-4 py-[18px] sm:gap-6 sm:px-10">
-      <button
-        type="button"
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-dim hover:text-[#ECECE8] lg:hidden"
-        onClick={onMenu}
-        aria-label="Open menu"
-      >
-        <Menu size={18} strokeWidth={1.8} aria-hidden="true" />
-      </button>
-      <InstrumentSearch />
-      <div className="ml-auto flex items-center gap-[18px]">
-        <button
-          type="button"
-          className="hidden text-dim hover:text-[#ECECE8] sm:flex"
-          aria-label="Notifications"
-        >
-          <Bell size={18} strokeWidth={1.7} aria-hidden="true" />
+    <header className="grid h-[52px] shrink-0 grid-cols-[auto_minmax(0,1fr)_minmax(4.5rem,1fr)] items-center gap-2 px-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-4 md:px-2">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <button type="button" className={`${railButton} size-9 justify-center md:hidden`} aria-label="Open navigation" aria-haspopup="dialog" aria-controls="sapio-navigation" onClick={onMenu}>
+          <Menu size={19} aria-hidden="true" />
         </button>
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#1A1E26] text-[11.5px] font-semibold tracking-wide text-[#BDC3CB]">
-            {initials(user)}
-          </div>
-          <span className="hidden text-[13.5px] font-medium text-[#BDC3CB] sm:inline">
-            {displayName(user)}
-          </span>
-        </div>
+        <Link href="/home" className="rounded-sm px-1 text-[17px] font-extrabold tracking-tight">Sapio</Link>
+      </div>
+      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center justify-center gap-1.5 text-xs md:text-sm">
+        {crumb.parent && (
+          <>
+            <Link href={crumb.href} className="hidden shrink-0 rounded-sm text-muted hover:text-foreground md:block">{crumb.parent}</Link>
+            <ChevronRight className="hidden shrink-0 text-dim md:block" size={13} aria-hidden="true" />
+          </>
+        )}
+        <span aria-current="page" className="truncate font-semibold" title={crumb.label}>{crumb.label}</span>
+      </nav>
+      <div className="flex min-w-0 justify-end">
+        <InstrumentSearch variant="topbar" placeholder="Search" />
       </div>
     </header>
   );

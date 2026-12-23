@@ -1,0 +1,905 @@
+{
+  "rows": [
+    {
+      "id": "RAG-001",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 2,
+        "gold": 0,
+        "tokens": 849,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 2,
+        "gold": 0,
+        "tokens": 847,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-002",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 506,
+        "anchors_present": false
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 856,
+        "anchors_present": true
+      }
+    },
+    {
+      "id": "RAG-003",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 424,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 703,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-004",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 625,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 595,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-005",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 613,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 642,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-006",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 510,
+        "anchors_present": true
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 602,
+        "anchors_present": true
+      }
+    },
+    {
+      "id": "RAG-007",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 510,
+        "anchors_present": false
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 602,
+        "anchors_present": true
+      }
+    },
+    {
+      "id": "RAG-008",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 465,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 702,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-009",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 475,
+        "anchors_present": false
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 466,
+        "anchors_present": false
+      }
+    },
+    {
+      "id": "RAG-010",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 503,
+        "anchors_present": false
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 801,
+        "anchors_present": true
+      }
+    },
+    {
+      "id": "RAG-011",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 2,
+        "gold": 0,
+        "tokens": 852,
+        "anchors_present": false
+      },
+      "final": {
+        "retained": 2,
+        "gold": 0,
+        "tokens": 850,
+        "anchors_present": false
+      }
+    },
+    {
+      "id": "RAG-012",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 2,
+        "gold": 1,
+        "tokens": 883,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 702,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-013",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 617,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 843,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-014",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 662,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 783,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-015",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 613,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 788,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-016",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 621,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 655,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-017",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 662,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 783,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-018",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 637,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 846,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-019",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 662,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 783,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-020",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 573,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 861,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-021",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 635,
+        "anchors_present": false
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 899,
+        "anchors_present": false
+      }
+    },
+    {
+      "id": "RAG-022",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 497,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 488,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-023",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 622,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 770,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-024",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 576,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 790,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-025",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 591,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 785,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-026",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 460,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 636,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-027",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 644,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 873,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-028",
+      "split": "development",
+      "candidate_gold": 3,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 666,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 857,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-029",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 457,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 447,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-030",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 440,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 440,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-031",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 607,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 769,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-032",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 2,
+        "gold": 1,
+        "tokens": 882,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 756,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-033",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 613,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 642,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-034",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 503,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 801,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-035",
+      "split": "held_out",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 2,
+        "gold": 0,
+        "tokens": 845,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 2,
+        "gold": 0,
+        "tokens": 843,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-036",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 580,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 797,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-037",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 465,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 702,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-038",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 616,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 662,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-039",
+      "split": "held_out",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 635,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 899,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-040",
+      "split": "held_out",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 617,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 843,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-041",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 636,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 636,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-042",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 662,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 867,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-043",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 644,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 873,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-044",
+      "split": "held_out",
+      "candidate_gold": 2,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 613,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 605,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-045",
+      "split": "held_out",
+      "candidate_gold": 4,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 617,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 843,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-046",
+      "split": "held_out",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 551,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 716,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-047",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 649,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 663,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-048",
+      "split": "development",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 510,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 602,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-049",
+      "split": "held_out",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 513,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 513,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-056",
+      "split": "development",
+      "candidate_gold": 0,
+      "baseline": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 622,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 0,
+        "tokens": 676,
+        "anchors_present": null
+      }
+    },
+    {
+      "id": "RAG-057",
+      "split": "held_out",
+      "candidate_gold": 1,
+      "baseline": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 465,
+        "anchors_present": null
+      },
+      "final": {
+        "retained": 1,
+        "gold": 1,
+        "tokens": 702,
+        "anchors_present": null
+      }
+    }
+  ],
+  "summary": {
+    "development": {
+      "baseline": {
+        "top5_gold": 24,
+        "gold_in_context": 9,
+        "mean_passages": 1.09,
+        "anchor_cases": 7,
+        "anchor_successes": 1
+      },
+      "final": {
+        "top5_gold": 24,
+        "gold_in_context": 9,
+        "mean_passages": 1.06,
+        "anchor_cases": 7,
+        "anchor_successes": 4
+      }
+    },
+    "held_out": {
+      "baseline": {
+        "top5_gold": 17,
+        "gold_in_context": 10,
+        "mean_passages": 1.11,
+        "anchor_cases": 0,
+        "anchor_successes": 0
+      },
+      "final": {
+        "top5_gold": 17,
+        "gold_in_context": 10,
+        "mean_passages": 1.06,
+        "anchor_cases": 0,
+        "anchor_successes": 0
+      }
+    }
+  }
+}

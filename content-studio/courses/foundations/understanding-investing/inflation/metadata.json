@@ -1,0 +1,32 @@
+{
+  "id": "foundations-004",
+  "slug": "inflation",
+  "title": "Inflation & Purchasing Power",
+  "level": "beginner",
+  "module": "understanding-investing",
+  "language": "en",
+  "estimatedMinutes": 2,
+  "version": 3,
+  "status": "draft",
+  "prerequisites": [
+    "foundations-003"
+  ],
+  "topics": [
+    "inflation",
+    "purchasing-power",
+    "real-return"
+  ],
+  "sources": [
+    "ecb-inflation",
+    "bls-cpi"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": [],
+  "glossaryTerms": [
+    "purchasing-power",
+    "inflation",
+    "consumer-price-index",
+    "nominal-return",
+    "real-return"
+  ]
+}

@@ -1,12 +1,14 @@
 package com.quantora.backend.auth.security;
 
 import jakarta.servlet.http.Cookie;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
@@ -73,9 +75,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-        } catch (Exception ex) {
-            // Expired, tampered or otherwise invalid token: treat the request as anonymous
-            // (fail closed). The entry point will answer 401 for protected routes.
+        } catch (JwtException | IllegalArgumentException | AuthenticationException ex) {
+            // Expired, tampered or otherwise invalid token, or an unknown account: treat the
+            // request as anonymous (fail closed). The entry point answers 401 for protected routes.
             logger.debug("Rejected bearer token: " + ex.getClass().getSimpleName());
             SecurityContextHolder.clearContext();
         }

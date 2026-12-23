@@ -7,6 +7,14 @@ import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { AuthForm, AuthSwitch } from "@/components/auth/auth-form";
 import { useAuth } from "@/components/auth/auth-provider";
 import { postAuthPath } from "@/lib/auth";
+import localFont from "next/font/local";
+import styles from "./auth.module.css";
+
+const geist = localFont({
+  src: "./fonts/geist-latin.woff2",
+  weight: "100 900",
+  display: "swap",
+});
 
 export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -18,27 +26,31 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
     }
   }, [ready, user, router]);
 
-  if (!ready || user) {
-    return <div className="min-h-screen bg-background" />;
-  }
-
   return (
-    <div className="flex min-h-screen bg-background text-[#ECECE8]">
-      <AuthBrandPanel />
-      <main className="flex min-w-0 flex-[1_1_54%] flex-col px-6 py-7 sm:px-8">
-        <div className="mb-6 flex items-center justify-between gap-4 lg:justify-end">
-          <Link href="/login" className="flex items-center gap-2.5 text-[#ECECE8] lg:hidden">
-            <span className="flex h-[26px] w-[26px] items-center justify-center rounded-lg bg-[#191C21] text-[13px] font-semibold text-link">
-              Q
-            </span>
-            <span className="text-[12.5px] font-semibold tracking-[0.17em]">QUANTORA</span>
+    <div className={`${geist.className} ${styles.page}`}>
+      <div className={styles.shell}>
+        <AuthBrandPanel />
+        <main
+          className={styles.access}
+          aria-label={
+            mode === "signup" ? "Create a Sapio account" : "Sign in to Sapio"
+          }
+        >
+          <Link href="/" className={styles.wordmark} aria-label="Sapio home">
+            sapio
           </Link>
-          <AuthSwitch mode={mode} />
-        </div>
-        <div className="my-auto w-full">
-          <AuthForm mode={mode} />
-        </div>
-      </main>
+          <div className={styles.formArea}>
+            {!ready || user ? (
+              <p role="status" className={styles.status}>
+                {user ? "Opening your workspace…" : "Loading…"}
+              </p>
+            ) : (
+              <AuthForm key={mode} mode={mode} />
+            )}
+          </div>
+          {ready && !user && <AuthSwitch mode={mode} />}
+        </main>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,31 @@
+CREATE TABLE conversation_message_evidence (
+    id UUID PRIMARY KEY,
+    message_id UUID NOT NULL REFERENCES conversation_messages (id) ON DELETE CASCADE,
+    ordinal SMALLINT NOT NULL CHECK (ordinal >= 1 AND ordinal <= 24),
+    role VARCHAR(12) NOT NULL CHECK (role IN ('retrieved', 'in_context', 'cited')),
+    evidence_id VARCHAR(96) NOT NULL,
+    citation_number SMALLINT CHECK (citation_number IS NULL OR (citation_number >= 1 AND citation_number <= 15)),
+    source_id VARCHAR(63) NOT NULL,
+    source_name VARCHAR(384) NOT NULL,
+    provider VARCHAR(64) NOT NULL,
+    type VARCHAR(32) NOT NULL,
+    title VARCHAR(384) NOT NULL,
+    url VARCHAR(384),
+    ticker VARCHAR(20),
+    company VARCHAR(200),
+    section VARCHAR(220),
+    page INTEGER CHECK (page IS NULL OR page >= 1),
+    publication_date DATE,
+    fiscal_period VARCHAR(32),
+    document_identifier VARCHAR(64),
+    chunk_id VARCHAR(64),
+    document_version VARCHAR(64),
+    snapshot TEXT CHECK (snapshot IS NULL OR char_length(snapshot) BETWEEN 1 AND 1400),
+    snapshot_allowed BOOLEAN NOT NULL,
+    relevance VARCHAR(280),
+    retrieval_score DOUBLE PRECISION,
+    rerank_score DOUBLE PRECISION,
+    CONSTRAINT uk_conversation_message_evidence UNIQUE (message_id, ordinal)
+);
+
+CREATE INDEX idx_conversation_message_evidence_message ON conversation_message_evidence (message_id);

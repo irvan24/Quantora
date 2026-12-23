@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class InMemoryRateLimiterTest {
 
     private static ApiSecurityProperties properties(boolean enabled) {
-        return new ApiSecurityProperties(65_536, new ApiSecurityProperties.RateLimit(enabled, Duration.ofMinutes(1), 3, 2));
+        return new ApiSecurityProperties(65_536, new ApiSecurityProperties.RateLimit(enabled, Duration.ofMinutes(1), 3, 2, 5, 10, 10));
     }
 
     private static Clock mutableClock(AtomicLong millis) {

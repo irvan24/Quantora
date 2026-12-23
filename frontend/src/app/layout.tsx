@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Mulish, Newsreader } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { themeBootstrap } from "@/lib/theme";
 import "./globals.css";
 
 const mulish = Mulish({
@@ -25,8 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${mulish.variable} ${newsreader.variable} h-full antialiased`}
     >
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body className="min-h-full bg-background font-sans text-foreground">
         <AuthProvider>{children}</AuthProvider>
       </body>

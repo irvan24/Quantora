@@ -1,0 +1,41 @@
+{
+  "id": "valuation-033",
+  "slug": "discounted-cash-flow",
+  "title": "Discounted Cash Flow & Valuation Uncertainty",
+  "level": "beginner",
+  "module": "intrinsic-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 7,
+  "prerequisites": [
+    "valuation-031"
+  ],
+  "topics": [
+    "present-value"
+  ],
+  "sources": [
+    "nyu-approach",
+    "nyu-cash",
+    "nyu-rates",
+    "nyu-terminal",
+    "nyu-bridge",
+    "nyu-options",
+    "nyu-sensitivity",
+    "os-dcf",
+    "sec-nongaap"
+  ],
+  "glossaryTerms": [
+    "discounted-cash-flow",
+    "fcff",
+    "fcfe",
+    "wacc",
+    "terminal-value",
+    "sensitivity-analysis",
+    "scenario-analysis"
+  ],
+  "visualPlaceholders": [
+    "valuation-033-visual-01"
+  ],
+  "interactiveComponents": []
+}

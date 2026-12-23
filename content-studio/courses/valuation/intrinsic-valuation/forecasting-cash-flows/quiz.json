@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-034",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-034-q01",
+      "objective": "Forecasting cash flows",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Build cash-flow forecasts from explicit drivers rather than treating past growth as automatic."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Build cash-flow forecasts from explicit drivers rather than treating past growth as automatic."
+    },
+    {
+      "id": "valuation-034-q02",
+      "objective": "Forecasting cash flows",
+      "prompt": "What happens to the example cash proxy if equipment spending rises by €5?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It rises from €30 to €35"
+        },
+        {
+          "id": "b",
+          "text": "It falls from €30 to €25"
+        },
+        {
+          "id": "c",
+          "text": "It stays at €30"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Holding operating cash flow fixed, extra capital spending reduces this cash-flow measure."
+    },
+    {
+      "id": "valuation-034-q03",
+      "objective": "Forecasting cash flows",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Growth can require spending before additional cash arrives."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Growth can require spending before additional cash arrives."
+    }
+  ]
+}

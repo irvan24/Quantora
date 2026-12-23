@@ -1,0 +1,34 @@
+{
+  "id": "foundations-009",
+  "slug": "risk-and-return",
+  "title": "Risk, Return & Diversification",
+  "level": "beginner",
+  "module": "risk-and-portfolio-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [],
+  "topics": [
+    "return"
+  ],
+  "sources": [
+    "risk",
+    "os-returns",
+    "os-probability",
+    "os-correlation",
+    "sec-allocation"
+  ],
+  "glossaryTerms": [
+    "risk",
+    "volatility",
+    "liquidity-risk",
+    "expected-return",
+    "realized-return",
+    "correlation",
+    "diversification",
+    "time-horizon"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

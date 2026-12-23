@@ -1,30 +1,32 @@
 "use client";
 
+import { AskAboutRatio } from "./ask-about-ratio";
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Info } from "lucide-react";
-import { CompanyIdentity } from "@/components/company/company-identity";
-import { CompanySkeleton } from "@/components/company/company-skeleton";
+import { useCompany } from "@/components/company/company-context";
+import { CompanyContentSkeleton } from "@/components/company/company-skeleton";
 import {
   formatPrice,
+  formatRatioPercent,
   getCompanyStatements,
-  getInstrument,
   getInstrumentPrices,
   instrumentFinancialsPath,
-  instrumentPath,
   type CompanyProfile,
   type PricePoint,
   type StatementLine,
 } from "@/lib/instruments";
+import { formatShortDate } from "@/lib/format";
+import { useApiQuery } from "@/lib/use-api-query";
+import { CompanyFilingSources } from "./company-filing-sources";
 
 const INFO: Record<string, { title: string; text: string }> = {
   pe: { title: "P/E ratio", text: "Share price divided by earnings per share. Snapshot uses trailing twelve months when the provider sends it." },
-  fpe: { title: "Forward P/E", text: "Share price divided by expected earnings per share for the next 12 months." },
+  margin: { title: "Operating margin", text: "Operating income divided by revenue for the same reporting period." },
   pfcf: { title: "Price / free cash flow", text: "Market value divided by free cash flow. History uses the fiscal-year figure and the price at year-end." },
   ev: { title: "EV / EBITDA", text: "Enterprise value — market value plus debt, minus cash — divided by operating profit before depreciation." },
-  peg: { title: "PEG ratio", text: "P/E divided by the annual EPS growth rate over the years shown. It is hidden when earnings did not grow." },
+  peg: { title: "PEG ratio", text: "Fiscal-year P/E divided by the annual EPS growth rate over the years shown. It is hidden when earnings did not grow." },
   cagr: { title: "CAGR", text: "Average annual growth rate between the first and last fiscal year in the series." },
 };
 
@@ -36,56 +38,26 @@ const METRICS: { key: MetricKey; label: string; short: string }[] = [
   { key: "ev", label: "EV / EBITDA", short: "EV/EBITDA" },
 ];
 
-export function CompanyValuation({ symbol }: { symbol: string }) {
-  const router = useRouter();
-  const [company, setCompany] = useState<CompanyProfile | null>(null);
-  const [lines, setLines] = useState<StatementLine[]>([]);
-  const [prices, setPrices] = useState<PricePoint[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+export function CompanyValuation() {
+  const company = useCompany();
+  const data = useApiQuery(
+    `valuation:${company.symbol}`,
+    async (signal) => {
+      const [statements, series] = await Promise.all([
+        getCompanyStatements(company.symbol, "ANNUAL", signal),
+        getInstrumentPrices(company.symbol, signal).catch(() => [] as PricePoint[]),
+      ]);
+      return { lines: statements.lines, prices: series };
+    },
+    "Could not load valuation data.",
+  );
+  const lines = useMemo(() => data.data?.lines ?? [], [data.data]);
+  const prices = useMemo(() => data.data?.prices ?? [], [data.data]);
   const [metric, setMetric] = useState<MetricKey>("pe");
   const [hover, setHover] = useState<number | null>(null);
   const [info, setInfo] = useState<{ key: string; x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    (async () => {
-      setLoading(true);
-      setError(null);
-      setCompany(null);
-      try {
-        const profile = await getInstrument(symbol);
-        if (controller.signal.aborted) {
-          return;
-        }
-        if (profile.symbol && profile.symbol.toUpperCase() !== symbol.trim().toUpperCase()) {
-          router.replace(`${instrumentPath(profile.symbol)}/valuation`);
-        }
-        setCompany(profile);
-        const [statements, series] = await Promise.all([
-          getCompanyStatements(profile.symbol, "ANNUAL", controller.signal),
-          getInstrumentPrices(profile.symbol).catch(() => [] as PricePoint[]),
-        ]);
-        if (controller.signal.aborted) {
-          return;
-        }
-        setLines(statements.lines);
-        setPrices(series);
-      } catch (err) {
-        if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
-          return;
-        }
-        setError(err instanceof Error ? err.message : "Could not load this company.");
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    })();
-    return () => controller.abort();
-  }, [symbol, router]);
-
-  const history = useMemo(() => yearPoints(lines, prices, company?.quote?.marketCap ?? null), [lines, prices, company]);
+  const history = useMemo(() => yearPoints(lines, prices, company.quote?.marketCap ?? null), [lines, prices, company]);
   const available = METRICS.filter((item) => history.filter((point) => point[item.key] != null).length >= 2);
   const active = available.some((item) => item.key === metric) ? metric : available[0]?.key ?? "pe";
   const series = history.filter((point) => point[active] != null);
@@ -97,12 +69,14 @@ export function CompanyValuation({ symbol }: { symbol: string }) {
   const current = values[values.length - 1] ?? null;
   const diff = average != null && average !== 0 && current != null ? (current / average - 1) * 100 : null;
 
-  const displayName = company ? company.name.replace(/\s+Inc\.?$/i, "").trim() || company.name : "";
-  const price = company?.quote?.price ?? null;
-  const currency = company?.currency ?? "USD";
-  const asOf = formatAsOf(company?.quote?.asOf ?? null);
-  const snapshot = company ? snapshotCards(company, lines) : [];
-  const growth = growthView(lines, snapshot.find((card) => card.key === "pe")?.raw ?? null);
+  const displayName = company.name.replace(/\s+Inc\.?$/i, "").trim() || company.name;
+  const price = company.quote?.price ?? null;
+  const currency = company.currency ?? "USD";
+  const asOf = formatShortDate(company.quote?.asOf);
+  const snapshot = snapshotCards(company, lines);
+  const latestEps = lines[lines.length - 1]?.income.epsDiluted ?? lines[lines.length - 1]?.income.eps ?? null;
+  const fiscalPe = price != null && latestEps != null && latestEps > 0 ? price / latestEps : null;
+  const growth = growthView(lines, fiscalPe);
   const infoCard = info ? INFO[info.key] : null;
   const chart = values.length >= 2 ? chartGeometry(values) : null;
   const hoverIndex = hover != null && hover < series.length ? hover : null;
@@ -112,49 +86,46 @@ export function CompanyValuation({ symbol }: { symbol: string }) {
     setInfo({ key, x: box.right + 10, y: box.top - 8 });
   }
 
-  if (loading) {
-    return <CompanySkeleton />;
+  if (data.loading) {
+    return <CompanyContentSkeleton />;
   }
-  if (error || !company) {
-    return (
-      <div className="px-4 py-10 sm:px-10 sm:py-14">
-        <h1 className="text-[28px] font-light tracking-tight text-[#ECECE8]">Company not found</h1>
-        <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-muted">{error ?? "We could not find that company."}</p>
-      </div>
-    );
+  if (data.error) {
+    return <p className="text-[15px] text-dim">{data.error}</p>;
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-7 px-4 pb-12 pt-3 sm:px-10">
-      <CompanyIdentity company={company} tab="valuation" />
+    <>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="min-w-0 flex-[1_1_360px]">
-          <h2 className="text-[22px] font-normal tracking-[-0.015em] text-[#ECECE8]">Valuation</h2>
-          <p className="mt-1.5 max-w-[62ch] text-sm text-[#8A9199]">
-            The price the market is asking for {displayName}, set against its earnings, cash and own history.
+          <h2 className="text-[22px] font-normal tracking-[-0.015em] text-foreground">Valuation</h2>
+          <p className="mt-1.5 max-w-[62ch] text-sm text-dim">
+            Review {displayName}’s earnings and operating margin. Price-based comparisons require market data.
           </p>
         </div>
-        <span className="text-xs text-[#6C727B]">
-          {asOf ? `As of ${asOf}` : "Latest price"}
+        <span className="text-xs text-subtle">
+          {asOf ? `As of ${asOf}` : price == null ? "Price unavailable" : "Latest price"}
           {price != null ? ` · ${formatPrice(price, currency)}` : ""}
         </span>
       </div>
 
+      <CompanyFilingSources periods={lines.slice(-1).map((line) => line.evidence)} />
+
       {snapshot.length > 0 ? (
         <section className="rounded-2xl bg-card px-0 py-[22px]">
           <div className="flex flex-wrap items-baseline gap-3 px-7">
-            <h3 className="text-[15px] font-semibold text-[#ECECE8]">Valuation snapshot</h3>
-            <span className="text-[12.5px] text-[#6C727B]">what you pay per dollar of earnings and cash</span>
+            <h3 className="text-[15px] font-semibold text-foreground">Valuation snapshot</h3>
+            {snapshot.every((card) => card.key === "margin") ? <span className="text-[12.5px] text-subtle">Price-based multiples unavailable</span> : null}
           </div>
           <div className="mt-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-y-[18px]">
             {snapshot.map((card, index) => (
-              <div key={card.key} className={`min-w-0 px-5 sm:px-7 ${index > 0 ? "sm:border-l sm:border-[#191C20]" : ""}`}>
-                <div className="flex items-center gap-1.5 text-[13px] text-[#9BA1A9]">
+              <div key={card.key} className={`min-w-0 px-5 sm:px-7 ${index > 0 ? "sm:border-l sm:border-line" : ""}`}>
+                <div className="flex items-center gap-1.5 text-[13px] text-muted">
                   {card.label}
+                  <AskAboutRatio label={card.label} />
                   <TipButton label={card.label} onEnter={(event) => showInfo(card.key, event)} onLeave={() => setInfo(null)} />
                 </div>
-                <div className="mt-2 text-[26px] font-light tracking-[-0.02em] text-[#ECECE8]">{card.value}</div>
-                <div className="mt-1 text-xs text-[#6C727B]">{card.basis}</div>
+                <div className="mt-2 text-[26px] font-light tracking-[-0.02em] text-foreground">{card.value}</div>
+                <div className="mt-1 text-xs text-subtle">{card.basis}</div>
               </div>
             ))}
           </div>
@@ -167,8 +138,8 @@ export function CompanyValuation({ symbol }: { symbol: string }) {
         <section className="rounded-2xl bg-card px-4 py-6 sm:px-7">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <div className="min-w-0 flex-[1_1_280px]">
-              <h3 className="text-[15px] font-semibold text-[#ECECE8]">Valuation history</h3>
-              <span className="text-[12.5px] text-[#6C727B]">fiscal year-end multiple, using that year’s price</span>
+              <h3 className="text-[15px] font-semibold text-foreground">Valuation history</h3>
+              <span className="text-[12.5px] text-subtle">fiscal year-end multiple, using that year’s price</span>
             </div>
             <Seg>
               {available.map((item) => (
@@ -180,27 +151,27 @@ export function CompanyValuation({ symbol }: { symbol: string }) {
           </div>
           <div className="mt-[22px] flex flex-wrap items-end gap-x-12 gap-y-5">
             <div>
-              <div className="flex items-center gap-2 text-[12.5px] text-[#9BA1A9]">
-                <span className="h-0.5 w-2.5 rounded-sm bg-[#8E9CE0]" />
+              <div className="flex items-center gap-2 text-[12.5px] text-muted">
+                <span className="h-0.5 w-2.5 rounded-sm bg-link" />
                 {latest.label} {METRICS.find((item) => item.key === active)?.short}
               </div>
-              <div className="mt-1.5 text-[32px] font-light tracking-[-0.02em] text-[#ECECE8]">{multiple(current)}</div>
+              <div className="mt-1.5 text-[32px] font-light tracking-[-0.02em] text-foreground">{multiple(current)}</div>
             </div>
             <div>
-              <div className="flex items-center gap-2 text-[12.5px] text-[#9BA1A9]">
-                <span className="w-2.5 border-t border-dashed border-[#8A9199]" />
+              <div className="flex items-center gap-2 text-[12.5px] text-muted">
+                <span className="w-2.5 border-t border-dashed border-dim" />
                 {series.length}Y average
               </div>
-              <div className="mt-1.5 text-[32px] font-light tracking-[-0.02em] text-[#BDC3CB]">{multiple(average)}</div>
+              <div className="mt-1.5 text-[32px] font-light tracking-[-0.02em] text-secondary">{multiple(average)}</div>
             </div>
             <div className="pb-1.5">
-              <div className="text-[12.5px] text-[#6C727B]">{series.length}Y range</div>
-              <div className="mt-1 text-sm text-[#9BA1A9]">
+              <div className="text-[12.5px] text-subtle">{series.length}Y range</div>
+              <div className="mt-1 text-sm text-muted">
                 {multiple(low)} – {multiple(high)}
               </div>
             </div>
             {diff != null ? (
-              <div className="pb-1.5 text-[12.5px] text-[#7C828B] sm:ml-auto">
+              <div className="pb-1.5 text-[12.5px] text-soft sm:ml-auto">
                 {Math.abs(diff).toFixed(0)}% {diff >= 0 ? "above" : "below"} its {series.length}-year average
               </div>
             ) : null}
@@ -216,40 +187,40 @@ export function CompanyValuation({ symbol }: { symbol: string }) {
           >
             <svg viewBox="0 0 1000 260" preserveAspectRatio="none" width="100%" height="240" className="block overflow-visible">
               {chart.ticks.map((tick) => (
-                <line key={tick} x1="0" x2="1000" y1={chart.y(tick)} y2={chart.y(tick)} stroke="#191C20" />
+                <line key={tick} x1="0" x2="1000" y1={chart.y(tick)} y2={chart.y(tick)} stroke="var(--sapio-line)" />
               ))}
-              <path d={`${chart.line} L1000 250 L0 250 Z`} fill="rgba(142,156,224,0.07)" />
-              {average != null ? <line x1="0" x2="1000" y1={chart.y(average)} y2={chart.y(average)} stroke="#8A9199" strokeWidth="1.25" strokeDasharray="5 5" /> : null}
-              <path d={chart.line} fill="none" stroke="#8E9CE0" strokeWidth="1.9" strokeLinejoin="round" />
+              <path d={`${chart.line} L1000 250 L0 250 Z`} fill="var(--sapio-link)" fillOpacity={0.07} />
+              {average != null ? <line x1="0" x2="1000" y1={chart.y(average)} y2={chart.y(average)} stroke="var(--sapio-dim)" strokeWidth="1.25" strokeDasharray="5 5" /> : null}
+              <path d={chart.line} fill="none" stroke="var(--sapio-link)" strokeWidth="1.9" strokeLinejoin="round" />
             </svg>
             {average != null ? (
-              <div className="pointer-events-none absolute left-0 bg-card pr-1.5 text-[11px] text-[#9BA1A9]" style={{ top: `calc(${chart.top(average)}% - 20px)` }}>
+              <div className="pointer-events-none absolute left-0 bg-card pr-1.5 text-[11px] text-muted" style={{ top: `calc(${chart.top(average)}% - 20px)` }}>
                 Avg {multiple(average)}
               </div>
             ) : null}
-            <span className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-[#8E9CE0] shadow-[0_0_0_3px_#111316]" style={{ left: "100%", top: `${chart.top(current ?? 0)}%`, margin: "-5px 0 0 -5px" }} />
+            <span className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-link shadow-[0_0_0_3px_var(--sapio-card)]" style={{ left: "100%", top: `${chart.top(current ?? 0)}%`, margin: "-5px 0 0 -5px" }} />
             {hoverIndex != null ? (
               <>
-                <span className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#262B33]" style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%` }} />
-                <span className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-[#ECECE8] shadow-[0_0_0_3px_#111316]" style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%`, top: `${chart.top(values[hoverIndex])}%`, margin: "-5px 0 0 -5px" }} />
+                <span className="pointer-events-none absolute top-0 bottom-0 w-px bg-surface-strong" style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%` }} />
+                <span className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-foreground shadow-[0_0_0_3px_var(--sapio-card)]" style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%`, top: `${chart.top(values[hoverIndex])}%`, margin: "-5px 0 0 -5px" }} />
                 <div
-                  className="pointer-events-none absolute -top-1.5 rounded-lg bg-[#1A1D22] px-2.5 py-1.5 text-xs whitespace-nowrap shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+                  className="pointer-events-none absolute -top-1.5 rounded-lg bg-tooltip px-2.5 py-1.5 text-xs whitespace-nowrap shadow-[0_8px_24px_rgba(0,0,0,0.4)] sapio-light:shadow-sm"
                   style={{ left: `${(hoverIndex / (series.length - 1)) * 100}%`, transform: hoverIndex > series.length * 0.8 ? "translateX(-100%)" : hoverIndex < 1 ? "none" : "translateX(-50%)" }}
                 >
-                  <span className="text-[#8A9199]">{series[hoverIndex].label}</span>
-                  <span className="ml-2.5 font-semibold text-[#ECECE8]">{multiple(values[hoverIndex])}</span>
+                  <span className="text-dim">{series[hoverIndex].label}</span>
+                  <span className="ml-2.5 font-semibold text-foreground">{multiple(values[hoverIndex])}</span>
                 </div>
               </>
             ) : null}
             {chart.ticks.map((tick) => (
-              <div key={tick} className="absolute right-0 text-[11.5px] text-[#6C727B]" style={{ top: `calc(${chart.top(tick)}% - 8px)` }}>
+              <div key={tick} className="absolute right-0 text-[11.5px] text-subtle" style={{ top: `calc(${chart.top(tick)}% - 8px)` }}>
                 {tick.toFixed(0)}x
               </div>
             ))}
           </div>
           <div className="relative mt-2.5 mr-12 h-3.5">
             {series.map((point, index) => (
-              <span key={point.date} className="absolute -translate-x-1/2 text-[11px] whitespace-nowrap text-[#6C727B]" style={{ left: `${series.length === 1 ? 0 : (index / (series.length - 1)) * 100}%` }}>
+              <span key={point.date} className="absolute -translate-x-1/2 text-[11px] whitespace-nowrap text-subtle" style={{ left: `${series.length === 1 ? 0 : (index / (series.length - 1)) * 100}%` }}>
                 {point.label}
               </span>
             ))}
@@ -260,63 +231,64 @@ export function CompanyValuation({ symbol }: { symbol: string }) {
       {growth ? (
         <section className="rounded-2xl bg-card px-5 py-6 sm:px-7">
           <div className="flex flex-wrap items-baseline gap-3">
-            <h3 className="text-[15px] font-semibold text-[#ECECE8]">Valuation vs growth</h3>
-            <span className="text-[12.5px] text-[#6C727B]">a multiple reads differently depending on how fast earnings grow</span>
+            <h3 className="text-[15px] font-semibold text-foreground">Valuation vs growth</h3>
+            <span className="text-[12.5px] text-subtle">a multiple reads differently depending on how fast earnings grow</span>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
             <div className="min-w-[110px]">
-              <div className="text-[12.5px] text-[#9BA1A9]">P/E</div>
-              <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-[#ECECE8]">{multiple(growth.pe)}</div>
+              <div className="text-[12.5px] text-muted">P/E · latest fiscal year</div>
+              <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-foreground">{multiple(growth.pe)}</div>
             </div>
-            <span className="pt-4 text-lg font-light text-[#484D55]">÷</span>
+            <span className="pt-4 text-lg font-light text-faint">÷</span>
             <div className="min-w-[150px]">
-              <div className="flex items-center gap-1.5 text-[12.5px] text-[#9BA1A9]">
+              <div className="flex items-center gap-1.5 text-[12.5px] text-muted">
                 EPS growth · {growth.spanYears}Y CAGR
                 <TipButton label="CAGR" onEnter={(event) => showInfo("cagr", event)} onLeave={() => setInfo(null)} />
               </div>
-              <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-[#ECECE8]">{signedPercent(growth.epsCagr)}</div>
+              <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-foreground">{signedPercent(growth.epsCagr)}</div>
             </div>
             {growth.peg != null ? (
               <>
-                <span className="pt-4 text-lg font-light text-[#484D55]">=</span>
-                <div className="min-w-[110px] rounded-[10px] bg-[rgba(91,106,203,0.09)] px-4 py-2.5">
-                  <div className="flex items-center gap-1.5 text-[12.5px] text-[#BDC3CB]">
+                <span className="pt-4 text-lg font-light text-faint">=</span>
+                <div className="min-w-[110px] rounded-[10px] bg-link/9 px-4 py-2.5">
+                  <div className="flex items-center gap-1.5 text-[12.5px] text-secondary">
                     PEG ratio
+                    <AskAboutRatio label="PEG ratio" />
                     <TipButton label="PEG ratio" onEnter={(event) => showInfo("peg", event)} onLeave={() => setInfo(null)} />
                   </div>
-                  <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-[#ECECE8]">{growth.peg.toFixed(2)}</div>
+                  <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-foreground">{growth.peg.toFixed(2)}</div>
                 </div>
               </>
             ) : (
-              <p className="max-w-[28ch] text-[12.5px] text-[#6C727B]">PEG stays hidden when earnings did not grow over this span.</p>
+              <p className="max-w-[28ch] text-[12.5px] text-subtle">PEG stays hidden when earnings did not grow over this span.</p>
             )}
             {growth.revenueCagr != null ? (
-              <div className="min-w-[150px] border-l border-[#1E2228] pl-7">
-                <div className="text-[12.5px] text-[#9BA1A9]">Revenue growth · {growth.spanYears}Y CAGR</div>
-                <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-[#ECECE8]">{signedPercent(growth.revenueCagr)}</div>
+              <div className="min-w-[150px] border-l border-edge pl-7">
+                <div className="text-[12.5px] text-muted">Revenue growth · {growth.spanYears}Y CAGR</div>
+                <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-foreground">{signedPercent(growth.revenueCagr)}</div>
               </div>
             ) : null}
-            <div className="pt-4 text-xs text-[#6C727B] sm:ml-auto">{growth.span}</div>
+            <div className="pt-4 text-xs text-subtle sm:ml-auto">{growth.span}</div>
           </div>
         </section>
       ) : null}
 
       <div className="flex justify-center">
-        <Link href={instrumentFinancialsPath(company.symbol)} className="inline-flex h-9 items-center rounded-[9px] border border-[#1E2228] px-4 text-[13px] font-medium text-[#BDC3CB] hover:bg-[#14171B] hover:text-[#ECECE8]">
-          See the filings behind these multiples
+        <Link href={instrumentFinancialsPath(company.symbol)} className="inline-flex h-9 items-center rounded-[9px] border border-edge px-4 text-[13px] font-medium text-secondary hover:bg-surface-raised hover:text-foreground">
+          See financial statements
         </Link>
       </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-[#6C727B]">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-subtle">
         <span>Quantora shows valuation evidence. It doesn’t estimate fair value or rate the stock.</span>
-        <span className="ml-auto">Delayed third-party data · {currency}</span>
+        <span className="ml-auto">{price == null ? "Market data unavailable" : "Market data may be delayed"} · {currency}</span>
       </div>
       {infoCard ? (
-        <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-[#1A1D22] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]" style={{ left: Math.min(info!.x, globalThis.innerWidth - 270), top: info!.y }}>
-          <div className="text-[12.5px] font-semibold text-[#ECECE8]">{infoCard.title}</div>
-          <div className="mt-1 text-[12.5px] leading-snug text-[#9BA1A9]">{infoCard.text}</div>
+        <div className="pointer-events-none fixed z-50 w-[250px] rounded-[10px] bg-tooltip px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sapio-light:shadow-sm" style={{ left: Math.min(info!.x, globalThis.innerWidth - 270), top: info!.y }}>
+          <div className="text-[12.5px] font-semibold text-foreground">{infoCard.title}</div>
+          <div className="mt-1 text-[12.5px] leading-snug text-muted">{infoCard.text}</div>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -334,12 +306,13 @@ function snapshotCards(company: CompanyProfile, lines: StatementLine[]) {
       key: "pe",
       label: "P/E ratio",
       value: multiple(pe),
-      basis: reportedPe != null ? "Trailing 12 months" : latest ? `Today’s price / ${latest.label} earnings` : "Latest filing",
+      basis: reportedPe != null ? (financials?.ratioPeriod ?? "Reported P/E") : latest ? `Today’s price / ${latest.label} earnings` : "Latest filing",
       raw: pe,
     });
   }
-  if (financials?.forwardPe != null && financials.forwardPe > 0) {
-    cards.push({ key: "fpe", label: "Forward P/E", value: multiple(financials.forwardPe), basis: "Next 12 months, estimated", raw: financials.forwardPe });
+  const margin = formatRatioPercent(financials?.operatingMargin);
+  if (margin != null) {
+    cards.push({ key: "margin", label: "Operating margin", value: margin, basis: financials?.ratioPeriod ?? "Reported margin", raw: financials?.operatingMargin ?? null });
   }
   const fcf = latest?.cashFlow.freeCashFlow ?? null;
   if (marketCap != null && fcf != null && fcf > 0) {
@@ -352,8 +325,9 @@ function snapshotCards(company: CompanyProfile, lines: StatementLine[]) {
     });
   }
   const ebitda = latest?.income.ebitda ?? null;
-  if (marketCap != null && ebitda != null && ebitda > 0 && latest) {
-    const enterprise = marketCap + (latest.balance.totalDebt ?? 0) - (latest.balance.cashAndInvestments ?? 0);
+  if (marketCap != null && ebitda != null && ebitda > 0 &&
+      latest?.balance.totalDebt != null && latest.balance.cashAndInvestments != null) {
+    const enterprise = marketCap + latest.balance.totalDebt - latest.balance.cashAndInvestments;
     if (enterprise > 0) {
       cards.push({
         key: "ev",
@@ -408,7 +382,9 @@ function yearPoints(lines: StatementLine[], prices: PricePoint[], reportedCap: n
     const eps = line.income.epsDiluted ?? line.income.eps;
     const ebitda = line.income.ebitda;
     const fcf = line.cashFlow.freeCashFlow;
-    const enterprise = marketCap == null ? null : marketCap + (line.balance.totalDebt ?? 0) - (line.balance.cashAndInvestments ?? 0);
+    const { totalDebt, cashAndInvestments } = line.balance;
+    const enterprise = marketCap == null || totalDebt == null || cashAndInvestments == null
+      ? null : marketCap + totalDebt - cashAndInvestments;
     return {
       year,
       date: line.date,
@@ -480,32 +456,21 @@ function signedPercent(value: number | null) {
   return `${sign}${Math.abs(value).toFixed(1)}%`;
 }
 
-function formatAsOf(value: string | null) {
-  if (!value) {
-    return null;
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date);
-}
-
 function TipButton({ label, onEnter, onLeave }: { label: string; onEnter: (event: MouseEvent<HTMLButtonElement>) => void; onLeave: () => void }) {
   return (
-    <button type="button" className="text-[#5E646D] hover:text-link" aria-label={label} onMouseEnter={onEnter} onMouseLeave={onLeave}>
+    <button type="button" className="text-faint hover:text-link" aria-label={label} onMouseEnter={onEnter} onMouseLeave={onLeave}>
       <Info size={13} strokeWidth={1.8} />
     </button>
   );
 }
 
 function Seg({ children }: { children: ReactNode }) {
-  return <div className="flex gap-0.5 rounded-[9px] bg-[#0E1013] p-0.5">{children}</div>;
+  return <div className="flex gap-0.5 rounded-[9px] bg-surface-inset p-0.5">{children}</div>;
 }
 
 function SegBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`h-7 rounded-[7px] px-3 text-[12.5px] whitespace-nowrap ${active ? "bg-[#1B1F25] font-semibold text-[#ECECE8]" : "font-medium text-[#7C828B] hover:text-[#ECECE8]"}`}>
+    <button type="button" onClick={onClick} className={`h-7 rounded-[7px] px-3 text-[12.5px] whitespace-nowrap ${active ? "bg-surface-strong font-semibold text-foreground" : "font-medium text-soft hover:text-foreground"}`}>
       {children}
     </button>
   );

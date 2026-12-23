@@ -1,0 +1,52 @@
+[
+  {
+    "id": "multiples",
+    "publisher": "Aswath Damodaran, NYU Stern",
+    "title": "Financial Measures & Ratios",
+    "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html",
+    "locator": "Enterprise Value/ EBITDA; EBITDA cash-service limitation; Enterprise Value/Sales",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic valuation convention",
+    "licenseOrTerms": "Copyrighted academic material. Link and cite facts and methods using original wording and case data. No author text, images, slides or dataset reproduced.",
+    "reuseDecision": "Cite and link only, with original explanations and limited attributed data facts where noted.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "sec-nongaap",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "title": "Non-GAAP Financial Measures",
+    "url": "https://www.sec.gov/rules-regulations/staff-guidance/corporation-finance-interpretations/non-gaap-financial-measures",
+    "locator": "Questions 102.07, 103.01 and 103.02",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC public information policy, with exceptions for third-party content, artwork and seals. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Cite and link only, with original explanations and limited attributed data facts where noted.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C3"
+    ]
+  },
+  {
+    "id": "nyu-comps",
+    "publisher": "Aswath Damodaran, NYU Stern",
+    "title": "Asset Selection: Strategies and Evidence",
+    "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/invemgmt/assetsel.htm",
+    "locator": "Relative Valuation, choice of comparable firms and controlling for fundamentals",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Academic valuation convention",
+    "licenseOrTerms": "Copyrighted academic material. Link and cite facts and methods using original wording and case data. No author text, images, slides or dataset reproduced.",
+    "reuseDecision": "Cite and link only, with original explanations and limited attributed data facts where noted.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ]
+  }
+]

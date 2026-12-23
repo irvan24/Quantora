@@ -1,0 +1,90 @@
+{
+  "lessonId": "investment-research-050",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-050-q01",
+      "objective": "Identify evidence",
+      "prompt": "Which observation directly tests a claim about customer retention?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A rise in trading volume"
+        },
+        {
+          "id": "b",
+          "text": "Renewals among comparable customer cohorts"
+        },
+        {
+          "id": "c",
+          "text": "A lower share price"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Cohort renewals concern customer behavior. The other observations concern the market for shares."
+    },
+    {
+      "id": "investment-research-050-q02",
+      "objective": "Distinguish starting points",
+      "prompt": "You start with delayed capital spending across an economy and then inspect contract renewals at software firms. Which starting point did you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Top-down"
+        },
+        {
+          "id": "b",
+          "text": "Bottom-up"
+        },
+        {
+          "id": "c",
+          "text": "Technical price analysis"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The question started with a broad environment and moved toward company evidence."
+    },
+    {
+      "id": "investment-research-050-q03",
+      "objective": "Find competing explanations",
+      "prompt": "Fictional Nova Technologies reports higher subscription revenue. Which test can distinguish retention from new customer growth?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Check the current trading volume."
+        },
+        {
+          "id": "b",
+          "text": "Look only at reported total sales."
+        },
+        {
+          "id": "c",
+          "text": "Split growth between existing customer renewals and new accounts."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "An aggregate cannot isolate its components. A renewal and new-account breakdown directly addresses the question."
+    },
+    {
+      "id": "investment-research-050-q04",
+      "objective": "Choose an evidence-based next step",
+      "prompt": "Two plausible explanations fit the same sales figures. What should the research log record?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choose the more optimistic one immediately."
+        },
+        {
+          "id": "b",
+          "text": "State both and identify evidence that distinguishes them."
+        },
+        {
+          "id": "c",
+          "text": "Disregard sales entirely."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A discriminating test gives you a reason to update. The aggregate still provides useful context."
+    }
+  ]
+}

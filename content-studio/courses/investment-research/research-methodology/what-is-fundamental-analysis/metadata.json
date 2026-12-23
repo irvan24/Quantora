@@ -1,0 +1,32 @@
+{
+  "id": "investment-research-050",
+  "slug": "what-is-fundamental-analysis",
+  "module": "research-methodology",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "interactiveComponents": [],
+  "title": "What Is Fundamental Analysis?",
+  "level": "beginner",
+  "prerequisites": [],
+  "estimatedMinutes": 3,
+  "topics": [
+    "fundamental-analysis",
+    "technical-analysis",
+    "top-down-research"
+  ],
+  "sources": [
+    "cfa-company",
+    "cfa-tech",
+    "cfa-diligence"
+  ],
+  "glossaryTerms": [
+    "fundamental-analysis",
+    "technical-analysis",
+    "top-down-research",
+    "bottom-up-research"
+  ],
+  "visualPlaceholders": [
+    "investment-research-050-visual-01"
+  ]
+}

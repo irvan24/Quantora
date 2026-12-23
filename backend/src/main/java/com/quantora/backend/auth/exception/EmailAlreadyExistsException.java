@@ -1,6 +1,8 @@
 package com.quantora.backend.auth.exception;
 
-public class EmailAlreadyExistsException extends RuntimeException {
+import com.quantora.backend.common.exception.ConflictException;
+
+public class EmailAlreadyExistsException extends ConflictException {
 
     public EmailAlreadyExistsException() {
         super("Email already in use");

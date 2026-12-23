@@ -1,0 +1,46 @@
+{
+  "id": "foundations-002",
+  "slug": "financial-markets",
+  "title": "How Financial Markets Work",
+  "level": "beginner",
+  "module": "understanding-investing",
+  "language": "en",
+  "estimatedMinutes": 4,
+  "version": 3,
+  "status": "draft",
+  "prerequisites": [
+    "foundations-001"
+  ],
+  "topics": [
+    "primary-market",
+    "secondary-market",
+    "brokers",
+    "bid-ask-spread"
+  ],
+  "sources": [
+    "openstax-markets",
+    "sec-execution",
+    "sec-bid-ask",
+    "os-supply-demand",
+    "sec-investing"
+  ],
+  "visualPlaceholders": [
+    "foundations-002-visual-01"
+  ],
+  "interactiveComponents": [],
+  "glossaryTerms": [
+    "financial-market",
+    "primary-market",
+    "secondary-market",
+    "broker",
+    "order",
+    "exchange",
+    "execution-price",
+    "bid",
+    "ask",
+    "spread",
+    "demand",
+    "supply",
+    "expectations"
+  ]
+}

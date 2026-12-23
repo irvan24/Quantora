@@ -1,0 +1,69 @@
+{
+  "lessonId": "foundations-012",
+  "version": 1,
+  "questions": [
+    {
+      "id": "foundations-012-q01",
+      "objective": "Fees, taxes & investor protection",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fees reduce the amount that remains invested or is received."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Fees reduce the amount that remains invested or is received."
+    },
+    {
+      "id": "foundations-012-q02",
+      "objective": "Fees, taxes & investor protection",
+      "prompt": "What cash arrives after a €105 sale with a €1 transaction charge, before tax?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€104"
+        },
+        {
+          "id": "b",
+          "text": "€105"
+        },
+        {
+          "id": "c",
+          "text": "€106"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The transaction charge reduces the sale proceeds by €1."
+    },
+    {
+      "id": "foundations-012-q03",
+      "objective": "Fees, taxes & investor protection",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A hypothetical fee calculation cannot tell you the applicable tax or protection in your jurisdiction."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A hypothetical fee calculation cannot tell you the applicable tax or protection in your jurisdiction."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "task": "retrieval",
+  "mode": "hybrid",
+  "surface": "spring",
+  "config": {
+    "model": "qwen3:8b",
+    "embedding": "qwen3-embedding:0.6b",
+    "embedding_revision": "sha256:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "reranker": "Qwen/Qwen3-Reranker-0.6B",
+    "reranker_device": "cpu",
+    "candidates": 20,
+    "final_k": 5,
+    "window": 8192,
+    "output": 1024,
+    "temperature": 0.3,
+    "host": "arm64"
+  },
+  "dataset": "1.0.0",
+  "dataset_sha256": "2beac74ccf1fd1069e74bffa01fb2a0a1bba706691b5dd662dbed309d6d60f5a",
+  "ticker": null,
+  "contextualized": true,
+  "rows": [
+    {
+      "id": "RAG-048",
+      "split": "development",
+      "category": "followup",
+      "fallback": null,
+      "ranked": [
+        "fce3533a1056cb367de0a18c1c547a38fdaa55fbdea4ca688fcc4bd371daeab7",
+        "f2f79ffb0961c642a860c52e32892d085af16b42bd5dc05b6c0044670c9bcdb0",
+        "5f662b91bbc488fe462839b337f8bbb20e1b4ef3d6c9f1fdff269db19f6b5b3b",
+        "3524465f31f7d7f6702fc78dcff08eca13988df3b48c508a17c4d49c64973c9f",
+        "adc77461a8cec0c978c30edb9b49b9b85679f2e0f7357f560cc7b16a86b86fe9",
+        "cf3059ac99d6e4b444fb72b10db01e41078cab3dfb242a0573b04856f618cd76",
+        "e9c66a0a97a06ef7934bf93d4a4fba3a9e58701480dd9260ea84b623a4ef5675",
+        "e735659d49b6b3a04198547bbd9e353ea9b34c2a710a772ad35565680a75371f",
+        "1ec6735f367e641c9d293e2c918c51f5003d6c2632cff6df05611d79c3b18a8a",
+        "c16ba4661b3d53e6d231f8ebaa411c2dda36d2803dcb48fa3abcf66e76bbba2a",
+        "31163036f2a6c61c9f323b48348ddfb7359b8ef049f5339afaacb3ec6570cd77",
+        "88a94e416bc6e5850bdb29e00c8bdfbbb9f955d621cf2967d6649bdf85039592",
+        "c8fd69db1e1680bf12910d3ed04c6e52fe35aa120b97cd04c2cfef97ed797332",
+        "101228e48a8e09f997f5cdaf3caff3c02aa3876ee0c4fef01779ba2cb7caec6d",
+        "6d966bd22e15d8dbba8ecb1ddb0a3462e8d651ae209fa0c05ffbcff6eb0a7dd1",
+        "2210c3e733fa3d6e9b435b6b59b7407b61ac25ca1ce708d0714b20745bd5af1e",
+        "b6be797f4560f06d398ea0f035785baa9bcd2d962e3b69f05cbc50ae1ef3a6bf",
+        "a47834299d37f7970e8a4f71db66c5ac41d95231ecf2394ab0eaf4515571abf4",
+        "711a720854e27bacfa4bfd4467e78269e10f6c996e1a3be88600561264baeb6f",
+        "8860947d2242084718f8bb2432d31678c1824e48625a34c6e4f7eb894f3d57cd"
+      ],
+      "issuers": [
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "NVDA",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL",
+        "AAPL"
+      ],
+      "latency_ms": 359.13,
+      "embedding_ms": 107.03491698950529,
+      "backend_ms": 252.07187503110617,
+      "p1": 1,
+      "p5": 0.2,
+      "r5": 1.0,
+      "r10": 1.0,
+      "candidate_recall": 1.0,
+      "hit5": 1,
+      "mrr": 1.0,
+      "ndcg10": 1.0,
+      "p5_ceiling": 0.2,
+      "first_rank": 1
+    }
+  ],
+  "summary": {
+    "development": {
+      "n": 1,
+      "p1": 1,
+      "p5": 0.2,
+      "r5": 1.0,
+      "r10": 1.0,
+      "candidate_recall": 1.0,
+      "hit5": 1,
+      "mrr": 1.0,
+      "ndcg10": 1.0,
+      "p5_ceiling": 0.2,
+      "fallbacks": 0,
+      "total_ms": {
+        "p50": 359.13,
+        "p95": 359.13,
+        "n": 1
+      },
+      "embedding_ms": {
+        "p50": 107.03,
+        "p95": 107.03,
+        "n": 1
+      },
+      "backend_ms": {
+        "p50": 252.07,
+        "p95": 252.07,
+        "n": 1
+      }
+    }
+  },
+  "first_request_ms": 602.12,
+  "python_peak_rss_mib": 85.77
+}

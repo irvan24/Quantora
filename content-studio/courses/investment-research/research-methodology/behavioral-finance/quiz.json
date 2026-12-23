@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-044",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-044-q01",
+      "objective": "Behavioral finance",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Behavioral finance studies how people make financial decisions under uncertainty."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Behavioral finance studies how people make financial decisions under uncertainty."
+    },
+    {
+      "id": "investment-research-044-q02",
+      "objective": "Behavioral finance",
+      "prompt": "Which action best tests the effect of confirmation bias?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Save only reports that agree"
+        },
+        {
+          "id": "b",
+          "text": "Treat the first favorable headline as decisive"
+        },
+        {
+          "id": "c",
+          "text": "Look for evidence that would favor a rival explanation"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Seeking disconfirming evidence counters a tendency to favor confirming information."
+    },
+    {
+      "id": "investment-research-044-q03",
+      "objective": "Behavioral finance",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Disagreeing with a thesis is not the same as disproving it. Compare evidence under consistent standards."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Disagreeing with a thesis is not the same as disproving it. Compare evidence under consistent standards."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "intrinsic-valuation",
+  "title": "Intrinsic Valuation",
+  "level": "valuation",
+  "difficulty": "Advanced",
+  "order": 3,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Build and challenge cash-flow valuations with clearly stated assumptions."
+  ],
+  "lessons": [
+    {
+      "id": "valuation-033",
+      "slug": "discounted-cash-flow",
+      "metadata": "discounted-cash-flow/metadata.json"
+    },
+    {
+      "id": "valuation-034",
+      "slug": "forecasting-cash-flows",
+      "metadata": "forecasting-cash-flows/metadata.json"
+    },
+    {
+      "id": "valuation-035",
+      "slug": "terminal-value",
+      "metadata": "terminal-value/metadata.json"
+    },
+    {
+      "id": "valuation-036",
+      "slug": "sensitivity-and-uncertainty",
+      "metadata": "sensitivity-and-uncertainty/metadata.json"
+    }
+  ]
+}

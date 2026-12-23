@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-028",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-028-q01",
+      "objective": "Cost of capital",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cost of capital represents the opportunity cost of funding an investment."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Cost of capital represents the opportunity cost of funding an investment."
+    },
+    {
+      "id": "valuation-028-q02",
+      "objective": "Cost of capital",
+      "prompt": "What is the weighted cost of capital in the example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7.5%"
+        },
+        {
+          "id": "b",
+          "text": "8%"
+        },
+        {
+          "id": "c",
+          "text": "10%"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The weighted components are 6% and 2%."
+    },
+    {
+      "id": "valuation-028-q03",
+      "objective": "Cost of capital",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Using the firm-wide rate for a project with materially different risks can distort a valuation."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Using the firm-wide rate for a project with materially different risks can distort a valuation."
+    }
+  ]
+}

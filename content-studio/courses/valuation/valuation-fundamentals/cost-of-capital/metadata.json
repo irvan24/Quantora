@@ -1,0 +1,27 @@
+{
+  "id": "valuation-028",
+  "slug": "cost-of-capital",
+  "title": "Cost of capital",
+  "level": "intermediate",
+  "module": "valuation-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "valuation-027"
+  ],
+  "topics": [
+    "discount-rate"
+  ],
+  "sources": [
+    "wacc"
+  ],
+  "glossaryTerms": [
+    "discount-rate"
+  ],
+  "visualPlaceholders": [
+    "valuation-028-visual-01"
+  ],
+  "interactiveComponents": []
+}

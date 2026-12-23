@@ -1,0 +1,90 @@
+{
+  "lessonId": "foundations-003",
+  "version": 3,
+  "questions": [
+    {
+      "id": "foundations-003-q01",
+      "objective": "Compare interest bases",
+      "prompt": "Two hypothetical balances start at €500 at 4% per year. Both earn €20 in year one. Which base does compound interest use in year two?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€500"
+        },
+        {
+          "id": "b",
+          "text": "€520"
+        },
+        {
+          "id": "c",
+          "text": "€20"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The updated balance includes the original amount and the interest. Simple interest would still use €500."
+    },
+    {
+      "id": "foundations-003-q02",
+      "objective": "Calculate compound growth",
+      "prompt": "What is €600 after two years at 5% compounded annually with no other cash flows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€661.50"
+        },
+        {
+          "id": "b",
+          "text": "€660"
+        },
+        {
+          "id": "c",
+          "text": "€630"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Year one ends at €630. Multiplying by 1.05 again gives €661.50. €660 uses simple interest and €630 counts only one year."
+    },
+    {
+      "id": "foundations-003-q03",
+      "objective": "Interpret a model",
+      "prompt": "A chart assumes 4% annual growth of a single deposit. What happens if a second deposit arrives at the end of year one?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both deposits earn for the whole chart period."
+        },
+        {
+          "id": "b",
+          "text": "The second deposit changes the rate earned on the original balance."
+        },
+        {
+          "id": "c",
+          "text": "The second deposit has fewer compounding periods."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Growth applies only after a deposit exists in the account. The deposit changes the balance under the assumed rate."
+    },
+    {
+      "id": "foundations-003-q04",
+      "objective": "Interpret successive moves",
+      "prompt": "A fictional €200 investment falls 20% and then rises 20%, with no other cash flows. What is it worth?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€200"
+        },
+        {
+          "id": "b",
+          "text": "€192"
+        },
+        {
+          "id": "c",
+          "text": "€160"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "€200 × 0.80 × 1.20 = €192. The rise applies to €160 rather than €200."
+    }
+  ]
+}

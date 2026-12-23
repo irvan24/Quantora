@@ -1,0 +1,90 @@
+{
+  "lessonId": "foundations-004",
+  "version": 3,
+  "questions": [
+    {
+      "id": "foundations-004-q01",
+      "objective": "Interpret a price basket",
+      "prompt": "The published price index rises 4%, but the electricity category alone falls. Can both be true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, other price changes can outweigh electricity’s decline."
+        },
+        {
+          "id": "b",
+          "text": "No, every price must rise by 4%."
+        },
+        {
+          "id": "c",
+          "text": "Only if households buy no electricity."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The index is weighted across categories and individual prices can move differently."
+    },
+    {
+      "id": "foundations-004-q02",
+      "objective": "Calculate inflation",
+      "prompt": "A fictional basket goes from €40 to €42 with the same contents. How much does its price increase?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2%"
+        },
+        {
+          "id": "b",
+          "text": "5%"
+        },
+        {
+          "id": "c",
+          "text": "4.76%"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The €2 increase is divided by the starting €40. Dividing by €42 uses the ending base."
+    },
+    {
+      "id": "foundations-004-q03",
+      "objective": "Interpret real return",
+      "prompt": "A balance rises by 4% while the same basket rises by 6%. Roughly how does purchasing power change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It rises by 4%."
+        },
+        {
+          "id": "b",
+          "text": "It falls by 6%."
+        },
+        {
+          "id": "c",
+          "text": "It falls by 1.89%."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "1.04 ÷ 1.06 − 1 ≈ −1.89%. Both nominal growth and price growth matter."
+    },
+    {
+      "id": "foundations-004-q04",
+      "objective": "Read disinflation",
+      "prompt": "Inflation slows from 5% to 2%. What happened to the price index in the later year?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It rose more slowly."
+        },
+        {
+          "id": "b",
+          "text": "It fell by 3%."
+        },
+        {
+          "id": "c",
+          "text": "It returned to the earlier level."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The later growth rate is still positive. The 3-percentage-point fall is in the rate, not the index."
+    }
+  ]
+}

@@ -15,4 +15,6 @@ public interface WatchlistItemRepository extends JpaRepository<WatchlistItem, Lo
     long countByUserId(Long userId);
 
     void deleteByUserIdAndSymbol(Long userId, String symbol);
+
+    void deleteAllByUserId(Long userId);
 }

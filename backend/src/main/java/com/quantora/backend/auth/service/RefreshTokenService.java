@@ -78,6 +78,11 @@ public class RefreshTokenService {
         refreshTokenRepository.revokeAllActiveForUser(userId);
     }
 
+    @Transactional
+    public void deleteAllForUser(Long userId) {
+        refreshTokenRepository.deleteByUser_Id(userId);
+    }
+
     private String hashToken(String rawToken) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

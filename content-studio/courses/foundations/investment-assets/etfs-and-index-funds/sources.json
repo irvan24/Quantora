@@ -1,0 +1,88 @@
+[
+  {
+    "id": "fund",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Updated Investor Bulletin: Exchange-Traded Funds (ETFs)",
+    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-24",
+    "locator": "How are ETFs similar to mutual funds?; How do ETFs work?; Potential benefits and risks",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2023-02-23",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "F1",
+      "F2",
+      "F3"
+    ]
+  },
+  {
+    "id": "sec-index-funds",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Investor Bulletin: Index Funds",
+    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-26",
+    "locator": "What is in an index fund?; What are some risks of index funds?",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "F3",
+      "F4"
+    ]
+  },
+  {
+    "id": "sec-mutual",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Mutual Funds",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-funds-etfs/mutual-funds",
+    "locator": "How do I buy and sell mutual funds?; What do I pay for my mutual fund?",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "F1",
+      "F3"
+    ]
+  },
+  {
+    "id": "sp-method",
+    "publisher": "S&P Dow Jones Indices",
+    "title": "Methodology Matters",
+    "url": "https://www.spglobal.com/spdji/en/research-insights/index-literacy/methodology-matters/",
+    "locator": "Methodology overview; weighting; price and total return",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Index provider methodology; general concepts only",
+    "licenseOrTerms": "Copyright reserved. Reference only. No methodology text, index data, brands in figures, or figure reproduced. https://www.spglobal.com/en/terms-of-use",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "F4",
+      "F5"
+    ]
+  },
+  {
+    "id": "sp-index",
+    "publisher": "S&P Dow Jones Indices",
+    "title": "Index Mathematics Methodology",
+    "url": "https://www.spglobal.com/spdji/en/methodology/article/index-mathematics-methodology/",
+    "locator": "Different Varieties of Equity Indices; The Index Divisor",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Index provider methodology; general concepts only",
+    "licenseOrTerms": "Copyright reserved. Reference only. No methodology text, index data, brands in figures, or figure reproduced. https://www.spglobal.com/en/terms-of-use",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "F4",
+      "F5"
+    ]
+  }
+]

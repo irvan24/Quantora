@@ -32,6 +32,7 @@ export type CompanyFinancials = {
   cashAndInvestments: number | null;
   totalDebt: number | null;
   currentRatio: number | null;
+  ratioPeriod: string | null;
 };
 
 export type AnnualFigure = {
@@ -58,6 +59,7 @@ export type CompanyProfile = {
   quote: CompanyQuote | null;
   financials: CompanyFinancials | null;
   annuals: AnnualFigure[];
+  financialEvidence?: FilingEvidenceByMetric;
 };
 
 export type PricePoint = {
@@ -114,6 +116,8 @@ export type CashFlowStatement = {
   netChangeInCash: number | null;
 };
 
+export type FilingEvidenceByMetric = Record<string, { accession: string; form: string; filed: string; url: string | null }[]>;
+
 export type StatementLine = {
   date: string;
   fiscalPeriod: string | null;
@@ -123,6 +127,7 @@ export type StatementLine = {
   income: IncomeStatement;
   balance: BalanceSheet;
   cashFlow: CashFlowStatement;
+  evidence?: FilingEvidenceByMetric;
 };
 
 export type CompanyStatements = {
@@ -142,6 +147,10 @@ export type InstrumentMatch = {
 
 export function instrumentPath(symbol: string) {
   return `/company/${encodeURIComponent(symbol.trim().toUpperCase())}`;
+}
+
+export function instrumentBusinessPath(symbol: string) {
+  return `${instrumentPath(symbol)}/business`;
 }
 
 export function instrumentFinancialsPath(symbol: string) {
@@ -164,12 +173,12 @@ export function instrumentFullFinancialsPath(symbol: string) {
   return `${instrumentFinancialsPath(symbol)}/full`;
 }
 
-export async function getInstrument(symbol: string) {
-  return api<CompanyProfile>(`/api/instruments/${encodeURIComponent(symbol)}`);
+export async function getInstrument(symbol: string, signal?: AbortSignal) {
+  return api<CompanyProfile>(`/api/instruments/${encodeURIComponent(symbol)}`, { signal });
 }
 
-export async function getInstrumentPrices(symbol: string) {
-  return api<PricePoint[]>(`/api/instruments/${encodeURIComponent(symbol)}/prices`);
+export async function getInstrumentPrices(symbol: string, signal?: AbortSignal) {
+  return api<PricePoint[]>(`/api/instruments/${encodeURIComponent(symbol)}/prices`, { signal });
 }
 
 export async function getCompanyStatements(symbol: string, period: StatementPeriod = "ANNUAL", signal?: AbortSignal) {
@@ -183,6 +192,34 @@ export async function searchInstruments(query: string, signal?: AbortSignal) {
     return [];
   }
   return api<InstrumentMatch[]>(`/api/instruments?q=${encodeURIComponent(q)}`, { signal });
+}
+
+export type CatalogListing = InstrumentMatch & {
+  listingId: string;
+  cik: string;
+  canOpen: boolean;
+};
+
+export type CompanyCatalogPage = {
+  items: CatalogListing[];
+  totalItems: number;
+  exchanges: string[];
+  refreshedAt: string;
+};
+
+export function searchCompanyCatalog(query: string, signal?: AbortSignal) {
+  return api<CatalogListing[]>(`/api/instruments?source=sec&q=${encodeURIComponent(query.trim())}`, { signal });
+}
+
+export function discoverCompanies(query: string, exchange: string, page: number, size: number, signal?: AbortSignal) {
+  const params = new URLSearchParams({ q: query, exchange, page: String(page), size: String(size) });
+  return api<CompanyCatalogPage>(`/api/instruments/catalog?${params}`, { signal });
+}
+
+export function lookupCatalogCompanies(symbols: string[], signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  symbols.forEach((symbol) => params.append("symbols", symbol));
+  return api<CatalogListing[]>(`/api/instruments/catalog/lookup?${params}`, { signal });
 }
 
 export function looksLikeTicker(value: string) {
@@ -264,29 +301,29 @@ export function formatPrice(value: number | null | undefined, currency = "USD") 
   }
 }
 
+/** Margins and ROE arrive as ratios: 0.2397 means 23.97%. */
 export function formatRatioPercent(value: number | null | undefined) {
   if (value == null || Number.isNaN(value)) {
     return null;
   }
-  const percent = Math.abs(value) <= 1 ? value * 100 : value;
-  return `${percent.toFixed(1)}%`;
+  return `${(value * 100).toFixed(1)}%`;
 }
 
+/** Growth arrives as a ratio: 0.12 means +12%, 2.5 means +250%. */
 export function formatGrowthPercent(value: number | null | undefined) {
   if (value == null || Number.isNaN(value)) {
     return null;
   }
-  const percent = Math.abs(value) <= 2 ? value * 100 : value;
-  const formatted = `${percent >= 0 ? "+" : ""}${percent.toFixed(1)}%`;
-  return formatted;
+  const percent = value * 100;
+  return `${percent >= 0 ? "+" : ""}${percent.toFixed(1)}%`;
 }
 
+/** Daily change arrives in percentage points: 1.74 means +1.74%. */
 export function formatChangePercent(value: number | null | undefined) {
   if (value == null || Number.isNaN(value)) {
     return null;
   }
-  const percent = Math.abs(value) <= 1 && Math.abs(value) > 0 ? value * 100 : value;
-  return `${percent >= 0 ? "+" : ""}${percent.toFixed(2)}%`;
+  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
 }
 
 export function formatSignedMoney(value: number | null | undefined, currency = "USD") {
@@ -311,12 +348,26 @@ export function formatEmployees(value: number | null | undefined) {
   return new Intl.NumberFormat("en-US").format(value);
 }
 
+/** Dividend yield arrives in percentage points: 0.44 means 0.44%. Zero is a real yield. */
 export function formatYieldPercent(value: number | null | undefined) {
-  if (value == null || Number.isNaN(value) || value <= 0) {
+  if (value == null || Number.isNaN(value)) {
     return null;
   }
-  const percent = value > 0 && value <= 1 ? value * 100 : value;
-  return `${percent.toFixed(2)}%`;
+  return `${value.toFixed(2)}%`;
+}
+
+export function dailyChangePercent(price: number | null | undefined, change: number | null | undefined, reported: number | null | undefined) {
+  if (reported != null && Number.isFinite(reported)) {
+    return reported;
+  }
+  if (price == null || change == null) {
+    return null;
+  }
+  const previousClose = price - change;
+  if (previousClose === 0) {
+    return null;
+  }
+  return (change / previousClose) * 100;
 }
 
 export function shortSummary(text: string, max = 360) {

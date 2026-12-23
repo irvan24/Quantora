@@ -1,0 +1,27 @@
+{
+  "id": "valuation-035",
+  "slug": "terminal-value",
+  "title": "Terminal value",
+  "level": "advanced",
+  "module": "intrinsic-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 2,
+  "prerequisites": [
+    "valuation-034"
+  ],
+  "topics": [
+    "terminal-value"
+  ],
+  "sources": [
+    "terminal"
+  ],
+  "glossaryTerms": [
+    "terminal-value"
+  ],
+  "visualPlaceholders": [
+    "valuation-035-visual-01"
+  ],
+  "interactiveComponents": []
+}

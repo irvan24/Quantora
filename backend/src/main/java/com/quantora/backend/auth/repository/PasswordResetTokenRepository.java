@@ -13,6 +13,8 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
 
     Optional<PasswordResetToken> findByTokenHash(String tokenHash);
 
+    Optional<PasswordResetToken> findFirstByUser_IdOrderByCreatedAtDesc(Long userId);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
             UPDATE PasswordResetToken t
@@ -20,6 +22,16 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
             WHERE t.user.id = :userId AND t.used = false
             """)
     int invalidateActiveForUser(@Param("userId") Long userId);
+
+    void deleteByUser_Id(Long userId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            UPDATE PasswordResetToken t
+            SET t.used = true
+            WHERE t.tokenHash = :tokenHash AND t.used = false AND t.expiresAt > :now
+            """)
+    int consumeIfValid(@Param("tokenHash") String tokenHash, @Param("now") LocalDateTime now);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""

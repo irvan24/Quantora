@@ -1,0 +1,25 @@
+{
+  "id": "investment-research-041",
+  "slug": "finding-reliable-information",
+  "title": "Finding reliable information",
+  "level": "intermediate",
+  "module": "research-methodology",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [],
+  "topics": [
+    "financial-statement"
+  ],
+  "sources": [
+    "filing"
+  ],
+  "glossaryTerms": [
+    "financial-statement"
+  ],
+  "visualPlaceholders": [
+    "investment-research-041-visual-01"
+  ],
+  "interactiveComponents": []
+}

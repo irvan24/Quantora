@@ -4,11 +4,14 @@
 # instead of silently loading application-dev.yaml.
 # Local development: SPRING_PROFILES_ACTIVE=dev
 spring:
+  threads:
+    virtual:
+      enabled: ${SAPIO_FINANCIAL_TOOLS_ENABLED:false}
   application:
     name: quantora-backend
 
   flyway:
-    enabled: ${FLYWAY_ENABLED:false}
+    enabled: ${FLYWAY_ENABLED:true}
     locations: classpath:db/migration
 
   datasource:
@@ -53,15 +56,24 @@ cors:
   allowed-origin-patterns: ${CORS_ALLOWED_ORIGINS}
 
 quantora:
+  ai:
+    base-url: ${AI_SERVICE_BASE_URL:http://127.0.0.1:18000}
+    connect-timeout: ${AI_SERVICE_CONNECT_TIMEOUT:3s}
+    generation-timeout: ${AI_SERVICE_GENERATION_TIMEOUT:310s}
+    context-message-limit: ${AI_CONTEXT_MESSAGE_LIMIT:20}
   auth:
     cookies:
       enabled: ${AUTH_COOKIES_ENABLED:false}
       secure: ${AUTH_COOKIES_SECURE:false}
       same-site: ${AUTH_COOKIES_SAME_SITE:Lax}
+    frontend-base-url: ${FRONTEND_PUBLIC_URL:${PASSWORD_RESET_LINK_BASE_URL:}}
+    email-verification:
+      expiration-ms: ${EMAIL_VERIFICATION_EXPIRATION_MS:86400000}
+      resend-cooldown-ms: ${EMAIL_VERIFICATION_RESEND_COOLDOWN_MS:60000}
     password-reset:
-      expiration-ms: ${PASSWORD_RESET_EXPIRATION_MS:3600000}
-      expose-token-in-response: ${PASSWORD_RESET_EXPOSE_TOKEN:false}
-      link-base-url: ${PASSWORD_RESET_LINK_BASE_URL:}
+      expiration-ms: ${PASSWORD_RESET_EXPIRATION_MS:1800000}
+      expose-token-in-response: false
+      link-base-url: ${FRONTEND_PUBLIC_URL:${PASSWORD_RESET_LINK_BASE_URL:}}
   security:
     max-request-body-bytes: ${MAX_REQUEST_BODY_BYTES:65536}
     rate-limit:
@@ -69,6 +81,9 @@ quantora:
       window: ${RATE_LIMIT_WINDOW:1m}
       auth-requests-per-ip: ${RATE_LIMIT_AUTH_PER_IP:30}
       login-attempts-per-email: ${RATE_LIMIT_LOGIN_PER_EMAIL:10}
+      mail-requests-per-email: ${RATE_LIMIT_MAIL_PER_EMAIL:5}
+      api-requests-per-ip: ${RATE_LIMIT_API_PER_IP:60}
+      api-requests-per-user: ${RATE_LIMIT_API_PER_USER:120}
   market-data:
     # fmp today; stub in tests. Swap MARKET_DATA_PROVIDER without changing callers.
     provider: ${MARKET_DATA_PROVIDER:fmp}
@@ -83,3 +98,45 @@ quantora:
       base-url: ${RESEND_BASE_URL:https://api.resend.com}
       api-key: ${RESEND_API_KEY:}
       from-email: ${RESEND_FROM_EMAIL:onboarding@resend.dev}
+      from-name: ${RESEND_FROM_NAME:Sapio}
+
+sapio:
+  economy:
+    commercial: ${SAPIO_ECONOMY_COMMERCIAL:true}
+    stale-after: ${SAPIO_ECONOMY_STALE_AFTER:PT72H}
+    oecd:
+      base-url: ${SAPIO_ECONOMY_OECD_BASE_URL:https://sdmx.oecd.org/public/rest/v1}
+      connect-timeout: ${SAPIO_ECONOMY_OECD_CONNECT_TIMEOUT:PT5S}
+      request-timeout: ${SAPIO_ECONOMY_OECD_REQUEST_TIMEOUT:PT15S}
+    sync:
+      enabled: ${SAPIO_ECONOMY_SYNC_ENABLED:false}
+      initial-import: ${SAPIO_ECONOMY_INITIAL_IMPORT:false}
+      initial-delay: ${SAPIO_ECONOMY_INITIAL_DELAY:PT10S}
+      interval: ${SAPIO_ECONOMY_SYNC_INTERVAL:PT24H}
+      history-years: ${SAPIO_ECONOMY_HISTORY_YEARS:5}
+      revision-months: ${SAPIO_ECONOMY_REVISION_MONTHS:24}
+  ai:
+    financial-provider: ${SAPIO_AI_FINANCIAL_PROVIDER:legacy}
+  fundamentals:
+    provider: ${SAPIO_FUNDAMENTALS_PROVIDER:legacy}
+  quota:
+    enabled: ${SAPIO_QUOTA_ENABLED:true}
+    concurrent-generations: ${SAPIO_QUOTA_CONCURRENT_GENERATIONS:1}
+    free:
+      chat-messages-per-day: ${SAPIO_QUOTA_FREE_CHAT_PER_DAY:10}
+      web-searches-per-month: ${SAPIO_QUOTA_FREE_WEB_PER_MONTH:5}
+      document-analyses-per-month: ${SAPIO_QUOTA_FREE_DOCUMENTS_PER_MONTH:0}
+      deep-research-per-month: ${SAPIO_QUOTA_FREE_RESEARCH_PER_MONTH:0}
+    pro:
+      chat-messages-per-day: ${SAPIO_QUOTA_PRO_CHAT_PER_DAY:100}
+      web-searches-per-month: ${SAPIO_QUOTA_PRO_WEB_PER_MONTH:100}
+      document-analyses-per-month: ${SAPIO_QUOTA_PRO_DOCUMENTS_PER_MONTH:20}
+      deep-research-per-month: ${SAPIO_QUOTA_PRO_RESEARCH_PER_MONTH:10}
+  sec:
+    business:
+      freshness-hours: ${SAPIO_SEC_BUSINESS_FRESHNESS_HOURS:24}
+      content-reuse: ${SAPIO_SEC_BUSINESS_CONTENT_REUSE:true}
+      link-only-ciks: ${SAPIO_SEC_BUSINESS_LINK_ONLY_CIKS:}
+    catalog:
+      refresh-enabled: ${SEC_CATALOG_REFRESH_ENABLED:false}
+      user-agent: ${SEC_CATALOG_USER_AGENT:}

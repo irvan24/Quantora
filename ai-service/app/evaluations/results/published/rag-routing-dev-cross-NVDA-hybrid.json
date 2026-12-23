@@ -1,0 +1,119 @@
+{
+  "task": "retrieval",
+  "mode": "hybrid",
+  "surface": "spring",
+  "config": {
+    "model": "qwen3:8b",
+    "embedding": "qwen3-embedding:0.6b",
+    "embedding_revision": "sha256:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "reranker": "Qwen/Qwen3-Reranker-0.6B",
+    "reranker_device": "cpu",
+    "candidates": 20,
+    "final_k": 5,
+    "window": 8192,
+    "output": 1024,
+    "temperature": 0.3,
+    "host": "arm64"
+  },
+  "dataset": "1.0.0",
+  "dataset_sha256": "a3f23570305986e5ba12d280ead7aaa372dabb114b31089cec76f153babe99f5",
+  "ticker": "NVDA",
+  "contextualized": false,
+  "rows": [
+    {
+      "id": "RAG-026",
+      "split": "development",
+      "category": "cross_company",
+      "fallback": null,
+      "ranked": [
+        "60caa38564db936ca8b92fdeac7e19ce3ac146af9919b38c7c64dc930d0a3b10",
+        "b4964518ad7e5d90564c7fa0dd952849ab6fdb0ca70c4455f8775b579c40b483",
+        "78ae7397d4f4b006ac28c329f7d585b2862e590382c33b9451a0505f03cb5c1d",
+        "44fa2517750d37ef498c4bdd8707043f3df05a259bb7623147c4f2b1024bd94b",
+        "0f0bf679a672ca4846c766b38dcc88f68b717f75e5aa6378a031ee256486601a",
+        "9bbab1b878ac7dce5e31920f69c8c5d36456deefa067671ee72032314f65da1b",
+        "a77558cf91f7110b3935b32a93444a1bce2f70e3e1e1ab7d6015bcbe32ae7469",
+        "1ffc05f5191bfbc97becceea9c2522cdbfc100c9f052168511846837f9854853",
+        "0854b12cee410a62eec0db2a7fe16bb6ad429a8faf806593307d357666ee9f04",
+        "7f3f9b97f0b48737588e14fb8fc99bf147c70ba4fb2e39398b16559169935e23",
+        "fe11213f511680167764e5393041f3ea78792f4e57b5df8ed47501fa8a1edf74",
+        "3d981938a0816333f73fa178b26c59196f97a911a1dec80879cf17df49a1de03",
+        "5c7d2ea7261ac78de05b49dd9e5e2a9614fd0da455286a36aa27edf27cc633f1",
+        "bff8c45a8b178351d9cb0de7ec55c2d442f4f25f775e2a08a7e99119dfc69bb8",
+        "bb9782ab37714da8ee039efd5e88b90a943314ac8b9a24e42bf0bf314867c0cb",
+        "48520692db539b8ebab9cb05263a8991a4493d0738f269be792697a7943b4687",
+        "2e7f7ad13938456e4cf7b141791304415346cada1efc32e2a8f2d2f51a0e8dab",
+        "56a1eb7aa7b432fabfa7762c32b025798c0f45a4e4d60c5e7903063b6027af5c",
+        "b273f1e2cb4f5bdd35ac74aba5ac91f2653243319313991f30a6123c93deefa7",
+        "08f1b203c4579c46467d6e698e32cb3fa07cd9e4164a7581cde4a53ed52263df"
+      ],
+      "issuers": [
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA",
+        "NVDA"
+      ],
+      "latency_ms": 312.44,
+      "embedding_ms": 251.81074999272823,
+      "backend_ms": 60.618416988290846,
+      "p1": 1,
+      "p5": 0.6,
+      "r5": 0.75,
+      "r10": 0.75,
+      "candidate_recall": 0.75,
+      "hit5": 1,
+      "mrr": 1.0,
+      "ndcg10": 0.8048099750039491,
+      "p5_ceiling": 0.8,
+      "first_rank": 1
+    }
+  ],
+  "summary": {
+    "development": {
+      "n": 1,
+      "p1": 1,
+      "p5": 0.6,
+      "r5": 0.75,
+      "r10": 0.75,
+      "candidate_recall": 0.75,
+      "hit5": 1,
+      "mrr": 1.0,
+      "ndcg10": 0.8048,
+      "p5_ceiling": 0.8,
+      "fallbacks": 0,
+      "total_ms": {
+        "p50": 312.44,
+        "p95": 312.44,
+        "n": 1
+      },
+      "embedding_ms": {
+        "p50": 251.81,
+        "p95": 251.81,
+        "n": 1
+      },
+      "backend_ms": {
+        "p50": 60.62,
+        "p95": 60.62,
+        "n": 1
+      }
+    }
+  },
+  "first_request_ms": 304.6,
+  "python_peak_rss_mib": 89.22
+}

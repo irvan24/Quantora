@@ -1,0 +1,29 @@
+{
+  "id": "valuation-029",
+  "slug": "price-to-earnings-ratio",
+  "title": "Understanding P/E",
+  "level": "beginner",
+  "module": "relative-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "valuation-027"
+  ],
+  "topics": [
+    "net-income"
+  ],
+  "sources": [
+    "multiples",
+    "os-pe",
+    "msft-10k"
+  ],
+  "glossaryTerms": [
+    "price-to-earnings",
+    "trailing-multiple",
+    "forward-multiple"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

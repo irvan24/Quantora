@@ -41,5 +41,5 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
             """)
     int deleteExpiredOrRevoked(@Param("now") LocalDateTime now, @Param("revokedBefore") LocalDateTime revokedBefore);
 
-    void deleteByUserId(Long userId);
+    void deleteByUser_Id(Long userId);
 }

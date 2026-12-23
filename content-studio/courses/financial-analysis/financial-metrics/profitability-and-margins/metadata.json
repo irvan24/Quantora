@@ -1,0 +1,30 @@
+{
+  "id": "financial-analysis-021",
+  "slug": "profitability-and-margins",
+  "title": "Revenue Growth, Profitability & Margins",
+  "level": "beginner",
+  "module": "financial-metrics",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "financial-analysis-020"
+  ],
+  "topics": [
+    "margin"
+  ],
+  "sources": [
+    "statements",
+    "os-ratios",
+    "msft-10k"
+  ],
+  "glossaryTerms": [
+    "revenue-growth",
+    "earnings-growth",
+    "margin",
+    "percentage-point"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

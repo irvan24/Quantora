@@ -1,19 +1,21 @@
 package com.quantora.backend.mail.resend;
 
 import com.quantora.backend.mail.MailClient;
+import com.quantora.backend.mail.MailDeliveryException;
+import com.quantora.backend.mail.TransactionalEmail;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Sends transactional email through the Resend API. Keep Resend request/response shapes inside
- * this package. A delivery failure is logged and swallowed: the caller's response to the user
- * must never depend on whether the email actually went out.
+ * this package. Failures are logged without the recipient address, token, or API key.
  */
 public class ResendMailClient implements MailClient {
 
@@ -21,23 +23,22 @@ public class ResendMailClient implements MailClient {
 
     private final RestClient restClient;
     private final String apiKey;
-    private final String fromEmail;
+    private final String from;
 
-    public ResendMailClient(RestClient restClient, String apiKey, String fromEmail) {
+    public ResendMailClient(RestClient restClient, String apiKey, String fromEmail, String fromName) {
         this.restClient = restClient;
         this.apiKey = apiKey;
-        this.fromEmail = fromEmail;
+        this.from = formatFrom(fromName, fromEmail);
     }
 
     @Override
-    public void sendPasswordReset(String to, String resetUrl) {
-        Map<String, Object> body = Map.of(
-                "from", fromEmail,
-                "to", List.of(to),
-                "subject", "Reset your Quantora password",
-                "html", html(resetUrl),
-                "text", text(resetUrl)
-        );
+    public void send(TransactionalEmail email) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("from", from);
+        body.put("to", List.of(email.to()));
+        body.put("subject", email.subject());
+        body.put("html", email.html());
+        body.put("text", email.text());
         try {
             restClient.post()
                     .uri("/emails")
@@ -46,20 +47,17 @@ public class ResendMailClient implements MailClient {
                     .body(body)
                     .retrieve()
                     .toBodilessEntity();
-            log.info("mail.password-reset.sent");
+            log.info("mail.sent subject={}", email.subject());
         } catch (RestClientException ex) {
-            log.warn("mail.password-reset.failed", ex);
+            log.warn("mail.failed subject={}", email.subject());
+            throw new MailDeliveryException("Unable to send email", ex);
         }
     }
 
-    private static String text(String resetUrl) {
-        return "Reset your Quantora password: " + resetUrl
-                + "\n\nIf you didn't request this, you can ignore this email.";
-    }
-
-    private static String html(String resetUrl) {
-        return "<p>Reset your Quantora password by following this link:</p>"
-                + "<p><a href=\"" + resetUrl + "\">" + resetUrl + "</a></p>"
-                + "<p>If you didn't request this, you can ignore this email.</p>";
+    static String formatFrom(String fromName, String fromEmail) {
+        if (fromName == null || fromName.isBlank()) {
+            return fromEmail;
+        }
+        return fromName.trim() + " <" + fromEmail.trim() + ">";
     }
 }

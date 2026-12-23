@@ -1,0 +1,90 @@
+{
+  "lessonId": "investment-research-045",
+  "version": 2,
+  "questions": [
+    {
+      "id": "investment-research-045-q01",
+      "objective": "Connect mechanism and evidence",
+      "prompt": "Which statement is a testable business hypothesis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Integration may improve comparable cohort retention, to be tested against renewal discounts."
+        },
+        {
+          "id": "b",
+          "text": "The company is always good."
+        },
+        {
+          "id": "c",
+          "text": "The quote will reach whatever level supports the story."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Use a mechanism and evidence that could support or weaken it."
+    },
+    {
+      "id": "investment-research-045-q02",
+      "objective": "Apply a predefined condition",
+      "prompt": "A thesis is invalidated below 88% comparable GRR for two consecutive quarters. The latest sequence is 89%, 87%, 86%. What is the correct research update?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Invalidate after March."
+        },
+        {
+          "id": "b",
+          "text": "The second consecutive breach occurs at 86%. Record that the condition is met."
+        },
+        {
+          "id": "c",
+          "text": "Wait for a specified share price move before recording it."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Only the last two readings are below 88%, and they are consecutive."
+    },
+    {
+      "id": "investment-research-045-q03",
+      "objective": "Handle missing evidence",
+      "prompt": "A company changes the retention definition and gives no comparable figure. What should the log say?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The changed figure proves the original thesis."
+        },
+        {
+          "id": "b",
+          "text": "Missing data counts as an automatic breach."
+        },
+        {
+          "id": "c",
+          "text": "The test is unresolved until comparable evidence is available."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The specified measure cannot be tested using an incompatible series."
+    },
+    {
+      "id": "investment-research-045-q04",
+      "objective": "Publish a reproducible update",
+      "prompt": "A cloud supplier changes Nova's contract terms in a hypothetical case. What belongs in the monitoring record?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Date, original assumption, source, revised input and implication"
+        },
+        {
+          "id": "b",
+          "text": "Only a new unlabeled forecast"
+        },
+        {
+          "id": "c",
+          "text": "Only the share price from that day"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A record of the old and new assumptions lets a later reader reconstruct the revision."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "industryId": "industry:semiconductors",
+  "version": 2,
+  "language": "en",
+  "overview": "The semiconductor industry designs and makes chips that process, store or transmit information and control electrical systems. Chips enable products from industrial equipment to computers and data centers.",
+  "businessModels": [
+    {
+      "title": "Fabless designers",
+      "explanation": "Sell chips or systems while contracting out wafer fabrication and packaging. Design labor, software tools and outsourced production are major costs."
+    },
+    {
+      "title": "Foundries and integrated manufacturers",
+      "explanation": "Foundries make chips for customers. Integrated manufacturers design and make their own chips. Both invest in fabrication plants and manage how much of their capacity is used."
+    }
+  ],
+  "valueChain": [
+    {
+      "title": "Design",
+      "explanation": "Engineers create the chip and verify its design using tools and reusable intellectual property."
+    },
+    {
+      "title": "Fabrication and assembly",
+      "explanation": "A fabrication plant builds circuits on wafers. Packaging connects and protects individual chips cut from the wafers, and testing checks performance."
+    },
+    {
+      "title": "Customers and integration",
+      "explanation": "System builders integrate chips into finished products. Distributors connect chip suppliers to buyers."
+    }
+  ],
+  "keyDrivers": [
+    {
+      "title": "Demand and mix",
+      "explanation": "End-market demand and product mix affect shipments and selling prices. Customers can draw down inventories even when final demand grows."
+    },
+    {
+      "title": "Manufacturing economics",
+      "explanation": "The share of chips that meet specifications, factory utilization and packaging capacity affect the cost and availability of usable chips."
+    }
+  ],
+  "risks": [
+    {
+      "title": "Execution and concentration",
+      "explanation": "Design delays, manufacturing defects or dependence on a few manufacturing partners can disrupt output."
+    },
+    {
+      "title": "Cycle and regulation",
+      "explanation": "Inventory corrections, capital-spending swings and export controls can affect sales or constrain where products can be shipped."
+    }
+  ],
+  "metrics": [
+    {
+      "name": "Gross margin",
+      "definition": "Revenue less cost of revenue, divided by revenue.",
+      "interpretation": "Shows how much revenue remains after direct costs. Read the filing to assess the effects of mix, pricing and production costs.",
+      "limitation": "Reserve changes, product mix and inventory write-downs can distort comparisons."
+    },
+    {
+      "name": "R&D intensity",
+      "definition": "Research and development expense divided by revenue.",
+      "interpretation": "Shows reported research and development expense relative to revenue.",
+      "limitation": "Timing, acquisitions and accounting policies can change the ratio without changing technical capability."
+    },
+    {
+      "name": "Capex intensity",
+      "definition": "Capital expenditures divided by revenue.",
+      "interpretation": "Shows the company’s spending on capital assets relative to revenue.",
+      "limitation": "A fabless company can still have significant long-term supply commitments."
+    }
+  ],
+  "researchQuestions": [
+    "Which stages are owned, outsourced or concentrated with a single partner?",
+    "How much of a margin change comes from mix, pricing, utilization or inventory charges?",
+    "Are rising orders supported by end demand or restocking?"
+  ],
+  "sources": [
+    {
+      "id": "filing",
+      "publisher": "NVIDIA",
+      "title": "Annual report on Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "locator": "Item 1 Manufacturing, Item 1A supply and export risks, and Item 7 gross margin, R&D expenses and cash flows",
+      "accessedOn": "2026-12-18"
+    },
+    {
+      "id": "nist",
+      "publisher": "National Institute of Standards and Technology",
+      "title": "Semiconductor Traceability and Provenance",
+      "url": "https://csrc.nist.gov/csrc/media/Presentations/2025/semiconductor-traceability/images-media/WedAM2.2-STAMP_Intro_NIST_SSCA.pdf#page=2",
+      "locator": "Slide 2, Semiconductor Supply Stages",
+      "accessedOn": "2026-12-18"
+    }
+  ]
+}

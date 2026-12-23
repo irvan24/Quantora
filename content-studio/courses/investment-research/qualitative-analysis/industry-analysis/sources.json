@@ -1,0 +1,69 @@
+[
+  {
+    "id": "census-naics",
+    "publisher": "U.S. Census Bureau",
+    "title": "Economic Census: NAICS Codes & Understanding Industry Classification Systems",
+    "url": "https://www.census.gov/programs-surveys/economic-census/year/2022/guidance/understanding-naics.html",
+    "locator": "Industry Classification and NAICS Structure",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2022 edition",
+    "jurisdiction": "North American statistical classification",
+    "licenseOrTerms": "Government statistical reference. Cite hierarchy and classification facts with no publication text, figures or seal reproduced.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "hbs-chain",
+    "publisher": "Harvard Business School, Institute for Strategy and Competitiveness",
+    "title": "The Value Chain",
+    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/the-value-chain.aspx",
+    "locator": "Overview, strategically relevant activities and sources of advantage",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled Harvard Business School resource. Link for named frameworks; original explanations and examples only. No figure, article text or diagram adapted.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2"
+    ]
+  },
+  {
+    "id": "five-forces",
+    "publisher": "Harvard Business School, Institute for Strategy and Competitiveness",
+    "title": "The Five Forces",
+    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/the-five-forces.aspx",
+    "locator": "Threat of New Entrants, supplier power, buyer power, substitutes and rivalry",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "International reference or general analytical method",
+    "licenseOrTerms": "Rights-controlled Harvard Business School resource. Link for named frameworks; original explanations and examples only. No figure, article text or diagram adapted.",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  },
+  {
+    "id": "msft-10k",
+    "publisher": "Microsoft Corporation, filed on SEC EDGAR",
+    "title": "Microsoft FY2025 Form 10-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+    "locator": "Item 1, Server Products and Cloud Services and Competition; Item 1A, operations supply and quality risk",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-07-30",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "SEC Webmaster FAQ permits reuse of EDGAR public filings. Use limited attributed numeric facts and navigational labels only. https://www.sec.gov/about/webmaster-frequently-asked-questions",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
+    ],
+    "period": "FY ended 2025-06-30 and comparative FY ended 2024-06-30 as shown",
+    "currency": "USD",
+    "unit": "USD millions for statement amounts"
+  }
+]

@@ -5,6 +5,8 @@ export type AuthUser = {
   email: string;
   role: string;
   onboardingCompleted?: boolean;
+  emailVerified?: boolean;
+  emailVerifiedAt?: string | null;
   createdAt?: string;
 };
 
@@ -65,6 +67,9 @@ export function patchSessionUser(patch: Partial<AuthUser>) {
 }
 
 export function postAuthPath(user: AuthUser) {
+  if (user.emailVerified === false) {
+    return "/check-email";
+  }
   return user.onboardingCompleted ? "/home" : "/onboarding";
 }
 
@@ -99,7 +104,9 @@ function isPublicAuthPath(path: string) {
     path.startsWith("/api/auth/refresh") ||
     path.startsWith("/api/auth/logout") ||
     path.startsWith("/api/auth/forgot-password") ||
-    path.startsWith("/api/auth/reset-password")
+    path.startsWith("/api/auth/reset-password") ||
+    path.startsWith("/api/auth/verify-email") ||
+    path.startsWith("/api/auth/resend-verification")
   );
 }
 
@@ -117,7 +124,7 @@ async function request(path: string, init?: RequestInit, accessToken?: string) {
 
 async function refreshSession(): Promise<boolean> {
   const session = readSession();
-  if (!session?.refreshToken) {
+  if (!session || (!AUTH_COOKIES && !session.refreshToken)) {
     return false;
   }
   const usedToken = session.refreshToken;
@@ -168,8 +175,20 @@ function expireSession() {
   }
 }
 
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  let response = await request(path, init, readSession()?.accessToken);
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+/** Share session refresh between JSON, downloads and streaming responses. */
+export async function apiResponse(path: string, init?: RequestInit): Promise<Response> {
+  const session = readSession();
+  let response = await request(path, init, session?.accessToken);
 
   if (response.status === 401 && !isPublicAuthPath(path)) {
     if (!refreshInFlight) {
@@ -178,41 +197,33 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       });
     }
     const refreshed = await refreshInFlight;
-    if (refreshed) {
-      response = await request(path, init, readSession()?.accessToken);
-    } else {
+    init?.signal?.throwIfAborted();
+    const latest = readSession();
+    if (refreshed && latest?.user.id === session?.user.id) {
+      await response.body?.cancel().catch(() => undefined);
+      response = await request(path, init, latest?.accessToken);
+    } else if (latest?.user.id === session?.user.id) {
       expireSession();
     }
   }
 
+  return response;
+}
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await apiResponse(path, init);
   if (response.status === 204) {
     return undefined as T;
   }
-
   if (!response.ok) {
-    throw new Error(await readError(response));
+    throw new ApiError(response.status, await readError(response));
   }
-
   return (await response.json()) as T;
 }
 
 export async function apiBlob(path: string): Promise<Blob | null> {
-  let response = await request(path, { headers: { Accept: "image/*" } }, readSession()?.accessToken);
-  if (response.status === 401 && !isPublicAuthPath(path)) {
-    if (!refreshInFlight) {
-      refreshInFlight = refreshSession().finally(() => {
-        refreshInFlight = null;
-      });
-    }
-    const refreshed = await refreshInFlight;
-    if (refreshed) {
-      response = await request(path, { headers: { Accept: "image/*" } }, readSession()?.accessToken);
-    }
-  }
-  if (!response.ok) {
-    return null;
-  }
-  return response.blob();
+  const response = await apiResponse(path, { headers: { Accept: "image/*" } });
+  return response.ok ? response.blob() : null;
 }
 
 function isAuthSession(payload: AuthResponse): payload is AuthResponse & {
@@ -284,12 +295,21 @@ export async function requestPasswordReset(email: string) {
     body: JSON.stringify({ email }),
   });
   if (response.status === 204) {
-    return { resetToken: null as string | null };
+    return;
   }
   if (!response.ok) {
     throw new Error(await readError(response));
   }
-  return (await response.json()) as { resetToken?: string };
+}
+
+export async function inspectResetToken(token: string) {
+  const response = await request(`/api/auth/reset-password?token=${encodeURIComponent(token)}`, {
+    method: "GET",
+  });
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+  return (await response.json()) as { status: string };
 }
 
 export async function resetPassword(token: string, password: string) {
@@ -297,6 +317,41 @@ export async function resetPassword(token: string, password: string) {
     method: "POST",
     body: JSON.stringify({ token, password }),
   });
+}
+
+export async function inspectVerificationToken(token: string) {
+  const response = await request(`/api/auth/verify-email?token=${encodeURIComponent(token)}`, {
+    method: "GET",
+  });
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+  return (await response.json()) as { status: string };
+}
+
+export async function verifyEmail(token: string) {
+  return api<AuthUser>("/api/auth/verify-email", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function resendVerification(email?: string) {
+  const session = readSession();
+  const response = await request(
+    "/api/auth/resend-verification",
+    {
+      method: "POST",
+      body: JSON.stringify(email ? { email } : {}),
+    },
+    session?.accessToken,
+  );
+  if (response.status === 204) {
+    return;
+  }
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
 }
 
 export async function fetchCurrentUser() {

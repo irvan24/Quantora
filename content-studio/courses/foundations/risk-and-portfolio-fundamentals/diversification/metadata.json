@@ -1,0 +1,27 @@
+{
+  "id": "foundations-010",
+  "slug": "diversification",
+  "title": "Diversification",
+  "level": "beginner",
+  "module": "risk-and-portfolio-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "foundations-009"
+  ],
+  "topics": [
+    "diversification"
+  ],
+  "sources": [
+    "invest"
+  ],
+  "glossaryTerms": [
+    "diversification"
+  ],
+  "visualPlaceholders": [
+    "foundations-010-visual-01"
+  ],
+  "interactiveComponents": []
+}

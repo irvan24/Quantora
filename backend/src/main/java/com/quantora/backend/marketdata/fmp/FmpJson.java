@@ -10,6 +10,9 @@ final class FmpJson {
     }
 
     static String text(JsonNode node, String... keys) {
+        if (node == null || node.isNull() || node.isMissingNode()) {
+            return null;
+        }
         for (String key : keys) {
             JsonNode value = node.path(key);
             if (value.isMissingNode() || value.isNull()) {
@@ -24,6 +27,9 @@ final class FmpJson {
     }
 
     static boolean bool(JsonNode node, String key) {
+        if (node == null || node.isNull() || node.isMissingNode()) {
+            return false;
+        }
         JsonNode value = node.path(key);
         if (value.isMissingNode() || value.isNull()) {
             return false;
@@ -35,6 +41,9 @@ final class FmpJson {
     }
 
     static BigDecimal decimal(JsonNode node, String... keys) {
+        if (node == null || node.isNull() || node.isMissingNode()) {
+            return null;
+        }
         for (String key : keys) {
             JsonNode value = node.path(key);
             if (value.isMissingNode() || value.isNull()) {
@@ -57,6 +66,9 @@ final class FmpJson {
     }
 
     static Integer integer(JsonNode node, String... keys) {
+        if (node == null || node.isNull() || node.isMissingNode()) {
+            return null;
+        }
         for (String key : keys) {
             JsonNode value = node.path(key);
             if (value.isMissingNode() || value.isNull()) {

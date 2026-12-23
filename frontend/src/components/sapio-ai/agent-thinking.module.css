@@ -1,0 +1,50 @@
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dot {
+    animation: dot-wave 1.2s ease-in-out infinite both;
+  }
+}
+
+@keyframes dot-wave {
+  0%, 45%, 100% {
+    opacity: 0.2;
+  }
+
+  20% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (background-clip: text) {
+    .label {
+      color: transparent;
+      background-image: linear-gradient(
+        105deg,
+        var(--sapio-secondary) 40%,
+        var(--foreground) 50%,
+        var(--sapio-secondary) 60%
+      );
+      background-clip: text;
+      background-size: 250% 100%;
+      animation: label-wave 1.8s linear infinite;
+    }
+  }
+}
+
+@keyframes label-wave {
+  from {
+    background-position: 100% 50%;
+  }
+
+  to {
+    background-position: 0% 50%;
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "industryId": "industry:reits",
+  "version": 2,
+  "language": "en",
+  "overview": "Real estate investment trusts give investors exposure to income-producing real estate or real estate financing. This profile focuses on US equity REITs, which own property. Mortgage REITs earn primarily through real estate credit exposures and require a different analysis.",
+  "businessModels": [
+    {
+      "title": "Property rent",
+      "explanation": "Equity REITs collect rent. Depending on the lease, tenants or landlords pay operating costs. Property management, recurring improvements and financing influence cash flows."
+    },
+    {
+      "title": "Property growth",
+      "explanation": "A REIT can acquire, develop or dispose of properties. Growth funded with debt or new equity can change both risk and results per share."
+    }
+  ],
+  "valueChain": [
+    {
+      "title": "Capital and acquisition",
+      "explanation": "The REIT raises funding and acquires or develops assets."
+    },
+    {
+      "title": "Leasing and management",
+      "explanation": "The REIT markets space, signs leases, collects rent and maintains properties according to the lease terms."
+    },
+    {
+      "title": "Renewal and reinvestment",
+      "explanation": "Properties require varying levels of reinvestment. Expiring leases can be renewed, replaced or left vacant."
+    }
+  ],
+  "keyDrivers": [
+    {
+      "title": "Lease economics",
+      "explanation": "Occupancy, rent increases, lease term and tenant credit affect income stability."
+    },
+    {
+      "title": "Financing",
+      "explanation": "Debt maturities, rates and access to funding affect refinancing and acquisition economics."
+    }
+  ],
+  "risks": [
+    {
+      "title": "Tenants and property mix",
+      "explanation": "Vacancy, tenant failures or concentration by market or tenant can reduce income."
+    },
+    {
+      "title": "Capital requirements",
+      "explanation": "Maintenance, lease incentives and refinancing can absorb cash. Tax qualification and accounting treatment depend on applicable US rules."
+    }
+  ],
+  "metrics": [
+    {
+      "name": "Net operating income",
+      "definition": "Property revenue less property-level operating expenses under the issuer’s definition.",
+      "interpretation": "Shows earnings at the property level before corporate and financing expenses.",
+      "limitation": "Expense treatment and the properties included can differ. Check recurring capital spending separately."
+    },
+    {
+      "name": "Funds from operations",
+      "definition": "A supplemental measure that starts with GAAP net income, adds back real estate depreciation and amortization, and excludes qualifying real estate gains, losses and impairments under Nareit’s definition.",
+      "interpretation": "Helps compare property operating performance alongside GAAP results.",
+      "limitation": "Assess cash available for distribution separately, including recurring capital spending. Check the reconciliation to GAAP."
+    },
+    {
+      "name": "Occupancy",
+      "definition": "Use the issuer’s basis, such as occupied units divided by total units, or occupied rentable area divided by total rentable area.",
+      "interpretation": "Shows how much of the measured portfolio is occupied or leased under the issuer’s definition.",
+      "limitation": "A signed lease can precede physical occupancy. Check which properties are included and assess lease incentives and tenant credit separately."
+    }
+  ],
+  "researchQuestions": [
+    "Which tenants and lease expirations account for the most rent?",
+    "What property spending is needed to maintain occupancy and rent?",
+    "How do the debt maturity schedule and fixed-rate share affect refinancing exposure?"
+  ],
+  "sources": [
+    {
+      "id": "filing",
+      "publisher": "Realty Income",
+      "title": "Annual report on Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000011/o-20251231.htm",
+      "locator": "Item 1 portfolio and leases, and Item 7 occupancy, results of operations and funds from operations",
+      "accessedOn": "2026-12-18"
+    },
+    {
+      "id": "nareit",
+      "publisher": "Nareit",
+      "title": "Funds From Operations",
+      "url": "https://www.reit.com/glossary/funds-operation-ffo",
+      "locator": "Calculation and relationship to GAAP net income",
+      "accessedOn": "2026-12-18"
+    }
+  ]
+}

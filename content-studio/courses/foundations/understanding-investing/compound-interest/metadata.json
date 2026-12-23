@@ -1,0 +1,36 @@
+{
+  "id": "foundations-003",
+  "slug": "compound-interest",
+  "title": "Compound Interest",
+  "level": "beginner",
+  "module": "understanding-investing",
+  "language": "en",
+  "estimatedMinutes": 2,
+  "version": 3,
+  "status": "draft",
+  "prerequisites": [
+    "foundations-001"
+  ],
+  "topics": [
+    "compound-interest",
+    "time-value-of-money",
+    "reinvestment"
+  ],
+  "sources": [
+    "investor-gov",
+    "openstax-finance",
+    "os-simple",
+    "os-growth"
+  ],
+  "visualPlaceholders": [
+    "foundations-003-visual-01"
+  ],
+  "interactiveComponents": [],
+  "glossaryTerms": [
+    "interest",
+    "principal",
+    "simple-interest",
+    "compound-interest",
+    "reinvestment"
+  ]
+}

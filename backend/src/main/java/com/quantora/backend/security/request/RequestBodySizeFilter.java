@@ -32,6 +32,8 @@ import java.nio.charset.StandardCharsets;
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class RequestBodySizeFilter extends OncePerRequestFilter {
 
+    private static final String RAG_INDEX = "/internal/ai/rag/index";
+    private static final long RAG_MAX_BYTES = 512 * 1024;
     private final long maxBytes;
 
     public RequestBodySizeFilter(ApiSecurityProperties properties) {
@@ -40,7 +42,7 @@ public class RequestBodySizeFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
-        return !request.getRequestURI().startsWith("/api/");
+        return !request.getRequestURI().startsWith("/api/") && !request.getRequestURI().startsWith("/internal/ai/");
     }
 
     @Override
@@ -49,14 +51,15 @@ public class RequestBodySizeFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
-        if (request.getContentLengthLong() > maxBytes) {
+        long limit = RAG_INDEX.equals(request.getRequestURI()) ? RAG_MAX_BYTES : maxBytes;
+        if (request.getContentLengthLong() > limit) {
             response.setStatus(HttpStatus.PAYLOAD_TOO_LARGE.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
             response.getWriter().write("{\"message\":\"Request body too large\"}");
             return;
         }
-        filterChain.doFilter(new SizeLimitedRequest(request, maxBytes), response);
+        filterChain.doFilter(new SizeLimitedRequest(request, limit), response);
     }
 
     private static final class SizeLimitedRequest extends HttpServletRequestWrapper {

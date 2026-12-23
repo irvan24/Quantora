@@ -1,6 +1,8 @@
 package com.quantora.backend.onboarding.service;
 
-import com.quantora.backend.auth.exception.UnauthorizedException;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.context.event.EventListener;
+import com.quantora.backend.user.event.AccountDeletedEvent;
 import com.quantora.backend.onboarding.dto.AllocationSnapshot;
 import com.quantora.backend.onboarding.dto.OnboardingRequest;
 import com.quantora.backend.onboarding.dto.OnboardingResponse;
@@ -10,6 +12,7 @@ import com.quantora.backend.onboarding.enums.ContributionPlan;
 import com.quantora.backend.onboarding.enums.InvestmentKnowledge;
 import com.quantora.backend.onboarding.repository.OnboardingProfileRepository;
 import com.quantora.backend.user.entity.User;
+import com.quantora.backend.user.service.ActiveUsers;
 import com.quantora.backend.user.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -27,18 +30,21 @@ public class OnboardingService {
 
     private final OnboardingProfileRepository onboardingProfileRepository;
     private final UserRepository userRepository;
+    private final ActiveUsers activeUsers;
 
     public OnboardingService(
             OnboardingProfileRepository onboardingProfileRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            ActiveUsers activeUsers
     ) {
         this.onboardingProfileRepository = onboardingProfileRepository;
         this.userRepository = userRepository;
+        this.activeUsers = activeUsers;
     }
 
     @Transactional(readOnly = true)
     public OnboardingResponse get(Long userId) {
-        requireActiveUser(userId);
+        activeUsers.require(userId);
         return onboardingProfileRepository.findByUserId(userId)
                 .map(OnboardingResponse::from)
                 .orElseGet(OnboardingResponse::empty);
@@ -46,7 +52,7 @@ public class OnboardingService {
 
     @Transactional
     public OnboardingResponse save(Long userId, OnboardingRequest request) {
-        User user = requireActiveUser(userId);
+        User user = activeUsers.require(userId);
         OnboardingProfile profile = onboardingProfileRepository.findByUserId(userId)
                 .orElseGet(() -> OnboardingProfile.builder()
                         .user(user)
@@ -155,9 +161,9 @@ public class OnboardingService {
         userRepository.save(user);
     }
 
-    private User requireActiveUser(Long userId) {
-        return userRepository.findById(userId)
-                .filter(user -> user.getDeletedAt() == null)
-                .orElseThrow(UnauthorizedException::new);
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void onAccountDeleted(AccountDeletedEvent event) {
+        onboardingProfileRepository.deleteAllByUserId(event.userId());
     }
 }

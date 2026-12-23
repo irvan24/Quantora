@@ -1,0 +1,90 @@
+{
+  "lessonId": "financial-analysis-049",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-049-q01",
+      "objective": "Apply share weighting",
+      "prompt": "A fictional business has 100,000 shares for half the year, then 120,000 for the other half. Income available to common is €44,000. What is basic EPS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€0.40"
+        },
+        {
+          "id": "b",
+          "text": "€0.37"
+        },
+        {
+          "id": "c",
+          "text": "€0.44"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Weighted-average shares are 110,000. Divide €44,000 by 110,000, not either endpoint."
+    },
+    {
+      "id": "financial-analysis-049-q02",
+      "objective": "Calculate dilution from options",
+      "prompt": "A fictional company has 10,000 fully vested options at €6 and an average price of €10. Assuming exercise cash is the only assumed proceeds and the options are dilutive, what share increment does the treasury stock method use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10,000 shares"
+        },
+        {
+          "id": "b",
+          "text": "6,000 shares"
+        },
+        {
+          "id": "c",
+          "text": "4,000 shares"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "€60,000 of assumed proceeds repurchase 6,000 shares at €10, leaving a 4,000 share increment."
+    },
+    {
+      "id": "financial-analysis-049-q03",
+      "objective": "Interpret exceptions",
+      "prompt": "Potential shares would make a loss per share less negative under the applicable test. What happens in diluted EPS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are excluded as antidilutive."
+        },
+        {
+          "id": "b",
+          "text": "They are included because every option must count."
+        },
+        {
+          "id": "c",
+          "text": "They replace all outstanding basic shares."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "An effect that improves reported loss per share is antidilutive and is excluded under the stated test."
+    },
+    {
+      "id": "financial-analysis-049-q04",
+      "objective": "Distinguish diluted EPS from ownership",
+      "prompt": "Fictional Nova Technologies shows incremental option shares in diluted EPS. What can you conclude about actual exercise?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All options were exercised on the year’s first day."
+        },
+        {
+          "id": "b",
+          "text": "The EPS calculation can include assumed exercise without an actual issuance."
+        },
+        {
+          "id": "c",
+          "text": "Nova paid the estimated repurchase price in cash."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Treasury-stock method exercise and repurchase are accounting assumptions for the denominator."
+    }
+  ]
+}

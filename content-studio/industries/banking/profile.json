@@ -1,0 +1,93 @@
+{
+  "industryId": "industry:banking",
+  "version": 2,
+  "language": "en",
+  "overview": "Banks connect savers and borrowers, provide payment services and help people and businesses manage liquidity. Banking results depend on both asset performance and how the balance sheet is funded.",
+  "businessModels": [
+    {
+      "title": "Deposit-funded lending",
+      "explanation": "Interest earned on loans and securities can exceed interest paid on deposits and other funding. Credit losses, staffing and technology reduce earnings."
+    },
+    {
+      "title": "Services and capital markets",
+      "explanation": "Payments, asset management and investment banking can earn fees. Markets businesses can also earn trading revenue with different risks and capital needs."
+    }
+  ],
+  "valueChain": [
+    {
+      "title": "Funding",
+      "explanation": "Deposits, long-term debt and other funding supply cash. The mix affects cost and stability."
+    },
+    {
+      "title": "Credit and payments",
+      "explanation": "Banks originate and monitor loans, hold securities and process transactions."
+    },
+    {
+      "title": "Risk and capital",
+      "explanation": "Liquid assets help meet cash outflows. Credit loss allowances reflect expected losses on covered exposures. Regulatory capital helps absorb losses."
+    }
+  ],
+  "keyDrivers": [
+    {
+      "title": "Repricing",
+      "explanation": "Loan and deposit rates adjust at different speeds, affecting interest income and funding costs."
+    },
+    {
+      "title": "Credit conditions",
+      "explanation": "Employment, business cash flow and collateral values influence repayment and losses."
+    }
+  ],
+  "risks": [
+    {
+      "title": "Credit and liquidity",
+      "explanation": "Borrower stress can raise charge-offs. Concentrated or rate-sensitive funding can become expensive or leave quickly."
+    },
+    {
+      "title": "Operational and regulatory",
+      "explanation": "Fraud, outages, compliance failures and changing capital requirements can affect earnings or the activities a bank performs."
+    }
+  ],
+  "metrics": [
+    {
+      "name": "Net interest margin",
+      "definition": "Net interest income divided by average earning assets, typically annualized for interim periods.",
+      "interpretation": "Shows net interest earned per unit of interest-earning assets.",
+      "limitation": "It omits fees and credit losses and depends on asset mix and reporting conventions."
+    },
+    {
+      "name": "Net charge-off rate",
+      "definition": "Charge-offs less recoveries, divided by the applicable average loan balance. Interim rates are often annualized.",
+      "interpretation": "Tracks realized credit losses relative to loans.",
+      "limitation": "A low current rate may lag emerging risk. Compare annualization and loan categories."
+    },
+    {
+      "name": "CET1 ratio",
+      "definition": "Common Equity Tier 1 regulatory capital divided by risk-weighted assets.",
+      "interpretation": "Provides a regulatory view of capital relative to measured risk.",
+      "limitation": "Risk weights and regulatory rules affect comparisons. Assess cash outflows and liquid assets separately."
+    }
+  ],
+  "researchQuestions": [
+    "How concentrated are deposits and how quickly do funding costs reprice?",
+    "Which loan categories explain changes in charge-offs or credit loss allowances?",
+    "How much of the earnings mix depends on fees, lending or trading?"
+  ],
+  "sources": [
+    {
+      "id": "filing",
+      "publisher": "JPMorgan Chase",
+      "title": "Annual report on Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm",
+      "locator": "Items 1 and 7, including Capital Risk Management, Credit and Investment Risk Management, and Notes 12 and 13",
+      "accessedOn": "2026-12-18"
+    },
+    {
+      "id": "fdic",
+      "publisher": "Federal Deposit Insurance Corporation",
+      "title": "Quarterly Banking Profile",
+      "url": "https://www.fdic.gov/quarterly-banking-profile/quarterly-banking-profile-first-quarter-2026.pdf",
+      "locator": "Glossary entries for net interest margin and net charge-off rate",
+      "accessedOn": "2026-12-18"
+    }
+  ]
+}

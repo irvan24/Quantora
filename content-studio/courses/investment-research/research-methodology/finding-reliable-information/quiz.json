@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-041",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-041-q01",
+      "objective": "Finding reliable information",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A primary source reports information directly, such as a regulator’s filing archive or an issuer’s audited statements."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A primary source reports information directly, such as a regulator’s filing archive or an issuer’s audited statements."
+    },
+    {
+      "id": "investment-research-041-q02",
+      "objective": "Finding reliable information",
+      "prompt": "What limits the headline’s claim that sales doubled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The headline applies to every period"
+        },
+        {
+          "id": "b",
+          "text": "The company name alone establishes the scope"
+        },
+        {
+          "id": "c",
+          "text": "The original figures concern one division and one quarter"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The underlying document specifies the segment and period."
+    },
+    {
+      "id": "investment-research-041-q03",
+      "objective": "Finding reliable information",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "The source that supports a claim also sets its boundaries."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The source that supports a claim also sets its boundaries."
+    }
+  ]
+}

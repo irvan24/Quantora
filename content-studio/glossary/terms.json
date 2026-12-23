@@ -1,0 +1,2959 @@
+{
+  "version": 5,
+  "language": "en",
+  "status": "draft",
+  "terms": [
+    {
+      "id": "interest",
+      "displayName": "Interest",
+      "definition": "Money paid for the use of money. A borrower may pay it on a loan, and a bank may pay it on savings.",
+      "relatedTerms": [
+        "bond",
+        "simple-interest",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-006",
+          "sourceId": "sec-bonds",
+          "claimId": "B1",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "asset",
+      "displayName": "Asset",
+      "definition": "Something with financial value that a person or organisation owns.",
+      "relatedTerms": [
+        "share",
+        "bond",
+        "capital"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-investing",
+          "claimId": "I1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "capital",
+      "displayName": "Capital",
+      "definition": "In this module, the money initially put into an investment.",
+      "relatedTerms": [
+        "asset",
+        "principal",
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "openstax-finance",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "return",
+      "displayName": "Return",
+      "definition": "The gain or loss on an investment over a period, including any income it paid. It can be expressed as a percentage of the starting amount.",
+      "example": "A €100 investment that pays €2 and ends at €105 has a 7% return before fees and taxes.",
+      "relatedTerms": [
+        "capital",
+        "dividend",
+        "nominal-return",
+        "real-return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "os-returns",
+          "claimId": "I3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "share",
+      "displayName": "Share",
+      "definition": "A unit of ownership in a company. Rights such as voting and dividends depend on the share class and the company’s decisions.",
+      "relatedTerms": [
+        "asset",
+        "dividend",
+        "primary-market",
+        "secondary-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-005",
+          "sourceId": "sec-stocks",
+          "claimId": "S1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dividend",
+      "displayName": "Dividend",
+      "definition": "A payment a company may make to its shareholders. It is not guaranteed.",
+      "relatedTerms": [
+        "share",
+        "return",
+        "reinvestment"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-005",
+          "sourceId": "sec-stocks",
+          "claimId": "S2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "bond",
+      "displayName": "Bond",
+      "definition": "A borrowing agreement that can usually be traded. It gives the holder a claim to the payments specified in its terms, subject to the borrower paying.",
+      "relatedTerms": [
+        "interest",
+        "issuer",
+        "asset"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-006",
+          "sourceId": "sec-bonds",
+          "claimId": "B1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "issuer",
+      "displayName": "Issuer",
+      "definition": "The company or other organisation that creates and issues a share or bond. For a bond, the issuer is the borrower.",
+      "relatedTerms": [
+        "bond",
+        "share",
+        "primary-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-006",
+          "sourceId": "sec-bonds",
+          "claimId": "B1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "financial-market",
+      "displayName": "Financial market",
+      "definition": "A system where investments such as shares and bonds are issued or traded.",
+      "relatedTerms": [
+        "primary-market",
+        "secondary-market",
+        "exchange"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "primary-market",
+      "displayName": "Primary market",
+      "definition": "The market where buyers purchase newly issued shares or bonds.",
+      "relatedTerms": [
+        "financial-market",
+        "issuer",
+        "secondary-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "secondary-market",
+      "displayName": "Secondary market",
+      "definition": "The market where investors trade shares or bonds that have already been issued.",
+      "relatedTerms": [
+        "financial-market",
+        "primary-market",
+        "exchange"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "broker",
+      "displayName": "Broker",
+      "definition": "A person or firm that handles requests to buy or sell investments on behalf of clients.",
+      "relatedTerms": [
+        "order",
+        "exchange",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "order",
+      "displayName": "Order",
+      "definition": "A request to buy or sell an investment, usually with details such as the quantity.",
+      "relatedTerms": [
+        "broker",
+        "exchange",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "exchange",
+      "displayName": "Exchange",
+      "definition": "An organised trading venue where buy and sell orders can meet under agreed rules.",
+      "relatedTerms": [
+        "financial-market",
+        "broker",
+        "order"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M2",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "execution-price",
+      "displayName": "Execution price",
+      "definition": "The price at which a trade actually takes place.",
+      "relatedTerms": [
+        "order",
+        "bid",
+        "ask"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-execution",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "bid",
+      "displayName": "Bid",
+      "definition": "A quoted buying price. The best bid is the highest buying price shown in a given market.",
+      "relatedTerms": [
+        "ask",
+        "spread",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-bid-ask",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "ask",
+      "displayName": "Ask",
+      "definition": "A quoted selling price. The best ask is the lowest selling price shown in a given market.",
+      "relatedTerms": [
+        "bid",
+        "spread",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-bid-ask",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "spread",
+      "displayName": "Spread",
+      "definition": "The difference between the best ask and best bid in the same quote.",
+      "example": "An ask of €12.10 and a bid of €11.90 give a spread of €0.20 per share.",
+      "relatedTerms": [
+        "bid",
+        "ask",
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "sec-bid-ask",
+          "claimId": "M3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "principal",
+      "displayName": "Principal",
+      "definition": "The starting amount before interest is added. In the compounding example, it is the original deposit.",
+      "relatedTerms": [
+        "capital",
+        "interest",
+        "simple-interest",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "openstax-finance",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "simple-interest",
+      "displayName": "Simple interest",
+      "definition": "Interest calculated on the original amount only, even after earlier interest has been paid.",
+      "relatedTerms": [
+        "interest",
+        "principal",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "os-simple",
+          "claimId": "C3",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "compound-interest",
+      "displayName": "Compound interest",
+      "definition": "Interest calculated on the starting amount plus interest already credited and left in the balance.",
+      "relatedTerms": [
+        "interest",
+        "principal",
+        "simple-interest",
+        "reinvestment"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "investor-gov",
+          "claimId": "C1",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "openstax-finance",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "reinvestment",
+      "displayName": "Reinvestment",
+      "definition": "Keeping earnings invested or putting them back into an investment so they can earn a return or lose value too.",
+      "relatedTerms": [
+        "return",
+        "dividend",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-003",
+          "sourceId": "openstax-finance",
+          "claimId": "C1",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "purchasing-power",
+      "displayName": "Purchasing power",
+      "definition": "How much you can buy with a given amount of money.",
+      "relatedTerms": [
+        "inflation",
+        "consumer-price-index",
+        "real-return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "ecb-inflation",
+          "claimId": "P1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "inflation",
+      "displayName": "Inflation",
+      "definition": "An increase in prices across a broad range of goods and services over time.",
+      "relatedTerms": [
+        "purchasing-power",
+        "consumer-price-index",
+        "real-return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "ecb-inflation",
+          "claimId": "P1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "consumer-price-index",
+      "displayName": "Consumer price index",
+      "definition": "A measure of how prices change for a representative set of household purchases.",
+      "relatedTerms": [
+        "inflation",
+        "purchasing-power"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "bls-cpi",
+          "claimId": "P2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "nominal-return",
+      "displayName": "Nominal return",
+      "definition": "The gain or loss on an investment before adjusting for changes in prices.",
+      "relatedTerms": [
+        "return",
+        "real-return",
+        "inflation"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "bls-cpi",
+          "claimId": "P3",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "real-return",
+      "displayName": "Real return",
+      "definition": "Return after accounting for the change in prices over the same period. Divide the nominal growth factor by the price growth factor and subtract one.",
+      "example": "If money grows 3% and prices rise 5% over the same period, the real return is about −1.9%.",
+      "relatedTerms": [
+        "return",
+        "nominal-return",
+        "purchasing-power",
+        "inflation"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-004",
+          "sourceId": "bls-cpi",
+          "claimId": "P3",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "fund",
+      "displayName": "Fund",
+      "definition": "A pool of assets managed for many investors.",
+      "relatedTerms": [
+        "asset",
+        "share"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "fund",
+          "claimId": "F1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "diversification",
+      "displayName": "Diversification",
+      "definition": "Spreading investments across holdings or groups with different exposures. It can reduce the effect of some losses, and shared exposures can still cause losses together.",
+      "relatedTerms": [
+        "asset",
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-009",
+          "sourceId": "sec-allocation",
+          "claimId": "R4",
+          "relationship": "direct"
+        },
+        {
+          "lessonId": "foundations-010",
+          "sourceId": "invest",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "portfolio",
+      "displayName": "Portfolio",
+      "definition": "A collection of investments considered together.",
+      "relatedTerms": [
+        "asset",
+        "diversification"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-011",
+          "sourceId": "invest",
+          "claimId": "A1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "business-model",
+      "displayName": "Business model",
+      "definition": "The way a business creates something customers pay for and earns money from it.",
+      "relatedTerms": [
+        "revenue",
+        "margin"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-013",
+          "sourceId": "filing",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "revenue",
+      "displayName": "Revenue",
+      "definition": "Income from ordinary sales or services under the applicable reporting rules.",
+      "relatedTerms": [
+        "margin",
+        "net-income"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-014",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "equity",
+      "displayName": "Equity",
+      "definition": "The residual interest after liabilities are deducted from assets. In a company it belongs to its owners.",
+      "relatedTerms": [
+        "share",
+        "asset"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-015",
+          "sourceId": "ifrs",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "financial-statement",
+      "displayName": "Financial statement",
+      "definition": "A structured report of an organization’s financial position, performance or cash movements.",
+      "relatedTerms": [
+        "revenue",
+        "equity",
+        "cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-016",
+          "sourceId": "filing",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "net-income",
+      "displayName": "Net income",
+      "definition": "The profit left after all recognized expenses, including tax, have been deducted.",
+      "relatedTerms": [
+        "revenue",
+        "margin"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-017",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "cash-flow",
+      "displayName": "Cash flow",
+      "definition": "Money moving into or out of a business over a period.",
+      "relatedTerms": [
+        "financial-statement",
+        "free-cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-019",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "margin",
+      "displayName": "Margin",
+      "definition": "A stated profit measure divided by revenue.",
+      "relatedTerms": [
+        "revenue",
+        "net-income"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-021",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "free-cash-flow",
+      "displayName": "Free cash flow",
+      "definition": "A cash measure that commonly deducts cash capital expenditures from operating cash flow. Definitions vary, and this calculation does not deduct debt principal repayments.",
+      "relatedTerms": [
+        "cash-flow",
+        "enterprise-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "sec-nongaap",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "enterprise-value",
+      "displayName": "Enterprise value",
+      "definition": "A measure of the value attributed to company operations. A simple estimate adds debt to market equity value and subtracts excess cash.",
+      "relatedTerms": [
+        "equity",
+        "free-cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-026",
+          "sourceId": "multiples",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "present-value",
+      "displayName": "Present value",
+      "definition": "The value today of a future amount using a stated discount rate.",
+      "relatedTerms": [
+        "discount-rate",
+        "compound-interest"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-027",
+          "sourceId": "tvm",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "discount-rate",
+      "displayName": "Discount rate",
+      "definition": "The rate used to translate a future amount into a value today.",
+      "relatedTerms": [
+        "present-value",
+        "terminal-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-028",
+          "sourceId": "wacc",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "terminal-value",
+      "displayName": "Terminal value",
+      "definition": "The estimated value at the end of the explicit forecast for cash flows beyond that point.",
+      "relatedTerms": [
+        "present-value",
+        "discount-rate"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-035",
+          "sourceId": "terminal",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "annualized-return",
+      "displayName": "Annualized return",
+      "definition": "The constant rate per year that would produce the same total return over an investment’s stated holding period, accounting for compounding.",
+      "relatedTerms": [
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "os-returns",
+          "claimId": "I4",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gross-return",
+      "displayName": "Gross return",
+      "definition": "A return before the specified fees or other costs are deducted.",
+      "relatedTerms": [
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-fee-impact",
+          "claimId": "I5",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "net-return",
+      "displayName": "Net return",
+      "definition": "A return after the specified fees or other costs are deducted. Check which costs the figure includes.",
+      "relatedTerms": [
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-001",
+          "sourceId": "sec-fee-impact",
+          "claimId": "I5",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "demand",
+      "displayName": "Demand",
+      "definition": "How much buyers are willing to buy at different prices over a given period.",
+      "relatedTerms": [
+        "financial-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "os-supply-demand",
+          "claimId": "M4",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "supply",
+      "displayName": "Supply",
+      "definition": "How much sellers are willing to sell at different prices over a given period.",
+      "relatedTerms": [
+        "financial-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "os-supply-demand",
+          "claimId": "M4",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "expectations",
+      "displayName": "Expectations",
+      "definition": "Beliefs about future events or results, such as a company’s future earnings, that can influence trading decisions.",
+      "relatedTerms": [
+        "financial-market"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-002",
+          "sourceId": "openstax-markets",
+          "claimId": "M5",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dilution",
+      "displayName": "Dilution",
+      "definition": "A reduction in an existing holder’s ownership percentage when a company adds shares and the holder’s share count does not rise proportionately.",
+      "relatedTerms": [
+        "share"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-005",
+          "sourceId": "openstax-markets",
+          "claimId": "S3",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "market-capitalization",
+      "displayName": "Market capitalization",
+      "definition": "The market value of a company’s outstanding shares. For a company with one share class, it is the share price multiplied by the number of outstanding shares.",
+      "relatedTerms": [
+        "share"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-005",
+          "sourceId": "sec-market-cap",
+          "claimId": "S3",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "face-value",
+      "displayName": "Face value",
+      "definition": "The stated principal of a bond, typically the amount due at maturity.",
+      "relatedTerms": [
+        "bond"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-006",
+          "sourceId": "sec-bonds",
+          "claimId": "B1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "coupon",
+      "displayName": "Coupon",
+      "definition": "A bond’s interest payment. For a fixed-rate bond the annual coupon is its stated coupon rate times its face value.",
+      "relatedTerms": [
+        "face-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-006",
+          "sourceId": "sec-bonds",
+          "claimId": "B1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "maturity",
+      "displayName": "Maturity",
+      "definition": "The date a bond’s principal is scheduled to be repaid.",
+      "relatedTerms": [
+        "face-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-006",
+          "sourceId": "sec-bonds",
+          "claimId": "B1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "default",
+      "displayName": "Default",
+      "definition": "Failure to meet an obligation under a borrowing agreement, such as failing to make an interest or principal payment as required.",
+      "relatedTerms": [
+        "bond"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-006",
+          "sourceId": "sec-bonds",
+          "claimId": "B3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "current-yield",
+      "displayName": "Current yield",
+      "definition": "A bond’s annual coupon payment divided by its market price. It excludes any gain or loss from repayment or resale.",
+      "relatedTerms": [
+        "coupon"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-006",
+          "sourceId": "finra-yield",
+          "claimId": "B2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "net-asset-value-per-share",
+      "displayName": "Net asset value per share",
+      "definition": "A fund’s assets minus its liabilities, divided by its outstanding shares. Often abbreviated NAV per share.",
+      "relatedTerms": [
+        "fund"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "fund",
+          "claimId": "F1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "exchange-traded-fund",
+      "displayName": "Exchange-traded fund",
+      "definition": "A pooled investment fund whose shares trade on an exchange at market prices during the trading day.",
+      "relatedTerms": [
+        "fund"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "fund",
+          "claimId": "F1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "premium",
+      "displayName": "Premium",
+      "definition": "For an ETF, the amount by which its market price per share exceeds its net asset value per share.",
+      "relatedTerms": [
+        "net-asset-value-per-share"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "fund",
+          "claimId": "F2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "market-index",
+      "displayName": "Market index",
+      "definition": "A rules-based measure that tracks the performance of a specified group of assets.",
+      "relatedTerms": [
+        "index-fund"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "sp-method",
+          "claimId": "F4",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "index-fund",
+      "displayName": "Index fund",
+      "definition": "A fund that aims to track a specified index. Its actual return can differ from the index.",
+      "relatedTerms": [
+        "market-index"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "fund",
+          "claimId": "F3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "price-return",
+      "displayName": "Price return",
+      "definition": "Return measured from changes in prices, excluding cash distributions such as dividends.",
+      "relatedTerms": [
+        "total-return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "sp-method",
+          "claimId": "F5",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "total-return",
+      "displayName": "Total return",
+      "definition": "Return that accounts for price changes and distributions. A total-return index uses its rules to assume reinvestment of distributions.",
+      "relatedTerms": [
+        "price-return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-007",
+          "sourceId": "sp-index",
+          "claimId": "F5",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "risk",
+      "displayName": "Risk",
+      "definition": "Uncertainty about an investment’s outcome, including the possibility of loss.",
+      "relatedTerms": [
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-009",
+          "sourceId": "risk",
+          "claimId": "R1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "volatility",
+      "displayName": "Volatility",
+      "definition": "How much an investment’s returns fluctuate over time.",
+      "relatedTerms": [
+        "risk"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-009",
+          "sourceId": "os-returns",
+          "claimId": "R1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "liquidity-risk",
+      "displayName": "Liquidity risk",
+      "definition": "The risk of being unable to sell an investment when needed at a reasonable price.",
+      "relatedTerms": [
+        "risk"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-009",
+          "sourceId": "risk",
+          "claimId": "R1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "expected-return",
+      "displayName": "Expected return",
+      "definition": "The average of possible returns weighted by their assumed probabilities. The result depends on the assumptions.",
+      "relatedTerms": [
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-009",
+          "sourceId": "os-probability",
+          "claimId": "R2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "realized-return",
+      "displayName": "Realized return",
+      "definition": "The return an investment actually produced over a stated period.",
+      "relatedTerms": [
+        "return"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-009",
+          "sourceId": "os-returns",
+          "claimId": "R2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "correlation",
+      "displayName": "Correlation",
+      "definition": "A measure from −1 to +1 of the strength and direction of linear co-movement. Near zero indicates little linear co-movement.",
+      "relatedTerms": [
+        "diversification"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-009",
+          "sourceId": "os-correlation",
+          "claimId": "R3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "time-horizon",
+      "displayName": "Time horizon",
+      "definition": "The time until money is expected to be needed for a financial goal.",
+      "relatedTerms": [
+        "risk"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-009",
+          "sourceId": "sec-allocation",
+          "claimId": "R5",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "asset-allocation",
+      "displayName": "Asset allocation",
+      "definition": "The division of an investment portfolio among groups such as stocks, bonds and cash.",
+      "relatedTerms": [
+        "portfolio"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-011",
+          "sourceId": "invest",
+          "claimId": "A1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "portfolio-weight",
+      "displayName": "Portfolio weight",
+      "definition": "The current value of a holding or group of holdings divided by the total portfolio value.",
+      "relatedTerms": [
+        "portfolio"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-011",
+          "sourceId": "os-weights",
+          "claimId": "A1",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "rebalancing",
+      "displayName": "Rebalancing",
+      "definition": "Changing a portfolio’s holdings to bring its allocation back toward its target mix.",
+      "relatedTerms": [
+        "asset-allocation"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-011",
+          "sourceId": "invest",
+          "claimId": "A2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "transaction-fee",
+      "displayName": "Transaction fee",
+      "definition": "A charge that applies when a particular transaction takes place, such as buying or selling an investment.",
+      "relatedTerms": [
+        "expense-ratio"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-011",
+          "sourceId": "fees",
+          "claimId": "A3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "expense-ratio",
+      "displayName": "Expense ratio",
+      "definition": "A fund’s annual operating expenses expressed as a percentage of fund assets. Other fees or trading costs can apply separately.",
+      "relatedTerms": [
+        "transaction-fee"
+      ],
+      "sources": [
+        {
+          "lessonId": "foundations-011",
+          "sourceId": "sec-fund-fees",
+          "claimId": "A3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "recurring-revenue",
+      "displayName": "Recurring revenue",
+      "definition": "Revenue from arrangements expected to repeat, such as ongoing subscription service. Future renewals are uncertain.",
+      "relatedTerms": [
+        "revenue"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-013",
+          "sourceId": "fasb-606",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "revenue-stream",
+      "displayName": "Revenue stream",
+      "definition": "A source of recognized sales, such as subscriptions, setup work or product sales.",
+      "relatedTerms": [
+        "revenue"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-013",
+          "sourceId": "msft-10k",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "reportable-segment",
+      "displayName": "Reportable segment",
+      "definition": "A business component or grouping disclosed separately under the applicable segment reporting rules, which can include a single segment for the entire entity.",
+      "relatedTerms": [
+        "business-model"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-013",
+          "sourceId": "fasb-segments",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "variable-cost",
+      "displayName": "Variable costs",
+      "definition": "Costs whose total moves with the amount of activity over a stated range, such as parts used for additional repairs.",
+      "relatedTerms": [
+        "fixed-cost"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-014",
+          "sourceId": "os-cost",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "fixed-cost",
+      "displayName": "Fixed costs",
+      "definition": "Costs that remain broadly unchanged in total over a specified period and range of activity, though they can change outside that range.",
+      "relatedTerms": [
+        "variable-cost"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-014",
+          "sourceId": "os-cost",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "contribution-margin",
+      "displayName": "Contribution margin",
+      "definition": "Revenue less variable costs. It is the amount available to cover fixed costs and then contribute to profit in the model.",
+      "relatedTerms": [
+        "operating-leverage"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-014",
+          "sourceId": "os-leverage",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "operating-leverage",
+      "displayName": "Operating leverage",
+      "definition": "The sensitivity of operating profit to a change in sales due to the business’s cost structure.",
+      "relatedTerms": [
+        "contribution-margin"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-014",
+          "sourceId": "os-leverage",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "fiscal-year",
+      "displayName": "Fiscal year",
+      "definition": "A company’s annual reporting period, which can end in a month other than December.",
+      "relatedTerms": [
+        "financial-statement"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-016",
+          "sourceId": "msft-10k",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "trailing-twelve-months",
+      "displayName": "Trailing twelve months",
+      "definition": "A period covering the latest twelve months up to a stated date, often calculated for flows such as revenue.",
+      "relatedTerms": [
+        "fiscal-year"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-016",
+          "sourceId": "msft-10k",
+          "claimId": "C3",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "expense",
+      "displayName": "Expenses",
+      "definition": "Costs recognized for a reporting period under the applicable accounting rules. The cash payment may occur in another period.",
+      "relatedTerms": [
+        "net-income"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-017",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gross-profit",
+      "displayName": "Gross profit",
+      "definition": "Revenue minus the cost of the goods or services sold in the same period.",
+      "relatedTerms": [
+        "margin"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-017",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "operating-income",
+      "displayName": "Operating income",
+      "definition": "A profit subtotal for operations after relevant operating costs. Its composition depends on the applicable framework and company presentation.",
+      "relatedTerms": [
+        "gross-profit"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-017",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "accrual-accounting",
+      "displayName": "Accrual accounting",
+      "definition": "Recording revenue and expenses in the period in which the applicable recognition criteria are met, independently of when cash moves.",
+      "relatedTerms": [
+        "cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-017",
+          "sourceId": "fasb-606",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "liability",
+      "displayName": "Liability",
+      "definition": "A present obligation of the company, such as an amount owed to a supplier or services due to a prepaid customer.",
+      "relatedTerms": [
+        "asset"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-018",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "working-capital",
+      "displayName": "Working capital",
+      "definition": "Current assets minus current liabilities under the broad definition. An operating working-capital measure instead uses a specified subset of operating balances.",
+      "relatedTerms": [
+        "liability"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-018",
+          "sourceId": "statements",
+          "claimId": "C2",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "operating-cash-flow",
+      "displayName": "Operating cash flow",
+      "definition": "Net cash from activities classified as operating under the applicable accounting rules.",
+      "relatedTerms": [
+        "cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-019",
+          "sourceId": "statements",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "investing-cash-flows",
+      "displayName": "Investing cash flows",
+      "definition": "Cash received or paid for investing activities such as selling or purchasing long-lived equipment.",
+      "relatedTerms": [
+        "cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-019",
+          "sourceId": "fasb-cash",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "financing-cash-flows",
+      "displayName": "Financing cash flows",
+      "definition": "Cash from raising or returning financing, such as issuing shares, borrowing or repaying principal.",
+      "relatedTerms": [
+        "cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-019",
+          "sourceId": "fasb-cash",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "accounts-receivable",
+      "displayName": "Accounts receivable",
+      "definition": "Amounts customers owe the company for which the company has an unconditional right to payment, other than the passage of time.",
+      "relatedTerms": [
+        "accrual-accounting"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-020",
+          "sourceId": "fasb-606",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "contract-liability",
+      "displayName": "Contract liability",
+      "definition": "An obligation to transfer promised goods or services for customer consideration already received or due.",
+      "relatedTerms": [
+        "liability"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-020",
+          "sourceId": "fasb-606",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "capital-expenditure",
+      "displayName": "Capital expenditure",
+      "definition": "Spending on long-lived assets such as equipment. Cash capex in these exercises is the cash paid for those purchases during the period.",
+      "relatedTerms": [
+        "depreciation"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-020",
+          "sourceId": "os-bridge",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "depreciation",
+      "displayName": "Depreciation",
+      "definition": "The expense from allocating the depreciable cost of an asset over its useful life. It does not create a new cash payment at the recognition date.",
+      "relatedTerms": [
+        "capital-expenditure"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-020",
+          "sourceId": "os-bridge",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "revenue-growth",
+      "displayName": "Revenue growth",
+      "definition": "The change in revenue compared with a reference period. Divide the change by the base-period revenue when the base is meaningful.",
+      "relatedTerms": [
+        "revenue"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-021",
+          "sourceId": "os-ratios",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "earnings-growth",
+      "displayName": "Earnings growth",
+      "definition": "The change in a chosen profit measure compared with a reference period. A percentage can be misleading if the base is zero, negative or very small.",
+      "relatedTerms": [
+        "net-income"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-021",
+          "sourceId": "os-ratios",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "percentage-point",
+      "displayName": "Percentage points",
+      "definition": "Units for the difference between two percentages. A rise from 10% to 12% is 2 percentage points.",
+      "relatedTerms": [
+        "margin"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-021",
+          "sourceId": "os-ratios",
+          "claimId": "C2",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "basic-eps",
+      "displayName": "Basic earnings per share",
+      "definition": "Earnings available to common shareholders divided by weighted-average common shares outstanding during the earnings period.",
+      "relatedTerms": [
+        "weighted-average-shares"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-049",
+          "sourceId": "msft-10k",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "weighted-average-shares",
+      "displayName": "Weighted-average shares",
+      "definition": "Common shares outstanding during a period, weighted by how long each share count applied.",
+      "relatedTerms": [
+        "share"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-049",
+          "sourceId": "msft-10k",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "diluted-eps",
+      "displayName": "Diluted earnings per share",
+      "definition": "Earnings per share after taking into account the effects of potential common shares that lower EPS or increase the loss per share under the applicable rules.",
+      "relatedTerms": [
+        "basic-eps"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-049",
+          "sourceId": "fasb-eps",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "antidilutive",
+      "displayName": "Antidilutive",
+      "definition": "Describes a potential-share effect excluded from diluted EPS because it would increase EPS or reduce the loss per share under the applicable test.",
+      "relatedTerms": [
+        "diluted-eps"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-049",
+          "sourceId": "fasb-eps",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "ebit",
+      "displayName": "EBIT",
+      "definition": "Earnings before interest and taxes. Operating income and EBIT can differ because other nonoperating items may remain in EBIT.",
+      "relatedTerms": [
+        "operating-income"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "sec-nongaap",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "ebitda",
+      "displayName": "EBITDA",
+      "definition": "Earnings before interest, taxes, depreciation and amortization. Check for additional adjustments when a company reports an adjusted version.",
+      "relatedTerms": [
+        "ebit"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "sec-nongaap",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "liquidity",
+      "displayName": "Liquidity",
+      "definition": "A company's ability to access cash and meet near-term obligations.",
+      "relatedTerms": [
+        "solvency"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "os-ratios",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "solvency",
+      "displayName": "Solvency",
+      "definition": "A company’s ability to support its financial obligations over a longer horizon.",
+      "relatedTerms": [
+        "liquidity"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "os-ratios",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "leverage",
+      "displayName": "Leverage",
+      "definition": "The use of debt financing and the resulting exposure. The relevant ratio and the treatment of debt must be specified.",
+      "relatedTerms": [
+        "debt-to-equity"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "statements",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "current-ratio",
+      "displayName": "Current ratio",
+      "definition": "Current assets divided by current liabilities at the same reporting date.",
+      "relatedTerms": [
+        "working-capital"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "os-ratios",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "debt-to-equity",
+      "displayName": "Debt-to-equity",
+      "definition": "Debt divided by book equity in this lesson. Analysts may use interest-bearing debt, total liabilities or another defined measure.",
+      "relatedTerms": [
+        "leverage"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "statements",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "interest-coverage",
+      "displayName": "Interest coverage",
+      "definition": "A specified earnings measure divided by interest expense over the same period. This lesson uses EBIT in the numerator.",
+      "relatedTerms": [
+        "ebit"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "os-ratios",
+          "claimId": "C2",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "roe",
+      "displayName": "ROE",
+      "definition": "Return on equity. This lesson divides net income by average book equity for the same period.",
+      "relatedTerms": [
+        "equity"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "os-ratios",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "roa",
+      "displayName": "ROA",
+      "definition": "Return on assets. This lesson divides net income by average total assets for the same period.",
+      "relatedTerms": [
+        "asset"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "os-ratios",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "roic",
+      "displayName": "ROIC",
+      "definition": "Return on invested capital. This lesson divides after-tax operating profit by average invested capital, using book debt plus book equity less cash as capital.",
+      "relatedTerms": [
+        "operating-income"
+      ],
+      "sources": [
+        {
+          "lessonId": "financial-analysis-024",
+          "sourceId": "nyu-roic",
+          "claimId": "C4",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "market-price",
+      "displayName": "Market price",
+      "definition": "The price at which an asset traded at a stated time. Quotes show current trading interest and may differ from the last realized trade price.",
+      "relatedTerms": [
+        "execution-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-025",
+          "sourceId": "nyu-price",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "intrinsic-value",
+      "displayName": "Intrinsic value",
+      "definition": "An estimated value based on the asset’s expected economic benefits, their timing and their risk.",
+      "relatedTerms": [
+        "present-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-025",
+          "sourceId": "nyu-approach",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "net-debt",
+      "displayName": "Net debt",
+      "definition": "Interest-bearing debt less the cash deducted under the stated convention. A negative figure means that cash exceeds the debt in that calculation.",
+      "relatedTerms": [
+        "enterprise-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-026",
+          "sourceId": "multiples",
+          "claimId": "C2",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "future-value",
+      "displayName": "Future value",
+      "definition": "The amount a balance is expected to reach at a later date under specified growth assumptions.",
+      "relatedTerms": [
+        "present-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-027",
+          "sourceId": "tvm",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "discounting",
+      "displayName": "Discounting",
+      "definition": "Converting future cash amounts into equivalent amounts at an earlier date using a stated rate and timing.",
+      "relatedTerms": [
+        "discount-rate"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-027",
+          "sourceId": "tvm",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "price-to-earnings",
+      "displayName": "Price-to-earnings ratio",
+      "definition": "Price per common share divided by earnings per share for a defined period and share basis. Nonpositive earnings make it unsuitable for simple ranking.",
+      "relatedTerms": [
+        "basic-eps"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-029",
+          "sourceId": "multiples",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "trailing-multiple",
+      "displayName": "Trailing multiple",
+      "definition": "A ratio that compares a value or price with a reported historical metric for a specified period.",
+      "relatedTerms": [
+        "price-to-earnings"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-029",
+          "sourceId": "os-pe",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "forward-multiple",
+      "displayName": "Forward multiple",
+      "definition": "A ratio that compares a value or price with an estimated metric for a stated future period.",
+      "relatedTerms": [
+        "trailing-multiple"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-029",
+          "sourceId": "os-pe",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "price-to-sales",
+      "displayName": "Price-to-sales ratio",
+      "definition": "Common market capitalization divided by revenue for a specified period.",
+      "relatedTerms": [
+        "revenue"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-030",
+          "sourceId": "multiples",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "price-to-book",
+      "displayName": "Price-to-book ratio",
+      "definition": "Common market capitalization divided by the recorded common equity balance at the stated reporting date.",
+      "relatedTerms": [
+        "equity"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-030",
+          "sourceId": "multiples",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "ev-ebitda",
+      "displayName": "EV/EBITDA",
+      "definition": "Enterprise value divided by EBITDA calculated for a stated period. Use consistent enterprise claims and accounting definitions across comparisons.",
+      "relatedTerms": [
+        "ebitda"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-031",
+          "sourceId": "multiples",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "comparable-company-analysis",
+      "displayName": "Comparable company analysis",
+      "definition": "Benchmarking a business against companies with related economics, using consistently defined prices and financial measures.",
+      "relatedTerms": [
+        "enterprise-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-031",
+          "sourceId": "nyu-comps",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "free-cash-flow-yield",
+      "displayName": "Free cash flow yield",
+      "definition": "A defined period cash-flow measure divided by the corresponding equity or operating enterprise value. State which flows and claims the ratio includes.",
+      "relatedTerms": [
+        "free-cash-flow"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-031",
+          "sourceId": "sec-nongaap",
+          "claimId": "C3",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "discounted-cash-flow",
+      "displayName": "Discounted cash flow",
+      "definition": "A valuation method that adds the present values of forecast cash flows from a specified perspective.",
+      "relatedTerms": [
+        "present-value"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-033",
+          "sourceId": "nyu-approach",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "fcff",
+      "displayName": "Free cash flow to the firm",
+      "definition": "Cash available to debt and equity capital from operations after operating tax and reinvestment, before interest and financing flows.",
+      "relatedTerms": [
+        "fcfe"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-033",
+          "sourceId": "nyu-cash",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "fcfe",
+      "displayName": "Free cash flow to equity",
+      "definition": "Cash available to common equity after operations, reinvestment and net debt financing flows in the stated convention.",
+      "relatedTerms": [
+        "fcff"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-033",
+          "sourceId": "nyu-cash",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "wacc",
+      "displayName": "Weighted average cost of capital",
+      "definition": "A required return combining costs of equity and debt with stated funding weights and any applicable debt tax benefit.",
+      "relatedTerms": [
+        "discount-rate"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-033",
+          "sourceId": "nyu-rates",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "sensitivity-analysis",
+      "displayName": "Sensitivity analysis",
+      "definition": "Changing selected model inputs while holding others fixed to measure their effect on the output.",
+      "relatedTerms": [
+        "scenario-analysis"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-033",
+          "sourceId": "nyu-sensitivity",
+          "claimId": "C6",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "scenario-analysis",
+      "displayName": "Scenario analysis",
+      "definition": "Modeling a set of related assumptions together to see the outcome under that combination. Probabilities require a separate assumption.",
+      "relatedTerms": [
+        "sensitivity-analysis"
+      ],
+      "sources": [
+        {
+          "lessonId": "valuation-033",
+          "sourceId": "nyu-sensitivity",
+          "claimId": "C6",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "fundamental-analysis",
+      "displayName": "Fundamental analysis",
+      "definition": "Research into the business and economic drivers of earnings, cash flow and risk.",
+      "relatedTerms": [
+        "business-model"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-050",
+          "sourceId": "cfa-company",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "technical-analysis",
+      "displayName": "Technical analysis",
+      "definition": "Analysis of market behavior using information such as price, trading volume and trends.",
+      "relatedTerms": [
+        "market-price"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-050",
+          "sourceId": "cfa-tech",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "top-down-research",
+      "displayName": "Top-down research",
+      "definition": "Research that starts with broad economic or industry conditions and then examines company exposure.",
+      "relatedTerms": [
+        "fundamental-analysis"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-050",
+          "sourceId": "cfa-company",
+          "claimId": "C2",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "bottom-up-research",
+      "displayName": "Bottom-up research",
+      "definition": "Research that starts with a company and its individual operating drivers, then examines wider context where useful.",
+      "relatedTerms": [
+        "fundamental-analysis"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-050",
+          "sourceId": "cfa-company",
+          "claimId": "C2",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gdp",
+      "displayName": "Gross domestic product",
+      "definition": "The value of final goods and services produced within an economy over a period.",
+      "relatedTerms": [
+        "real-gdp"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-040",
+          "sourceId": "bea-method",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "nominal-gdp",
+      "displayName": "Nominal GDP",
+      "definition": "Domestic output valued at prices from the measured period.",
+      "relatedTerms": [
+        "gdp"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-040",
+          "sourceId": "bea-method",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "real-gdp",
+      "displayName": "Real GDP",
+      "definition": "Domestic output measured with price effects removed using the producer’s methodology.",
+      "relatedTerms": [
+        "nominal-gdp"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-040",
+          "sourceId": "bea-method",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "annualized-rate",
+      "displayName": "Annualized rate",
+      "definition": "A growth rate expressed on an annual scale. A quarterly pace is annualized by compounding it over four quarters.",
+      "relatedTerms": [
+        "real-gdp"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-040",
+          "sourceId": "bea-method",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "data-vintage",
+      "displayName": "Data vintage",
+      "definition": "The version of a statistic available at a specified release or revision date.",
+      "relatedTerms": [
+        "real-gdp"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-040",
+          "sourceId": "bea-q3",
+          "claimId": "C2",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "unemployment-rate",
+      "displayName": "Unemployment rate",
+      "definition": "Unemployed people as a share of the labor force, under the measure’s published definitions.",
+      "relatedTerms": [
+        "labor-force"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-040",
+          "sourceId": "bls-labor",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "labor-force",
+      "displayName": "Labor force",
+      "definition": "People classified as employed or unemployed under the applicable survey rules.",
+      "relatedTerms": [
+        "unemployment-rate"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-040",
+          "sourceId": "bls-labor",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "business-cycle",
+      "displayName": "Business cycle",
+      "definition": "Broad expansions and contractions in economic activity with turning points such as peaks and troughs.",
+      "relatedTerms": [
+        "gdp"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-040",
+          "sourceId": "fed-cycle",
+          "claimId": "C4",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "central-bank",
+      "displayName": "Central bank",
+      "definition": "An institution that conducts monetary policy under its jurisdiction’s mandate.",
+      "relatedTerms": [
+        "monetary-policy"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-051",
+          "sourceId": "fed-policy",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "monetary-policy",
+      "displayName": "Monetary policy",
+      "definition": "Central bank decisions and tools used to influence financial conditions and economic activity in pursuit of a mandate.",
+      "relatedTerms": [
+        "central-bank"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-051",
+          "sourceId": "fed-policy",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "policy-rate",
+      "displayName": "Policy rate",
+      "definition": "A short-term rate or rate target used to express and implement the monetary policy stance.",
+      "relatedTerms": [
+        "monetary-policy"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-051",
+          "sourceId": "fed-policy",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "basis-point",
+      "displayName": "Basis points",
+      "definition": "Units for changes in rates or percentages. One basis point is one hundredth of a percentage point.",
+      "relatedTerms": [
+        "percentage-point"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-051",
+          "sourceId": "fed-decision",
+          "claimId": "C4",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "monetary-transmission",
+      "displayName": "Monetary transmission",
+      "definition": "The channels through which monetary policy affects financial conditions, spending, employment and prices.",
+      "relatedTerms": [
+        "monetary-policy"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-051",
+          "sourceId": "fed-transmission",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "sector",
+      "displayName": "Sector",
+      "definition": "A broad category grouping economic activities or listed businesses under a stated classification.",
+      "relatedTerms": [
+        "industry"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-038",
+          "sourceId": "census-naics",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "industry",
+      "displayName": "Industry",
+      "definition": "A narrower grouping of related activities under a specified classification or research scope.",
+      "relatedTerms": [
+        "sector"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-038",
+          "sourceId": "census-naics",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "value-chain",
+      "displayName": "Value chain",
+      "definition": "Activities involved in creating and delivering a product or service and the places where costs or advantages arise.",
+      "relatedTerms": [
+        "industry"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-038",
+          "sourceId": "hbs-chain",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "barriers-to-entry",
+      "displayName": "Barriers to entry",
+      "definition": "Conditions that make it harder or costlier for a new firm to compete, such as access to distribution or required scale.",
+      "relatedTerms": [
+        "industry"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-038",
+          "sourceId": "five-forces",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "competitive-advantage",
+      "displayName": "Competitive advantage",
+      "definition": "A mechanism that can help a company deliver more value or operate at lower cost than rivals.",
+      "relatedTerms": [
+        "switching-costs"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-037",
+          "sourceId": "hbs-chain",
+          "claimId": "C1",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "switching-costs",
+      "displayName": "Switching costs",
+      "definition": "Time, money or disruption customers incur when moving to an alternative.",
+      "relatedTerms": [
+        "competitive-advantage"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-037",
+          "sourceId": "cfa-company",
+          "claimId": "C1",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "corporate-governance",
+      "displayName": "Corporate governance",
+      "definition": "Arrangements through which a company is directed and overseen, including board responsibilities and accountability.",
+      "relatedTerms": [
+        "competitive-advantage"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-037",
+          "sourceId": "oecd-board",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "primary-source",
+      "displayName": "Primary source",
+      "definition": "The original record or producer for the claim, such as an issuer filing for its reported revenue.",
+      "relatedTerms": [
+        "secondary-source"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-042",
+          "sourceId": "sec-edgar",
+          "claimId": "C1",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "secondary-source",
+      "displayName": "Secondary source",
+      "definition": "An account that interprets, summarizes or republishes original information.",
+      "relatedTerms": [
+        "primary-source"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-042",
+          "sourceId": "cfa-diligence",
+          "claimId": "C1",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "form-10-k",
+      "displayName": "Form 10-K",
+      "definition": "The annual SEC filing used by most domestic public companies, containing business, risk and financial disclosures.",
+      "relatedTerms": [
+        "financial-statement"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-042",
+          "sourceId": "filing",
+          "claimId": "C2",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "financial-red-flag",
+      "displayName": "Financial red flag",
+      "definition": "An observation that warrants checking against relevant evidence before reaching a conclusion.",
+      "relatedTerms": [
+        "financial-statement"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-043",
+          "sourceId": "sec-statements",
+          "claimId": "C1",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "confirmation-bias",
+      "displayName": "Confirmation bias",
+      "definition": "The tendency to seek or favor evidence that supports beliefs you already hold.",
+      "relatedTerms": [
+        "anchoring"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-043",
+          "sourceId": "os-bias",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "anchoring",
+      "displayName": "Anchoring",
+      "definition": "Giving too much weight to an initial number or piece of information when forming a later judgment.",
+      "relatedTerms": [
+        "confirmation-bias"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-043",
+          "sourceId": "os-bias",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "overconfidence",
+      "displayName": "Overconfidence",
+      "definition": "Confidence that exceeds what the evidence supports. One form is excessive precision about uncertain outcomes.",
+      "relatedTerms": [
+        "confirmation-bias"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-043",
+          "sourceId": "overconfidence",
+          "claimId": "C3",
+          "relationship": "direct"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "research-hypothesis",
+      "displayName": "Research hypothesis",
+      "definition": "A proposed explanation or prediction that evidence can support or weaken.",
+      "relatedTerms": [
+        "investment-thesis"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-045",
+          "sourceId": "cfa-diligence",
+          "claimId": "C1",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "investment-thesis",
+      "displayName": "Investment thesis",
+      "definition": "An evidence-backed and revisable research view connecting a business mechanism to expected outcomes, risks and valuation assumptions.",
+      "relatedTerms": [
+        "research-hypothesis"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-045",
+          "sourceId": "cfa-diligence",
+          "claimId": "C1",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "invalidating-condition",
+      "displayName": "Invalidating condition",
+      "definition": "Evidence specified in advance that would cause you to retire or substantially revise a thesis.",
+      "relatedTerms": [
+        "investment-thesis"
+      ],
+      "sources": [
+        {
+          "lessonId": "investment-research-045",
+          "sourceId": "cfa-diligence",
+          "claimId": "C2",
+          "relationship": "derived"
+        }
+      ],
+      "reviewStatus": "draft"
+    }
+  ]
+}

@@ -33,16 +33,16 @@ class ReflectAuthorizationTest extends ApiTestSupport {
 
         mockMvc.perform(get("/api/theses").with(bearer(bob.accessToken())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
+                .andExpect(jsonPath("$.items").isEmpty());
 
         mockMvc.perform(get("/api/theses/" + thesisId.longValue()).with(bearer(bob.accessToken())))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(jsonPut("/api/theses/" + thesisId.longValue(), thesisPayload("Hijack")).with(bearer(bob.accessToken())))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(delete("/api/theses/" + thesisId.longValue()).with(bearer(bob.accessToken())))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/api/theses/" + thesisId.longValue()).with(bearer(alice.accessToken())))
                 .andExpect(status().isOk())
@@ -61,13 +61,13 @@ class ReflectAuthorizationTest extends ApiTestSupport {
 
         mockMvc.perform(get("/api/journal").with(bearer(bob.accessToken())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isEmpty());
+                .andExpect(jsonPath("$.items").isEmpty());
 
         mockMvc.perform(delete("/api/journal/" + entryId.longValue()).with(bearer(bob.accessToken())))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/api/journal").with(bearer(alice.accessToken())))
-                .andExpect(jsonPath("$[0].body").value("Alice note"));
+                .andExpect(jsonPath("$.items[0].body").value("Alice note"));
     }
 
     @Test
@@ -82,10 +82,10 @@ class ReflectAuthorizationTest extends ApiTestSupport {
         String reviewsPath = "/api/theses/" + thesisId.longValue() + "/reviews";
 
         mockMvc.perform(jsonPost(reviewsPath, Map.of("verdict", "STILL_VALID", "note", "Checked Q2 filing.")).with(bearer(bob.accessToken())))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(get(reviewsPath).with(bearer(bob.accessToken())))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(jsonPost(reviewsPath, Map.of("verdict", "STILL_VALID", "note", "Checked Q2 filing.")).with(bearer(alice.accessToken())))
                 .andExpect(status().isCreated())

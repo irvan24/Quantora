@@ -30,7 +30,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
         <div className="text-[10.5px] font-semibold tracking-[0.16em] text-dim uppercase">
           {lesson.durationMinutes} min read
         </div>
-        <h1 className="mt-3 text-[34px] font-light tracking-[-0.02em] text-[#ECECE8] leading-tight">
+        <h1 className="mt-3 text-[34px] font-light tracking-[-0.02em] text-foreground leading-tight">
           {lesson.title}
         </h1>
         <p className="mt-3 text-[16px] leading-relaxed text-muted">{lesson.subtitle}</p>
@@ -39,7 +39,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
       <div className="flex flex-col gap-9">
         {lesson.sections.map((section) => (
           <section key={section.heading}>
-            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[#ECECE8]">{section.heading}</h2>
+            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-foreground">{section.heading}</h2>
             <div className="mt-3 flex flex-col gap-3">
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="text-[15px] leading-[1.65] text-muted">
@@ -51,14 +51,14 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[#232830] bg-card px-6 py-5">
+      <div className="rounded-2xl border border-surface-strong bg-card px-6 py-5">
         <div className="text-[10.5px] font-semibold tracking-[0.16em] text-link uppercase">Takeaway</div>
-        <p className="mt-2.5 text-[15px] leading-relaxed text-[#DDDDD8]">{lesson.takeaway}</p>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-foreground">{lesson.takeaway}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         {completed ? (
-          <span className="flex h-[42px] items-center gap-2 rounded-[10px] border border-[#2A3D32] bg-[#141A17] px-5 text-sm font-medium text-[#8BC4A8]">
+          <span className="flex h-[42px] items-center gap-2 rounded-[10px] border border-positive/20 bg-positive/8 px-5 text-sm font-medium text-positive">
             <Check size={16} strokeWidth={2} aria-hidden="true" />
             Completed
           </span>

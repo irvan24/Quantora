@@ -1,0 +1,69 @@
+{
+  "lessonId": "investment-research-048",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-048-q01",
+      "objective": "Monitoring your research",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A monitoring plan identifies the data, review date and threshold that would prompt a reassessment."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A monitoring plan identifies the data, review date and threshold that would prompt a reassessment."
+    },
+    {
+      "id": "investment-research-048-q02",
+      "objective": "Monitoring your research",
+      "prompt": "What makes the research check reproducible?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Preserve the margin definition, baseline and review period"
+        },
+        {
+          "id": "b",
+          "text": "Redefine margin after each result"
+        },
+        {
+          "id": "c",
+          "text": "Record only observations that agree"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A consistent benchmark lets later evidence test the original expectation."
+    },
+    {
+      "id": "investment-research-048-q03",
+      "objective": "Monitoring your research",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "Changing a test after seeing the outcome can hide that the original assumption failed."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Changing a test after seeing the outcome can hide that the original assumption failed."
+    }
+  ]
+}

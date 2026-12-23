@@ -1,0 +1,90 @@
+{
+  "lessonId": "investment-research-051",
+  "version": 1,
+  "questions": [
+    {
+      "id": "investment-research-051-q01",
+      "objective": "Identify the instrument",
+      "prompt": "The FOMC changes the federal funds target range. Which measure did it change directly in this example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The 10-year Treasury yield"
+        },
+        {
+          "id": "b",
+          "text": "Its target for a short-term rate"
+        },
+        {
+          "id": "c",
+          "text": "Every corporate loan rate"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The Fed sets the target range. Long-term market rates and actual borrower rates can respond differently."
+    },
+    {
+      "id": "investment-research-051-q02",
+      "objective": "Trace borrowing costs",
+      "prompt": "A floating loan uses benchmark plus spread. Its benchmark falls 0.5 percentage point and the spread rises 0.5 point. What happens if both changes apply now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loan rate stays unchanged."
+        },
+        {
+          "id": "b",
+          "text": "Loan rate falls one percentage point."
+        },
+        {
+          "id": "c",
+          "text": "Loan rate rises half a percentage point."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Equal and opposite movements cancel in the stated pricing rule."
+    },
+    {
+      "id": "investment-research-051-q03",
+      "objective": "Interpret a rate cut",
+      "prompt": "Policy rates decline and new evidence suggests falling demand. What is justified about equity prices?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They must rise."
+        },
+        {
+          "id": "b",
+          "text": "They must fall."
+        },
+        {
+          "id": "c",
+          "text": "The impact depends on updated cash flows, risk, rates and prior expectations."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A lower discount assumption can support values while weaker demand can reduce forecast cash."
+    },
+    {
+      "id": "investment-research-051-q04",
+      "objective": "Read basis points",
+      "prompt": "A policy range falls by 0.25 percentage point. How many basis points is that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2.5"
+        },
+        {
+          "id": "b",
+          "text": "25"
+        },
+        {
+          "id": "c",
+          "text": "250"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "One percentage point equals 100 basis points. 0.25 times 100 gives 25."
+    }
+  ]
+}
