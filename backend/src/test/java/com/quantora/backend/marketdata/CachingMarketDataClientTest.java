@@ -127,7 +127,7 @@ class CachingMarketDataClientTest {
                 null,
                 null,
                 new CompanyQuote(new BigDecimal("1"), null, null, new BigDecimal("2"), null, null, Instant.parse("2026-01-01T00:00:00Z")),
-                new CompanyFinancials("TTM", "2024", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null),
+                new CompanyFinancials("TTM", "2024", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "TTM"),
                 java.util.List.of()
         );
     }

@@ -2,9 +2,12 @@ package com.quantora.backend.conversation.client;
 
 import com.quantora.backend.config.AiServiceProperties;
 import com.quantora.backend.conversation.dto.CitationMetadata;
+import com.quantora.backend.conversation.dto.EvidenceMetadata;
 import com.quantora.backend.research.ResearchProgress;
 import com.quantora.backend.platform.PlatformRegistry;
+import com.quantora.backend.platform.WorkspaceFinancials;
 import com.quantora.backend.marketdata.internal.FinancialReadGrants;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -41,10 +44,11 @@ public class FastApiClient implements AutoCloseable {
 
     public record ContextMessage(String role, String content) {}
 
-    public sealed interface Event permits Delta, Activity, Done, Failure, Progress, ResearchDone {}
+    public sealed interface Event permits Delta, Activity, Tool, Done, Failure, Progress, ResearchDone {}
     public record Delta(String text) implements Event {}
     public record Activity(String stage) implements Event {}
-    public record Done(JsonNode citations, List<String> learnSelection) implements Event {}
+    public record Tool(String name, String status) implements Event {}
+    public record Done(JsonNode citations, JsonNode evidence, List<String> learnSelection, boolean restricted, int focus, boolean local, boolean french) implements Event {}
     public record Failure(Problem problem) implements Event {}
     public record Progress(String name, JsonNode data) implements Event {}
     public record ResearchDone(String status, JsonNode citations) implements Event {}
@@ -82,12 +86,16 @@ public class FastApiClient implements AutoCloseable {
     private final URI researchEndpoint;
     private final ObjectMapper json;
     private final FinancialReadGrants financialGrants;
-    @org.springframework.beans.factory.annotation.Value("${SAPIO_DOCUMENT_SEARCH_ENABLED:false}")
+    @Value("${SAPIO_DOCUMENT_SEARCH_ENABLED:false}")
     private boolean documentSearchEnabled;
-    @org.springframework.beans.factory.annotation.Value("${SAPIO_FINANCIAL_TOOLS_ENABLED:false}")
+    @Value("${SAPIO_FINANCIAL_TOOLS_ENABLED:false}")
     private boolean financialToolsEnabled;
 
-    public FastApiClient(AiServiceProperties properties, ObjectMapper json, FinancialReadGrants financialGrants) {
+    public FastApiClient(AiServiceProperties properties, ObjectMapper json, FinancialReadGrants financialGrants,
+                         @Value("${SAPIO_CHAT_SERVICE_KEY:}") String serviceKey) {
+        if (!serviceKey.matches("[!-~]{32,256}")) {
+            throw new IllegalStateException("Configure SAPIO_CHAT_SERVICE_KEY with 32–256 visible ASCII characters");
+        }
         this.json = json;
         this.financialGrants = financialGrants;
         // Uvicorn's HTTP/1.1 server does not accept a clear-text HTTP/2 upgrade.
@@ -103,6 +111,7 @@ public class FastApiClient implements AutoCloseable {
                 .header("Accept", "text/event-stream")
                 .header("Content-Type", "application/json")
                 .timeout(properties.generationTimeout());
+        requestTemplate.header("X-Sapio-Service-Key", serviceKey);
     }
 
     public Stream open(List<ContextMessage> context, UUID requestId) {
@@ -120,20 +129,67 @@ public class FastApiClient implements AutoCloseable {
     public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner,
                        Boolean learnAvailable, List<PlatformRegistry.Capability> capabilities,
                        List<PlatformRegistry.LearnEvidence> learnEvidence, boolean learnTools) {
+        return open(context, requestId, page, owner, learnAvailable, capabilities, learnEvidence, learnTools, null);
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner,
+                       Boolean learnAvailable, List<PlatformRegistry.Capability> capabilities,
+                       List<PlatformRegistry.LearnEvidence> learnEvidence, boolean learnTools, WorkspaceFinancials.PublicData publicData) {
+        return open(context, requestId, page, owner, learnAvailable, capabilities, learnEvidence, learnTools, publicData, List.of());
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner,
+                       Boolean learnAvailable, List<PlatformRegistry.Capability> capabilities,
+                       List<PlatformRegistry.LearnEvidence> learnEvidence, boolean learnTools, WorkspaceFinancials.PublicData publicData,
+                       List<PlatformRegistry.Entity> entities) {
+        return open(context, requestId, page, owner, learnAvailable, capabilities, learnEvidence, learnTools, publicData, entities, List.of());
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner,
+                       Boolean learnAvailable, List<PlatformRegistry.Capability> capabilities,
+                       List<PlatformRegistry.LearnEvidence> learnEvidence, boolean learnTools, WorkspaceFinancials.PublicData publicData,
+                       List<PlatformRegistry.Entity> entities, List<java.util.Map<String, Object>> priorEvidence) {
+        return open(context, requestId, page, owner, learnAvailable, capabilities, learnEvidence, learnTools, publicData,
+                entities, priorEvidence, true, true, Integer.MAX_VALUE);
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner,
+                       Boolean learnAvailable, List<PlatformRegistry.Capability> capabilities,
+                       List<PlatformRegistry.LearnEvidence> learnEvidence, boolean learnTools, WorkspaceFinancials.PublicData publicData,
+                       List<PlatformRegistry.Entity> entities, List<java.util.Map<String, Object>> priorEvidence,
+                       boolean webSearchAllowed, boolean documentsAllowed) {
+        return open(context, requestId, page, owner, learnAvailable, capabilities, learnEvidence, learnTools, publicData,
+                entities, priorEvidence, webSearchAllowed, documentsAllowed, webSearchAllowed ? Integer.MAX_VALUE : 0);
+    }
+
+    public Stream open(List<ContextMessage> context, UUID requestId, PlatformRegistry.Page page, Long owner,
+                       Boolean learnAvailable, List<PlatformRegistry.Capability> capabilities,
+                       List<PlatformRegistry.LearnEvidence> learnEvidence, boolean learnTools, WorkspaceFinancials.PublicData publicData,
+                       List<PlatformRegistry.Entity> entities, List<java.util.Map<String, Object>> priorEvidence,
+                       boolean webSearchAllowed, boolean documentsAllowed, int webRemaining) {
         var fields = new LinkedHashMap<String, Object>();
         fields.put("messages", context);
+        if (!entities.isEmpty()) fields.put("entities", entities);
         if (page != null) fields.put("platform_reference", page);
         if (learnAvailable != null) fields.put("learn_available", learnAvailable);
         if (!capabilities.isEmpty()) fields.put("platform_capabilities", capabilities);
         if (!learnEvidence.isEmpty()) fields.put("learn_evidence", learnEvidence);
+        if (publicData != null) fields.put("public_financials", publicData);
+        if (priorEvidence != null && !priorEvidence.isEmpty()) fields.put("prior_evidence", priorEvidence);
         String payload = json.writeValueAsString(fields);
-        Long documentOwner = documentSearchEnabled ? owner : null;
-        String grant = financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos), documentOwner, learnTools);
+        Long documentOwner = documentSearchEnabled && documentsAllowed ? owner : null;
+        String grant = publicData != null ? null : financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos), documentOwner, learnTools);
         var request = requestTemplate.copy().header("X-Request-ID", requestId.toString())
-                .header("X-Chat-Activity", "1");
-        if (grant != null && (financialToolsEnabled || (!learnTools && documentOwner == null))) request.header("X-Financial-Grant", grant);
+                .header("X-Chat-Activity", "1")
+                .header("X-Sapio-Web-Search", webSearchAllowed ? "1" : "0")
+                .header("X-Sapio-Web-Remaining", String.valueOf(Math.max(0, webRemaining)));
+        if (grant != null && financialToolsEnabled) request.header("X-Financial-Grant", grant);
         if (grant != null && documentOwner != null) request.header("X-Document-Grant", grant);
-        if (grant != null && learnTools) request.header("X-Learn-Grant", grant);
+        if (grant != null && learnTools) {
+            request.header("X-Learn-Grant", grant);
+            financialGrants.recordLearnResults(grant, requestId.toString(), entities.stream()
+                    .map(PlatformRegistry.Entity::key).filter(id -> id.startsWith("learn:")).toList());
+        }
         try {
             return new Stream(request.POST(HttpRequest.BodyPublishers.ofString(payload)).build(), grant, generationNanos, false);
         } catch (RuntimeException ex) {
@@ -144,12 +200,32 @@ public class FastApiClient implements AutoCloseable {
 
     public Stream openResearch(UUID runId, UUID attemptId, Long owner, String question,
                                java.time.Instant deadline, String serviceKey) {
+        return openResearch(runId, attemptId, owner, question, deadline, serviceKey, true, true, Integer.MAX_VALUE);
+    }
+
+    public Stream openResearch(UUID runId, UUID attemptId, Long owner, String question,
+                               java.time.Instant deadline, String serviceKey, boolean documentsAllowed) {
+        return openResearch(runId, attemptId, owner, question, deadline, serviceKey, documentsAllowed, true, Integer.MAX_VALUE);
+    }
+
+    public Stream openResearch(UUID runId, UUID attemptId, Long owner, String question,
+                               java.time.Instant deadline, String serviceKey, boolean documentsAllowed,
+                               boolean webSearchAllowed) {
+        return openResearch(runId, attemptId, owner, question, deadline, serviceKey, documentsAllowed, webSearchAllowed,
+                webSearchAllowed ? Integer.MAX_VALUE : 0);
+    }
+
+    public Stream openResearch(UUID runId, UUID attemptId, Long owner, String question,
+                               java.time.Instant deadline, String serviceKey, boolean documentsAllowed,
+                               boolean webSearchAllowed, int webRemaining) {
         var remaining = java.time.Duration.between(java.time.Instant.now(), deadline);
         if (remaining.isNegative() || remaining.isZero()) throw new IllegalArgumentException("Research attempt expired");
         var builder = HttpRequest.newBuilder(researchEndpoint).timeout(remaining)
                 .header("Accept", "text/event-stream").header("Content-Type", "application/json")
-                .header("X-Deep-Research-Key", serviceKey).header("X-Request-ID", attemptId.toString());
-        Long documentOwner = documentSearchEnabled ? owner : null;
+                .header("X-Deep-Research-Key", serviceKey).header("X-Request-ID", attemptId.toString())
+                .header("X-Sapio-Web-Search", webSearchAllowed ? "1" : "0")
+                .header("X-Sapio-Web-Remaining", String.valueOf(Math.max(0, webRemaining)));
+        Long documentOwner = documentSearchEnabled && documentsAllowed ? owner : null;
         String grant = financialGrants.issue(attemptId, remaining, documentOwner);
         if (grant != null && financialToolsEnabled) builder.header("X-Financial-Grant", grant);
         if (grant != null && documentOwner != null) builder.header("X-Document-Grant", grant);
@@ -285,7 +361,8 @@ public class FastApiClient implements AutoCloseable {
                     }
                     Event event = decode(type, data.toString(), research);
                     emit.accept(event);
-                    if (!(event instanceof Delta) && !(event instanceof Progress) && !(event instanceof Activity)) {
+                    if (!(event instanceof Delta) && !(event instanceof Progress) && !(event instanceof Activity)
+                            && !(event instanceof Tool)) {
                         return;
                     }
                 }
@@ -361,12 +438,33 @@ public class FastApiClient implements AutoCloseable {
                 }
                 yield new Activity(stage);
             }
+            case "tool" -> {
+                if (!node.path("name").isString() || !node.path("status").isString()) {
+                    throw new BadStreamException();
+                }
+                String name = node.path("name").asString("");
+                String status = node.path("status").asString("");
+                if (research || node.size() != 2 || !com.quantora.backend.conversation.dto.PublicTools.validLive(name, status)) {
+                    throw new BadStreamException();
+                }
+                yield new Tool(name, status);
+            }
             case "done" -> {
                 if (research) throw new BadStreamException();
                 var citations = node.path("citations");
+                var evidence = node.path("evidence");
                 var selected = node.path("learn_selection");
-                int knownFields = (citations.isMissingNode() ? 0 : 1) + (selected.isMissingNode() ? 0 : 1);
-                if (node.size() != knownFields || (!citations.isMissingNode() && !CitationMetadata.valid(citations))) {
+                var restricted = node.path("restricted");
+                var focus = node.path("focus");
+                if (!focus.isMissingNode() && (!focus.isIntegralNumber() || !focus.canConvertToInt()
+                        || focus.asInt() < 1 || focus.asInt() > 12)) throw new BadStreamException();
+                var french = node.path("french");
+                if (!french.isMissingNode() && (focus.isMissingNode() || !french.isBoolean())) throw new BadStreamException();
+                int knownFields = (french.isMissingNode() ? 0 : 1) + (focus.isMissingNode() ? 0 : 1) + (citations.isMissingNode() ? 0 : 1) + (selected.isMissingNode() ? 0 : 1)
+                        + (restricted.isMissingNode() ? 0 : 1) + (evidence.isMissingNode() ? 0 : 1);
+                if ((!restricted.isMissingNode() && (!restricted.isBoolean() || (restricted.asBoolean() && knownFields != 1)))
+                        || node.size() != knownFields || (!citations.isMissingNode() && !CitationMetadata.valid(citations))
+                        || (!evidence.isMissingNode() && !EvidenceMetadata.valid(evidence))) {
                     throw new BadStreamException();
                 }
                 List<String> ids = new java.util.ArrayList<>();
@@ -380,7 +478,9 @@ public class FastApiClient implements AutoCloseable {
                         ids.add(id);
                     }
                 }
-                yield new Done(citations.isMissingNode() || citations.isEmpty() ? null : citations, List.copyOf(ids));
+                yield new Done(citations.isMissingNode() || citations.isEmpty() ? null : citations,
+                        evidence.isMissingNode() || evidence.isEmpty() ? null : evidence,
+                        List.copyOf(ids), restricted.asBoolean(false), focus.asInt(0), !french.isMissingNode(), french.asBoolean(false));
             }
             case "research_done" -> {
                 var citations = node.path("citations");

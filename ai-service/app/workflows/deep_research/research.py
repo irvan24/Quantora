@@ -23,6 +23,7 @@ from app.services.chat_service import ChatService
 from app.services.citations import document_metadata, financial_metadata, web_metadata
 from app.services.evidence_routing import FILING, TICKER, route_evidence
 from app.services.tool_service import WebState
+from app.services.domain import PRIVATE, decline, scope, prohibited, normalize
 from app.services.trusted_sources import Authority, Category, trusted_sources
 from app.tools import document_search
 from app.tools.web_search import ESTIMATED_USD_PER_ATTEMPT, parallel_provider
@@ -31,7 +32,6 @@ from .budget import Budget, BudgetExhausted
 from .config import research_settings as config
 from .state import Evidence, Plan, ResearchState, Task, WorkItem
 
-PRIVATE = re.compile(r"\b(?:private|confidential|internal|uploaded|attached|indexed|password|credential|secret|privé|confidentiel|interne)\b", re.I)
 ADVICE = re.compile(
     r"\b(?:recommend(?:ation)?|should|best|top pick|must|conseill\w*|recommand\w*|devrai\w*)\b"
     r"[^.?!\n]{0,80}\b(?:buy|sell|hold|allocate|invest|acheter|vendre|conserver|investir|allouer)\b|"
@@ -55,6 +55,8 @@ class ResearchRuntime:
     request_id: str
     document_grant: str | None = field(repr=False)
     financial_grant: str | None = field(repr=False)
+    web_allowed: bool = True
+    web_remaining: int | None = None
     concurrency: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(config.max_concurrency))
     financial_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     web_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
@@ -62,6 +64,9 @@ class ResearchRuntime:
     seen: set = field(default_factory=set)
     listings: dict[tuple[str, str | None], dict | None] = field(default_factory=dict)
     financial_sequence: int = 0
+
+    def __post_init__(self):
+        self.web.quota_remaining = self.web_remaining
 
     def metrics(self) -> GenerationMetrics:
         metrics = GenerationMetrics.begin(self.request_id, True, [])
@@ -146,7 +151,11 @@ def in_question(value: str, question: str) -> bool:
 async def plan(state: ResearchState, runtime: Runtime[ResearchRuntime]):
     ctx = runtime.context
     question = state["question"]
-    route = route_evidence([ChatMessage(role="user", content=question)])
+    messages = [ChatMessage(role="user", content=question)]
+    reason = scope(messages)
+    route = route_evidence(messages)
+    if reason != "allowed" or route.kind == "out_of_scope":
+        return {"status": "abstained", "report": decline(messages, reason)}
     if route.kind == "advice" or ADVICE.search(question):
         return {"status": "abstained", "report": "Sapios can research financial evidence and risks. It cannot recommend an investment decision."}
     available = []
@@ -154,7 +163,7 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchRuntime]):
         available.append("financial")
     if ctx.document_grant and ctx.chat.tools and ctx.chat.tools.document_available(ctx.metrics()):
         available.append("document")
-    if config.web_enabled and settings.parallel_web_enabled and parallel_provider.client is not None and not PRIVATE.search(question):
+    if ctx.web_allowed and config.web_enabled and settings.parallel_web_enabled and parallel_provider.client is not None and not PRIVATE.search(question):
         available.append("web")
     if not available:
         return {"status": "abstained", "report": "No authorized research source is available for this request."}
@@ -179,6 +188,9 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchRuntime]):
     tasks = {}
     limitations = set()
     for proposed in draft.tasks[:config.max_tasks]:
+        if prohibited(normalize(proposed.query)):
+            limitations.add("A task was outside the requested financial scope.")
+            continue
         if proposed.kind not in available:
             limitations.add(f"{proposed.kind} research was unavailable.")
             continue
@@ -343,7 +355,7 @@ async def documents(ctx: ResearchRuntime, task: Task) -> list[Evidence]:
 
 
 async def web(ctx: ResearchRuntime, task: Task, discovered: dict | None) -> list[Evidence]:
-    if not config.web_enabled or parallel_provider.client is None:
+    if not ctx.web_allowed or not config.web_enabled or parallel_provider.client is None:
         return []
     async with ctx.web_lock:
         if discovered:

@@ -93,7 +93,7 @@ cleanup as described below.
    `SAPIO_DEEP_RESEARCH_CHECKPOINT_DSN` to the worker DSN in FastAPI only.
 3. Set `SAPIO_DEEP_RESEARCH_ENABLED=true` and the same dedicated
    `SAPIO_DEEP_RESEARCH_SERVICE_KEY` of at least 32 bytes in Spring and FastAPI.
-   Spring applies V20 on startup. Start Ollama and the existing services normally.
+   Spring applies V20 on startup. Configure Bedrock for chat and start Ollama only for local embeddings. The planner checks financial scope before inference. Each run uses its own explicit question.
    Keep the private FastAPI endpoint off public proxies. Reuse the existing
    authenticated document and financial flags and credentials. Parallel also needs
    `SAPIO_DEEP_RESEARCH_WEB_ENABLED=true` on FastAPI. Leave it off unless paid

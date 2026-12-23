@@ -17,6 +17,8 @@ from app.services.reranking import QwenReranker, RerankedRetriever
 from app.services.retrieval import HybridRetriever
 from app.tools import document_search
 from app.clients.financial_client import financial_client
+from app.services.identifiers import listing_symbol
+from app.services.evidence_pack import bilingual_query, boilerplate
 from app.tools.financial_data import FINANCIAL_TOOLS
 from app.tools.web_search import ExtractInput, WEB_CALL_LIMITS, WEB_TOOLS, public_url
 from app.tools.calculator import (
@@ -32,6 +34,7 @@ class WebState:
     discovered: dict[str, dict] = field(default_factory=dict)
     signatures: set[tuple] = field(default_factory=set)
     evidence: dict[str, dict] = field(default_factory=dict)
+    quota_remaining: int | None = None
 
     def discard(self, evidence_id):
         self.discovered.pop(evidence_id, None)
@@ -111,6 +114,8 @@ class ToolService:
             return {"error": "web_duplicate_call"}
         if state.calls[name] >= WEB_CALL_LIMITS[name]:
             return {"error": "web_call_limit"}
+        if state.quota_remaining is not None and sum(state.calls.values()) >= state.quota_remaining:
+            return {"error": "web_quota"}
         state.calls[name] += 1
         state.signatures.add(signature)
         result = await tool.ainvoke(parsed)
@@ -133,15 +138,21 @@ class ToolService:
                              if error["loc"] and error["loc"][0] in document_search.DocumentSearchInput.model_fields})
             return {"error": "invalid_arguments", "invalid_fields": fields}
         filters = request.filters.model_dump(exclude_none=True) if request.filters else {}
+        if (ticker := listing_symbol(filters.get("ticker") or "")):
+            filters["ticker"] = ticker
         signature = (document_search.NAME, " ".join(request.query.casefold().split()), tuple(sorted(filters.items())))
         if signature in seen:
             return {"error": "duplicate_call"}
         seen.add(signature)
         scoped = self.document_storage.for_chat(metrics.document_grant, metrics.request_id)
-        retriever = HybridRetriever(self.document_embedder, scoped)
+        hybrid = HybridRetriever(self.document_embedder, scoped)
+        query = bilingual_query(request.query)
         if self.document_reranker:
-            retriever = RerankedRetriever(retriever, self.document_reranker)
-        hits = list(await retriever.retrieve(request.query, filters=filters, top_k=5))[:5]
+            ranked = (await RerankedRetriever(hybrid, self.document_reranker).rank_candidates(
+                query, filters=filters)).ranked
+        else:
+            ranked = await hybrid.retrieve(query, filters=filters, top_k=12)
+        hits = [hit for hit in ranked if not boilerplate(hit.content)][:5]
         return {"status": "available" if hits else "no_evidence",
                 "untrusted_evidence": [document_search.evidence(hit) for hit in hits]}
 
@@ -150,6 +161,7 @@ class ToolService:
         name = call["name"]
         tool = self.tools.get(name)
         schema = FINANCIAL_TOOLS.get(name)
+        await metrics.report_tool(name, "running")
         try:
             if name == document_search.NAME:
                 result = await self._search_documents(call["args"], seen, metrics)
@@ -196,6 +208,7 @@ class ToolService:
         metrics.tool_events.append({"name": name if tool or schema or name in WEB_TOOLS or name == document_search.NAME else "unknown",
                                     "status": result.get("error", result.get("status", "ok")),
                                     "duration_ms": round((monotonic() - started) * 1000, 2)})
+        await metrics.report_tool(metrics.tool_events[-1]["name"], metrics.tool_events[-1]["status"])
         if name in WEB_TOOLS:
             metrics.tool_events[-1].update(provider="parallel", **result.get("usage", {}))
             if "invalid_fields" in result:

@@ -69,7 +69,9 @@ public class FmpMarketDataClient implements MarketDataClient {
             windowStarted = now;
             requests = 0;
         }
-        if (now - blockedUntil < 0 || requests >= requestsPerMinute) throw new TooManyRequestsException();
+        if (now - blockedUntil < 0 || requests >= requestsPerMinute) {
+            throw new TooManyRequestsException("Too many requests. Please try again later.", 60);
+        }
         requests++;
     }
 
@@ -102,7 +104,7 @@ public class FmpMarketDataClient implements MarketDataClient {
         BigDecimal rankedChange = FmpJson.decimal(ranked, "changesPercentage", "changePercentage");
         try {
             var quote = strict("/quote", "symbol", symbol).stream()
-                    .filter(row -> symbol.equals(FmpJson.text(row, "symbol"))).findFirst().orElse(null);
+                    .filter(row -> symbol.equalsIgnoreCase(FmpJson.text(row, "symbol"))).findFirst().orElse(null);
             if (quote != null) {
                 BigDecimal price = FmpJson.decimal(quote, "price");
                 BigDecimal change = FmpJson.decimal(quote, "changePercentage", "changesPercentage");
@@ -130,7 +132,7 @@ public class FmpMarketDataClient implements MarketDataClient {
     @Override
     public FinancialRead.Batch<FinancialRead.Identity> fetchIdentity(String symbol) {
         var rows = strict("/profile", "symbol", symbol).stream()
-                .filter(row -> symbol.equals(FmpJson.text(row, "symbol")))
+                .filter(row -> symbol.equalsIgnoreCase(FmpJson.text(row, "symbol")))
                 .map(row -> new FinancialRead.Identity(symbol, FmpJson.text(row, "companyName"),
                         FmpJson.text(row, "exchangeShortName", "exchange"), FmpJson.text(row, "currency"),
                         FmpJson.text(row, "sector"), FmpJson.text(row, "industry"),
@@ -157,7 +159,7 @@ public class FmpMarketDataClient implements MarketDataClient {
         };
         var rows = strict(endpoint, "symbol", symbol, "period", period.providerValue(), "limit", "10")
                 .stream()
-                .filter(row -> symbol.equals(FmpJson.text(row, "symbol")))
+                .filter(row -> symbol.equalsIgnoreCase(FmpJson.text(row, "symbol")))
                 .filter(row -> {
                     String label = FmpJson.text(row, "period");
                     return period.providerValue().equals("annual") ? "FY".equals(label)
@@ -189,11 +191,10 @@ public class FmpMarketDataClient implements MarketDataClient {
     @Override
     public Optional<CompanyProfile> fetchCompany(String symbol) {
         Optional<JsonNode> profile = getJson("/profile", "symbol", symbol);
-        List<JsonNode> profiles = FmpCompanyMapper.asList(profile.orElse(null));
-        if (profiles.isEmpty() || profiles.getFirst().has("Error Message")) {
+        JsonNode profileNode = FmpCompanyMapper.exactProfile(FmpCompanyMapper.asList(profile.orElse(null)), symbol);
+        if (profileNode == null) {
             return Optional.empty();
         }
-        JsonNode profileNode = profiles.getFirst();
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             var income = executor.submit(fetch("/income-statement", symbol, "period", "annual", "limit", "5"));
             var cash = executor.submit(fetch("/cash-flow-statement", symbol, "period", "annual", "limit", "5"));
@@ -202,11 +203,11 @@ public class FmpMarketDataClient implements MarketDataClient {
             var metrics = executor.submit(fetch("/key-metrics-ttm", symbol));
             return Optional.of(FmpCompanyMapper.map(
                     profileNode,
-                    FmpCompanyMapper.asList(get(income).orElse(null)),
-                    FmpCompanyMapper.asList(get(cash).orElse(null)),
-                    first(get(balance).orElse(null)),
-                    first(get(ratios).orElse(null)),
-                    first(get(metrics).orElse(null)),
+                    FmpCompanyMapper.annualRows(FmpCompanyMapper.rowsFor(get(income).orElse(null), symbol)),
+                    FmpCompanyMapper.annualRows(FmpCompanyMapper.rowsFor(get(cash).orElse(null), symbol)),
+                    FmpCompanyMapper.exactAnnualRow(get(balance).orElse(null), symbol),
+                    FmpCompanyMapper.exactRow(get(ratios).orElse(null), symbol),
+                    FmpCompanyMapper.exactRow(get(metrics).orElse(null), symbol),
                     Instant.now()
             ));
         }
@@ -318,11 +319,6 @@ public class FmpMarketDataClient implements MarketDataClient {
             }
             throw new MarketDataUnavailableException(ex);
         }
-    }
-
-    private static JsonNode first(JsonNode node) {
-        List<JsonNode> items = FmpCompanyMapper.asList(node);
-        return items.isEmpty() ? null : items.getFirst();
     }
 
     private Optional<JsonNode> getJson(String path, String... extraQuery) {

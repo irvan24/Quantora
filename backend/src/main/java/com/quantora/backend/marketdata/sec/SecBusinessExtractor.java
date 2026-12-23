@@ -32,12 +32,17 @@ final class SecBusinessExtractor {
     record Block(String type, String text, String anchor, List<List<Cell>> rows) {}
     record Section(String id, List<Block> blocks) {}
 
-    static List<Section> extract(byte[] html) throws IOException {
+    static List<Block> blocks(byte[] html) throws IOException {
         var doc = Jsoup.parse(new ByteArrayInputStream(html), null, "", Parser.htmlParser().setTrackErrors(0));
         doc.select("script, style, nav, noscript, iframe, template, ix|hidden, ix|header, [hidden], [aria-hidden=true], [role=navigation]").remove();
         doc.select("[style]").stream().filter(e -> HIDDEN.matcher(e.attr("style")).find()).toList().forEach(Element::remove);
         var blocks = new ArrayList<Block>();
         collect(doc.body(), blocks, null, 0);
+        return blocks;
+    }
+
+    static List<Section> extract(byte[] html) throws IOException {
+        var blocks = blocks(html);
         var sections = new ArrayList<Section>();
         addItem(sections, blocks, "business", "1", "business", Set.of("1a", "1b", "1c", "2"));
         addItem(sections, blocks, "risks", "1a", "riskfactors", Set.of("1b", "1c", "2"));

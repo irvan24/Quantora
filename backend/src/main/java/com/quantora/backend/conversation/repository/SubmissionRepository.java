@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,6 +22,22 @@ public interface SubmissionRepository extends JpaRepository<ConversationSubmissi
 
     Optional<ConversationSubmission> findByConversationIdAndStatus(UUID conversationId, SubmissionStatus status);
 
+    interface Turn {
+        UUID getUserMessageId();
+        UUID getAssistantMessageId();
+        String getFingerprint();
+    }
+
+    @Query("""
+            select submission.userMessage.id as userMessageId,
+                   submission.assistantMessageId as assistantMessageId,
+                   submission.platformContextFingerprint as fingerprint
+            from ConversationSubmission submission
+            where submission.userId = :userId and submission.conversation.id = :conversationId
+              and submission.userMessage.id in :messages
+            """)
+    List<Turn> recentTurns(Long userId, UUID conversationId, List<UUID> messages);
+
     @Modifying
     @Query("""
             update ConversationSubmission submission
@@ -28,5 +45,5 @@ public interface SubmissionRepository extends JpaRepository<ConversationSubmissi
                 submission.attemptId = null, submission.leaseUntil = null
             where submission.id = :id and submission.attemptId = :attemptId
             """)
-    void failAttempt(UUID id, UUID attemptId);
+    int failAttempt(UUID id, UUID attemptId);
 }

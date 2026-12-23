@@ -34,6 +34,7 @@ cors:
 
 quantora:
   auth:
+    frontend-base-url: ${FRONTEND_PUBLIC_URL:${PASSWORD_RESET_LINK_BASE_URL:http://localhost:3001}}
     password-reset:
-      expose-token-in-response: true
-      link-base-url: ${PASSWORD_RESET_LINK_BASE_URL:http://localhost:3001}
+      expose-token-in-response: false
+      link-base-url: ${FRONTEND_PUBLIC_URL:${PASSWORD_RESET_LINK_BASE_URL:http://localhost:3001}}

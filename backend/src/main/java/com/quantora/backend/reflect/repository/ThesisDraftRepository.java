@@ -11,5 +11,7 @@ public interface ThesisDraftRepository extends JpaRepository<ThesisDraft, Long> 
 
     void deleteByUserIdAndSymbol(Long userId, String symbol);
 
+    boolean existsByUserIdAndSymbol(Long userId, String symbol);
+
     void deleteAllByUserId(Long userId);
 }

@@ -68,7 +68,7 @@ public class InstrumentService {
                     data == null ? java.util.Map.of() : data.summaryEvidence(), data == null ? null : data.retrievedAt());
         }
         return marketDataClient.fetchCompany(symbol)
-                .or(() -> primaryListing(symbol))
+                .filter(profile -> symbol.equalsIgnoreCase(profile.symbol()))
                 .orElseThrow(() -> new InstrumentNotFoundException(symbol));
     }
 
@@ -107,31 +107,5 @@ public class InstrumentService {
                 .filter(match -> InstrumentSymbols.isValid(match.symbol()))
                 .limit(InstrumentQueries.MAX_RESULTS)
                 .toList();
-    }
-
-    private Optional<CompanyProfile> primaryListing(String symbol) {
-        List<InstrumentMatch> matches = marketDataClient.search(symbol);
-        Optional<CompanyProfile> fromSymbol = firstFetchable(symbol, matches);
-        if (fromSymbol.isPresent()) {
-            return fromSymbol;
-        }
-        if (matches.isEmpty()) {
-            return Optional.empty();
-        }
-        String name = matches.getFirst().name();
-        if (name == null || name.length() < InstrumentQueries.MIN_LENGTH) {
-            return Optional.empty();
-        }
-        return firstFetchable(symbol, marketDataClient.search(name));
-    }
-
-    private Optional<CompanyProfile> firstFetchable(String requested, List<InstrumentMatch> matches) {
-        return matches.stream()
-                .map(InstrumentMatch::symbol)
-                .filter(candidate -> !candidate.equalsIgnoreCase(requested))
-                .limit(3)
-                .map(marketDataClient::fetchCompany)
-                .flatMap(Optional::stream)
-                .findFirst();
     }
 }

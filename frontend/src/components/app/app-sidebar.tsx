@@ -7,6 +7,7 @@ import {
   PieChart, Search, Settings, Sparkles, Star, Sun, X, type LucideIcon,
 } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { platformContextFor, stagePlatformQuestion } from "@/lib/sapio-platform";
 import { SAPIO_AI_PATH } from "@/components/sapio-ai/navigation";
 import { type AuthUser, displayName, initials } from "@/lib/auth";
 import { getServerTheme, getTheme, setTheme, subscribeToTheme } from "@/lib/theme";
@@ -72,6 +73,7 @@ export function AppSidebar({ user, onClose }: {
   user: AuthUser;
   onClose?: () => void;
 }) {
+  const pathname = usePathname();
   const expandedPreference = useSyncExternalStore(subscribe, getExpanded, () => false);
   const compact = !onClose && !expandedPreference;
   const theme = useSyncExternalStore(subscribeToTheme, getTheme, getServerTheme);
@@ -100,7 +102,11 @@ export function AppSidebar({ user, onClose }: {
       <nav aria-label="Main navigation" className="flex flex-col gap-2.5">
         {navigation.map((items) => (
           <div key={items[0].href} className="flex flex-col gap-0.5">
-            {items.map((item) => <NavItem key={item.href} {...item} compact={compact} onClick={onClose} />)}
+            {items.map((item) => (
+              <NavItem key={item.href} {...item} compact={compact} onClick={onClose}
+                onNavigate={item.href === SAPIO_AI_PATH && !pathname.startsWith(SAPIO_AI_PATH)
+                  ? () => stagePlatformQuestion(user.id, "", platformContextFor(pathname)) : undefined} />
+            ))}
           </div>
         ))}
       </nav>
@@ -121,18 +127,19 @@ export function AppSidebar({ user, onClose }: {
   );
 }
 
-function NavItem({ href, label, icon: Icon, onClick, compact }: {
+function NavItem({ href, label, icon: Icon, onClick, onNavigate, compact }: {
   href: string;
   label: string;
   icon: LucideIcon;
   onClick?: () => void;
+  onNavigate?: () => void;
   compact: boolean;
 }) {
   const pathname = usePathname();
   const currentPage = pathname === href;
   const active = currentPage || pathname.startsWith(`${href}/`) || (href === "/research" && pathname.startsWith("/company/"));
   return (
-    <Link href={href} onClick={onClick} aria-current={currentPage ? "page" : active ? "location" : undefined} className={itemClass(active)}>
+    <Link href={href} onClick={onClick} onNavigate={onNavigate} aria-current={currentPage ? "page" : active ? "location" : undefined} className={itemClass(active)}>
       <Icon size={18} strokeWidth={1.7} className={active ? "shrink-0 text-link" : "shrink-0"} aria-hidden="true" />
       <NavLabel compact={compact}>{label}</NavLabel>
     </Link>

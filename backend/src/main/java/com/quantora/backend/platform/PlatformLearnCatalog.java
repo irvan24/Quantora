@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.annotation.RequestScope;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -15,14 +16,72 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import static java.util.Map.entry;
+
 @Component
+@RequestScope
 class PlatformLearnCatalog {
     private static final Logger log = LoggerFactory.getLogger(PlatformLearnCatalog.class);
-    private static final java.util.Map<String, String> LEARN_TERMS = java.util.Map.of(
-            "interets? composes?", "compound interest", "fonds indiciels?", "index fund",
-            "index funds", "index fund", "analyse financiere", "financial analysis",
-            "etats financiers", "financial statements", "obligations?", "bonds",
-            "valorisation", "valuation", "analyser (?:une|l') ?entreprise", "financial analysis");
+    private static final java.util.Map<String, String> LEARN_TERMS = java.util.Map.ofEntries(
+            entry("interets? composes?", "compound interest"),
+            entry("fonds indiciels?|index funds", "index fund"),
+            entry("analyse financiere|analyser (?:une|l') ?entreprise", "financial analysis"),
+            entry("etats financiers", "financial statements"),
+            entry("obligations?", "bonds"),
+            entry("actions?", "shares"),
+            entry("epargne", "saving"),
+            entry("marches? financiers?", "financial markets"),
+            entry("investissement", "investing"),
+            entry("valorisation", "valuation"),
+            entry("analyse fondamentale", "fundamental analysis"),
+            entry("taux d['’ ]interet", "interest rates"),
+            entry("these d['’ ]investissement", "investment thesis"),
+            entry("compte de resultat", "income statement"),
+            entry("bilan", "balance sheet"),
+            entry("flux de tresorerie disponibles?|fcf", "free cash flow"),
+            entry("dcf|actualisation des flux", "discounted cash flow"),
+            entry("p/e|price earnings", "price to earnings"),
+            entry("bpa", "eps"),
+            entry("portefeuille", "portfolio"));
+    // Re-read eligibility on the next HTTP request. A single turn can require several lookups.
+    private static final int SUPPLEMENTAL = 1_000_000;
+    private List<Entry> snapshot;
+
+    List<PlatformRegistry.Card> curriculum() {
+        return entries().stream().filter(e -> e.kind().equals("lesson") && e.order() < SUPPLEMENTAL)
+                .sorted(java.util.Comparator.comparingInt(Entry::order)).map(Entry::card).toList();
+    }
+
+    record Chapter(String title, List<PlatformRegistry.Card> lessons) {}
+
+    List<Chapter> chapters(List<PlatformRegistry.Card> lessons) {
+        var titles = new java.util.HashMap<String, String>();
+        entries().stream().filter(e -> e.kind().equals("module")).forEach(e -> titles.put(e.card().route(), e.card().title()));
+        var groups = new java.util.LinkedHashMap<String, List<PlatformRegistry.Card>>();
+        for (var lesson : lessons) {
+            String prefix = lesson.route().substring(0, lesson.route().lastIndexOf('/'));
+            groups.computeIfAbsent(prefix, k -> new ArrayList<>()).add(lesson);
+        }
+        return groups.entrySet().stream().map(e -> new Chapter(titles.getOrDefault(e.getKey(), "Learn"), e.getValue())).toList();
+    }
+
+    List<PlatformRegistry.Card> lessonsFor(String topic) {
+        return ranked(entries(), catalogTerms(topic), false, true).stream()
+                .filter(e -> e.kind().equals("lesson")).limit(3).map(Entry::card).toList();
+    }
+
+    private java.util.Map<String, JsonNode> previewRoutes() throws IOException {
+        var routes = new java.util.HashMap<String, JsonNode>();
+        if (preview) {
+            var manifest = read(root.resolve("curriculum/beta-curriculum-manifest.json"));
+            for (String group : List.of("units", "supplementalRoutes")) {
+                for (var unit : manifest.path(group)) {
+                    if (routes.put(unit.path("id").asString(), unit) != null) return java.util.Map.of();
+                }
+            }
+        }
+        return routes;
+    }
     private final ObjectMapper json;
     private final Path root;
     private final Path courses;
@@ -43,6 +102,27 @@ class PlatformLearnCatalog {
 
     boolean available() {
         return !entries().isEmpty();
+    }
+
+    record Term(String name, String definition) {}
+
+    List<Term> glossary(String query) {
+        if (!enabled) return List.of();
+        String words = searchable(catalogTerms(query));
+        var results = new ArrayList<Term>();
+        try {
+            for (var term : read(root.resolve("glossary/terms.json")).path("terms")) {
+                String status = term.path("reviewStatus").asString();
+                if (!preview && !List.of("approved", "published").contains(status)) continue;
+                String name = label(term.path("displayName").asString());
+                if (name.length() >= 2 && words.contains(searchable(name))) {
+                    results.add(new Term(name, label(term.path("definition").asString())));
+                }
+            }
+        } catch (IOException | tools.jackson.core.JacksonException ex) {
+            return List.of();
+        }
+        return results.stream().sorted(java.util.Comparator.comparingInt((Term t) -> t.name().length()).reversed()).limit(3).toList();
     }
 
     boolean glossaryAvailable() {
@@ -71,6 +151,51 @@ class PlatformLearnCatalog {
         return matches.size() == 1 ? matches.getFirst().card() : null;
     }
 
+    List<String> named(String title) {
+        return entries().stream().filter(e -> PlatformRegistry.labelKey(e.card().title()).equals(title))
+                .map(e -> e.card().resourceId()).limit(3).toList();
+    }
+
+    String kind(String key) {
+        return entries().stream().filter(e -> e.card().resourceId().equals(key))
+                .map(Entry::kind).findFirst().orElse(null);
+    }
+
+    PlatformRegistry.Material material(String key) {
+        var card = find(key.substring(6));
+        if (card == null) return null;
+        String kind = kind(key);
+        if (!"lesson".equals(kind)) {
+            var children = entries().stream().filter(e -> e.card().route().startsWith(card.route() + "/"))
+                    .filter(e -> e.kind().equals("module".equals(kind) ? "lesson" : "module"))
+                    .sorted(java.util.Comparator.comparingInt(Entry::order)).limit(40)
+                    .map(e -> e.card().title() + " — " + e.card().description()).toList();
+            return new PlatformRegistry.Material(key, kind, card.title(), card.description() + "\n" + String.join("\n", children), children.size() == 40,
+                    card.detail(), card.learnMetadata().topics(), List.of(), List.of(), 0);
+        }
+        // Path derived only from a currently eligible, unique manifest entry.
+        var file = courses.resolve(card.route().substring("/learn/".length())).resolve("lesson.md").normalize();
+        try {
+            if (!file.startsWith(courses) || !safeFile(file)) return null;
+            JsonNode quiz = read(file.resolveSibling("quiz.json"));
+            if (!key.equals("learn:" + quiz.path("lessonId").asString(""))) return null;
+            var objectives = new java.util.LinkedHashSet<String>();
+            for (var item : quiz.path("questions")) {
+                String goal = label(item.path("objective").asString(""));
+                if (!goal.isBlank()) objectives.add(goal);
+                if (objectives.size() == 12) break;
+            }
+            var required = entries().stream().filter(e -> e.card().resourceId().equals(key))
+                    .flatMap(e -> e.prerequisites().stream()).map(this::find).filter(java.util.Objects::nonNull)
+                    .map(PlatformRegistry.Card::title).limit(8).toList();
+            String content = Files.readString(file).strip();
+            if (content.isEmpty()) return null;
+            return new PlatformRegistry.Material(key, kind, card.title(),
+                    content.substring(0, Math.min(12000, content.length())), content.length() > 12000, card.detail(),
+                    card.learnMetadata().topics(), required, List.copyOf(objectives), quiz.path("questions").size());
+        } catch (IOException ex) { return null; }
+    }
+
     List<PlatformRegistry.Card> subjects() {
         return entries().stream().filter(entry -> entry.kind().equals("subject"))
                 .sorted(java.util.Comparator.comparingInt(Entry::order)).limit(3)
@@ -94,6 +219,17 @@ class PlatformLearnCatalog {
         var results = new java.util.LinkedHashSet<PlatformRegistry.Card>();
         for (var entry : ranked(entries, catalogTerms(query), beginner, true).stream().limit(5).toList()) {
             results.add(entry.card());
+        }
+        // Fall back to the body for concepts absent from title and metadata. No quiz files are searched.
+        if (results.isEmpty() && query.length() >= 3) {
+            String phrase = searchable(query).strip();
+            if (phrase.length() >= 3) {
+                for (var entry : entries.stream().filter(e -> e.kind().equals("lesson")).limit(80).toList()) {
+                    var item = material(entry.card().resourceId());
+                    if (item != null && searchable(item.content()).contains(" " + phrase + " ")) results.add(entry.card());
+                    if (results.size() >= 5) break;
+                }
+            }
         }
         // Include visible prerequisites when room permits so the model can propose a sequence.
         for (var card : List.copyOf(results)) {
@@ -178,7 +314,7 @@ class PlatformLearnCatalog {
 
     private static int match(String text, String term, int priority) {
         if (term.length() < 3 || (!term.contains(" ") && priority < 4
-                && !java.util.Set.of("roic", "roe", "capex", "ebitda", "eps", "gdp", "inflation", "diversification").contains(term))) {
+                && !java.util.Set.of("roic", "roe", "capex", "ebitda", "eps", "gdp", "shares", "bonds", "saving", "etf", "etfs", "inflation", "diversification").contains(term))) {
             return 0;
         }
         return text.contains(" " + term + " ") ? 10 * term.split(" ").length + priority : 0;
@@ -231,9 +367,15 @@ class PlatformLearnCatalog {
     }
 
     private List<Entry> entries() {
+        if (snapshot == null) snapshot = load();
+        return snapshot;
+    }
+
+    private List<Entry> load() {
         if (!enabled || !Files.isDirectory(courses)) return List.of();
         var result = new ArrayList<Entry>();
         try (var subjects = Files.list(courses)) {
+            var approved = previewRoutes();
             for (var subject : subjects.filter(Files::isDirectory).sorted().limit(32).toList()) {
                 String subjectId = subject.getFileName().toString();
                 if (!slug(subjectId)) continue;
@@ -252,39 +394,65 @@ class PlatformLearnCatalog {
                             String lessonSlug = linked.path("slug").asString();
                             String lessonId = linked.path("id").asString();
                             if (!slug(lessonSlug) || !slug(lessonId)) continue;
-                            JsonNode lesson = read(module.resolve(lessonSlug).resolve("metadata.json"));
-                            if (!lessonId.equals(lesson.path("id").asString()) || !visible(lesson)) continue;
+                            var unit = approved.get(lessonId);
+                            String base = "content-studio/courses/" + subjectId + "/" + moduleId + "/";
+                            var directory = module.resolve(lessonSlug);
+                            if (!(lessonSlug + "/metadata.json").equals(linked.path("metadata").asString())) continue;
+                            if (preview && (unit == null || !lessonSlug.equals(unit.path("slug").asString())
+                                    || !(base + "module.json").equals(unit.path("moduleManifestPath").asString())
+                                    || !(base + lessonSlug + "/metadata.json").equals(unit.path("metadataPath").asString()))) continue;
+                            JsonNode lesson = read(directory.resolve("metadata.json"));
+                            if (unit != null && unit.has("revision")
+                                    && unit.path("revision").asInt() != lesson.path("version").asInt(-1)) continue;
+                            if (!safeFile(directory.resolve("lesson.md")) || !safeFile(directory.resolve("sources.json"))
+                                    || !lessonId.equals(read(directory.resolve("quiz.json")).path("lessonId").asString())) continue;
+                            if (!lessonId.equals(lesson.path("id").asString()) || !visible(lesson)
+                                    || !lessonSlug.equals(lesson.path("slug").asString())
+                                    || !moduleId.equals(lesson.path("module").asString())) continue;
                             String title = label(lesson.path("title").asString());
                             if (title.isBlank()) continue;
-                            result.add(entry("lesson", subjectData.path("order").asInt() * 10_000
-                                    + manifest.path("order").asInt() * 100 + lessonCount, lessonId, title, "Read this lesson in " +
+                            int order = preview ? unit.path("sequence").asInt(SUPPLEMENTAL)
+                                    : subjectData.path("order").asInt() * 10_000 + manifest.path("order").asInt() * 100 + lessonCount;
+                            result.add(catalogEntry("lesson", order, lessonId, title, "Read this lesson in " +
                                     label(manifest.path("title").asString()) + ".", route + "/" + lessonSlug,
                                     label(lesson.path("level").asString()) + " · " +
                                     Math.clamp(lesson.path("estimatedMinutes").asInt(), 1, 120) + " min reading", lesson));
-                            lessonCount++;
+                            if (order < SUPPLEMENTAL) lessonCount++;
                         }
                         if (lessonCount == 0) continue;
                         String title = label(manifest.path("title").asString());
                         if (title.isBlank()) continue;
                         String objective = label(manifest.path("objectives").path(0).asString());
-                        result.add(entry("module", subjectData.path("order").asInt() * 100 + manifest.path("order").asInt(), moduleId, title, objective.isBlank() ? "Explore the lessons in this module." : objective, route,
-                                label(manifest.path("difficulty").asString()) + " · " + lessonCount + " lessons", manifest));
+                        result.add(catalogEntry("module", subjectData.path("order").asInt() * 100 + manifest.path("order").asInt(), moduleId, title, objective.isBlank() ? "Explore the lessons in this module." : objective, route,
+                                label(manifest.path("difficulty").asString("Beginner")) + " · " + lessonCount + " lessons", manifest));
                         moduleCount++;
                     }
                 }
-                if (moduleCount > 0) result.add(entry("subject", subjectData.path("order").asInt(), subjectId, label(subjectData.path("title").asString()),
+                if (moduleCount > 0) result.add(catalogEntry("subject", subjectData.path("order").asInt(), subjectId, label(subjectData.path("title").asString()),
                         label(subjectData.path("description").asString()), "/learn/catalog/" + subjectId, moduleCount + " modules", subjectData));
             }
-            return List.copyOf(result);
+            // Ambiguous resource IDs cannot be resolved by /api/platform/resource.
+            var seen = new java.util.HashSet<String>();
+            var duplicate = new java.util.HashSet<String>();
+            for (var entry : result) {
+                if (!seen.add(entry.card().resourceId())) duplicate.add(entry.card().resourceId());
+            }
+            return result.stream().filter(entry -> !duplicate.contains(entry.card().resourceId())).toList();
         } catch (IOException | tools.jackson.core.JacksonException ex) {
             log.warn("platform_learn_catalog_unavailable");
             return List.of();
         }
     }
 
+    private boolean safeFile(Path file) throws IOException {
+        Path directory = file.startsWith(courses) ? courses :
+                file.startsWith(root.resolve("curriculum")) ? root.resolve("curriculum") : root.resolve("glossary");
+        return Files.isRegularFile(file) && file.toRealPath().startsWith(directory.toRealPath())
+                && file.toRealPath().startsWith(root.toRealPath()) && Files.size(file) <= 262_144;
+    }
+
     private JsonNode read(Path file) throws IOException {
-        Path directory = file.startsWith(courses) ? courses : root.resolve("glossary");
-        if (!Files.isRegularFile(file) || !file.toRealPath().startsWith(directory.toRealPath()) || !file.toRealPath().startsWith(root.toRealPath()) || Files.size(file) > 65_536) {
+        if (!safeFile(file)) {
             return json.createObjectNode();
         }
         try (var input = Files.newInputStream(file)) {
@@ -297,7 +465,7 @@ class PlatformLearnCatalog {
         return "published".equals(status) || (preview && List.of("draft", "review", "approved").contains(status));
     }
 
-    private static Entry entry(String kind, int order, String id, String title, String description, String route, String detail, JsonNode metadata) {
+    private static Entry catalogEntry(String kind, int order, String id, String title, String description, String route, String detail, JsonNode metadata) {
         return new Entry(kind, order, new PlatformRegistry.Card("learning_card", "learn:" + id, title, description,
                 route, detail, null, null, null,
                 new PlatformRegistry.LearnMetadata(metadata.path("status").asString(),

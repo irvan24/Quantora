@@ -6,9 +6,11 @@ import com.quantora.backend.common.web.PageRequests;
 import com.quantora.backend.common.web.PageResponse;
 import com.quantora.backend.conversation.dto.ConversationResponse;
 import com.quantora.backend.conversation.dto.ConversationTitleRequest;
+import com.quantora.backend.conversation.dto.EvidenceResponse;
 import com.quantora.backend.conversation.dto.MessageResponse;
 import com.quantora.backend.conversation.dto.SubmitMessageRequest;
 import com.quantora.backend.conversation.entity.Conversation;
+import com.quantora.backend.conversation.service.ConversationEvidenceService;
 import com.quantora.backend.conversation.service.ConversationService;
 import com.quantora.backend.conversation.service.ConversationStreamingService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,6 +32,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -43,10 +46,13 @@ public class ConversationController {
     private final ConversationService conversations;
 
     private final ConversationStreamingService streaming;
+    private final ConversationEvidenceService evidence;
 
-    public ConversationController(ConversationService conversations, ConversationStreamingService streaming) {
+    public ConversationController(ConversationService conversations, ConversationStreamingService streaming,
+                                  ConversationEvidenceService evidence) {
         this.conversations = conversations;
         this.streaming = streaming;
+        this.evidence = evidence;
     }
 
     @PostMapping(value = "/messages/stream", consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -104,6 +110,15 @@ public class ConversationController {
             @RequestParam(required = false) Integer size
     ) {
         return conversations.listMessages(userId, conversationId, pageRequest(page, size, CHRONOLOGICAL));
+    }
+
+    @GetMapping("/{conversationId}/messages/{messageId}/evidence")
+    public List<EvidenceResponse> evidence(
+            @CurrentUserId Long userId,
+            @PathVariable UUID conversationId,
+            @PathVariable UUID messageId
+    ) {
+        return evidence.list(userId, conversationId, messageId);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

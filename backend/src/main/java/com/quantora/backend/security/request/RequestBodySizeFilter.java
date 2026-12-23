@@ -42,7 +42,7 @@ public class RequestBodySizeFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
-        return !request.getRequestURI().startsWith("/api/") && !request.getRequestURI().startsWith("/internal/ai/rag/");
+        return !request.getRequestURI().startsWith("/api/") && !request.getRequestURI().startsWith("/internal/ai/");
     }
 
     @Override

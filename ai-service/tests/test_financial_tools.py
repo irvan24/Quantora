@@ -185,7 +185,7 @@ def test_page_revenue_and_previous_year_are_fetched_separately_without_model(cli
         queries.append(query)
         assert query["symbol"] == "DEMO" and query["period"] == "annual" and query["metric"] == "revenue"
         year = query.get("fiscalYear", 2025)
-        return httpx.Response(200, json=statements([(year, 100 if year == 2025 else 80, "USD")]))
+        return httpx.Response(200, json={**statements([(year, 100 if year == 2025 else 80, "USD")]), "provider": "FMP"})
 
     def unexpected_model(_request):
         pytest.fail("A deterministic financial read should not invoke the model")

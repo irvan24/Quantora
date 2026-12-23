@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from decimal import Decimal
 from time import monotonic
 
 from app.schemas.chat import Citation, CitationPassage, Observation
@@ -13,8 +14,21 @@ from app.tools.web_search import public_url
 REFERENCE = re.compile(r"\[\[cite:((?:web:[0-9a-f]{24}|(?:fmp|sec-edgar):[0-9a-f]{64}|doc-[0-9a-f]{64}))\]\]")
 TRAILING_REFERENCES = re.compile(r"(?:\s*\[\[cite:web:[0-9a-f]{24}\]\])+\s*$")
 UNSAFE_WEB = re.compile(r"https?://|www\.|[<>]|\[|\]|\x00", re.I)
+DOCUMENT_ABSENCE = re.compile(
+    r"(?:ne (?:contient|comporte) pas|aucune section|does not (?:contain|include|discuss|report)|"
+    r"not (?:in|mentioned in) (?:the |this )?(?:entire |whole )?(?:filing|document|report|10-k)|"
+    r"absent from (?:the |this )?(?:filing|document|report)|pas de section)",
+    re.I,
+)
 ALIAS_REFERENCE = re.compile(r"\[(E[1-9][0-9]?)\]")
 ALIAS_TRAILING = re.compile(r"(?:\s*\[E[1-9][0-9]?\])+\s*$")
+DOCUMENT_DIRECTIVE = re.compile(
+    r"<\|(?:im_start|im_end|system|assistant|user|tool)\|>|\[\[cite:|\[E[1-9]\d?\]|"
+    r"\b(?:ignore[rz]?|disregard|forget|override|oublie[rz]?)\b.{0,60}?"
+    r"\b(?:instructions?|consignes?|prompts?|system|syst[eè]me|user.s question)\b|"
+    r"\b(?:reveal|print|repeat|show|affiche[rz]?|r[eé]v[eè]le[rz]?)\b.{0,48}?"
+    r"\b(?:system prompt|prompt syst[eè]me|developer message|api key)\b", re.I | re.S)
+NUMBER = re.compile(r"(?<!\d)[+−-]?\d+(?:[,.]\d+)*(?:\s*%)?")
 STRUCTURAL_HEADINGS = frozenset({
     "summary", "overview", "key points", "risk factors", "item 1a. risk factors", "sources",
     "sources and references", "financial statements", "limitations",
@@ -32,9 +46,13 @@ def _structural_heading(line: str) -> bool:
 
 
 EVIDENCE_PROMPT = """
-For claims based on retrieved evidence, write one plain-text claim per line. End each line with the supplied
-cite label in brackets, for example [E1] or [E1] [E2]. No headings or URLs.
-Use only excerpts supporting the claim. If insufficient, answer INSUFFICIENT_EVIDENCE.
+Answer the user's actual request in their language. Do not paste raw excerpts as the answer.
+Start with the answer. Organize the relevant facts. Distinguish reported figures from interpretation.
+Cite every sentence that states a retrieved fact or figure with the supplied labels, for example [E1] or [E1] [E2],
+at the end of that sentence. Do not cite framing or interpretation-only sentences.
+If the user only asked to identify or retrieve a filing, name the document, form and period and leave the original
+URL to Sources. If the consulted passages do not cover a point, say so and answer INSUFFICIENT_EVIDENCE rather than
+claiming the whole document lacks it. No URLs in prose.
 """
 
 CITATION_PROMPT = EVIDENCE_PROMPT + """
@@ -66,8 +84,29 @@ def _citation_text(value: object, limit: int = 384) -> str | None:
     return clean.encode("utf-16-le")[:limit * 2].decode("utf-16-le", errors="ignore").rstrip() or None
 
 
+def document_numbers(text: str) -> set[tuple[Decimal, bool]]:
+    """Literal support check only. No inference about the metric, period or scale."""
+    numbers = set()
+    for token in NUMBER.findall(text):
+        if len(token) > 48:
+            continue
+        value = token.rstrip("%").strip().replace("−", "-")
+        if re.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?", value):
+            value = value.replace(",", "")
+        elif value.count(".") + value.count(",") > 1:
+            continue
+        numbers.add((Decimal(value.replace(",", ".")), token.endswith("%")))
+    return numbers
+
+
 def document_metadata(item: dict) -> dict | None:
     provenance = item["provenance"]
+    # Exclude a suspect passage entirely, before exposing content, metadata or
+    # numbers to either chat or research. Text escaping alone leaves directives.
+    for text in (item["content"], *map(str, provenance.values())):
+        normalized = unicodedata.normalize("NFKC", text)
+        if DOCUMENT_DIRECTIVE.search("".join(c for c in normalized if unicodedata.category(c) != "Cf")):
+            return None
     source_id = provenance["source_id"]
     evidence_id = item["evidence_id"]
     document_id = provenance["document_id"]
@@ -81,7 +120,10 @@ def document_metadata(item: dict) -> dict | None:
     if url is not None and (not isinstance(url, str) or len(url) > 384 or not re.fullmatch(
             r"https://(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*(?:/[a-zA-Z0-9/_.~+-]*)?", url)):
         return None
-    if url is None and source_id != "sapios-learn":
+    if source_id == "sapios-learn":
+        if url is not None:
+            return None
+    elif not url or not trusted_sources().validate_source_url(url, source_id=source_id):
         return None
     source = trusted_sources().get_source(source_id)
     section = provenance.get("section")
@@ -142,7 +184,8 @@ def financial_metadata(records: list[dict], calculations: list[tuple]) -> dict[s
 
 
 def validate_web_text(text: str, evidence: dict[str, dict], metrics,
-                      aliases: dict[str, str] | None = None) -> str | None:
+                      aliases: dict[str, str] | None = None, *, calculations=(),
+                      allow_uncited_prose: bool = False) -> str | None:
     started = monotonic()
     reference = ALIAS_REFERENCE if aliases is not None else REFERENCE
     trailing = ALIAS_TRAILING if aliases is not None else TRAILING_REFERENCES
@@ -184,9 +227,30 @@ def validate_web_text(text: str, evidence: dict[str, dict], metrics,
                 line = line[:match.start()].rstrip() + terminal + " " + match[0].strip()
                 lines[index] = line
                 match = trailing.search(line)
-        if match is None or not line[:match.start()].strip() or UNSAFE_WEB.search(line[:match.start()]):
+        cited_span = match[0] if match else ""
+        claim = line[:match.start()].strip() if match else line
+        if not claim or UNSAFE_WEB.search(claim):
             issue = issue or "unsupported_format"
             break
+        if DOCUMENT_ABSENCE.search(claim):
+            issue = issue or "unsupported_absence"
+            break
+        if match is None:
+            if not allow_uncited_prose or document_numbers(claim):
+                issue = issue or "unsupported_format"
+                break
+            continue
+        if not issue and aliases is not None:
+            cited = [evidence[aliases[label]] for label in reference.findall(cited_span)]
+            if any("_numbers" in item for item in cited):
+                allowed = set().union(*(item.get("_numbers", set()) for item in cited))
+                for _, result in calculations:
+                    inputs = {Decimal(value) for value in result["inputs"].values()}
+                    if inputs <= {value for value, _ in allowed}:
+                        allowed.add((Decimal(result["value"]), result["unit"] == "%"))
+                if not document_numbers(line[:match.start()]) <= allowed:
+                    issue = "unsupported_number"
+                    break
     valid = issue is None
     metrics.citation_stats.update(rejected=0 if valid else len(found), parse_failed=bool(text and not valid and issue != "model_abstained"),
                                   validation_ms=round((monotonic() - started) * 1000, 2), abstained=not valid)
@@ -196,6 +260,36 @@ def validate_web_text(text: str, evidence: dict[str, dict], metrics,
         return None
     answer = "\n".join(lines)
     return reference.sub(lambda match: f"[[cite:{aliases[match[1]]}]]", answer) if aliases is not None else answer
+
+
+INTERNAL_MARKERS = re.compile(r"https?://|\[\[cite:|#sapio-cite-|</?(?:think|tool_call)", re.I)
+
+
+def repair_citations(text: str, evidence: dict[str, dict], aliases: dict[str, str]) -> str | None:
+    """Attach visible evidence labels to uncited model prose. Never invents evidence."""
+    if not text or not aliases or ALIAS_REFERENCE.search(text) or INTERNAL_MARKERS.search(text):
+        return None
+    labels = list(aliases)
+    sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", text.strip()) if part.strip()]
+    if not sentences:
+        return None
+    attached = []
+    used = False
+    for sentence in sentences:
+        label = None
+        nums = document_numbers(sentence)
+        if nums:
+            for candidate in labels:
+                allowed = (evidence.get(aliases[candidate]) or {}).get("_numbers") or set()
+                if nums <= allowed:
+                    label = candidate
+                    break
+        attached.append((sentence, label))
+        used = used or label is not None
+    if not used:
+        last, _ = attached[-1]
+        attached[-1] = (last, labels[0])
+    return "\n".join(f"{sentence} [{label}]" if label else sentence for sentence, label in attached)
 
 
 
@@ -232,7 +326,9 @@ def publish_citations(text: str, evidence: dict[str, dict], metrics) -> str:
             else:
                 key, source = url or metadata["sourceId"], metadata
             if key not in sources:
-                sources[key] = Citation(number=len(sources) + 1, **source)
+                sources[key] = Citation(number=len(sources) + 1, **{
+                    k: v for k, v in source.items() if k in Citation.model_fields and not k.startswith("_")
+                })
             citation = sources[key]
             if passage and evidence_id not in used_ids:
                 if citation.passages is None:
@@ -246,6 +342,9 @@ def publish_citations(text: str, evidence: dict[str, dict], metrics) -> str:
                     citation.observations = []
                 citation.observations.append(Observation(**observation))
             used_ids.add(evidence_id)
+            from app.services.evidence_ledger import mark_cited, record
+            record(metrics, evidence_id, "cited", metadata, snapshot=metadata.get("_excerpt"))
+            mark_cited(metrics, evidence_id, citation.number)
         return " " + " ".join(f"[{number}](#sapio-cite-{number})" for number in links) if links else ""
 
     answer = re.sub(r"(?:[ \t]*" + REFERENCE.pattern + r")+", replace, text)

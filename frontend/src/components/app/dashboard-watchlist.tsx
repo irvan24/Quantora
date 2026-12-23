@@ -8,6 +8,7 @@ import { ChartContainer } from "@/components/ui/chart";
 import { apiBlob } from "@/lib/auth";
 import { formatShortDate } from "@/lib/format";
 import {
+  dailyChangePercent,
   formatPrice,
   getInstrument,
   getInstrumentPrices,
@@ -199,7 +200,7 @@ function WatchlistRow({ company, removing, onRemove }: {
             {priceText ?? <Unavailable label="Price unavailable" />}
           </span>
           {price !== null && currency && <span className="text-[10px] text-muted">{currency}</span>}
-          <DailyChange value={quote?.changePercent} />
+          <DailyChange value={dailyChangePercent(quote?.price, quote?.change, quote?.changePercent)} />
         </div>
       </td>
       <td className="py-2 pr-2">

@@ -5,6 +5,8 @@ export type AuthUser = {
   email: string;
   role: string;
   onboardingCompleted?: boolean;
+  emailVerified?: boolean;
+  emailVerifiedAt?: string | null;
   createdAt?: string;
 };
 
@@ -65,6 +67,9 @@ export function patchSessionUser(patch: Partial<AuthUser>) {
 }
 
 export function postAuthPath(user: AuthUser) {
+  if (user.emailVerified === false) {
+    return "/check-email";
+  }
   return user.onboardingCompleted ? "/home" : "/onboarding";
 }
 
@@ -99,7 +104,9 @@ function isPublicAuthPath(path: string) {
     path.startsWith("/api/auth/refresh") ||
     path.startsWith("/api/auth/logout") ||
     path.startsWith("/api/auth/forgot-password") ||
-    path.startsWith("/api/auth/reset-password")
+    path.startsWith("/api/auth/reset-password") ||
+    path.startsWith("/api/auth/verify-email") ||
+    path.startsWith("/api/auth/resend-verification")
   );
 }
 
@@ -288,12 +295,21 @@ export async function requestPasswordReset(email: string) {
     body: JSON.stringify({ email }),
   });
   if (response.status === 204) {
-    return { resetToken: null as string | null };
+    return;
   }
   if (!response.ok) {
     throw new Error(await readError(response));
   }
-  return (await response.json()) as { resetToken?: string };
+}
+
+export async function inspectResetToken(token: string) {
+  const response = await request(`/api/auth/reset-password?token=${encodeURIComponent(token)}`, {
+    method: "GET",
+  });
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+  return (await response.json()) as { status: string };
 }
 
 export async function resetPassword(token: string, password: string) {
@@ -301,6 +317,41 @@ export async function resetPassword(token: string, password: string) {
     method: "POST",
     body: JSON.stringify({ token, password }),
   });
+}
+
+export async function inspectVerificationToken(token: string) {
+  const response = await request(`/api/auth/verify-email?token=${encodeURIComponent(token)}`, {
+    method: "GET",
+  });
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+  return (await response.json()) as { status: string };
+}
+
+export async function verifyEmail(token: string) {
+  return api<AuthUser>("/api/auth/verify-email", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function resendVerification(email?: string) {
+  const session = readSession();
+  const response = await request(
+    "/api/auth/resend-verification",
+    {
+      method: "POST",
+      body: JSON.stringify(email ? { email } : {}),
+    },
+    session?.accessToken,
+  );
+  if (response.status === 204) {
+    return;
+  }
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
 }
 
 export async function fetchCurrentUser() {

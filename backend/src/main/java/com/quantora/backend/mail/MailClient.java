@@ -1,10 +1,10 @@
 package com.quantora.backend.mail;
 
 /**
- * Vendor-agnostic mail port (resend today). Implementations must not throw on delivery
- * failure: the caller never changes its response based on whether the email actually sent.
+ * Vendor-agnostic mail port. Implementations throw {@link MailDeliveryException} on
+ * delivery failure so callers can decide whether the user-facing response may change.
  */
 public interface MailClient {
 
-    void sendPasswordReset(String to, String resetUrl);
+    void send(TransactionalEmail email);
 }

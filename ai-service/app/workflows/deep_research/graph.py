@@ -12,6 +12,7 @@ from langgraph.types import Send
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
 from app.services.bedrock import BedrockUnavailableError, GenerationTimeoutError
+from app.services.domain import UNSAFE_OUTPUT
 from app.services.citations import publish_citations, validate_web_text
 from app.services.evidence_routing import CURRENT
 
@@ -52,7 +53,7 @@ def eligible(state: ResearchState, ctx: ResearchRuntime) -> list[Evidence]:
             continue
         if item["kind"] in {"financial", "calculation"} and not ctx.financial_grant:
             continue
-        if item["kind"] == "web" and not config.web_enabled:
+        if item["kind"] == "web" and not (config.web_enabled and ctx.web_allowed):
             continue
         if recent and item["kind"] == "web" and not any(
                 (source.get("publicationDate") or "") >= cutoff for source in item["sources"].values()):
@@ -90,7 +91,7 @@ async def verify(state: ResearchState, runtime: Runtime[ResearchRuntime]):
     supplemental = []
     iteration = state["iteration"]
     if iteration < config.max_iterations and usage.get("tasks", 0) < config.max_tasks:
-        if config.web_enabled and not PRIVATE.search(state["question"]):
+        if config.web_enabled and ctx.web_allowed and not PRIVATE.search(state["question"]):
             if usage.get("extract", 0) < config.max_extract_calls:
                 # When a public search provided a primary source with excerpt-only evidence,
                 # one extraction can address the missing detail in that same task.
@@ -221,7 +222,7 @@ async def synthesize(state: ResearchState, runtime: Runtime[ResearchRuntime]):
             "Preserve exact companies, periods, units and direction. An empty claims list is appropriate when insufficient.",
             json.dumps(inputs, ensure_ascii=False), schema=Report, output=940,
         )
-        if not draft.claims or any(ADVICE.search(claim.text) for claim in draft.claims):
+        if not draft.claims or any(ADVICE.search(claim.text) or UNSAFE_OUTPUT.search(claim.text) for claim in draft.claims):
             raise ValueError
         for claim in draft.claims:
             if not set(claim.evidence) <= aliases.keys():

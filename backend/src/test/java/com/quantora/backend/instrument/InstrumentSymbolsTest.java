@@ -31,4 +31,13 @@ class InstrumentSymbolsTest {
         assertThat(InstrumentSymbols.isValid("Apple Inc")).isFalse();
         assertThat(InstrumentSymbols.isValid(" ")).isFalse();
     }
+
+    @Test
+    void stripsListingDecorations() {
+        assertThat(InstrumentSymbols.normalize("$BRK.B")).isEqualTo("BRK.B");
+        assertThat(InstrumentSymbols.normalize("nasdaq:msft")).isEqualTo("MSFT");
+        assertThat(InstrumentSymbols.normalize("NYSE:IBM")).isEqualTo("IBM");
+        assertThat(InstrumentSymbols.normalize("ticker:CAT")).isEqualTo("CAT");
+        assertThat(InstrumentSymbols.isValid("Home Depot")).isFalse();
+    }
 }

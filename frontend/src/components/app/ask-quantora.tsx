@@ -32,7 +32,7 @@ export function AskQuantora({ open, onClose }: { open: boolean; onClose: () => v
     <div className="fixed right-6 bottom-6 z-40 w-[min(380px,calc(100vw-32px))] rounded-[14px] bg-surface-selected p-[18px] shadow-[0_18px_44px_rgba(0,0,0,.5)] sapio-light:shadow-sm">
       <div className="flex items-center gap-2.5">
         <SparkleIcon />
-        <span className="text-[13.5px] font-semibold text-foreground">Ask Quantora</span>
+        <span className="text-[13.5px] font-semibold text-foreground">Ask Sapio AI</span>
         <button
           type="button"
           onClick={onClose}
@@ -61,7 +61,7 @@ export function AskQuantora({ open, onClose }: { open: boolean; onClose: () => v
           value={draft}
           maxLength={8000}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Ask anything — nothing is too basic"
+          placeholder="Ask about investing or Sapio"
           className="flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-dim"
         />
         <button type="submit" aria-label="Open in Sapio AI"><ArrowRight size={15} strokeWidth={1.9} color="var(--sapio-link)" aria-hidden="true" /></button>

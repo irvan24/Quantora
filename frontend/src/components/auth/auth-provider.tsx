@@ -58,6 +58,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // A second tab can replace the credentials used by apiResponse. Drop account-scoped
+  // views (including drafts and live streams) before letting the new session use them.
+  useEffect(() => {
+    if (!ready) return;
+    function onSessionChange() {
+      if (readSession()?.user.id !== user?.id) window.location.reload();
+    }
+    window.addEventListener("storage", onSessionChange);
+    return () => window.removeEventListener("storage", onSessionChange);
+  }, [ready, user?.id]);
+
   // The actions only use setters, so they keep one identity for the whole session. Effects can
   // then depend on them without re-running each time the user object changes.
   const login = useCallback<AuthContextValue["login"]>(async (email, password) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { AskAboutRatio } from "./ask-about-ratio";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useCompany } from "@/components/company/company-context";
@@ -49,18 +50,21 @@ export function CompanyOverview() {
       ? Math.min(100, Math.max(0, ((quote.price - range.week52Low!) / (range.week52High! - range.week52Low!)) * 100))
       : null;
 
+  const statementPeriod = financials?.period ?? null;
+  const ratioPeriod = financials?.ratioPeriod ?? null;
   const metrics = [
-    { value: formatCompactMoney(quote?.marketCap, currency), label: "Market cap", hint: "Total value of all shares" },
-    { value: financials?.peRatio != null ? formatNumber(financials.peRatio, 1) : null, label: "P/E ratio", hint: "Price per $1 of yearly profit" },
-    { value: formatRatioPercent(financials?.operatingMargin), label: "Operating margin", hint: "Operating income as a share of revenue" },
+    { value: formatCompactMoney(quote?.marketCap, currency), label: "Market cap", hint: "Total value of all shares", period: null },
+    { value: financials?.peRatio != null ? formatNumber(financials.peRatio, 1) : null, label: "P/E ratio", hint: ratioPeriod === "TTM" ? "Price per $1 of trailing profit" : "Price per $1 of yearly profit", period: ratioPeriod },
+    { value: formatRatioPercent(financials?.operatingMargin), label: "Operating margin", hint: "Operating income as a share of revenue", period: ratioPeriod },
     {
       value: financials?.eps != null ? formatPrice(financials.eps, currency) : null,
       label: "EPS",
       hint: "Profit earned per share",
+      period: statementPeriod,
     },
-    { value: formatCompactMoney(financials?.revenue, currency), label: "Revenue", hint: null },
-    { value: formatCompactMoney(financials?.freeCashFlow, currency), label: "Free cash flow", hint: "Cash left after investments" },
-    { value: formatYieldPercent(financials?.dividendYieldPercent), label: "Dividend yield", hint: null },
+    { value: formatCompactMoney(financials?.revenue, currency), label: "Revenue", hint: null, period: statementPeriod },
+    { value: formatCompactMoney(financials?.freeCashFlow, currency), label: "Free cash flow", hint: "Cash left after investments", period: statementPeriod },
+    { value: formatYieldPercent(financials?.dividendYieldPercent), label: "Dividend yield", hint: null, period: ratioPeriod },
   ];
 
   const facts = [
@@ -96,7 +100,6 @@ export function CompanyOverview() {
         <section id="key-metrics" className="flex min-w-0 flex-[1_1_320px] flex-col rounded-2xl bg-card px-[26px] pt-[22px] pb-5">
           <div className="flex items-baseline gap-2.5">
             <h3 className="text-[15px] font-semibold text-foreground">Key metrics</h3>
-            <span className="ml-auto text-xs text-subtle">{financials?.period ?? ""}</span>
           </div>
           <div className="mt-3 grid flex-1 grid-cols-2">
             {metrics.map((metric, index) => (
@@ -105,7 +108,8 @@ export function CompanyOverview() {
                 className={`py-3.5 ${index % 2 === 0 ? "pr-3.5" : "border-l border-line pl-4"} ${index < metrics.length - 2 ? "border-b border-line" : ""}`}
               >
                 <div className="text-[21px] font-normal tracking-[-0.01em] text-foreground">{metric.value ?? "—"}</div>
-                <div className="mt-1 text-[12.5px] text-soft">{metric.label}</div>
+                <div className="mt-1 text-[12.5px] text-soft">{metric.label} <AskAboutRatio label={metric.label} /></div>
+                {metric.period ? <div className="mt-0.5 text-[11px] text-faint">{metric.period}</div> : null}
                 {metric.hint ? <div className="mt-1 text-[11.5px] leading-snug text-faint">{metric.hint}</div> : null}
               </div>
             ))}
@@ -218,6 +222,7 @@ export function CompanyOverview() {
               </div>
               <Row label="Revenue growth" value={formatGrowthPercent(financials?.revenueGrowth)} />
               <Row label="EPS growth" value={formatGrowthPercent(financials?.epsGrowth)} last />
+              <p className="mt-2 text-[11px] text-faint">Growth compares the latest annual filings.</p>
             </div>
             <div>
               <div className="flex pb-2.5 text-[11px] font-semibold tracking-[0.14em] text-subtle uppercase">
@@ -228,6 +233,7 @@ export function CompanyOverview() {
               <MarginRow label="Operating margin" value={financials?.operatingMargin} />
               <MarginRow label="Net margin" value={financials?.profitMargin} />
               <MarginRow label="ROE" value={financials?.roe} last />
+              {ratioPeriod ? <p className="mt-2 text-[11px] text-faint">{ratioPeriod} margins and returns.</p> : null}
             </div>
           </div>
         </section>
@@ -240,6 +246,8 @@ export function CompanyOverview() {
             <HealthStat value={financials?.debtToEquity != null ? formatNumber(financials.debtToEquity, 2) : null} label="Debt / equity" />
             <HealthStat value={financials?.currentRatio != null ? formatNumber(financials.currentRatio, 2) : null} label="Current ratio" />
           </div>
+          {financials?.asOf ? <p className="mt-3 text-[11px] text-faint">Cash and total debt from the balance sheet as of {financials.asOf}.</p> : <p className="mt-3 text-[11px] text-faint">Cash and total debt from the latest reported balance sheet.</p>}
+          <p className="mt-1 text-[11px] text-faint">Debt / equity and current ratio use the latest reported figures.</p>
           {cash != null && debt != null ? (
             <div className="mt-5 flex flex-col gap-2">
               <div className="flex h-1.5 gap-0.5">
@@ -306,10 +314,10 @@ function Row({ label, value, last = false }: { label: string; value: string | nu
 
 function MarginRow({ label, value, last = false }: { label: string; value: number | null | undefined; last?: boolean }) {
   const formatted = formatRatioPercent(value);
-  const width = value == null ? 0 : Math.min(100, Math.abs(value) <= 1 ? value * 100 : value);
+  const width = value == null ? 0 : Math.min(100, Math.abs(value) * 100);
   return (
     <div className={`flex items-center py-[11px] ${last ? "border-y" : "border-t"} border-line`}>
-      <span className="min-w-0 flex-1 text-[13.5px] text-muted">{label}</span>
+      <span className="min-w-0 flex-1 text-[13.5px] text-muted">{label} <AskAboutRatio label={label} /></span>
       <span className="mr-1 h-[3px] w-14 overflow-hidden rounded-sm bg-edge">
         <span className="block h-[3px] bg-cta" style={{ width: `${width}%` }} />
       </span>
@@ -322,7 +330,7 @@ function HealthStat({ value, label }: { value: string | null; label: string }) {
   return (
     <div>
       <div className="text-[21px] font-normal text-foreground">{value ?? "—"}</div>
-      <div className="mt-1 text-[12.5px] text-soft">{label}</div>
+      <div className="mt-1 text-[12.5px] text-soft">{label} <AskAboutRatio label={label} /></div>
     </div>
   );
 }

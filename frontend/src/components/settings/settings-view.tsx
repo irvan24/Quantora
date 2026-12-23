@@ -3,21 +3,25 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, ChartNoAxesCombined, Monitor, Shield, UserRound, Database } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined, Gauge, Monitor, Shield, UserRound, Database } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button, buttonClass } from "@/components/ui/button";
+import { platformContextFor, stagePlatformQuestion } from "@/lib/sapio-platform";
 import { SAPIO_AI_PATH } from "@/components/sapio-ai/navigation";
 import { fieldClass } from "@/components/ui/field";
-import { clearSession, displayName, initials, type AuthUser } from "@/lib/auth";
+import { clearSession, displayName, initials, resendVerification, type AuthUser } from "@/lib/auth";
 import { formatLongDate } from "@/lib/format";
 import { getThemePreference, setTheme, subscribeToTheme, type ThemePreference } from "@/lib/theme";
 import { changePassword, deleteAccount, updateProfile } from "@/lib/user";
+import { useApiQuery } from "@/lib/use-api-query";
+import { getUsage, type UsageMeter } from "@/lib/usage";
 
 const sections = [
   { id: "profile", label: "Profile", Icon: UserRound },
   { id: "appearance", label: "Appearance", Icon: Monitor },
   { id: "investment-profile", label: "Investment profile", Icon: ChartNoAxesCombined },
   { id: "security", label: "Security", Icon: Shield },
+  { id: "usage", label: "Usage", Icon: Gauge },
   { id: "privacy", label: "Privacy & data", Icon: Database },
 ];
 
@@ -79,9 +83,14 @@ export function SettingsView({ user }: { user: AuthUser }) {
             <SessionSection />
           </Section>
 
+          <Section id="usage" title="Usage" description="See the limits for this account and when they reset.">
+            <UsageSection />
+          </Section>
+
           <Section id="privacy" title="Privacy & data" description="Manage your conversations and account data.">
             <div className={cardClass}>
-              <SettingsLink href={SAPIO_AI_PATH} label="Open Sapio AI">
+              <SettingsLink href={SAPIO_AI_PATH} label="Open Sapio AI"
+                onNavigate={() => stagePlatformQuestion(user.id, "", platformContextFor("/settings"))}>
                 Open History in Sapio AI to review or delete individual conversations.
               </SettingsLink>
             </div>
@@ -110,11 +119,13 @@ function Section({ id, title, description, children }: {
   );
 }
 
-function SettingsLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
+function SettingsLink({ href, label, children, onNavigate }: {
+  href: string; label: string; children: ReactNode; onNavigate?: () => void;
+}) {
   return (
     <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm leading-6 text-muted">{children}</p>
-      <Link href={href} className={buttonClass("secondary", `${actionClass} shrink-0`)}>
+      <Link href={href} onNavigate={onNavigate} className={buttonClass("secondary", `${actionClass} shrink-0`)}>
         {label} <ArrowRight size={14} aria-hidden="true" />
       </Link>
     </div>
@@ -190,9 +201,25 @@ function AccountSection({
   const [lastName, setLastName] = useState(user.lastName ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
 
   const memberSince = formatLongDate(user.createdAt);
   const name = [displayName(user), user.lastName].filter(Boolean).join(" ");
+  const verified = user.emailVerified !== false;
+
+  async function onResendVerification() {
+    setResending(true);
+    setResendMessage(null);
+    try {
+      await resendVerification();
+      setResendMessage("Verification email sent.");
+    } catch (err) {
+      setResendMessage(err instanceof Error ? err.message : "Could not send the verification email.");
+    } finally {
+      setResending(false);
+    }
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -222,7 +249,16 @@ function AccountSection({
         <div className="min-w-0">
           <h3 className="break-words text-sm font-semibold text-foreground">{name}</h3>
           <p className="break-all text-sm text-muted">{user.email}</p>
+          <p className="mt-1 text-xs text-muted">{verified ? "Verified" : "Unverified"}</p>
           {memberSince && <p className="mt-1 text-xs text-muted">Member since {memberSince}</p>}
+          {!verified && (
+            <div className="mt-3">
+              <Button type="button" variant="secondary" className={actionClass} onClick={onResendVerification} disabled={resending}>
+                {resending ? "Sending…" : "Resend verification email"}
+              </Button>
+              {resendMessage && <p role="status" className="mt-2 text-sm text-muted">{resendMessage}</p>}
+            </div>
+          )}
         </div>
       </div>
       <form onSubmit={onSubmit} className="mt-5 grid gap-4 border-t border-edge pt-5">
@@ -254,6 +290,71 @@ function AccountSection({
         </div>
       </form>
     </div>
+  );
+}
+
+function UsageSection() {
+  const query = useApiQuery("settings-usage", getUsage, "Could not load usage.");
+
+  if (query.loading) {
+    return <div className={cardClass}><p className="text-sm text-muted">Loading usage…</p></div>;
+  }
+  if (query.error || !query.data) {
+    return (
+      <div className={cardClass}>
+        <p role="alert" className="text-sm text-danger-text">{query.error ?? "Could not load usage."}</p>
+        <Button type="button" variant="secondary" className={`${actionClass} mt-3`} onClick={query.reload}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+
+  const usage = query.data;
+  const rows: { label: string; period: string; meter: UsageMeter }[] = [
+    { label: "Sapio AI messages", period: "Today", meter: usage.chatMessages },
+    { label: "Web searches", period: "This month", meter: usage.webSearches },
+    { label: "Document analyses", period: "This month", meter: usage.documentAnalyses },
+    { label: "Deep Research", period: "This month", meter: usage.deepResearch },
+    { label: "Simultaneous generations", period: "Now", meter: usage.concurrentGenerations },
+  ];
+
+  return (
+    <div className={cardClass}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-sm font-semibold text-foreground">{usage.plan === "PRO" ? "Pro" : "Free"} plan</h3>
+        <p className="text-xs text-muted">Limits are enforced on the server.</p>
+      </div>
+      <ul className="mt-4 grid gap-4">
+        {rows.map(({ label, period, meter }) => (
+          <UsageRow key={label} label={label} period={period} meter={meter} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function UsageRow({ label, period, meter }: { label: string; period: string; meter: UsageMeter }) {
+  const unlimited = meter.limit <= 0;
+  const ratio = meter.limit > 0 ? Math.min(1, meter.used / meter.limit) : 0;
+  const reset = formatLongDate(meter.resetsAt);
+  return (
+    <li>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        <p className="text-sm text-muted">
+          {unlimited ? "Not included" : `${meter.used} of ${meter.limit}`}
+        </p>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
+        <div className="h-full rounded-full bg-cta" style={{ width: `${Math.round(ratio * 100)}%` }} />
+      </div>
+      <p className="mt-1.5 text-xs text-muted">
+        {period}
+        {reset && label !== "Simultaneous generations" ? ` · Resets ${reset}` : ""}
+        {!unlimited && meter.remaining === 0 ? " · Limit reached" : ""}
+      </p>
+    </li>
   );
 }
 

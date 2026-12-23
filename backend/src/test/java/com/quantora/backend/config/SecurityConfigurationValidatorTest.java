@@ -61,8 +61,7 @@ class SecurityConfigurationValidatorTest {
 
     @Test
     void allowsAProductionSecretAndHttpsOrigin() {
-        MockEnvironment prod = new MockEnvironment();
-        prod.setActiveProfiles("prod");
+        MockEnvironment prod = production();
 
         assertThatCode(() -> SecurityConfigurationValidator.validate(
                 withSecret("a-random-production-secret-of-sufficient-length-123"), httpsOrigin(), cookiesDisabled(), prod))
@@ -71,8 +70,7 @@ class SecurityConfigurationValidatorTest {
 
     @Test
     void refusesOpenOrHttpOriginsOutsideDev() {
-        MockEnvironment prod = new MockEnvironment();
-        prod.setActiveProfiles("prod");
+        MockEnvironment prod = production();
         JwtProperties secret = withSecret("a-random-production-secret-of-sufficient-length-123");
 
         assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
@@ -88,8 +86,7 @@ class SecurityConfigurationValidatorTest {
 
     @Test
     void refusesEnabledCookiesWithoutSecureOutsideDev() {
-        MockEnvironment prod = new MockEnvironment();
-        prod.setActiveProfiles("prod");
+        MockEnvironment prod = production();
         JwtProperties secret = withSecret("a-random-production-secret-of-sufficient-length-123");
 
         assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
@@ -100,13 +97,31 @@ class SecurityConfigurationValidatorTest {
 
     @Test
     void allowsEnabledCookiesWithSecureOutsideDev() {
-        MockEnvironment prod = new MockEnvironment();
-        prod.setActiveProfiles("prod");
+        MockEnvironment prod = production();
         JwtProperties secret = withSecret("a-random-production-secret-of-sufficient-length-123");
 
         assertThatCode(() -> SecurityConfigurationValidator.validate(
                 secret, httpsOrigin(), secureCookies(), prod))
                 .doesNotThrowAnyException();
+    }
+
+    @Test
+    void refusesMissingForwardedHeadersOutsideDev() {
+        MockEnvironment prod = new MockEnvironment();
+        prod.setActiveProfiles("prod");
+        JwtProperties secret = withSecret("a-random-production-secret-of-sufficient-length-123");
+
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), prod))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("FORWARD_HEADERS_STRATEGY");
+    }
+
+    private static MockEnvironment production() {
+        MockEnvironment prod = new MockEnvironment();
+        prod.setActiveProfiles("prod");
+        prod.setProperty("server.forward-headers-strategy", "native");
+        return prod;
     }
 
     @Test
@@ -126,5 +141,61 @@ class SecurityConfigurationValidatorTest {
         assertThat(SecurityConfigurationValidator.isUnsafeProductionOrigin("http://localhost:*")).isTrue();
         assertThat(SecurityConfigurationValidator.isUnsafeProductionOrigin("https://app.quantora.test")).isFalse();
         assertThat(SecurityConfigurationValidator.isUnsafeProductionOrigin("https://*.quantora.test")).isFalse();
+    }
+
+    @Test
+    void refusesMissingHttpsFrontendUrlAndResendKeyOutsideDev() {
+        MockEnvironment prod = production();
+        JwtProperties secret = withSecret("a-random-production-secret-of-sufficient-length-123");
+        MailProperties resendWithoutKey = new MailProperties(
+                "resend",
+                new MailProperties.Resend("https://api.resend.com", "", "noreply@quantora.test", "Sapio")
+        );
+        MailProperties resendWithKey = new MailProperties(
+                "resend",
+                new MailProperties.Resend("https://api.resend.com", "re_test_key", "noreply@quantora.test", "Sapio")
+        );
+        MailProperties stub = new MailProperties(
+                "stub",
+                new MailProperties.Resend("https://api.resend.com", "re_test_key", "noreply@quantora.test", "Sapio")
+        );
+        MailProperties sandboxSender = new MailProperties(
+                "resend",
+                new MailProperties.Resend("https://api.resend.com", "re_test_key", "onboarding@resend.dev", "Sapio")
+        );
+
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), new FrontendProperties(""), resendWithKey, prod))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("FRONTEND_PUBLIC_URL");
+
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), new FrontendProperties("http://localhost:3001"), resendWithKey, prod))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("FRONTEND_PUBLIC_URL");
+
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), new FrontendProperties("https://app.quantora.test"), resendWithoutKey, prod))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("RESEND_API_KEY");
+
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), new FrontendProperties("https://app.quantora.test"), stub, prod))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MAIL_PROVIDER");
+
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), new FrontendProperties("https://app.quantora.test"), sandboxSender, prod))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("RESEND_FROM_EMAIL");
+
+        assertThatCode(() -> SecurityConfigurationValidator.validate(
+                secret,
+                httpsOrigin(),
+                cookiesDisabled(),
+                new FrontendProperties("https://app.quantora.test"),
+                resendWithKey,
+                prod
+        )).doesNotThrowAnyException();
     }
 }

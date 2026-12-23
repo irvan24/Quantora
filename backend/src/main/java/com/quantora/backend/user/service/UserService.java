@@ -2,7 +2,13 @@ package com.quantora.backend.user.service;
 
 import com.quantora.backend.auth.dto.UserResponse;
 import com.quantora.backend.auth.security.AuthCookieService;
+import com.quantora.backend.auth.security.SecureTokens;
+import com.quantora.backend.auth.service.EmailVerificationService;
+import com.quantora.backend.auth.service.PasswordResetService;
 import com.quantora.backend.auth.service.RefreshTokenService;
+import com.quantora.backend.config.FrontendProperties;
+import com.quantora.backend.mail.MailDeliveryException;
+import com.quantora.backend.mail.TransactionalMailService;
 import com.quantora.backend.user.dto.ChangePasswordRequest;
 import com.quantora.backend.user.dto.DeleteAccountRequest;
 import com.quantora.backend.user.dto.UpdateProfileRequest;
@@ -25,7 +31,11 @@ public class UserService {
     private final ActiveUsers activeUsers;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
+    private final PasswordResetService passwordResetService;
+    private final EmailVerificationService emailVerificationService;
     private final AuthCookieService authCookieService;
+    private final TransactionalMailService mailService;
+    private final FrontendProperties frontendProperties;
     private final ApplicationEventPublisher events;
 
     public UserService(
@@ -33,14 +43,22 @@ public class UserService {
             ActiveUsers activeUsers,
             PasswordEncoder passwordEncoder,
             RefreshTokenService refreshTokenService,
+            PasswordResetService passwordResetService,
+            EmailVerificationService emailVerificationService,
             AuthCookieService authCookieService,
+            TransactionalMailService mailService,
+            FrontendProperties frontendProperties,
             ApplicationEventPublisher events
     ) {
         this.userRepository = userRepository;
         this.activeUsers = activeUsers;
         this.passwordEncoder = passwordEncoder;
         this.refreshTokenService = refreshTokenService;
+        this.passwordResetService = passwordResetService;
+        this.emailVerificationService = emailVerificationService;
         this.authCookieService = authCookieService;
+        this.mailService = mailService;
+        this.frontendProperties = frontendProperties;
         this.events = events;
     }
 
@@ -63,8 +81,15 @@ public class UserService {
             throw new InvalidCurrentPasswordException();
         }
         user.setPassword(passwordEncoder.encode(request.newPassword()));
+        user.setAuthVersion(user.getAuthVersion() + 1);
         userRepository.save(user);
         refreshTokenService.revokeAllForUser(userId);
+        passwordResetService.invalidateForUser(userId);
+        try {
+            mailService.sendPasswordChanged(user.getEmail(), frontendProperties.requireFrontendBaseUrl() + "/login");
+        } catch (MailDeliveryException | IllegalStateException ignored) {
+            // The password is already changed; a missing confirmation email must not roll that back.
+        }
     }
 
     /**
@@ -79,8 +104,18 @@ public class UserService {
         }
         events.publishEvent(new AccountDeletedEvent(userId));
         user.setDeletedAt(LocalDateTime.now());
+        user.setFirstName(null);
+        user.setLastName(null);
+        user.setEmail("deleted-" + user.getId() + "@invalid.quantora");
+        user.setPassword(passwordEncoder.encode(SecureTokens.generate()));
+        user.setEmailVerified(false);
+        user.setEmailVerifiedAt(null);
+        user.setOnboardingCompleted(false);
+        user.setAuthVersion(user.getAuthVersion() + 1);
         userRepository.save(user);
-        refreshTokenService.revokeAllForUser(userId);
+        refreshTokenService.deleteAllForUser(userId);
+        passwordResetService.deleteForUser(userId);
+        emailVerificationService.deleteForUser(userId);
         authCookieService.clearAuthCookies(response);
     }
 

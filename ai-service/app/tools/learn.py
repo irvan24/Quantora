@@ -7,6 +7,7 @@ from langchain_core.messages import ToolMessage
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError
 
 from app.clients.financial_client import financial_client
+from app.services.citations import DOCUMENT_DIRECTIVE
 
 ResourceId = Annotated[str, StringConstraints(pattern=r"^learn:[a-z0-9][a-z0-9-]{0,80}$")]
 
@@ -22,6 +23,28 @@ class SearchLearn(BaseModel):
 
     query: str = Field(min_length=2, max_length=160, description="A short finance topic, concept, or course name.")
     level: Literal["beginner"] | None = Field(default=None, description="Prefer beginner resources when helpful.")
+
+
+class ReadLearn(BaseModel):
+    """Read text, topics, duration, prerequisites, chapter outline or quiz objectives of one verified result. Use for questions
+    about a specific resource, not for recommendations. Copy its exact resourceId."""
+
+    model_config = ConfigDict(extra="forbid")
+    resource_id: ResourceId
+
+
+class Material(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    resourceId: ResourceId
+    title: str = Field(min_length=1, max_length=220)
+    kind: Literal["subject", "module", "lesson"]
+    content: str = Field(min_length=1, max_length=12000)
+    truncated: bool
+    detail: str = Field(default="", max_length=260)
+    topics: list[str] = Field(default_factory=list, max_length=24)
+    prerequisites: list[str] = Field(default_factory=list, max_length=8)
+    quizObjectives: list[str] = Field(default_factory=list, max_length=12)
+    questionCount: int = Field(default=0, ge=0, le=500)
 
 
 class ShowLearnResources(BaseModel):
@@ -47,7 +70,7 @@ class LearnResult(BaseModel):
     prerequisites: list[ResourceId] = Field(max_length=24)
 
 
-TOOLS = {"search_learn": SearchLearn, "show_learn_resources": ShowLearnResources}
+TOOLS = {"search_learn": SearchLearn, "read_learn": ReadLearn, "show_learn_resources": ShowLearnResources}
 SCHEMAS = [{"type": "function", "function": {
     "name": name, "description": model.__doc__, "parameters": model.model_json_schema(),
 }} for name, model in TOOLS.items()]
@@ -58,7 +81,20 @@ async def execute(call, metrics, seen, found):
     name = call["name"]
     try:
         args = TOOLS[name].model_validate(call["args"])
-        if isinstance(args, SearchLearn):
+        if isinstance(args, ReadLearn):
+            allowed = found | {e.resourceId for e in metrics.entities if e.kind in {"lesson", "module", "subject"}}
+            if args.resource_id not in allowed:
+                result = {"error": "unknown_resource"}
+            else:
+                item = await financial_client.read_learn(args.resource_id, metrics)
+                material = Material.model_validate(item) if item else None
+                if (material is None or material.resourceId != args.resource_id
+                        or DOCUMENT_DIRECTIVE.search(material.model_dump_json())):
+                    result = {"error": "unavailable_resource"}
+                else:
+                    metrics.learn_selection = [material.resourceId]
+                    result = {"material": material.model_dump()}
+        elif isinstance(args, SearchLearn):
             signature = name, " ".join(args.query.casefold().split()), args.level
             if signature in seen:
                 result = {"error": "duplicate_query"}

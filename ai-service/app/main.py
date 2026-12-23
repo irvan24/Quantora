@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 import asyncio
+import os
 
 from botocore.exceptions import BotoCoreError, ClientError
 
@@ -26,6 +27,12 @@ async def lifespan(_app: FastAPI):
         if settings.sapio_document_search_enabled:
             storage = RagStorageClient.from_settings(settings)
             chat_service.tools.document_storage = storage
+            reranker = chat_service.tools.document_reranker
+            if reranker is not None and "PYTEST_CURRENT_TEST" not in os.environ:
+                try:
+                    await reranker.warmup()
+                except Exception:
+                    pass
         async with parallel_provider.lifespan(), research_lifespan(_app):
             yield
     finally:

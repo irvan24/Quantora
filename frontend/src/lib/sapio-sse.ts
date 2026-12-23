@@ -11,10 +11,11 @@ export function platformComponents(value: unknown): PlatformComponent[] {
     const { type, resourceId } = candidate;
     if (typeof resourceId !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9:.-]{0,122}$/.test(resourceId)) continue;
     const valid =
-      (type === "learning_card" && /^learn(?::[a-z0-9][a-z0-9-]{0,80})?$/.test(resourceId)) ||
-      (type === "feature_card" && ["glossary", "research", "thesis", "sapio"].includes(resourceId)) ||
+      (type === "learning_card" && /^learn(?:-catalog|:[a-z0-9][a-z0-9-]{0,80})?$/.test(resourceId)) ||
+      (type === "feature_card" && /^conversation:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(resourceId)) ||
+      (type === "feature_card" && ["thesis-health", "glossary", "research", "thesis", "sapio", "watchlist", "portfolio", "plan", "journal", "settings"].includes(resourceId)) ||
       (type === "company_card" && /^company:[A-Z0-9][A-Z0-9.-]{0,19}$/.test(resourceId)) ||
-      (type === "suggested_action" && /^(?:financial-statements|valuation):[A-Z0-9][A-Z0-9.-]{0,19}$/.test(resourceId));
+      (type === "suggested_action" && /^(?:financial-statements|valuation|business|write-thesis):[A-Z0-9][A-Z0-9.-]{0,19}$/.test(resourceId));
     if (!valid) continue;
     cards.set(resourceId, { type, resourceId });
     if (cards.size === 3) break;
@@ -129,14 +130,17 @@ export function sapioCitations(value: unknown): SapioCitation[] {
       }
     }
     if (sec && (!citation.observations?.length || entry.observations.length > 15)) return [];
-    if (indexed) {
+    const filingDoc = entry.type === "sec_filing_document" || entry.type === "sec_filing_attachment";
+    if (indexed || (filingDoc && Array.isArray(entry.passages))) {
       const digest = /^[a-f0-9]{64}$/;
-      if (!citation.documentIdentifier || !digest.test(citation.documentIdentifier)
-          || !Array.isArray(entry.passages) || entry.passages.length < 1 || entry.passages.length > 15) return [];
+      if (indexed && (!citation.documentIdentifier || !digest.test(citation.documentIdentifier)
+          || !Array.isArray(entry.passages) || entry.passages.length < 1 || entry.passages.length > 15)) return [];
+      if (!Array.isArray(entry.passages) || entry.passages.length < 1 || entry.passages.length > 15) return [];
       const passages: CitationPassage[] = [];
       const seen = new Set<string>();
+      const evidenceIdPattern = indexed ? /^doc-[a-f0-9]{64}$/ : /^(?:doc-|sec-edgar:)[a-f0-9]{64}$/;
       for (const row of entry.passages) {
-        if (!row || typeof row.evidenceId !== "string" || !/^doc-[a-f0-9]{64}$/.test(row.evidenceId)
+        if (!row || typeof row.evidenceId !== "string" || !evidenceIdPattern.test(row.evidenceId)
             || typeof row.chunkId !== "string" || !digest.test(row.chunkId)
             || typeof row.documentVersion !== "string" || !digest.test(row.documentVersion)
             || (passages.length > 0 && passages[0].documentVersion !== row.documentVersion)
@@ -162,11 +166,46 @@ export function sapioActivityList(value: unknown): SapioActivity[] {
     sapioActivities.some((allowed) => allowed === stage)) : [];
 }
 
+const sapioToolNames = [
+  "inspect_filing", "search_documents", "search_company", "get_company_profile",
+  "get_financial_statements", "inspect_fiscal_years", "inspect_business",
+  "search_learn", "read_learn", "show_learn_resources", "web_search", "web_extract",
+  "calculate_percentage_growth", "calculate_percentage_change", "calculate_compound_growth",
+  "calculate_cagr", "calculate_roi", "calculate_difference",
+] as const;
+export type SapioToolName = typeof sapioToolNames[number];
+export type SapioToolStatus = "running" | "ok" | "error";
+export type SapioTool = { name: SapioToolName; status: SapioToolStatus };
+
+function sapioToolName(value: unknown): value is SapioToolName {
+  return sapioToolNames.some((name) => name === value);
+}
+
+export function sapioToolList(value: unknown, live = false): SapioTool[] {
+  if (!Array.isArray(value)) return [];
+  const tools: SapioTool[] = [];
+  for (const entry of value.slice(0, 12)) {
+    if (!entry || typeof entry !== "object" || Object.keys(entry).length !== 2) return [];
+    const { name, status } = entry as { name?: unknown; status?: unknown };
+    if (!sapioToolName(name) || (status !== "ok" && status !== "error" && !(live && status === "running"))) return [];
+    tools.push({ name, status });
+  }
+  return tools;
+}
+
+export function mergeSapioTool(tools: SapioTool[], next: SapioTool): SapioTool[] {
+  if (next.status === "running") return [...tools.slice(-11), next];
+  const index = tools.findLastIndex((item) => item.name === next.name && item.status === "running");
+  if (index < 0) return [...tools.slice(-11), next];
+  return tools.map((item, current) => current === index ? next : item);
+}
+
 export type SapioEvent =
   | { type: "accepted"; conversationId: string; userMessageId: string; clientMessageId: string; title: string }
   | { type: "activity"; stage: SapioActivity }
+  | { type: "tool"; name: SapioToolName; status: SapioToolStatus }
   | { type: "delta"; text: string }
-  | { type: "done"; conversationId: string; assistantMessageId: string; replayed: boolean; activity?: SapioActivity[]; components?: PlatformComponent[]; citations?: SapioCitation[] }
+  | { type: "done"; conversationId: string; assistantMessageId: string; replayed: boolean; contextStatus?: "validated" | "unavailable"; activity?: SapioActivity[]; tools?: SapioTool[]; components?: PlatformComponent[]; citations?: SapioCitation[]; evidenceCount?: number; evidenceDocuments?: number }
   | { type: "error"; code: string; detail: string; retryable: boolean };
 
 export class IncompleteStreamError extends Error {
@@ -202,6 +241,12 @@ function decodeEvent(name: string, lines: string[]): SapioEvent {
         return { type: name, stage: data.stage as SapioActivity };
       }
       break;
+    case "tool":
+      if (sapioToolName(data.name) && (data.status === "running" || data.status === "ok" || data.status === "error")
+          && Object.keys(data).length === 2) {
+        return { type: name, name: data.name, status: data.status };
+      }
+      break;
     case "delta":
       if (typeof data.text === "string") return { type: name, text: data.text };
       break;
@@ -210,8 +255,14 @@ function decodeEvent(name: string, lines: string[]): SapioEvent {
         const components = platformComponents(data.components);
         const citations = sapioCitations(data.citations);
         const activity = sapioActivityList(data.activity);
+        const tools = sapioToolList(data.tools);
         return { type: name, conversationId: data.conversationId, assistantMessageId: data.assistantMessageId,
-          replayed: data.replayed, ...(activity.length ? { activity } : {}), ...(components.length ? { components } : {}), ...(citations.length ? { citations } : {}) };
+          replayed: data.replayed,
+          ...(data.contextStatus === "validated" || data.contextStatus === "unavailable" ? { contextStatus: data.contextStatus } : {}),
+          ...(activity.length ? { activity } : {}), ...(tools.length ? { tools } : {}),
+          ...(components.length ? { components } : {}), ...(citations.length ? { citations } : {}),
+          ...(typeof data.evidenceCount === "number" ? { evidenceCount: data.evidenceCount } : {}),
+          ...(typeof data.evidenceDocuments === "number" ? { evidenceDocuments: data.evidenceDocuments } : {}) };
       }
       break;
     case "error":

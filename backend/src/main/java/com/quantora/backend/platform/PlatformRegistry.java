@@ -1,11 +1,15 @@
 package com.quantora.backend.platform;
 
-import com.quantora.backend.marketdata.FinancialReadProvider;
 import com.quantora.backend.common.exception.ServiceUnavailableException;
-import org.springframework.beans.factory.annotation.Qualifier;
 import com.quantora.backend.common.exception.TooManyRequestsException;
+import com.quantora.backend.instrument.InstrumentSymbols;
+import com.quantora.backend.marketdata.FinancialRead.Identity;
+import com.quantora.backend.marketdata.FinancialReadProvider;
+import com.quantora.backend.marketdata.reference.CompanyReferenceProvider;
+import com.quantora.backend.reflect.repository.InvestmentThesisRepository;
 import com.quantora.backend.reflect.repository.ThesisDraftRepository;
 import jakarta.validation.constraints.Size;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
@@ -23,18 +27,39 @@ import java.util.stream.Collectors;
 @Component
 public class PlatformRegistry {
     private static final Pattern IDENTIFIER = Pattern.compile("[a-z0-9][a-z0-9-]{0,80}");
-    private static final Pattern SYMBOL = Pattern.compile("[A-Z0-9][A-Z0-9.\\-]{0,19}");
     private final Map<String, Feature> features;
     private final PlatformLearnCatalog catalog;
     private final FinancialReadProvider market;
     private final ThesisDraftRepository drafts;
-    private final boolean companyContextEnabled;
+    private final InvestmentThesisRepository theses;
+    private final CompanyReferenceProvider listings;
+    private final boolean financialToolsEnabled;
+    private static final Pattern EXCHANGE = Pattern.compile("[A-Za-z0-9 .&-]{1,24}");
+    // Only the label is a selection hint. Values must come from separate, authorized evidence.
+    private static final Map<String, String> METRICS = Map.of(
+            "pe-ratio", "P/E ratio", "peg-ratio", "PEG ratio", "current-ratio", "Current ratio",
+            "operating-margin", "Operating margin", "net-margin", "Net margin", "gross-margin", "Gross margin",
+            "debt-equity", "Debt to equity", "roe", "Return on equity", "fcf-margin", "Free cash flow margin");
+    private static final Map<String, String> RESEARCH_PAGES = Map.of(
+            "companies", "Companies", "industries", "Industries", "economy", "Economy", "economy-us", "US economy");
+    private static final Map<String, String> WORKSPACES = Map.of(
+            "home", "Home", "watchlist", "Watchlist", "journal", "Journal",
+            "plan", "Plan", "settings", "Settings", "portfolio", "Portfolio", "thesis", "Thesis Builder");
+
     @Value("${SAPIO_DEEP_RESEARCH_ENABLED:false}")
     private boolean deepResearchEnabled;
 
     public record Feature(String id, String title, String description, String route, String availability, String type,
                           List<String> capabilities, List<String> limitations, List<String> requiredParameters,
-                          List<String> related, String access) {}
+                          List<String> related, String access, String descriptionFr, List<String> aliases) {}
+
+    List<Feature> guides() {
+        return List.copyOf(features.values());
+    }
+
+    boolean available(String id) {
+        return featureAvailable(features.get(id));
+    }
 
     public record Capability(String id, String title, String description, boolean available,
                              boolean listingRequired) {}
@@ -53,6 +78,82 @@ public class PlatformRegistry {
         return ids.isEmpty() || !featureAvailable(features.get("learn")) ? List.of() : catalog.orderSelection(ids);
     }
 
+    public record Material(String resourceId, String kind, String title, String content, boolean truncated,
+                           String detail, List<String> topics, List<String> prerequisites,
+                           List<String> quizObjectives, int questionCount) {}
+
+    public Material material(String key) {
+        if (key == null || !key.matches("learn:[a-z0-9][a-z0-9-]{0,80}") || !available("learn")) return null;
+        return catalog.material(key);
+    }
+
+    static String labelKey(String value) {
+        return PlatformRouter.normalize(value).replaceAll("[^\\p{L}\\p{N}]+", " ").strip();
+    }
+
+    public record Entity(@com.fasterxml.jackson.annotation.JsonIgnore String key, String kind, String title,
+                         String description, String symbol, String exchange, String resourceId, boolean exact) {}
+
+    public List<Entity> entities(String text, Context context, Page page, List<String> memory, boolean learn) {
+        if (context != null && page == null) return List.of();
+        String query = labelKey(text);
+        var ids = new java.util.LinkedHashSet<String>();
+        if (learn && page != null && "Learn".equals(page.section()) && context != null && context.resourceId() != null) {
+            var active = catalog.find(context.resourceId(), context.resourceType());
+            if (active != null) ids.add(active.resourceId());
+        }
+        ids.addAll(memory);
+        if (page != null && page.symbol() != null && !"Owned thesis workspace".equals(page.section()))
+            ids.add("company:" + page.symbol());
+        var named = new java.util.LinkedHashSet<String>();
+        if (!query.isBlank() && query.length() <= 220) {
+            if (learn && available("learn")) named.addAll(catalog.named(query));
+            if (text.strip().matches("[$]?[A-Z][A-Z0-9.-]{0,9}") && listings != null) {
+                String symbol = text.strip().replace("$", "");
+                try {
+                    if (listings.lookup(List.of(symbol)).stream().filter(l -> l.canOpen() && symbol.equals(l.symbol())).count() == 1)
+                        named.add("company:" + symbol);
+                } catch (ServiceUnavailableException unavailable) { /* No confirmed issuer. */ }
+            }
+            features.values().stream().filter(f -> f.requiredParameters().isEmpty() && labelKey(f.title()).equals(query))
+                    .map(Feature::id).forEach(named::add);
+        }
+        var result = new java.util.ArrayList<Entity>();
+        for (String id : java.util.stream.Stream.concat(named.stream(), ids.stream()).distinct().toList()) {
+            if (result.size() >= 12) break;
+            if (id.startsWith("filing:")) {
+                var parts = id.split(":", 3);
+                result.add(new Entity(id, "filing", parts[2], parts[1], parts[2].split(" · ")[0], null, null, false));
+                continue;
+            }
+            if (id.startsWith("thesis@") && available("thesis")) {
+                result.add(new Entity(id, "saved", "Saved investment thesis", "", null, null, null, false));
+                continue;
+            }
+            if (id.startsWith("conversation:") || id.startsWith("document:")) {
+                boolean doc = id.startsWith("document:");
+                result.add(new Entity(id, doc ? "document" : "saved", doc ? "Indexed document" : "Saved report or conversation",
+                        "", null, null, doc ? id : null, false));
+                continue;
+            }
+            boolean study = id.startsWith("learn:");
+            if (study && !learn) continue;
+            var card = resolve(id);
+            if (card == null) continue;
+            var kind = study ? catalog.kind(id) : card.symbol() == null ? "feature" : "listing";
+            var feature = features.get(id);
+            String details = card.description();
+            if (feature != null) {
+                details += " " + String.join(". ", feature.capabilities());
+                if (!feature.limitations().isEmpty()) details += " Limits — " + String.join(". ", feature.limitations());
+                details = details.substring(0, Math.min(900, details.length()));
+            }
+            result.add(new Entity(id, kind, card.title(), details, card.symbol(), card.exchange(),
+                    study ? id : null, labelKey(card.title()).equals(query) || query.equalsIgnoreCase(card.symbol())));
+        }
+        return List.copyOf(result);
+    }
+
     public record LearnEvidence(String resourceId, String title, List<String> topics) {}
 
     public List<LearnEvidence> learnEvidence(List<String> resources) {
@@ -68,7 +169,15 @@ public class PlatformRegistry {
     public record Context(@Size(max = 24) String section, @Size(max = 24) String resourceType,
                           @Size(max = 81) String resourceId, @Size(max = 20) String symbol, @Size(max = 24) String exchange) {}
 
-    public record Page(String section, String symbol, String detail) {}
+    public record Page(String section, String symbol, String detail, String exchange) {
+        public Page(String section, String symbol, String detail) {
+            this(section, symbol, detail, null);
+        }
+    }
+
+    boolean deepResearchEnabled() {
+        return deepResearchEnabled;
+    }
 
     public boolean learningAvailable() {
         return catalog.available();
@@ -76,12 +185,15 @@ public class PlatformRegistry {
 
     public PlatformRegistry(ObjectMapper json, PlatformLearnCatalog catalog,
                             @Qualifier("aiFinancialReadProvider") FinancialReadProvider market,
-                            ThesisDraftRepository drafts,
-                            @Value("${SAPIO_FINANCIAL_TOOLS_ENABLED:false}") boolean companyContextEnabled) throws IOException {
+                            ThesisDraftRepository drafts, InvestmentThesisRepository theses,
+                            CompanyReferenceProvider listings,
+                            @Value("${SAPIO_FINANCIAL_TOOLS_ENABLED:false}") boolean financialToolsEnabled) throws IOException {
         this.catalog = catalog;
         this.market = market;
         this.drafts = drafts;
-        this.companyContextEnabled = companyContextEnabled;
+        this.theses = theses;
+        this.listings = listings;
+        this.financialToolsEnabled = financialToolsEnabled;
         try (var input = new ClassPathResource("platform-registry.json").getInputStream()) {
             List<Feature> entries = json.readValue(input, new TypeReference<>() {});
             features = entries.stream().collect(Collectors.toUnmodifiableMap(Feature::id, Function.identity()));
@@ -99,13 +211,19 @@ public class PlatformRegistry {
                     result.add(new Capability(feature.id(), feature.title(), description, available,
                             !feature.requiredParameters().isEmpty()));
                 });
-        if (!deepResearchEnabled) result.add(new Capability("deep-research", "Deep Research", "", false, false));
+        result.add(new Capability("deep-research", "Deep Research",
+                deepResearchEnabled ? "Select this mode to investigate a standalone financial question." : "",
+                deepResearchEnabled, false));
         return List.copyOf(result);
     }
 
     public Card resolve(String key) {
         if (key == null || key.length() > 123) return null;
-        if (key.startsWith("learn:")) return catalog.find(key.substring(6));
+        if (key.equals("learn-catalog") && available("learn") && catalog.available()) {
+            return new Card("learning_card", key, "Learn · Catalogue", "Explore all subjects and modules.",
+                    "/learn/catalog", null, null, null, null, null);
+        }
+        if (key.startsWith("learn:")) return available("learn") ? catalog.find(key.substring(6)) : null;
         String[] parts = key.split(":", -1);
         Feature feature = features.get(parts[0]);
         if (feature == null || parts.length > 2 || !featureAvailable(feature)) return null;
@@ -116,7 +234,7 @@ public class PlatformRegistry {
         }
         var identity = parts.length == 2 ? identity(parts[1], null) : null;
         if (identity == null) return null;
-        return new Card(feature.type(), key, feature.type().equals("company_card") ? identity.name() : feature.title(),
+        return new Card(feature.type(), key, feature.type().equals("company_card") ? safeName(identity.name()) : feature.title(),
                 feature.description(), feature.route().replace("{symbol}", identity.symbol()), null,
                 identity.symbol(), identity.exchange(), identity.sector(), null);
     }
@@ -144,49 +262,80 @@ public class PlatformRegistry {
     }
 
     public Page validateContext(Long userId, Context context) {
-        if (context == null || context.section() == null) return null;
+        if (userId == null || context == null || context.section() == null) return null;
         String section = context.section();
+        var resource = context.resourceId();
+        if ("workspace".equals(context.resourceType())) {
+            if (context.symbol() != null || context.exchange() != null) return null;
+            if (section.equals("research")) {
+                if (resource != null && !RESEARCH_PAGES.containsKey(resource)) return null;
+                return new Page("Research", null, resource == null ? null : RESEARCH_PAGES.get(resource));
+            }
+            if (section.equals("learn")) {
+                if (resource == null) return new Page("Learn", null, null);
+                if (resource.equals("catalog")) return new Page("Learn", null, "Catalog");
+                if (resource.equals("glossary") && catalog.glossaryAvailable()) return new Page("Learn", null, "Glossary");
+                return null;
+            }
+            return resource == null && WORKSPACES.containsKey(section)
+                    ? new Page(WORKSPACES.get(section), null, null) : null;
+        }
         if (section.equals("learn")) {
-            if (!List.of("subject", "module", "lesson").contains(String.valueOf(context.resourceType()))
-                    || context.resourceId() == null || !IDENTIFIER.matcher(context.resourceId()).matches()) return null;
-            var lesson = catalog.find(context.resourceId(), context.resourceType());
+            if (context.symbol() != null || context.exchange() != null || resource == null
+                    || !IDENTIFIER.matcher(resource).matches()
+                    || !List.of("subject", "module", "lesson").contains(String.valueOf(context.resourceType()))) return null;
+            var lesson = catalog.find(resource, context.resourceType());
             return lesson == null ? null : new Page("Learn", null, lesson.title());
         }
-        if (section.equals("research") && "workspace".equals(context.resourceType()) && context.symbol() == null) {
-            return new Page("Research", null, null);
-        }
-        if (!List.of("company", "financial-statements", "valuation", "research", "thesis").contains(section)
-                || !List.of("listing", "draft").contains(String.valueOf(context.resourceType()))) return null;
         String symbol = normalizeSymbol(context.symbol());
         if (symbol == null) return null;
         if (section.equals("thesis")) {
-            return "draft".equals(context.resourceType()) && drafts.findByUserIdAndSymbol(userId, symbol).isPresent()
-                    ? new Page("Owned thesis workspace", null, null) : null;
+            if (!"draft".equals(context.resourceType()) || resource != null || context.exchange() != null) return null;
+            // Do not fetch a thesis body, even for the correct owner. A new editor has no saved content.
+            if (theses.existsByUserIdAndSymbol(userId, symbol) || drafts.existsByUserIdAndSymbol(userId, symbol)) {
+                return new Page("Owned thesis workspace", symbol, null);
+            }
+            var listing = identity(symbol, null);
+            return listing == null ? null : new Page("Thesis Builder", symbol, safeName(listing.name()), listing.exchange());
         }
-        if (!"listing".equals(context.resourceType())) return null;
+        if (!"listing".equals(context.resourceType())
+                || !List.of("company", "financial-statements", "valuation", "business", "research").contains(section)) return null;
+        if (resource != null && (!List.of("company", "financial-statements", "valuation").contains(section)
+                || !METRICS.containsKey(resource))) return null;
         var identity = identity(symbol, context.exchange());
-        return identity == null ? null : new Page(features.get(section).title(), identity.symbol(), null);
+        if (identity == null) return null;
+        String detail = safeName(identity.name());
+        if (resource != null) detail += " · Metric: " + METRICS.get(resource);
+        return new Page(features.get(section).title(), identity.symbol(), detail, identity.exchange());
     }
 
-    private com.quantora.backend.marketdata.FinancialRead.Identity identity(String symbol, String exchange) {
-        if (!companyContextEnabled) return null;
-        symbol = normalizeSymbol(symbol);
-        if (symbol == null || (exchange != null && !exchange.matches("[A-Za-z0-9 .&-]{1,24}"))) return null;
-        String exact = symbol;
+    private static String safeName(String name) {
+        String plain = name.replaceAll("[<>·\\p{Cntrl}]", " ").strip();
+        return plain.substring(0, plain.offsetByCodePoints(0, Math.min(140, plain.codePointCount(0, plain.length()))));
+    }
+
+    private Identity identity(String symbol, String exchange) {
+        String exact = normalizeSymbol(symbol);
+        if (exact == null || (exchange != null && (exchange.isBlank() || !EXCHANGE.matcher(exchange).matches()))) return null;
         try {
-            var rows = market.fetchIdentity(exact).rows().stream()
-                    .filter(row -> exact.equals(row.symbol()) && (exchange == null || exchange.equalsIgnoreCase(row.exchange())))
-                    .filter(row -> row.name() != null && !row.name().isBlank())
+            // The SEC company directory is local, independent of financial tool licensing and grants.
+            List<Identity> rows = financialToolsEnabled ? market.fetchIdentity(exact).rows()
+                    : listings.lookup(List.of(exact)).stream().filter(CompanyReferenceProvider.Listing::canOpen)
+                    .map(row -> new Identity(row.symbol(), row.name(), row.exchange(), null, null, null, null, row.cik()))
                     .toList();
-            return rows.size() == 1 ? rows.getFirst() : null;
+            var matches = rows.stream().filter(row -> exact.equals(row.symbol()))
+                    .filter(row -> exchange == null || exchange.equalsIgnoreCase(row.exchange())).toList();
+            if (matches.size() != 1) return null;
+            var match = matches.getFirst();
+            if (match.exchange() != null && (match.exchange().isBlank() || !EXCHANGE.matcher(match.exchange()).matches())) return null;
+            return match.name() != null && !safeName(match.name()).isBlank() ? match : null;
         } catch (TooManyRequestsException | ServiceUnavailableException ex) {
             return null;
         }
     }
 
     private static String normalizeSymbol(String symbol) {
-        if (symbol == null || symbol.length() > 20) return null;
-        String value = symbol.toUpperCase(Locale.ROOT);
-        return SYMBOL.matcher(value).matches() ? value : null;
+        if (symbol == null || symbol.chars().anyMatch(c -> c > 127) || !InstrumentSymbols.isValid(symbol)) return null;
+        return InstrumentSymbols.normalize(symbol);
     }
 }

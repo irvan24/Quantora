@@ -2,11 +2,14 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError } from "@/lib/auth";
+import { ApiError, readSession } from "@/lib/auth";
 import { getConversation, getLatestMessages, getMessagePage, openSubmission, StreamHttpError } from "@/lib/sapio-api";
 import { fingerprint, readPending, removePending, savePending, type PendingSubmission } from "@/lib/sapio-retry";
-import { forgetConversationContext, readConversationContext, rememberConversationContext, takePlatformQuestion, type PlatformContext } from "@/lib/sapio-platform";
-import { IncompleteStreamError, isUuid, type SapioActivity, type SapioEvent } from "@/lib/sapio-sse";
+import {
+  contextLifetime, forgetConversationContext, readConversationReference, readPlatformContext,
+  rememberConversationContext, takePlatformQuestion, type PageReference,
+} from "@/lib/sapio-platform";
+import { IncompleteStreamError, isUuid, mergeSapioTool, type SapioActivity, type SapioEvent, type SapioTool } from "@/lib/sapio-sse";
 import { canSend, frenchChat, httpFailure, mergeMessages, sapioPath, sapioScope, streamFailureDetail, type DisplayMessage } from "@/lib/sapio-state";
 
 type Thread = {
@@ -29,11 +32,13 @@ type LiveResponse = {
   partial: string;
   french: boolean;
   stages: SapioActivity[];
+  tools: SapioTool[];
   finishing?: boolean;
 };
 
-const revealIntervalMs = 35;
-const revealTargetFrames = 110;
+// Smooth buffered tool responses without delaying a finished answer by several seconds.
+const revealIntervalMs = 25;
+const revealTargetFrames = 20;
 
 function emptyThread(id: string | null): Thread {
   return { id, messages: [], olderPage: -1, loading: id !== null };
@@ -49,7 +54,8 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [olderProblem, setOlderProblem] = useState(false);
   const scope = useRef<string | null | undefined>(undefined);
-  const incomingContext = useRef<PlatformContext | undefined>(undefined);
+  const [reference, setReference] = useState<PageReference>();
+  const [pageNotice, setPageNotice] = useState("");
   const active = useRef<Run | null>(null);
   const loading = useRef<AbortController | null>(null);
   const older = useRef<AbortController | null>(null);
@@ -96,10 +102,13 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
     setOlderProblem(false);
     setThread(emptyThread(target));
     const handoff = target === null ? takePlatformQuestion(userId) : undefined;
-    incomingContext.current = handoff?.context;
+    setReference(target ? readConversationReference(userId, target)
+      : handoff?.context ? { context: handoff.context, expires: Date.now() + contextLifetime } : undefined);
+    setPageNotice("");
     setDraft(handoff?.draft ?? "");
     setLive(null);
-    const saved = readPending(userId, target);
+    // A fresh navigation must never replay a previous, unaccepted submission.
+    const saved = handoff ? null : readPending(userId, target);
     setRecovery(saved ? { detail: "The last response was interrupted or not confirmed.", pending: saved } : null);
     if (target) void refresh(target);
   }, [refresh, userId]);
@@ -117,6 +126,22 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
     older.current?.abort();
     scope.current = undefined;
   }, []);
+
+  useEffect(() => {
+    if (!reference) return;
+    const timer = window.setTimeout(() => {
+      if (scope.current) forgetConversationContext(userId, scope.current);
+      setReference(undefined);
+      setPageNotice("Page context expired. Name the company or metric in your next question.");
+    }, Math.max(0, reference.expires - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [reference, userId]);
+
+  function clearReference() {
+    if (scope.current) forgetConversationContext(userId, scope.current);
+    setReference(undefined);
+    setPageNotice("");
+  }
 
   function select(target: string | null) {
     if (target === null && scope.current === null) removePending(userId, null);
@@ -149,14 +174,23 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
   }
 
   async function start(content: string, previous?: PendingSubmission) {
-    if (active.current || !canSend(content) || scope.current === undefined) return;
+    if (active.current || !canSend(content) || scope.current !== id || sapioScope(window.location.pathname) !== id) return;
     const run: Run = { scope: scope.current, controller: new AbortController() };
     const originalScope = run.scope;
     const clientMessageId = previous?.clientMessageId ?? crypto.randomUUID();
-    const platformContext = previous ? previous.platformContext
-      : run.scope ? readConversationContext(userId, run.scope) : incomingContext.current;
+    const platformContext = previous ? readPlatformContext(previous.platformContext) : reference?.context;
+    const contextExpires = previous ? previous.contextExpires ?? previous.startedAt + contextLifetime : reference?.expires;
     const french = frenchChat(content, thread.messages);
-    incomingContext.current = undefined;
+    if ((platformContext || previous?.platformContext) &&
+        (!platformContext || !contextExpires || contextExpires <= Date.now() || contextExpires > Date.now() + contextLifetime)) {
+      clearReference();
+      if (previous) removePending(userId, run.scope, clientMessageId);
+      setDraft(content);
+      setRecovery({ detail: french ? "Contexte expiré. Précise le sujet avant de renvoyer le message."
+        : "Page context expired. Specify the subject before sending again." });
+      return;
+    }
+    setPageNotice("");
     let pending = previous;
     let accepted = Boolean(previous?.userMessageId);
     let responseText = "";
@@ -169,7 +203,7 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
     const current = () => active.current === run && sapioScope(window.location.pathname) === run.scope;
 
     active.current = run;
-    setLive({ optimistic: accepted ? undefined : optimistic, partial: "", french, stages: [] });
+    setLive({ optimistic: accepted ? undefined : optimistic, partial: "", french, stages: [], tools: [] });
     setRecovery(null);
     setDraft("");
 
@@ -187,7 +221,7 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
 
     function scheduleReveal() {
       if (revealTimer !== undefined || visibleLength === responseText.length) return;
-      if (reducedMotion.matches) {
+      if (reducedMotion.matches || document.hidden) {
         publishPartial(responseText.length);
         run.revealAll?.();
         return;
@@ -200,7 +234,7 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
         }
         // Give a long, already-buffered answer more characters per frame.
         const stride = Math.max(2, Math.ceil(responseText.length / revealTargetFrames));
-        let end = reducedMotion.matches ? responseText.length : Math.min(responseText.length, visibleLength + stride);
+        let end = reducedMotion.matches || document.hidden ? responseText.length : Math.min(responseText.length, visibleLength + stride);
         // Keep UTF-16 surrogate pairs together when a frame ends inside one.
         const next = responseText.charCodeAt(end);
         if (next >= 0xdc00 && next <= 0xdfff) end++;
@@ -236,7 +270,12 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
         setDraft(content);
         return;
       }
-      pending = previous ?? { clientMessageId, conversationId: run.scope, fingerprint: hash, startedAt: Date.now(), platformContext };
+      if (readSession()?.user.id !== userId) {
+        fail(httpFailure(401, french).detail, false);
+        return;
+      }
+      pending = previous ?? { clientMessageId, conversationId: run.scope, fingerprint: hash, startedAt: Date.now(),
+        platformContext, contextExpires };
       savePending(userId, pending);
       const events = await openSubmission({
         ...(run.scope ? { conversationId: run.scope } : {}), clientMessageId, content, platformContext,
@@ -255,7 +294,6 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
             removePending(userId, originalScope, clientMessageId);
             run.scope = event.conversationId;
             scope.current = event.conversationId;
-            if (platformContext) rememberConversationContext(userId, event.conversationId, platformContext);
             window.history.replaceState(null, "", sapioPath(event.conversationId));
           }
           const persisted = { ...optimistic, id: event.userMessageId, pending: false };
@@ -268,12 +306,23 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
           onHistoryChanged();
         } else if (event.type === "activity") {
           reportActivity(event.stage);
+        } else if (event.type === "tool") {
+          setLive((response) => response && { ...response, tools: mergeSapioTool(response.tools, event) });
         } else if (event.type === "delta") {
           if (!responseText && event.text) reportActivity("writing");
           responseText += event.text;
           scheduleReveal();
         } else if (event.type === "done") {
+          if (!event.replayed && !responseText.trim()) throw new IncompleteStreamError();
           removePending(userId, run.scope, clientMessageId);
+          if (platformContext && event.contextStatus === "unavailable") {
+            clearReference();
+            setPageNotice(french ? "Page indisponible. Le contexte a été retiré."
+              : "Sapio could not verify the page. Its context was removed.");
+          } else if (platformContext && contextExpires && contextExpires > Date.now() && !event.replayed) {
+            rememberConversationContext(userId, event.conversationId, platformContext, contextExpires);
+            setReference({ context: platformContext, expires: contextExpires });
+          }
           completed = event;
           if (!event.replayed && visibleLength < responseText.length && !reducedMotion.matches) {
             revealFinished = new Promise<void>((resolve) => { run.revealAll = resolve; });
@@ -291,7 +340,8 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
           if (!current() || run.controller.signal.aborted) return;
           const answer: DisplayMessage = {
             id: completed.assistantMessageId, role: "ASSISTANT", content: responseText,
-            activity: completed.activity, components: completed.components, citations: completed.citations,
+            activity: completed.activity, tools: completed.tools, components: completed.components, citations: completed.citations,
+            evidenceCount: completed.evidenceCount, evidenceDocuments: completed.evidenceDocuments,
           };
           setThread((state) => ({ ...state, messages: mergeMessages(state.messages, [answer]) }));
         }
@@ -342,10 +392,13 @@ export function useSapioChat(userId: number, onHistoryChanged: () => void) {
     if (scope.current === target) select(null);
   }
 
+  const visible = thread.id === id;
   return {
-    thread: thread.id === id ? thread : emptyThread(id), draft, setDraft, live, recovery, loadingOlder, olderProblem,
+    thread: visible ? thread : emptyThread(id), draft: visible ? draft : "", setDraft, live: visible ? live : null,
+    recovery: visible ? recovery : null, loadingOlder, olderProblem,
+    reference: visible ? reference : undefined, pageNotice: visible ? pageNotice : "", clearReference,
     select, loadOlder, retry, dismissRecovery, forget,
-    send: () => recovery?.pending ? retry() : start(draft),
+    send: () => { if (!recovery?.pending) return start(draft); },
     stop: () => {
       const run = active.current;
       if (run?.revealAll) run.revealAll();

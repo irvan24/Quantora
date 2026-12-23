@@ -7,6 +7,7 @@ import com.quantora.backend.conversation.dto.CitationMetadata;
 import com.quantora.backend.conversation.dto.ConversationTitleRequest;
 import com.quantora.backend.conversation.repository.ConversationRepository;
 import com.quantora.backend.conversation.service.ConversationService;
+import com.quantora.backend.usage.UsageQuotaService;
 import com.quantora.backend.user.service.ActiveUsers;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -32,7 +33,7 @@ import java.util.UUID;
 public class ResearchRuns {
     public record Start(UUID conversationId, @NotNull UUID clientMessageId,
                         @NotBlank @Size(max = 4000) @Pattern(regexp = "[^\\x00]*") String content) {}
-    record Run(UUID id, Long userId, UUID conversationId, UUID assistantMessageId, UUID attemptId, int attempts,
+    record Run(UUID id, Long userId, UUID conversationId, UUID assistantMessageId, UUID clientMessageId, UUID attemptId, int attempts,
                boolean createdConversation, String question, String status, Instant deadline, Instant lease) {
         String visibleStatus() {
             if (("running".equals(status) || "interrupted".equals(status)) && !deadline.isAfter(Instant.now())) return "failed";
@@ -50,7 +51,8 @@ public class ResearchRuns {
             """;
     private static final RowMapper<Run> RUN = (rs, row) -> new Run(
             rs.getObject("id", UUID.class), rs.getLong("user_id"), rs.getObject("conversation_id", UUID.class),
-            rs.getObject("assistant_message_id", UUID.class), rs.getObject("attempt_id", UUID.class),
+            rs.getObject("assistant_message_id", UUID.class), rs.getObject("client_message_id", UUID.class),
+            rs.getObject("attempt_id", UUID.class),
             rs.getInt("attempt_count"), rs.getBoolean("created_conversation"), rs.getString("question"),
             rs.getString("status"), rs.getObject("deadline", OffsetDateTime.class).toInstant(),
             rs.getObject("lease_until", OffsetDateTime.class).toInstant());
@@ -61,18 +63,38 @@ public class ResearchRuns {
     private final JdbcTemplate db;
     private final ObjectMapper json;
     private final int seconds;
-    private final int dailyRuns;
+    private final UsageQuotaService quotas;
 
     public ResearchRuns(ActiveUsers users, ConversationService conversations, ConversationRepository conversationRepository,
-                        JdbcTemplate db, ObjectMapper json, @Value("${SAPIO_DEEP_RESEARCH_MAX_SECONDS:150}") int seconds,
-                        @Value("${SAPIO_DEEP_RESEARCH_DAILY_RUNS:3}") int dailyRuns) {
+                        JdbcTemplate db, ObjectMapper json, UsageQuotaService quotas,
+                        @Value("${SAPIO_DEEP_RESEARCH_MAX_SECONDS:150}") int seconds) {
         this.users = users;
         this.conversations = conversations;
         this.conversationRepository = conversationRepository;
         this.db = db;
         this.json = json;
+        this.quotas = quotas;
         this.seconds = Math.clamp(seconds, 15, 240);
-        this.dailyRuns = Math.clamp(dailyRuns, 1, 25);
+    }
+
+    public record Usage(int limit, int used, int remaining, Instant nextSlotAt) {}
+    public record Prior(UUID conversationId, UUID answerId, String question, String status) {}
+
+    @Transactional(readOnly = true)
+    public Usage usage(Long owner) {
+        var meter = quotas.snapshot(owner).deepResearch();
+        return new Usage(meter.limit(), meter.used(), meter.remaining(), meter.remaining() == 0 ? meter.resetsAt() : null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Prior> history(Long owner, String topic) {
+        users.require(owner);
+        return db.query(SELECT + """
+                 JOIN conversations c ON c.id=r.conversation_id AND c.user_id=r.user_id
+                 WHERE r.user_id=? AND m.conversation_id=r.conversation_id AND lower(m.content) LIKE ?
+                 ORDER BY r.created_at DESC LIMIT 4
+                """, RUN, owner, "%" + topic.toLowerCase(java.util.Locale.ROOT) + "%").stream()
+                .map(r -> new Prior(r.conversationId(), r.assistantMessageId(), r.question(), r.visibleStatus())).toList();
     }
 
     @Transactional
@@ -89,9 +111,8 @@ public class ResearchRuns {
             return new Claim(run, false);
         }
         noActive(owner);
-        var count = db.queryForObject("SELECT count(*) FROM research_starts WHERE user_id=? AND started_at>=?",
-                                      Long.class, owner, dbTime(Instant.now().minusSeconds(86_400)));
-        if (count != null && count >= dailyRuns) throw new ConflictException("Daily development research limit reached");
+        quotas.consumeResearch(owner, request.clientMessageId().toString());
+        quotas.acquireSlot(owner, "research:" + request.clientMessageId(), Instant.now().plusSeconds(seconds + 15));
         UUID conversation = request.conversationId();
         if (conversation == null) {
             String title = request.content().strip().replaceAll("\\s+", " ");
@@ -122,6 +143,8 @@ public class ResearchRuns {
             return new Claim(run, false);
         }
         noActive(owner);
+        String holder = "research:" + run.clientMessageId();
+        quotas.acquireSlot(owner, holder, Instant.now().plusSeconds(seconds + 15));
         Instant now = Instant.now();
         UUID attempt = UUID.randomUUID();
         int updated = db.update("""
@@ -129,7 +152,11 @@ public class ResearchRuns {
                 WHERE id=? AND user_id=? AND attempt_id=? AND status IN ('interrupted','running') AND deadline>?
                       AND (status='interrupted' OR lease_until<=?)
                 """, attempt, dbTime(now.plusSeconds(18)), dbTime(now), id, owner, run.attemptId(), dbTime(now), dbTime(now));
-        if (updated == 1) append(id, "progress", Map.of("version", 1, "runId", id, "phase", "recovery"));
+        if (updated == 1) {
+            append(id, "progress", Map.of("version", 1, "runId", id, "phase", "recovery"));
+        } else {
+            quotas.releaseSlot(owner, holder);
+        }
         return new Claim(owned(owner, id), updated == 1);
     }
 
@@ -178,20 +205,24 @@ public class ResearchRuns {
     }
 
     @Transactional
-    public void complete(Run run, String status, String report, JsonNode citations) {
+    public boolean complete(Run run, String status, String report, JsonNode citations) {
         if (report.isBlank() || report.length() > 8000 || !CitationMetadata.matchesAnswer(report, citations)
                 || ("completed".equals(status) && citations == null)) {
             throw new BadRequestException("Research report did not satisfy the citation contract");
         }
         conversationRepository.findForUpdateByIdAndUserId(run.conversationId(), run.userId())
                 .orElseThrow(() -> new NotFoundException("Conversation not found"));
-        if (!heartbeat(run)) return;
+        if (!heartbeat(run)) {
+            return false;
+        }
         UUID message = conversations.appendAssistantMessage(run.userId(), run.conversationId(), report, null,
                                                             citations == null ? null : citations.toString()).id();
         db.update("UPDATE research_runs SET status=?, assistant_message_id=?, updated_at=? WHERE id=?",
                   status, message, dbTime(Instant.now()), run.id());
         append(run.id(), "done", Map.of("version", 1, "runId", run.id(), "status", status,
                                         "assistantMessageId", message, "conversationId", run.conversationId()));
+        quotas.releaseSlot(run.userId(), "research:" + run.clientMessageId());
+        return true;
     }
 
     @Transactional
@@ -201,7 +232,10 @@ public class ResearchRuns {
                 UPDATE research_runs SET status='cancelled', updated_at=?
                 WHERE id=? AND user_id=? AND status IN ('running','interrupted')
                 """, dbTime(Instant.now()), id, owner);
-        if (updated == 1) append(id, "cancelled", Map.of("version", 1, "runId", id, "status", "cancelled"));
+        if (updated == 1) {
+            append(id, "cancelled", Map.of("version", 1, "runId", id, "status", "cancelled"));
+            quotas.releaseSlot(owner, "research:" + owned(owner, id).clientMessageId());
+        }
         return view(owned(owner, id));
     }
 
@@ -212,7 +246,10 @@ public class ResearchRuns {
         int updated = db.update("""
                 UPDATE research_runs SET status=?, updated_at=? WHERE id=? AND attempt_id=? AND status='running'
                 """, status, dbTime(Instant.now()), run.id(), run.attemptId());
-        if (updated == 1) append(run.id(), "error", Map.of("version", 1, "runId", run.id(), "status", status));
+        if (updated == 1) {
+            append(run.id(), "error", Map.of("version", 1, "runId", run.id(), "status", status));
+            quotas.releaseSlot(run.userId(), "research:" + run.clientMessageId());
+        }
     }
 
     List<Event> after(Long owner, UUID id, long cursor) {

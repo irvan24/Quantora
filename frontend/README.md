@@ -18,7 +18,7 @@ La configuration Compose utilise le fichier `.env` local. Les identifiants
 Utiliser `DB_URL=jdbc:postgresql://127.0.0.1:5433/quantora` si le port 5432
 est déjà occupé et que le conteneur expose aussi le port 5433.
 
-Démarrer Ollama avec le modèle `qwen3:8b` disponible. Depuis `ai-service`,
+Suivre le [guide Bedrock et API privée](../HANDOFF_AI.md). Depuis `ai-service`,
 lancer le service FastAPI dans son environnement Python installé.
 
 ```sh

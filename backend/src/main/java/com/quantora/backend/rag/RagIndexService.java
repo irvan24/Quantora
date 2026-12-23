@@ -35,8 +35,7 @@ public class RagIndexService {
     @Transactional
     public Receipt index(JsonNode body) {
         JsonNode ownerField = body.path("owner_id");
-        Long owner = ownerField.isMissingNode() || ownerField.isNull() ? null : ownerField.asLong(-1);
-        require(owner == null || (ownerField.isIntegralNumber() && owner > 0));
+        Long owner = ownerField.isMissingNode() || ownerField.isNull() ? null : positiveLong(ownerField);
         require(body.path("storage_authorized").isBoolean() && body.path("storage_authorized").asBoolean());
 
         JsonNode document = body.path("document");
@@ -56,7 +55,7 @@ public class RagIndexService {
         JsonNode learn = document.path("learn");
         if (format.equals("learn")) {
             require(source.equals("sapios-learn") && canonicalUrl.isNull() && learn.isObject()
-                    && learn.path("version").isIntegralNumber() && learn.path("version").asLong() > 0
+                    && positiveLong(learn.path("version")) > 0
                     && "published".equals(learn.path("publication_status").asString())
                     && "approved".equals(learn.path("approval_status").asString())
                     && learn.path("fixture").isBoolean() && !learn.path("fixture").asBoolean());
@@ -72,7 +71,7 @@ public class RagIndexService {
         String model = text(embedding, "model", 160);
         String revision = text(embedding, "model_revision", 160);
         String preprocessing = text(embedding, "preprocessing_version", 160);
-        require(embedding.path("dimensions").isIntegralNumber() && embedding.path("dimensions").asLong() == DIMENSIONS);
+        require(positiveLong(embedding.path("dimensions")) == DIMENSIONS);
         JsonNode entries = body.path("chunks");
         require(entries.isArray() && !entries.isEmpty() && entries.size() <= MAX_BATCH);
 
@@ -92,15 +91,16 @@ public class RagIndexService {
             String chunkId = hash(chunk, "id");
             String hash = hash(chunk, "content_hash");
             JsonNode ordinal = chunk.path("index");
-            require(seen.add(chunkId) && ordinal.isIntegralNumber() && ordinal.asLong(-1) >= 0 && ordinal.asLong() <= Integer.MAX_VALUE);
+            require(seen.add(chunkId) && ordinal.isIntegralNumber() && ordinal.bigIntegerValue().signum() >= 0
+                    && ordinal.bigIntegerValue().bitLength() <= 31);
             if (expectedCount != null && ordinal.asLong() >= expectedCount) {
                 throw new ConflictException("Cannot extend a finalized document version");
             }
             require(id.equals(chunk.path("document_id").asString()) && version.equals(chunk.path("document_version").asString())
                     && source.equals(chunk.path("source_id").asString()) && canonicalUrl.equals(chunk.path("canonical_url")));
             String content = text(chunk, "text", 65_536);
-            require(hash.equals(sha256(content)) && chunk.path("token_count").isIntegralNumber()
-                    && chunk.path("token_count").asLong() > 0 && chunk.path("overlap_tokens").isIntegralNumber()
+            require(hash.equals(sha256(content)) && positiveLong(chunk.path("token_count")) > 0
+                    && chunk.path("overlap_tokens").isIntegralNumber() && chunk.path("overlap_tokens").bigIntegerValue().bitLength() <= 63
                     && chunk.path("overlap_tokens").asLong(-1) >= 0
                     && chunk.path("overlap_tokens").asLong() <= chunk.path("token_count").asLong()
                     && Set.of("text", "list", "table", "pdf_text").contains(chunk.path("kind").asString("")));
@@ -157,15 +157,24 @@ public class RagIndexService {
         return existing.getFirst();
     }
 
+    private static long positiveLong(JsonNode value) {
+        require(value.isIntegralNumber() && value.bigIntegerValue().bitLength() <= 63 && value.asLong() > 0);
+        return value.asLong();
+    }
+
     private static String vector(JsonNode node) {
         require(node.isArray() && node.size() == DIMENSIONS);
         var values = new StringJoiner(",", "[", "]");
+        boolean nonzero = false;
         for (JsonNode value : node) {
             require(value.isNumber());
             float number = (float) value.asDouble();
             require(Float.isFinite(number));
+            nonzero |= number != 0;
             values.add(Float.toString(number));
         }
+        // An immutable zero vector can never be activated or replaced on retry.
+        require(nonzero);
         return values.toString();
     }
 

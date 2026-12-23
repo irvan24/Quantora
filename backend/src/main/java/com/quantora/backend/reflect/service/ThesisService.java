@@ -116,13 +116,27 @@ public class ThesisService {
     /** Saved theses whose status, or stale confirmation, calls for a review. Drafts never do. */
     @Transactional(readOnly = true)
     public long countNeedingReview(Long userId) {
+        return health(userId).review();
+    }
+
+    public record Health(long active, long review, long drafts) {}
+
+    @Transactional(readOnly = true)
+    public Health health(Long userId) {
         activeUsers.require(userId);
         List<InvestmentThesis> theses = thesisRepository.findAllByUserIdOrderByCreatedAtDesc(userId);
         Map<Long, ThesisReview> latest = latestReviews(theses);
         LocalDateTime now = LocalDateTime.now();
-        return theses.stream()
-                .filter(thesis -> effectiveStatus(thesis, latest.get(thesis.getId()), now) == ThesisStatus.NEEDS_REVIEW)
-                .count();
+        long active = 0, review = 0, drafts = 0;
+        for (var thesis : theses) {
+            switch (effectiveStatus(thesis, latest.get(thesis.getId()), now)) {
+                case ACTIVE -> active++;
+                case NEEDS_REVIEW -> review++;
+                case DRAFT -> drafts++;
+                case ARCHIVED -> { }
+            }
+        }
+        return new Health(active, review, drafts);
     }
 
     /** Latest thesis per symbol with its effective status, for views that join theses by company. */

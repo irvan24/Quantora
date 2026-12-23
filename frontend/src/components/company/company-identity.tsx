@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { apiBlob } from "@/lib/auth";
 import {
+  dailyChangePercent,
   formatPrice,
   formatSignedMoney,
   instrumentBusinessPath,
@@ -24,11 +25,9 @@ export type CompanyTab = "overview" | "business" | "financials" | "valuation" | 
 export function CompanyIdentity({ company, tab }: { company: CompanyProfile; tab: CompanyTab }) {
   const currency = company.currency ?? "USD";
   const quote = company.quote;
-  const changePercent =
-    quote?.price && quote.change != null && quote.price !== 0
-      ? (quote.change / quote.price) * 100
-      : quote?.changePercent;
-  const up = (quote?.change ?? changePercent ?? 0) >= 0;
+  const changePercent = dailyChangePercent(quote?.price, quote?.change, quote?.changePercent);
+  const direction = quote?.change ?? changePercent;
+  const up = direction == null || direction >= 0;
   const base = instrumentPath(company.symbol);
 
   return (

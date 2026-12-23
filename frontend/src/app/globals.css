@@ -63,7 +63,8 @@
 }
 
 /* Inheritance is confined to the signed-in shell, including native top-layer dialogs. */
-html[data-sapio-theme="light"] .sapio-app {
+html[data-sapio-theme="light"] .sapio-app,
+.sapio-app.sapio-onboarding {
   --background: #F7F7F5;
   --app-background: #F7F7F5;
   --foreground: #17191D;
@@ -145,7 +146,8 @@ body:has(.app-workspace-shell) {
   --sapio-workspace-height: calc(100dvh - 76px);
 }
 
-html[data-sapio-theme="light"] .sapio-app {
+html[data-sapio-theme="light"] .sapio-app,
+.sapio-app.sapio-onboarding {
   --sapio-shell: #EDEEF0;
   --sapio-workspace: #FAFAFA;
 }
@@ -161,7 +163,9 @@ html[data-sapio-theme="light"] .sapio-app {
 }
 
 html[data-sapio-theme="light"]:has(.sapio-app),
-html[data-sapio-theme="light"] body:has(.sapio-app) {
+html[data-sapio-theme="light"] body:has(.sapio-app),
+html:has(.sapio-onboarding),
+body:has(.sapio-onboarding) {
   background: #F7F7F5;
 }
 
@@ -299,7 +303,7 @@ summary::-webkit-details-marker {
 }
 
 .sapio-markdown > * + * {
-  margin-top: 0.75em;
+  margin-top: 0.8em;
 }
 
 .sapio-markdown :is(h1, h2, h3, h4, h5, h6) {
@@ -315,7 +319,15 @@ summary::-webkit-details-marker {
 .sapio-markdown ol { list-style: decimal; }
 
 .sapio-markdown :is(ul, ol) {
-  padding-inline-start: 1.5em;
+  padding-inline-start: 1.35em;
+}
+
+.sapio-markdown :is(ul, ol) > li + li {
+  margin-top: 0.28em;
+}
+
+.sapio-markdown :is(ul, ol) :is(ul, ol) {
+  margin-top: 0.28em;
 }
 
 .sapio-markdown blockquote {
@@ -328,6 +340,15 @@ summary::-webkit-details-marker {
   color: var(--sapio-link);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.sapio-markdown a:hover {
+  color: var(--sapio-link-hover);
+}
+
+.sapio-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--sapio-hairline);
 }
 
 .sapio-markdown pre {
@@ -345,17 +366,58 @@ summary::-webkit-details-marker {
   padding: 0.1em 0.35em;
 }
 
+.sapio-table {
+  border: 1px solid var(--sapio-edge);
+  border-radius: 0.75rem;
+}
+
 .sapio-markdown table {
   width: max-content;
-  max-width: 100%;
+  min-width: 100%;
+  max-width: none;
   border-collapse: collapse;
   font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
   text-align: left;
 }
 
 .sapio-markdown :is(th, td) {
-  border: 1px solid var(--sapio-edge);
-  padding: 0.4em 0.7em;
+  border-bottom: 1px solid var(--sapio-edge);
+  padding: 0.5em 0.8em;
+  vertical-align: top;
 }
 
-.sapio-markdown th { background: var(--sapio-card); }
+.sapio-markdown th {
+  background: var(--sapio-card);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sapio-markdown tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sapio-markdown .sapio-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sapio-streaming > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-inline-start: 0.12em;
+  background: var(--sapio-link);
+  vertical-align: text-bottom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sapio-streaming > :last-child::after {
+    animation: sapio-caret 1s steps(1) infinite;
+  }
+}
+
+@keyframes sapio-caret {
+  50% { opacity: 0; }
+}

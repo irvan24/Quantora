@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
-class SecBusinessService {
+public class SecBusinessService {
     private static final Logger log = LoggerFactory.getLogger(SecBusinessService.class);
     private static final int LOCK_NAMESPACE = 18260401;
     private static final Duration ERROR_RETRY = Duration.ofMinutes(5);
@@ -76,6 +76,21 @@ class SecBusinessService {
         }
     }
 
+    public record Extract(String status, Filing filing, Instant retrievedAt, boolean stale, List<String> excerpts) {}
+
+    public Extract forAssistant(String symbol) {
+        var data = get(symbol);
+        var excerpts = data.sections().stream().limit(4).map(section -> section.id() + " " +
+                section.blocks().stream().map(SecBusinessExtractor.Block::text)
+                        .filter(t -> t != null && !t.isBlank()).limit(3).collect(Collectors.joining(" ")))
+                .map(t -> t.substring(0, Math.min(350, t.length()))).toList();
+        return new Extract(data.status().name(), data.filing(), data.retrievedAt(), data.stale(), excerpts);
+    }
+
+    boolean canReuse(String cik) {
+        return contentReuse && !linkOnlyCiks.contains(cik);
+    }
+
     Workspace get(String symbol) {
         List<String> ciks;
         try {
@@ -85,7 +100,7 @@ class SecBusinessService {
         }
         if (ciks.size() != 1) return Workspace.empty(Status.NO_SEC_LISTING);
         String cik = ciks.getFirst();
-        boolean reuse = contentReuse && !linkOnlyCiks.contains(cik);
+        boolean reuse = canReuse(cik);
         var saved = cached(cik);
         if (fresh(saved, reuse)) return saved.view(reuse);
         // Keep the lock and the cache write in one transaction. Other instances re-read before fetching.

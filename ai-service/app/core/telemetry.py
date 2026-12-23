@@ -6,7 +6,7 @@ from enum import StrEnum
 from time import monotonic
 from uuid import UUID, uuid4
 
-from app.schemas.chat import ChatMessage
+from app.schemas.chat import ChatMessage, Entity
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -33,6 +33,24 @@ class ChatActivity(StrEnum):
     WRITING = "writing"
 
 
+PUBLIC_TOOL_NAMES = frozenset({
+    "inspect_filing", "search_documents", "search_company", "get_company_profile",
+    "get_financial_statements", "inspect_fiscal_years", "inspect_business",
+    "search_learn", "read_learn", "show_learn_resources", "web_search", "web_extract",
+    "calculate_percentage_growth", "calculate_percentage_change", "calculate_compound_growth",
+    "calculate_cagr", "calculate_roi", "calculate_difference",
+})
+OK_TOOL_STATUSES = frozenset({
+    "ok", "available", "success", "missing_metric", "no_evidence", "no_passages", "already_in_context",
+})
+
+
+@dataclass(frozen=True)
+class PublicTool:
+    name: str
+    status: str
+
+
 @dataclass
 class GenerationMetrics:
     request_id: str
@@ -52,12 +70,23 @@ class GenerationMetrics:
     token_source: str | None = None
 
     activity_sink: Callable[[ChatActivity], Awaitable[None]] | None = field(default=None, repr=False)
+    tool_sink: Callable[[PublicTool], Awaitable[None]] | None = field(default=None, repr=False)
     language: str = field(default="en", repr=False)
+    public_financials: object | None = field(default=None, repr=False)
+    entities: list[Entity] = field(default_factory=list, repr=False)
+    focus: int = 0
+    local_read: bool = False
     platform_titles: tuple[str, ...] = field(default=(), repr=False)
     platform_reference: str = field(default="", repr=False)
     platform_symbol: str | None = field(default=None, repr=False)
+    platform_exchange: str | None = field(default=None, repr=False)
+    platform_section: str | None = field(default=None, repr=False)
+    platform_detail: str | None = field(default=None, repr=False)
+    restricted: bool = False
     evidence_route: str | None = None
     document_grant: str | None = field(default=None, repr=False)
+    web_search_allowed: bool = True
+    web_remaining: int | None = None
     financial_grant: str | None = field(default=None, repr=False)
     learn_grant: str | None = field(default=None, repr=False)
     learn_selection: list[str] = field(default_factory=list, repr=False)
@@ -65,9 +94,13 @@ class GenerationMetrics:
     financial_evidence: list[dict] = field(default_factory=list, repr=False)
     citations: list["Citation"] = field(default_factory=list, repr=False)
     citation_stats: dict = field(default_factory=dict)
+    evidence_ledger: dict[str, dict] = field(default_factory=dict, repr=False)
+    prior_evidence: list[dict] = field(default_factory=list, repr=False)
     tool_events: list[dict] = field(default_factory=list)
+    offered_tools: list[str] = field(default_factory=list)
     inference_rounds: int = 0
     tool_limit: str | None = None
+    document_intent: str | None = None
     prompt_tokens_total: int | None = None
     generated_tokens_total: int | None = None
 
@@ -126,6 +159,12 @@ class GenerationMetrics:
         if self.activity_sink is not None:
             await self.activity_sink(activity)
 
+    async def report_tool(self, name: str, status: str) -> None:
+        if self.tool_sink is None or name not in PUBLIC_TOOL_NAMES:
+            return
+        public = "running" if status == "running" else "ok" if status in OK_TOOL_STATUSES else "error"
+        await self.tool_sink(PublicTool(name, public))
+
     def emit(self):
         logger.info("%s", json.dumps({
             "event": "ai_generation", "service": "fastapi", "request_id": self.request_id,
@@ -142,7 +181,9 @@ class GenerationMetrics:
             "prompt_tokens": self.prompt_tokens, "generated_tokens": self.generated_tokens,
             "inference_rounds": self.inference_rounds,
             "tool_calls": len(self.tool_events),
-            "evidence_route": self.evidence_route,
+            "offered_tools": self.offered_tools,
+            "evidence_route": self.evidence_route, "document_intent": self.document_intent,
+            "restricted": self.restricted,
             "tool_events": self.tool_events,
             "tool_limit": self.tool_limit,
             "citations": self.citation_stats,

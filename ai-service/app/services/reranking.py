@@ -12,8 +12,9 @@ from app.core.config import Settings
 from app.services.retrieval import RetrievalHit, Retriever
 
 logger = logging.getLogger(__name__)
-CANDIDATE_K = 20
+CANDIDATE_K = 12
 RESULT_K = 5
+MAX_LENGTH = 1024
 
 
 class Reranker(Protocol):
@@ -61,7 +62,7 @@ class QwenReranker:
         with self._load_lock:
             if self._model is None:
                 self._model = CrossEncoder(
-                    self._model_path, local_files_only=True, trust_remote_code=False, max_length=8192,
+                    self._model_path, local_files_only=True, trust_remote_code=False, max_length=MAX_LENGTH,
                     device=self._device, model_kwargs={"dtype": torch.float32} if self._device == "cpu" else {},
                 )
         # The official checkpoint supplies its query/document chat template and
@@ -71,6 +72,9 @@ class QwenReranker:
             activation_fn=torch.nn.Sigmoid(), show_progress_bar=False,
         )
         return scores.tolist()
+
+    async def warmup(self) -> None:
+        await asyncio.to_thread(self._predict, "warmup", ("warmup passage",))
 
 
 @dataclass(frozen=True)

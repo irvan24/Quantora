@@ -182,7 +182,7 @@ export function StudioReader({ module, lesson, previousPath, nextPath, preview, 
         <nav className={styles.nav} aria-label="Lesson controls">
           <Link href={modulePath(module)}><ArrowLeft size={17} aria-hidden="true" /> <span>{module.title}</span></Link>
           <span className={styles.position}>{supplemental ? "Supplemental" : `Lesson ${index + 1} of ${module.lessons.length}`}</span>
-          {!preview && <Link href="/sapio-ai" className="shrink-0 text-link" onClick={() => {
+          {!preview && <Link href="/sapio-ai" className="shrink-0 text-link" onNavigate={() => {
             if (user) stagePlatformQuestion(user.id, "", platformContextFor(pathname));
           }}>Ask Sapio</Link>}
           <button type="button" aria-label="Lesson sidebar" aria-controls="lesson-sidebar" aria-expanded={sidebar}

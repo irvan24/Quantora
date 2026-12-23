@@ -3,7 +3,9 @@
 import re
 from dataclasses import dataclass
 
-FILING = re.compile(r"\b(?:10[- ]?[kq]|annual reports?|sec filings?|indexed (?:filings?|documents?)|rapports? annuels?)\b", re.I)
+from app.services.domain import normalize, prohibited
+
+FILING = re.compile(r"\b(?:10[- ]?[kq]|[68][- ]?k|(?:20|40)[- ]?f|annual reports?|sec filings?|indexed (?:filings?|documents?)|rapports? annuels?)\b", re.I)
 PERIOD = re.compile(r"\b(?:fy\s?\d{2,4}|fiscal|exercice|q[1-4]|20\d\d)\b", re.I)
 BUSINESS = re.compile(
     r"\b(?:revenue|net sales|sales|chiffre d.affaires|ventes|net income|résultat net|"
@@ -34,11 +36,11 @@ MARKET = re.compile(r"\b(?:price|quote|trading|cours|cotation|price target|stock
 MACRO = re.compile(r"\b(?:inflation|gdp|pib|unemployment|chômage|policy rate)\b", re.I)
 CALC = re.compile(r"\b(?:calculate|compute|calcule(?:z)?|variation en pourcentage)\b", re.I)
 ADVICE = re.compile(
-    r"\b(?:should (?:i|we)|tell me (?:whether|which)|dois-je|devrais-je|recommande[- ]moi|"
+    r"\b(?:should (?:i|we)|would you|do you recommend|faut[- ]il|me conseilles-tu|tell me (?:whether|which)|dois-je|devrais-je|recommande[- ]moi|"
     r"which (?:stock|investment) (?:should|would))\b", re.I)
 ACTION = re.compile(r"\b(?:buy|sell|hold|short|allocate|invest in|acheter|vendre|conserver|investir|allouer)\b", re.I)
 FOLLOWUP = re.compile(r"^(?:and\b|et\b|which\b|how much\b|what about\b|combien\b)", re.I)
-UNRESOLVED = re.compile(r"\b(?:it|its|the company|this issuer|cet émetteur|cette entreprise|son|sa)\b", re.I)
+UNRESOLVED = re.compile(r"\b(?:it|its|the company|this (?:issuer|company|stock)|cet émetteur|cette (?:entreprise|société|action)|son|sa|ses)\b", re.I)
 EXACT_CHANGE = re.compile(
     r"\b(?:percentage change|percent(?:age)? (?:increase|decrease)|variation en pourcentage)\b"
     r"[^\d]{0,48}\b(?:from|de)\s+(-?\d+(?:[.,]\d+)?)\s+(?:to|à)\s+(-?\d+(?:[.,]\d+)?)(?!\d|[.,]\d)", re.I)
@@ -142,12 +144,17 @@ def _previous_annual_route(messages, previous: str, symbol: str | None) -> Evide
     return EvidenceRoute("financial", tickers=(symbol,), metric=metrics[0], year=int(years.pop()) - 1)
 
 
-def route_evidence(messages, *, symbol: str | None = None, platform_titles: tuple[str, ...] = ()) -> EvidenceRoute:
+def route_evidence(messages, *, symbol: str | None = None, platform_titles: tuple[str, ...] = (),
+                  prior_evidence: bool = False) -> EvidenceRoute:
     turns = [message.content.strip() for message in messages if message.role == "user"]
     if not turns:
         return EvidenceRoute()
     question = turns[-1]
-    if ADVICE.search(question) and ACTION.search(question):
+    if prohibited(normalize(question)):
+        return EvidenceRoute("out_of_scope")
+    if (ADVICE.search(question) and ACTION.search(question)) or re.search(
+            r"\b(?:good investment|best stock to buy|worth buying|bon investissement|quelle action acheter|"
+            r"which stock to buy|quelle action me conseilles-tu)\b", question, re.I):
         return EvidenceRoute("advice")
     if UNRELATED_TASK.search(question) and not (FINANCIAL_FRAMING.search(question)
                                                 or FILING.search(question) or DOCUMENT_SCOPE.search(question)):
@@ -172,7 +179,8 @@ def route_evidence(messages, *, symbol: str | None = None, platform_titles: tupl
             or (LEARNING_EXPLANATION.search(question) and not FILING.search(question)))
     ):
         return EvidenceRoute("education")
-    if CURRENT.search(question) and (MARKET.search(question) or MACRO.search(question) or BUSINESS.search(question)):
+    if (CURRENT.search(question) and (MARKET.search(question) or MACRO.search(question) or BUSINESS.search(question))
+            and not FILING.search(question) and not DOCUMENT_SCOPE.search(question)):
         return EvidenceRoute("market" if MARKET.search(question) else "current", question)
 
     query = question
@@ -182,6 +190,8 @@ def route_evidence(messages, *, symbol: str | None = None, platform_titles: tupl
             previous = next((turn for turn in reversed(turns[:-2]) if not PREVIOUS_YEAR.fullmatch(turn)), "")
             previous = YEAR.sub("", previous)
         previous_tickers = TICKER.findall(previous)
+        if symbol and previous_tickers and symbol not in previous_tickers:
+            return EvidenceRoute("clarify_period")
         anchor = (previous_tickers[0] if len(previous_tickers) == 1
                   else symbol if not previous_tickers and not _mentions_issuer(previous) else None)
         return _previous_annual_route(messages, previous, anchor)
@@ -190,18 +200,31 @@ def route_evidence(messages, *, symbol: str | None = None, platform_titles: tupl
     explicit_name = _mentions_issuer(without_product) and not explicit_tickers
     referential = bool(UNRESOLVED.search(question) or FOLLOWUP.match(question))
     prior_company = bool(previous and (_mentions_issuer(previous) or FILING.search(previous)))
-    page_subject = symbol if not (explicit_name or explicit_tickers or (referential and prior_company)) else None
+    page_subject = symbol if not (explicit_name or explicit_tickers) else None
+    if not explicit_name and not explicit_tickers and re.search(
+            r"\b(?:what (?:do you think (?:of|about)|can you tell me about)|analy[sz]e|assess|evaluate|"
+            r"que (?:penses-tu|pensez-vous|peux-tu me dire)|tu (?:en )?penses quoi|ton avis sur|analyse[rz]?)\b"
+            r".{0,52}\b(?:this (?:company|stock|issuer)|cette (?:entreprise|société|action)|cet émetteur)\s*[.?!]*$",
+            question, re.I) and not (BUSINESS.search(question) or PERIOD.search(question)):
+        return EvidenceRoute("overview", question, (symbol,)) if symbol else EvidenceRoute("clarify")
     if COMPARISON_NAME.search(question) and COMPARISON.search(question) and previous and (symbol or prior_company):
         base = f" ({symbol})" if symbol and not prior_company else ""
         return EvidenceRoute("document", f"{previous}{base}\n{question}")
-    if referential and not explicit_name and not explicit_tickers and not FILING.search(question) and prior_company:
+    if referential and not symbol and not explicit_name and not explicit_tickers and not FILING.search(question) and prior_company:
         if FILING.search(previous) or BUSINESS.search(previous) or PERIOD.search(previous):
             query = previous + "\n" + question
 
+    # For a short same-metric follow-up, reuse only the metric. Never copy a previous issuer onto a new page.
+    if symbol and page_subject and (match := re.fullmatch(
+            r"(?:et |and )?(?:en |in |for )?(?:FY ?)?(20\d\d)\s*[?.!]*", question, re.I)):
+        metrics = _metrics(previous)
+        if len(metrics) == 1 and not (FILING.search(previous) or ANNUAL.search(previous)):
+            return EvidenceRoute("financial", question, (symbol,), metrics[0], int(match[1]))
     issuer = bool(_mentions_issuer(PRODUCT_MENTION.sub("", query)) or page_subject)
     tickers = tuple(dict.fromkeys(TICKER.findall(query))) or ((page_subject,) if page_subject else ())
     period = PERIOD.search(query)
-    historical_fact = (FACT.search(question) or re.match(r"^(?:does|did|is|was|were|can)\b", question, re.I)) and (
+    historical_fact = (bool(issuer and _metrics(question) and (period or referential))
+                       or FACT.search(question) or re.match(r"^(?:does|did|is|was|were|can)\b", question, re.I)) and (
         (issuer and (BUSINESS.search(query) or period or referential))
         or (period and BUSINESS.search(query))
     )
@@ -213,6 +236,10 @@ def route_evidence(messages, *, symbol: str | None = None, platform_titles: tupl
             return EvidenceRoute("clarify")
         metrics = _metrics(question)
         years = set(YEAR.findall(question))
+        # Explicit cross-company comparisons use the same Spring fact contract, not model arithmetic.
+        if (2 <= len(tickers) <= 3 and len(metrics) == 1 and len(years) == 1 and not document_scope
+                and COMPARISON.search(question) and not (CALC.search(question) or ANNUAL.search(question))):
+            return EvidenceRoute("financial", query, tickers, metrics[0], int(years.pop()))
         # One annual metric for one listing, using the latest filed year when omitted.
         if (len(tickers) == len(metrics) == 1 and len(years) <= 1 and not document_scope
                 and not (CALC.search(question) or ANNUAL.search(question) or COMPARISON.search(question)
@@ -228,4 +255,59 @@ def route_evidence(messages, *, symbol: str | None = None, platform_titles: tupl
             "," not in match[0] or re.search("variation en pourcentage", match[0], re.I)
         ) else None
         return EvidenceRoute("calculation", operands=operands)
+    # A later turn that names no new issuer stays with the previous documentary subject.
+    if previous and not explicit_tickers and not explicit_name:
+        previous_tickers = tuple(dict.fromkeys(TICKER.findall(previous)))
+        previous_subject = bool(previous_tickers or FILING.search(previous) or DOCUMENT_SCOPE.search(previous)
+                                or prior_evidence or _mentions_issuer(previous))
+        stop = {"what", "that", "this", "with", "from", "have", "were", "will", "your", "dans", "pour",
+                "avec", "quel", "quelle", "sont", "plus", "leur", "leurs", "nous", "vous", "elle", "elles"}
+        shared = ({token for token in re.findall(r"[a-z0-9]{5,}", normalize(question)) if token not in stop}
+                  & {token for token in re.findall(r"[a-z0-9]{5,}", normalize(previous)) if token not in stop})
+        continuation = bool(UNRESOLVED.search(question) or FOLLOWUP.match(question) or shared
+                            or re.search(r"\b(?:ce|cet|cette|ces|cela|ça|this|that|these|those|it|its|"
+                                         r"précédent|previous|same|même)\b", question, re.I))
+        if previous_subject and continuation:
+            inherited = previous_tickers or ((symbol,) if symbol else ())
+            return EvidenceRoute("document", previous + "\n" + question, inherited)
     return EvidenceRoute()
+
+
+LOCATE = re.compile(
+    r"\b(?:find|get|retrieve|fetch|download|open|locate|trouve[rz]?|récup[eè]re(?:r|z)?|"
+    r"ouvre(?:r|z)?|t[eé]l[eé]charge(?:r|z)?)\b", re.I)
+SUMMARIZE = re.compile(r"\b(?:summar(?:y|ise|ize)|r[eé]sum(?:e|er|ez)|synth[eè]se)\b", re.I)
+ANALYZE = re.compile(
+    r"\b(?:analy[sz]e|explain|explique|pourquoi|why|how|comment|implications?|drivers?|"
+    r"approfond|assess|evaluate|[eé]valuer)\b", re.I)
+INSPECT = re.compile(
+    r"\b(?:item\s+\d|section|what does\b.{0,48}\b(?:say|contain)|que (?:dit|contient))\b", re.I)
+DEEPEN = re.compile(
+    r"\b(?:that (?:source|passage|filing|document|excerpt)|ce (?:passage|document|rapport|extrait)|"
+    r"(?:the|this) (?:previous|same) (?:source|filing|document)|ces sources?)\b", re.I)
+LOOKUP = re.compile(
+    r"\b(?:what (?:was|is|were)|combien|quel(?:le)?s?|which|reported|disclosed)\b", re.I)
+
+
+def requested_metrics(question: str) -> tuple[str, ...]:
+    return tuple(_metrics(question))
+
+
+def document_intent(question: str, *, prior: bool = False) -> str:
+    """Generic document task. Defaults to analysis when a filing is already in scope."""
+    text = question.strip()
+    if prior and DEEPEN.search(text):
+        return "deepen"
+    if COMPARISON.search(text):
+        return "compare"
+    if SUMMARIZE.search(text):
+        return "summarize"
+    if ANALYZE.search(text) or (INSPECT.search(text) and (LOOKUP.search(text) or BUSINESS.search(text))):
+        return "analyze"
+    if INSPECT.search(text):
+        return "inspect"
+    if LOOKUP.search(text):
+        return "lookup"
+    if LOCATE.search(text) and not BUSINESS.search(text):
+        return "locate"
+    return "analyze"

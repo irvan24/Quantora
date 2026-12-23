@@ -52,7 +52,7 @@ def test_langchain_ollama_payload_query_instruction_and_ordered_batches():
                      ["   Report  ", "Second"], ["Third"]]
 
 
-@pytest.mark.parametrize("vectors", [[], [[0.0]], [[0.0, float("nan")]], [[0.0, float("inf")]]])
+@pytest.mark.parametrize("vectors", [[], [[0.0]], [[0.0, 0.0]], [[0.0, float("nan")]], [[0.0, float("inf")]]])
 def test_rejects_invalid_vectors_from_replaceable_provider(vectors):
     class Provider:
         async def aembed_documents(self, texts):

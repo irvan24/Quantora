@@ -4,6 +4,17 @@ This is the snapshot for the next assistant, especially for finishing Sapio AI.
 Do not treat this file as a license to implement RAG, chunking, embeddings, or
 new architecture unless the human asks. Historical notes below remain valid.
 
+## Pre-beta corrections — 23 December 2026
+
+Nine audit items were closed in the working tree. Nothing was committed.
+
+- FMP company pages keep only an exact, unambiguous issuer. Dividend yield stays in percentage points. Overview separates FY figures from TTM ratios. Total debt is never net debt. Daily change uses the previous close. Incomplete totals stay empty.
+- Spring `/internal/**` and FastAPI chat/research fail closed on the existing service keys and grants. `SAPIO_CHAT_SERVICE_KEY` is required even on loopback.
+- Production refuses `MAIL_PROVIDER=stub`, a missing Resend key, and `onboarding@resend.dev`.
+- Account deletion anonymizes the user row, purges Learn, deletes session and mail tokens, and blocks login. The original email can be registered again. Deep Research checkpoints are still outside that purge if the flag is later enabled.
+
+Details, tests, and remaining limits are in `AUDIT_PRE_BETA.md` section 10. Restart Spring and FastAPI before trusting a local company page or deletion against the running processes. Do not commit unless asked.
+
 ## Git and working tree
 
 - Single repository: `https://github.com/irvan24/Quantora.git`

@@ -12,7 +12,7 @@ from app.evaluations.rag import DATASET
 from app.evaluations.runner import save_report
 from app.services.context_service import ContextService
 from app.services.retrieval import RetrievalHit
-from app.tools.document_search import encode, evidence, fit_context
+from app.tools.document_search import encode, evidence, fit_context, prompt_entry
 
 # Exact substrings independently checked against development source passages.
 ANCHORS = {
@@ -58,15 +58,15 @@ def main():
         relevant = {ref["chunk_id"] for ref in case["references"]}
         entries = [{"cite": f"E{i}", **evidence(by_id[identifier])}
                    for i, identifier in enumerate(row["ranked"][:5], 1)]
-        original = [dict(entry, content=by_id[entry["provenance"]["chunk_id"]].content[:900]) for entry in entries]
+        original = [{**entry, "provenance": {k: v for k, v in entry["provenance"].items()
+                                              if k not in {"filing_form", "fiscal_year"}}} for entry in entries]
         audit = dict(id=row["id"], split=row["split"], candidate_gold=len(set(row["ranked"][:5]) & relevant))
-        for mode, payload in (("baseline", original), ("final", entries)):
+        for mode, payload in (("baseline", original), ("final", [prompt_entry(entry) for entry in entries])):
             def render(kept):
                 return encode({"status": "available" if kept else "context_budget", "untrusted_evidence": kept})
-            fit = (context.fit_ranked_evidence(payload, render, remaining=900) if mode == "baseline"
-                   else fit_context(context, payload, render, remaining=900))
+            fit = fit_context(context, payload, render, remaining=900 if mode == "baseline" else 1200)
             visible = json.loads(fit[0])["untrusted_evidence"] if fit else []
-            cited = [entry for entry in visible if entry["provenance"]["chunk_id"] in relevant]
+            cited = [entry for index, entry in enumerate(visible) if row["ranked"][index] in relevant]
             corpus_text = " ".join(" ".join(entry["content"].split()) for entry in cited).lower()
             anchors = ANCHORS.get(case["id"])
             audit[mode] = dict(retained=len(visible), gold=len(cited), tokens=fit[2] if fit else None,

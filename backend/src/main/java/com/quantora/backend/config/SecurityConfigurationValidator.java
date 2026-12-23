@@ -18,15 +18,28 @@ public class SecurityConfigurationValidator {
             JwtProperties jwtProperties,
             CorsProperties corsProperties,
             AuthCookieProperties cookieProperties,
+            FrontendProperties frontendProperties,
+            MailProperties mailProperties,
             Environment environment
     ) {
-        validate(jwtProperties, corsProperties, cookieProperties, environment);
+        validate(jwtProperties, corsProperties, cookieProperties, frontendProperties, mailProperties, environment);
     }
 
     static void validate(
             JwtProperties jwtProperties,
             CorsProperties corsProperties,
             AuthCookieProperties cookieProperties,
+            Environment environment
+    ) {
+        validate(jwtProperties, corsProperties, cookieProperties, null, null, environment);
+    }
+
+    static void validate(
+            JwtProperties jwtProperties,
+            CorsProperties corsProperties,
+            AuthCookieProperties cookieProperties,
+            FrontendProperties frontendProperties,
+            MailProperties mailProperties,
             Environment environment
     ) {
         if (environment.acceptsProfiles(RELAXED_PROFILES)) {
@@ -50,6 +63,42 @@ public class SecurityConfigurationValidator {
             throw new IllegalStateException(
                     "Auth cookies cannot be issued without the Secure attribute outside the dev profile. "
                             + "Set AUTH_COOKIES_SECURE to true (requires HTTPS)."
+            );
+        }
+        if (frontendProperties != null) {
+            String baseUrl = frontendProperties.frontendBaseUrl();
+            if (baseUrl == null || baseUrl.isBlank() || !baseUrl.startsWith("https://")) {
+                throw new IllegalStateException(
+                        "FRONTEND_PUBLIC_URL must be an https origin outside the dev profile. "
+                                + "Email links are built from this value, never from the Host header."
+                );
+            }
+        }
+        if (mailProperties != null) {
+            if (!"resend".equalsIgnoreCase(mailProperties.provider())) {
+                throw new IllegalStateException(
+                        "MAIL_PROVIDER=stub is limited to the dev and test profiles. "
+                                + "Set MAIL_PROVIDER=resend outside those profiles."
+                );
+            }
+            if (!mailProperties.resend().apiKeyConfigured()) {
+                throw new IllegalStateException(
+                        "RESEND_API_KEY is required outside the dev profile when MAIL_PROVIDER=resend."
+                );
+            }
+            String fromEmail = mailProperties.resend().fromEmail();
+            if (fromEmail == null || fromEmail.isBlank()
+                    || "onboarding@resend.dev".equalsIgnoreCase(fromEmail.trim())) {
+                throw new IllegalStateException(
+                        "RESEND_FROM_EMAIL must be a verified sender outside the dev profile."
+                );
+            }
+        }
+        String forwarded = environment.getProperty("server.forward-headers-strategy", "none");
+        if (!"native".equalsIgnoreCase(forwarded) && !"framework".equalsIgnoreCase(forwarded)) {
+            throw new IllegalStateException(
+                    "FORWARD_HEADERS_STRATEGY must be native or framework outside the dev profile "
+                            + "so rate limits see the client IP from a trusted reverse proxy."
             );
         }
     }

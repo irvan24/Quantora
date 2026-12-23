@@ -10,6 +10,7 @@ export type PendingSubmission = {
   fingerprint: string;
   startedAt: number;
   platformContext?: PlatformContext;
+  contextExpires?: number;
 };
 
 function key(userId: number, conversationId: string | null) {
@@ -30,7 +31,7 @@ export function readPending(userId: number, conversationId: string | null): Pend
     if (value.conversationId === conversationId && isUuid(value.clientMessageId)
         && (value.userMessageId === undefined || isUuid(value.userMessageId))
         && /^[\da-f]{64}$/.test(value.fingerprint) && typeof value.startedAt === "number"
-        && Date.now() - value.startedAt < RETRY_TTL) return value;
+        && value.startedAt <= Date.now() && Date.now() - value.startedAt < RETRY_TTL) return value;
     sessionStorage.removeItem(storageKey);
   } catch {
     // Storage is optional and may be denied by the browser.

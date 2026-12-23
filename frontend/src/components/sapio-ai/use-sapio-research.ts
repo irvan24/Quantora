@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   latestResearch, researchAction, researchCapability, researchStatus, startResearch, watchResearch,
   type ResearchEvent, type ResearchRun, type Task,
@@ -26,17 +26,25 @@ function updateProgress(state: Progress, event: ResearchEvent): Progress {
 export function useSapioResearch(conversationId: string | null, onReport: () => void) {
   const [enabled, setEnabled] = useState(false);
   const [run, setRun] = useState<ResearchRun | null>(null);
-  const [progress, setProgress] = useState<Progress>(empty);
+  const [updates, setUpdates] = useState<{ runId: string; progress: Progress }>();
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
+  const [issue, setIssue] = useState<{ conversationId: string | null; message: string }>();
+  const problem = issue?.conversationId === conversationId ? issue.message : "";
+  const setProblem = useCallback((message: string) => {
+    setIssue(message ? { conversationId, message } : undefined);
+  }, [conversationId]);
   const refresh = useRef(onReport);
   const pending = useRef<{ id: string; content: string; conversation: string | null } | null>(null);
   const writing = useRef(false);
-  const conversation = useRef(conversationId);
-  refresh.current = onReport;
-  conversation.current = conversationId;
+  const conversation = useRef<string | null | undefined>(conversationId);
+  useLayoutEffect(() => {
+    refresh.current = onReport;
+    conversation.current = conversationId;
+    return () => { conversation.current = undefined; };
+  }, [conversationId, onReport]);
   const visible = run?.conversationId === conversationId ? run : null;
   const runId = visible?.id;
+  const progress = updates && updates.runId === runId ? updates.progress : empty;
   const [watchVersion, setWatchVersion] = useState(0);
 
   useEffect(() => {
@@ -47,10 +55,11 @@ export function useSapioResearch(conversationId: string | null, onReport: () => 
 
   useEffect(() => {
     const controller = new AbortController();
-    setProblem("");
     if (enabled && conversationId) {
       void latestResearch(conversationId, controller.signal).then(latest => {
-        if (!controller.signal.aborted) setRun(current => latest ?? (current?.conversationId === conversationId ? current : null));
+        if (!controller.signal.aborted && latest?.conversationId === conversationId) {
+          setRun(current => current?.conversationId === conversationId && current.status === "running" ? current : latest);
+        }
       }).catch(() => undefined);
     }
     return () => controller.abort();
@@ -58,7 +67,7 @@ export function useSapioResearch(conversationId: string | null, onReport: () => 
 
   useEffect(() => {
     const controller = new AbortController();
-    setProgress(empty);
+    let snapshot = empty;
     if (!runId) return;
     let last = "0";
     async function observe(id: string) {
@@ -73,7 +82,10 @@ export function useSapioResearch(conversationId: string | null, onReport: () => 
               if (frame.event.run.assistantMessageId) refresh.current();
               return;
             }
-            if (frame.event) setProgress(current => updateProgress(current, frame.event!));
+            if (frame.event) {
+              snapshot = updateProgress(snapshot, frame.event);
+              setUpdates({ runId: id, progress: snapshot });
+            }
           }
           failures = 0;
         } catch {
@@ -99,7 +111,7 @@ export function useSapioResearch(conversationId: string | null, onReport: () => 
     }
     void observe(runId);
     return () => controller.abort();
-  }, [runId, watchVersion]);
+  }, [runId, watchVersion, setProblem]);
 
   async function start(content: string, select: (id: string) => void, clear: () => void) {
     if (writing.current) return;
@@ -119,7 +131,7 @@ export function useSapioResearch(conversationId: string | null, onReport: () => 
       select(created.conversationId);
       if (created.conversationId === conversationId) refresh.current();
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : "Could not start research.");
+      if (conversation.current === conversationId) setProblem(error instanceof Error ? error.message : "Could not start research.");
     } finally {
       writing.current = false;
       setBusy(false);
@@ -137,7 +149,7 @@ export function useSapioResearch(conversationId: string | null, onReport: () => 
       setRun(changed);
       if (action === "resume") setWatchVersion(value => value + 1);
     } catch {
-      setProblem(`Could not ${action} this research run.`);
+      if (conversation.current === conversationId) setProblem(`Could not ${action} this research run.`);
     } finally {
       writing.current = false;
       setBusy(false);

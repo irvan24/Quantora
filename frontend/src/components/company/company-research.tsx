@@ -292,7 +292,7 @@ function buildAreas(company: CompanyProfile, lines: StatementLine[], currency: s
   const earlierMargins = first && last && first !== last ? marginSet(first) : null;
   const netCash = last?.balance.cashAndInvestments != null && last.balance.totalDebt != null ? last.balance.cashAndInvestments - last.balance.totalDebt : null;
   const earlierNet = first && first !== last && first.balance.cashAndInvestments != null && first.balance.totalDebt != null ? first.balance.cashAndInvestments - first.balance.totalDebt : null;
-  const returned = last ? abs(last.cashFlow.dividendsPaid) + abs(last.cashFlow.shareRepurchases) : null;
+  const returned = last ? shareholderCash(last.cashFlow.dividendsPaid, last.cashFlow.shareRepurchases) : null;
   const fcf = last?.cashFlow.freeCashFlow ?? null;
   const pe = company.financials?.peRatio ?? null;
 
@@ -446,9 +446,9 @@ function cases(company: CompanyProfile, lines: StatementLine[], currency: string
   if (netCash != null && netCash > 0) {
     bull.push({ text: `Cash and investments exceed debt by ${money(netCash)}.`, area: "health" });
   }
-  const returned = last ? abs(last.cashFlow.dividendsPaid) + abs(last.cashFlow.shareRepurchases) : 0;
+  const returned = last ? shareholderCash(last.cashFlow.dividendsPaid, last.cashFlow.shareRepurchases) : null;
   const fcf = last?.cashFlow.freeCashFlow ?? null;
-  if (fcf != null && returned > fcf) {
+  if (fcf != null && returned != null && returned > fcf) {
     bear.push({ text: `Dividends and buybacks exceeded free cash flow in ${last?.label}.`, area: "health" });
   }
   if (lines.length >= 3) {
@@ -613,5 +613,14 @@ function ratio(numer: number | null | undefined, denom: number | null | undefine
 }
 
 function abs(value: number | null | undefined) {
-  return value == null ? 0 : Math.abs(value);
+  return value == null ? null : Math.abs(value);
+}
+
+function shareholderCash(dividends: number | null | undefined, buybacks: number | null | undefined) {
+  const paid = abs(dividends);
+  const repurchased = abs(buybacks);
+  if (paid == null || repurchased == null) {
+    return null;
+  }
+  return paid + repurchased;
 }

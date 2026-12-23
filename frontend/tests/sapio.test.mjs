@@ -43,6 +43,26 @@ test("streams public activity separately from the answer and rejects unrecognize
     IncompleteStreamError);
 });
 
+test("streams public tool progress and keeps completed tools on done", async () => {
+  const beginning = frame("accepted", accepted);
+  const tools = [{ name: "inspect_filing", status: "ok" }, { name: "get_financial_statements", status: "error" }];
+  const events = await collect(body([encode(beginning
+    + frame("tool", { name: "inspect_filing", status: "running" })
+    + frame("tool", { name: "inspect_filing", status: "ok" })
+    + frame("delta", { text: "Answer" })
+    + frame("done", { ...done, tools }))]));
+  assert.deepEqual(events.slice(1).map((event) => event.type), ["tool", "tool", "delta", "done"]);
+  assert.deepEqual(events[1], { type: "tool", name: "inspect_filing", status: "running" });
+  assert.deepEqual(events.at(-1).tools, tools);
+  await assert.rejects(collect(body([encode(beginning + frame("tool", { name: "inspect_filing", status: "ok", excerpt: "secret" })
+    + frame("delta", { text: "Answer" }) + frame("done", done))])), IncompleteStreamError);
+  await assert.rejects(collect(body([encode(beginning + frame("tool", { name: "internal_reason", status: "ok" })
+    + frame("delta", { text: "Answer" }) + frame("done", done))])), IncompleteStreamError);
+  const leaked = await collect(body([encode(beginning + frame("delta", { text: "Answer" })
+    + frame("done", { ...done, tools: [{ name: "inspect_filing", status: "ok", excerpt: "secret" }] }))]));
+  assert.equal(leaked.at(-1).tools, undefined);
+});
+
 test("decodes UTF-8 and CRLF split byte by byte, including comments and multiline data", async () => {
   const text = frame("accepted", accepted)
     + ': keepalive\n\nevent: delta\ndata: {\ndata: "text":"café 🟢"}\n\n' + frame("done", done);
@@ -206,4 +226,12 @@ test("conversation errors use the language of the current request or recent user
   assert.equal(streamFailureDetail("GENERATION_TIMEOUT", "Timeout", true), "La réponse a pris trop de temps.");
   assert.equal(streamFailureDetail("GENERATION_TIMEOUT", "Timeout", false), "Timeout");
   assert.equal(httpFailure(409, true).retryable, true);
+});
+
+test("SSE distinguishes verified and unavailable page references, ignoring unrecognized statuses", async () => {
+  for (const status of ["validated", "unavailable", "unknown", null]) {
+    const events = await collect(body([encode(frame("accepted", accepted) + frame("delta", { text: "Answer" })
+      + frame("done", { ...done, contextStatus: status }))]));
+    assert.equal(events.at(-1).contextStatus, ["validated", "unavailable"].includes(status) ? status : undefined);
+  }
 });

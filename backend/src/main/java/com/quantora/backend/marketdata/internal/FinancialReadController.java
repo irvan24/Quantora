@@ -53,7 +53,11 @@ public class FinancialReadController {
         if (!grants.authenticate(serviceKey) || !grants.consume(token, requestId, sequence)) return error(403, "not_authorized");
         if (!concurrent.tryAcquire()) return error(429, "rate_limited");
         try {
-            return operation.equals("search") ? search(input) : company(operation, input, token);
+            if (input.exchange() != null && (input.exchange().isBlank() || !input.exchange().matches("[A-Za-z0-9 .&-]{1,24}"))) {
+                return error(400, "invalid_input");
+            }
+            var response = operation.equals("search") ? search(input) : company(operation, input, token);
+            return grants.active(token) ? response : error(403, "not_authorized");
         } catch (TooManyRequestsException ex) {
             return error(429, "rate_limited");
         } catch (ServiceUnavailableException ex) {
@@ -66,7 +70,8 @@ public class FinancialReadController {
     private ResponseEntity<?> search(Read input) {
         String query = input.query() == null ? "" : input.query().strip();
         int limit = input.limit() == null ? 5 : input.limit();
-        if (query.length() < 2 || query.length() > 64 || limit < 1 || limit > 5) {
+        if (query.length() < 2 || query.length() > 64 || query.chars().anyMatch(Character::isISOControl)
+                || limit < 1 || limit > 5) {
             return error(400, "invalid_input");
         }
         var batch = market.searchListings(query, input.exchange());
@@ -86,7 +91,8 @@ public class FinancialReadController {
             return error(400, "invalid_period_or_metric");
         }
         var identity = market.fetchIdentity(symbol);
-        var matches = identity.rows().stream().filter(row -> exchangeMatches(input, row.exchange())).toList();
+        var matches = identity.rows().stream().filter(row -> symbol.equals(row.symbol())
+                && exchangeMatches(input, row.exchange())).toList();
         if (matches.isEmpty()) return error(404, "not_found");
         if (matches.size() != 1 || (statements && matches.getFirst().cik() == null && identity.rows().size() != 1)) return error(409, "ambiguous_listing");
         if (!statements) return ok(identity, "available", matches.getFirst());
@@ -98,7 +104,7 @@ public class FinancialReadController {
                 .sorted(Comparator.comparing(FinancialRead.Fact::periodEnd,
                         Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
-        long periods = facts.stream().map(row -> List.of(row.fiscalPeriod(),
+        long periods = facts.stream().map(row -> List.of(Objects.toString(row.fiscalPeriod(), ""),
                 row.fiscalYear() != null ? row.fiscalYear() : Objects.toString(row.periodEnd(), "")))
                 .distinct().count();
         if (periods < facts.size()) return error(409, "ambiguous_period");

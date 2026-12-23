@@ -37,8 +37,14 @@ class ContextService:
     def count_tokens(self, text: str) -> int:
         return len(self.tokenizer.encode(text, add_special_tokens=False).ids)
 
-    def remaining_evidence_tokens(self, prompt_tokens: int, evidence_tokens: int, *, overhead: int) -> int:
-        return min(900, 1800 - evidence_tokens, self.prompt_budget - prompt_tokens - overhead)
+    def remaining_evidence_tokens(self, prompt_tokens: int, evidence_tokens: int, *, overhead: int,
+                                  per_call: int = 900) -> int:
+        return min(per_call, 1800 - evidence_tokens, self.prompt_budget - prompt_tokens - overhead)
+
+    def evidence_budget(self, prompt_tokens: int, evidence_tokens: int = 0, *, reserve: int = 256,
+                        per_call: int = 1200) -> int:
+        """Tokens left for passages after the current prompt. Output room is already outside prompt_budget."""
+        return max(0, min(per_call, 2400 - evidence_tokens, self.prompt_budget - prompt_tokens - reserve))
 
     def fit_ranked_evidence(self, entries: list[dict], render: Callable[[list[dict]], str],
                             *, remaining: int) -> tuple[str, int, int] | None:

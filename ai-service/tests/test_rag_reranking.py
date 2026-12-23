@@ -20,11 +20,11 @@ def hit(index):
 
 
 class Hybrid:
-    hits = tuple(hit(i) for i in range(20))
+    hits = tuple(hit(i) for i in range(12))
 
     async def retrieve(self, query, *, owner_id, top_k, filters):
         assert query == "buyback"
-        assert owner_id == 42 and top_k == 20 and filters == {"ticker": "NVDA"}
+        assert owner_id == 42 and top_k == 12 and filters == {"ticker": "NVDA"}
         return self.hits
 
 
@@ -34,12 +34,12 @@ async def test_reranker_only_reorders_authorized_candidates_and_returns_five():
         async def score(self, query, passages):
             assert query == "buyback"
             assert passages == [hit.content for hit in Hybrid.hits]
-            return [0] * 18 + [0.8, 0.8]
+            return [0] * 10 + [0.8, 0.8]
 
     retriever = RerankedRetriever(Hybrid(), Scores())
     hits = await retriever.retrieve("buyback", owner_id=42, filters={"ticker": "NVDA"}, top_k=32)
-    assert hits == (Hybrid.hits[18], Hybrid.hits[19], *Hybrid.hits[:3])
-    assert hits[0] is Hybrid.hits[18]
+    assert hits == (Hybrid.hits[10], Hybrid.hits[11], *Hybrid.hits[:3])
+    assert hits[0] is Hybrid.hits[10]
 
 
 @pytest.mark.anyio

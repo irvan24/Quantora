@@ -138,6 +138,9 @@
   background: #fafaf7;
   border-color: #61695f;
 }
+.input:focus-visible {
+  outline: none;
+}
 .passwordLabel {
   display: flex;
   justify-content: space-between;
@@ -224,6 +227,22 @@
   cursor: wait;
   opacity: 0.65;
 }
+.secondary {
+  height: 52px;
+  margin-top: 12px;
+  border: 1px solid #dddfd7;
+  border-radius: 999px;
+  background: transparent;
+  color: #202321;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.submitLink {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
 .switch {
   margin: 0;
   text-align: center;
@@ -241,7 +260,7 @@
   color: #62665f;
   font-size: 14px;
 }
-.page :is(a, button, input):focus-visible {
+.page :is(a, button):focus-visible {
   outline: 2px solid #626d5c;
   outline-offset: 4px;
 }

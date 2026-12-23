@@ -100,3 +100,6 @@ backups/
 /ai-service/app/evaluations/results/
 # Local Bedrock experiment dumps (full model responses and costs)
 /ai-service/experiments/*_results.json
+
+!/HANDOFF_AI.md
+!/ai-service/tests/fixtures/document_ingestion/**/lesson.md

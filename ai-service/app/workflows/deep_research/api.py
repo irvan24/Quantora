@@ -58,13 +58,24 @@ async def research_lifespan(app):
         yield
 
 
-async def frames(app, execution: Execution, request_id: str, document_grant: str | None, financial_grant: str | None):
+def _web_remaining(value: str | None) -> int | None:
+    if value is None or value == "":
+        return None
+    try:
+        return max(0, int(value))
+    except ValueError:
+        return 0
+
+
+async def frames(app, execution: Execution, request_id: str, document_grant: str | None, financial_grant: str | None,
+                 web_allowed: bool = True, web_remaining: int | None = None):
     run_id = str(execution.run_id)
     pool = app.state.research_pool
     graph = app.state.research_graph
     deadline = min(execution.deadline, datetime.now(timezone.utc) + timedelta(seconds=config.max_seconds))
     budget = Budget(pool, run_id, deadline, config.limits)
-    ctx = ResearchRuntime(chat_service, budget, request_id, document_grant, financial_grant)
+    ctx = ResearchRuntime(chat_service, budget, request_id, document_grant, financial_grant,
+                          web_allowed=web_allowed, web_remaining=web_remaining)
     started = monotonic()
     outcome = "interrupted"
     iteration = 0
@@ -109,7 +120,7 @@ async def frames(app, execution: Execution, request_id: str, document_grant: str
                     consumption = await budget.snapshot()
                     if (not published_passages <= visible
                             or any(item.get("type") == "financial_data" for item in citations) and not financial_grant
-                            or any(item.get("provider") == "parallel" for item in citations) and not config.web_enabled):
+                            or any(item.get("provider") == "parallel" for item in citations) and not (config.web_enabled and ctx.web_allowed)):
                         outcome, report, citations = "abstained", "The saved research sources are unavailable for this attempt.", []
                     if outcome not in {"completed", "partial", "abstained"} or not report:
                         outcome = "failed"
@@ -158,6 +169,7 @@ async def execute(request: Request):
         raise HTTPException(422, "Invalid research attempt") from None
     return StreamingResponse(
         frames(request.app, execution, request_id, request.headers.get("X-Document-Grant"),
-               request.headers.get("X-Financial-Grant")),
+               request.headers.get("X-Financial-Grant"), request.headers.get("X-Sapio-Web-Search") != "0",
+               _web_remaining(request.headers.get("X-Sapio-Web-Remaining"))),
         media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )

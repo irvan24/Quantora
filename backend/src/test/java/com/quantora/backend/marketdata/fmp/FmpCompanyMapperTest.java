@@ -8,6 +8,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -74,6 +75,90 @@ class FmpCompanyMapperTest {
         assertThat(company.financials().peRatio()).isEqualByComparingTo("31.2");
         assertThat(company.financials().dividendYieldPercent()).isEqualByComparingTo("0.44");
         assertThat(company.financials().period()).isEqualTo("FY");
+        assertThat(company.financials().ratioPeriod()).isEqualTo("TTM");
+    }
+
+    @Test
+    void convertsADividendYieldRatioAndIgnoresACashDividendAmount() {
+        var profile = mapper.readTree("""
+                { "symbol": "X", "companyName": "X", "lastDiv": 0.96, "dividendYield": 0.0044 }
+                """);
+        var ratios = mapper.readTree("""
+                { "dividendYieldTTM": 0.0044 }
+                """);
+
+        var company = FmpCompanyMapper.map(profile, null, ratios, Instant.parse("2026-10-19T12:00:00Z"));
+
+        assertThat(company.financials().dividendYieldPercent()).isEqualByComparingTo("0.44");
+        assertThat(company.financials().peRatio()).isNull();
+    }
+
+    @Test
+    void doesNotUseNetDebtAsTotalDebtOrCashAloneAsCashAndInvestments() {
+        var profile = mapper.readTree("""
+                { "symbol": "X", "companyName": "X", "price": 10 }
+                """);
+        var balance = mapper.readTree("""
+                { "symbol": "X", "cashAndCashEquivalents": 30, "netDebt": 12, "shortTermDebt": 4 }
+                """);
+
+        var company = FmpCompanyMapper.map(
+                profile, List.of(), List.of(), balance, null, null, Instant.parse("2026-10-19T12:00:00Z"));
+
+        assertThat(company.financials().totalDebt()).isNull();
+        assertThat(company.financials().cashAndInvestments()).isNull();
+    }
+
+    @Test
+    void dailyChangePercentUsesThePreviousCloseWhenTheProviderOmitsIt() {
+        var profile = mapper.readTree("""
+                { "symbol": "X", "companyName": "X", "price": 110, "change": 10 }
+                """);
+
+        var company = FmpCompanyMapper.map(profile, null, null, Instant.parse("2026-10-19T12:00:00Z"));
+
+        assertThat(company.quote().changePercent()).isEqualByComparingTo("10.0000");
+    }
+
+    @Test
+    void keepsOnlyTheRequestedProfileSymbol() {
+        var profiles = mapper.readTree("""
+                [
+                  {"symbol": "OTHER", "companyName": "Other Inc."},
+                  {"symbol": "AAPL", "companyName": "Apple Inc."}
+                ]
+                """);
+
+        assertThat(FmpCompanyMapper.exactProfile(FmpCompanyMapper.asList(profiles), "AAPL").path("companyName").asString())
+                .isEqualTo("Apple Inc.");
+        assertThat(FmpCompanyMapper.exactProfile(FmpCompanyMapper.asList(profiles), "MSFT")).isNull();
+    }
+
+    @Test
+    void rejectsAmbiguousProfilesThatShareATickerButNotAnIssuer() {
+        var profiles = mapper.readTree("""
+                [
+                  {"symbol": "ABC", "companyName": "Alpha", "exchangeShortName": "NASDAQ", "cik": "1"},
+                  {"symbol": "ABC", "companyName": "Beta", "exchangeShortName": "NYSE", "cik": "2"}
+                ]
+                """);
+
+        assertThat(FmpCompanyMapper.exactProfile(FmpCompanyMapper.asList(profiles), "ABC")).isNull();
+    }
+
+    @Test
+    void dropsUnlabeledStatementRowsWhenAnyRowNamesASymbol() {
+        var income = mapper.readTree("""
+                [
+                  {"symbol":"MSFT","date":"2024-09-28","period":"FY","reportedCurrency":"USD","revenue":1},
+                  {"date":"2024-09-28","period":"FY","reportedCurrency":"USD","revenue":9}
+                ]
+                """);
+
+        var statements = FmpCompanyMapper.statements(
+                "AAPL", com.quantora.backend.marketdata.model.StatementPeriod.ANNUAL, income, null, null);
+
+        assertThat(statements.lines()).isEmpty();
     }
 
     @Test
@@ -192,8 +277,84 @@ class FmpCompanyMapperTest {
         assertThat(latest.income().operatingExpenses()).isEqualByComparingTo("57");
         assertThat(latest.income().dilutedShares()).isEqualByComparingTo("15.3");
         assertThat(latest.balance().totalDebt()).isEqualByComparingTo("107");
-        assertThat(latest.balance().cashAndInvestments()).isEqualByComparingTo("156");
+        assertThat(latest.balance().cashAndInvestments()).isEqualByComparingTo("65");
         assertThat(latest.cashFlow().freeCashFlow()).isEqualByComparingTo("108.6");
+    }
+
+    @Test
+    void leavesDerivedTotalsEmptyWhenARequiredComponentIsMissing() {
+        var income = mapper.readTree("""
+                [{"date":"2024-09-28","period":"FY","reportedCurrency":"USD","researchAndDevelopmentExpenses":31}]
+                """);
+        var balance = mapper.readTree("""
+                [{"date":"2024-09-28","cashAndCashEquivalents":30,"shortTermInvestments":35,"shortTermDebt":21}]
+                """);
+        var cash = mapper.readTree("""
+                [{"date":"2024-09-28","operatingCashFlow":118}]
+                """);
+
+        var statements = FmpCompanyMapper.statements("AAPL", com.quantora.backend.marketdata.model.StatementPeriod.ANNUAL, income, balance, cash);
+        var latest = statements.lines().getFirst();
+
+        assertThat(latest.income().operatingExpenses()).isNull();
+        assertThat(latest.balance().cashAndInvestments()).isEqualByComparingTo("65");
+        assertThat(latest.balance().totalDebt()).isNull();
+        assertThat(latest.cashFlow().netChangeInCash()).isNull();
+        assertThat(latest.cashFlow().freeCashFlow()).isNull();
+    }
+
+    @Test
+    void keepsOverviewFiguresOnTheSameAnnualPeriod() {
+        var profile = mapper.readTree("""
+                { "symbol": "AAPL", "companyName": "Apple Inc.", "price": 10 }
+                """);
+        var income = mapper.readTree("""
+                [
+                  {"symbol":"AAPL","date":"2024-06-29","period":"Q3","revenue":1,"netIncome":1},
+                  {"symbol":"AAPL","date":"2024-09-28","period":"FY","revenue":391,"netIncome":93}
+                ]
+                """);
+        var cash = mapper.readTree("""
+                [
+                  {"symbol":"AAPL","date":"2024-06-29","period":"Q3","freeCashFlow":1},
+                  {"symbol":"AAPL","date":"2023-09-30","period":"FY","freeCashFlow":99}
+                ]
+                """);
+        var ratios = mapper.readTree("""
+                { "peRatio": 12.0, "peRatioTTM": 31.2 }
+                """);
+
+        var company = FmpCompanyMapper.map(
+                profile,
+                FmpCompanyMapper.annualRows(FmpCompanyMapper.asList(income)),
+                FmpCompanyMapper.annualRows(FmpCompanyMapper.asList(cash)),
+                null,
+                ratios,
+                null,
+                Instant.parse("2026-10-19T12:00:00Z"));
+
+        assertThat(company.financials().revenue()).isEqualByComparingTo("391");
+        assertThat(company.financials().period()).isEqualTo("FY");
+        assertThat(company.financials().freeCashFlow()).isNull();
+        assertThat(company.financials().peRatio()).isEqualByComparingTo("31.2");
+        assertThat(company.financials().ratioPeriod()).isEqualTo("TTM");
+    }
+
+    @Test
+    void dropsStatementRowsFromAnotherSymbolOrPeriod() {
+        var income = mapper.readTree("""
+                [
+                  {"symbol":"MSFT","date":"2024-09-28","period":"FY","reportedCurrency":"USD","revenue":1},
+                  {"symbol":"AAPL","date":"2024-06-29","period":"Q3","reportedCurrency":"USD","revenue":2},
+                  {"symbol":"AAPL","date":"2024-09-28","period":"FY","reportedCurrency":"USD","revenue":3}
+                ]
+                """);
+
+        var statements = FmpCompanyMapper.statements(
+                "AAPL", com.quantora.backend.marketdata.model.StatementPeriod.ANNUAL, income, null, null);
+
+        assertThat(statements.lines()).hasSize(1);
+        assertThat(statements.lines().getFirst().income().revenue()).isEqualByComparingTo("3");
     }
 
     @Test

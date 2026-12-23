@@ -20,7 +20,7 @@ class RequestBodySizeFilterTest {
     private static final long LIMIT = 16;
 
     private final RequestBodySizeFilter filter = new RequestBodySizeFilter(
-            new ApiSecurityProperties(LIMIT, new ApiSecurityProperties.RateLimit(true, Duration.ofMinutes(1), 10, 10))
+            new ApiSecurityProperties(LIMIT, new ApiSecurityProperties.RateLimit(true, Duration.ofMinutes(1), 10, 10, 10, 10, 10))
     );
 
     /** Simulates a chunked upload: no Content-Length announced, body streamed. */
@@ -38,6 +38,19 @@ class RequestBodySizeFilterTest {
         };
         request.setContent(body);
         return request;
+    }
+
+    @Test
+    void boundsInternalCallbacksBeforeReadingTheirJson() throws Exception {
+        for (String endpoint : java.util.List.of("/internal/ai/learn/search", "/internal/ai/financial/statements")) {
+            var request = new MockHttpServletRequest("POST", endpoint);
+            request.setContent(new byte[(int) LIMIT + 1]);
+            var response = new MockHttpServletResponse();
+            var chain = new MockFilterChain();
+            filter.doFilter(request, response, chain);
+            assertThat(response.getStatus()).isEqualTo(413);
+            assertThat(chain.getRequest()).isNull();
+        }
     }
 
     @Test

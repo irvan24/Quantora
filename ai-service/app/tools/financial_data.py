@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
+from app.services.identifiers import listing_symbol
+
 Exchange = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=24)]
 Symbol = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9.\-]{0,19}$")]
 
@@ -16,6 +18,11 @@ class SearchCompany(BaseModel):
     exchange: Exchange | None = None
     limit: int = Field(default=5, ge=1, le=5, strict=True)
 
+    @field_validator("query", mode="before")
+    @classmethod
+    def canonical_query(cls, value):
+        return listing_symbol(value) or value
+
 
 class CompanyProfile(BaseModel):
     """Read identity and available metadata for an exact listing symbol. Missing fields are unavailable."""
@@ -23,6 +30,13 @@ class CompanyProfile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     symbol: Symbol
     exchange: Exchange | None = None
+
+    @field_validator("symbol", mode="before")
+    @classmethod
+    def canonical_symbol(cls, value):
+        if (symbol := listing_symbol(value)) is None:
+            raise ValueError("invalid listing symbol")
+        return symbol
 
 
 class FinancialStatements(CompanyProfile):

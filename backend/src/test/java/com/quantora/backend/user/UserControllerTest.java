@@ -8,11 +8,16 @@ import com.quantora.backend.reflect.repository.JournalEntryRepository;
 import com.quantora.backend.reflect.repository.ThesisDraftRepository;
 import com.quantora.backend.research.repository.CompanyVisitRepository;
 import com.quantora.backend.support.ApiTestSupport;
+import com.quantora.backend.usage.GenerationSlotRepository;
+import com.quantora.backend.usage.UsageCounterRepository;
+import com.quantora.backend.usage.UsageLedgerRepository;
+import com.quantora.backend.usage.UsageQuotaService;
 import com.quantora.backend.user.entity.User;
 import com.quantora.backend.user.repository.UserRepository;
 import com.quantora.backend.watchlist.repository.WatchlistItemRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,6 +56,21 @@ class UserControllerTest extends ApiTestSupport {
 
     @Autowired
     private ThesisDraftRepository thesisDraftRepository;
+
+    @Autowired
+    private UsageQuotaService quotas;
+
+    @Autowired
+    private UsageLedgerRepository usageLedger;
+
+    @Autowired
+    private UsageCounterRepository usageCounters;
+
+    @Autowired
+    private GenerationSlotRepository generationSlots;
+
+    @Autowired
+    private JdbcClient jdbc;
 
     @Test
     void updateProfileRequiresAuthentication() throws Exception {
@@ -125,6 +145,9 @@ class UserControllerTest extends ApiTestSupport {
 
         mockMvc.perform(jsonPost("/api/auth/login", Map.of("email", session.email(), "password", PASSWORD)))
                 .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/auth/me").with(bearer(session.accessToken())))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -135,6 +158,22 @@ class UserControllerTest extends ApiTestSupport {
         saveEverything(staying);
         Long leavingId = userId(leaving);
         Long stayingId = userId(staying);
+        jdbc.sql("""
+                INSERT INTO learn_progress (user_id, lesson_id, position, completed)
+                VALUES (:userId, 'intro', 10, FALSE)
+                """).param("userId", leavingId).update();
+        jdbc.sql("""
+                INSERT INTO learn_quiz_attempt (user_id, attempt_id, lesson_id, score, question_count)
+                VALUES (:userId, :attempt, 'intro', 1, 1)
+                """).param("userId", leavingId).param("attempt", java.util.UUID.randomUUID()).update();
+        jdbc.sql("""
+                INSERT INTO learn_progress (user_id, lesson_id, position, completed)
+                VALUES (:userId, 'intro', 20, FALSE)
+                """).param("userId", stayingId).update();
+        quotas.consumeChat(leavingId, "delete-usage");
+        quotas.consumeChat(stayingId, "keep-usage");
+        quotas.acquireSlot(leavingId, "chat:delete-usage", java.time.Instant.now().plusSeconds(60));
+        quotas.acquireSlot(stayingId, "chat:keep-usage", java.time.Instant.now().plusSeconds(60));
 
         mockMvc.perform(deleteWithBody("/api/users/me", Map.of("password", PASSWORD))
                         .with(bearer(leaving.accessToken())))
@@ -147,7 +186,33 @@ class UserControllerTest extends ApiTestSupport {
         assertThat(journalEntryRepository.findAllByUserIdOrderByCreatedAtDesc(leavingId)).isEmpty();
         assertThat(onboardingProfileRepository.findByUserId(leavingId)).isEmpty();
         assertThat(thesisDraftRepository.findByUserIdAndSymbol(leavingId, "MSFT")).isEmpty();
-        assertThat(userRepository.findById(leavingId)).get().extracting(User::getDeletedAt).isNotNull();
+        User deleted = userRepository.findById(leavingId).orElseThrow();
+        assertThat(deleted.getDeletedAt()).isNotNull();
+        assertThat(deleted.getEmail()).isEqualTo("deleted-" + leavingId + "@invalid.quantora");
+        assertThat(deleted.getFirstName()).isNull();
+        assertThat(deleted.getLastName()).isNull();
+        assertThat(deleted.getPassword()).isNotBlank();
+        assertThat(userRepository.findByEmailIgnoreCase(leaving.email())).isEmpty();
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM learn_progress WHERE user_id = :userId")
+                .param("userId", leavingId).query(Integer.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM learn_quiz_attempt WHERE user_id = :userId")
+                .param("userId", leavingId).query(Integer.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM refresh_tokens WHERE user_id = :userId")
+                .param("userId", leavingId).query(Integer.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM password_reset_tokens WHERE user_id = :userId")
+                .param("userId", leavingId).query(Integer.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM email_verification_tokens WHERE user_id = :userId")
+                .param("userId", leavingId).query(Integer.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM learn_progress WHERE user_id = :userId")
+                .param("userId", stayingId).query(Integer.class).single()).isEqualTo(1);
+        mockMvc.perform(jsonPost("/api/auth/register", registerPayload(leaving.email(), PASSWORD)))
+                .andExpect(status().isCreated());
+        assertThat(usageLedger.findAll()).noneMatch(entry -> leavingId.equals(entry.getUserId()));
+        assertThat(usageLedger.findAll()).anyMatch(entry -> stayingId.equals(entry.getUserId()));
+        assertThat(usageCounters.findAll()).noneMatch(counter -> leavingId.equals(counter.getUserId()));
+        assertThat(usageCounters.findAll()).anyMatch(counter -> stayingId.equals(counter.getUserId()));
+        assertThat(generationSlots.findById(leavingId)).isEmpty();
+        assertThat(generationSlots.findById(stayingId)).isPresent();
 
         assertThat(holdingRepository.findAllByUserIdOrderByCreatedAtAsc(stayingId)).hasSize(1);
         assertThat(watchlistItemRepository.findAllByUserIdOrderByCreatedAtDesc(stayingId)).hasSize(1);

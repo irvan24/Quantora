@@ -20,5 +20,7 @@ public interface InvestmentThesisRepository extends JpaRepository<InvestmentThes
 
     long countByUserId(Long userId);
 
+    boolean existsByUserIdAndSymbol(Long userId, String symbol);
+
     void deleteAllByUserId(Long userId);
 }

@@ -70,6 +70,89 @@ final class FmpCompanyMapper {
                 .toList();
     }
 
+    static JsonNode exactProfile(List<JsonNode> profiles, String symbol) {
+        List<JsonNode> matches = new ArrayList<>();
+        for (JsonNode profile : profiles) {
+            if (profile.has("Error Message")) {
+                continue;
+            }
+            if (sameSymbol(profile, symbol)) {
+                matches.add(profile);
+            }
+        }
+        if (matches.isEmpty()) {
+            return null;
+        }
+        JsonNode chosen = matches.getFirst();
+        for (int i = 1; i < matches.size(); i++) {
+            if (!sameIssuer(chosen, matches.get(i))) {
+                return null;
+            }
+        }
+        return chosen;
+    }
+
+    private static boolean sameIssuer(JsonNode left, JsonNode right) {
+        return sameOptional(left, right, "cik")
+                && sameOptional(left, right, "isin")
+                && sameOptional(left, right, "cusip")
+                && sameOptional(left, right, "exchangeShortName", "exchange");
+    }
+
+    private static boolean sameOptional(JsonNode left, JsonNode right, String... keys) {
+        String first = FmpJson.text(left, keys);
+        String second = FmpJson.text(right, keys);
+        return first == null || second == null || first.equalsIgnoreCase(second);
+    }
+
+    static JsonNode exactRow(JsonNode payload, String symbol) {
+        List<JsonNode> rows = rowsFor(payload, symbol);
+        return rows.isEmpty() ? null : rows.getFirst();
+    }
+
+    static JsonNode exactAnnualRow(JsonNode payload, String symbol) {
+        List<JsonNode> rows = newestFirst(annualRows(rowsFor(payload, symbol)));
+        return rows.isEmpty() ? null : rows.getFirst();
+    }
+
+    static List<JsonNode> annualRows(List<JsonNode> rows) {
+        List<JsonNode> annual = new ArrayList<>();
+        for (JsonNode node : rows) {
+            String period = FmpJson.text(node, "period");
+            if (period == null || "FY".equalsIgnoreCase(period) || "annual".equalsIgnoreCase(period)) {
+                annual.add(node);
+            }
+        }
+        return annual;
+    }
+
+    static List<JsonNode> rowsFor(JsonNode payload, String symbol) {
+        List<JsonNode> candidates = new ArrayList<>();
+        boolean labeled = false;
+        for (JsonNode node : asList(payload)) {
+            if (node.has("Error Message")) {
+                continue;
+            }
+            candidates.add(node);
+            if (FmpJson.text(node, "symbol") != null) {
+                labeled = true;
+            }
+        }
+        List<JsonNode> rows = new ArrayList<>();
+        for (JsonNode node : candidates) {
+            String rowSymbol = FmpJson.text(node, "symbol");
+            if (sameSymbol(node, symbol) || (!labeled && rowSymbol == null)) {
+                rows.add(node);
+            }
+        }
+        return rows;
+    }
+
+    static boolean sameSymbol(JsonNode node, String symbol) {
+        String value = FmpJson.text(node, "symbol");
+        return value != null && symbol != null && value.equalsIgnoreCase(symbol);
+    }
+
     static CompanyProfile map(JsonNode profile, JsonNode income, JsonNode ratios, Instant fetchedAt) {
         return map(profile, asList(income), List.of(), null, ratios, null, fetchedAt);
     }
@@ -83,8 +166,10 @@ final class FmpCompanyMapper {
             JsonNode metrics,
             Instant fetchedAt
     ) {
-        JsonNode latestIncome = incomeStatements.isEmpty() ? null : incomeStatements.getFirst();
-        JsonNode latestCash = cashFlows.isEmpty() ? null : cashFlows.getFirst();
+        List<JsonNode> orderedIncome = newestFirst(incomeStatements);
+        List<JsonNode> orderedCash = newestFirst(cashFlows);
+        JsonNode latestIncome = orderedIncome.isEmpty() ? null : orderedIncome.getFirst();
+        JsonNode latestCash = orderedCash.isEmpty() ? null : orderedCash.getFirst();
         String symbol = FmpJson.text(profile, "symbol");
         String name = FmpJson.text(profile, "companyName", "name");
         return new CompanyProfile(
@@ -103,8 +188,8 @@ final class FmpCompanyMapper {
                 FmpJson.text(profile, "ceo"),
                 FmpJson.text(profile, "ipoDate"),
                 quote(profile, fetchedAt),
-                financials(profile, latestIncome, latestCash, balance, ratios, metrics, incomeStatements),
-                annuals(incomeStatements, cashFlows)
+                financials(profile, latestIncome, latestCash, balance, ratios, metrics, orderedIncome),
+                annuals(orderedIncome, orderedCash)
         );
     }
 
@@ -145,15 +230,16 @@ final class FmpCompanyMapper {
             JsonNode balancePayload,
             JsonNode cashPayload
     ) {
-        Map<String, JsonNode> income = byDate(incomePayload);
-        Map<String, JsonNode> balance = byDate(balancePayload);
-        Map<String, JsonNode> cash = byDate(cashPayload);
+        Map<String, JsonNode> income = byDate(incomePayload, symbol);
+        Map<String, JsonNode> balance = byDate(balancePayload, symbol);
+        Map<String, JsonNode> cash = byDate(cashPayload, symbol);
         Set<String> dates = new TreeSet<>();
         dates.addAll(income.keySet());
         dates.addAll(balance.keySet());
         dates.addAll(cash.keySet());
         List<StatementLine> lines = new ArrayList<>();
         String currency = null;
+        boolean mixedCurrency = false;
         for (String date : dates) {
             JsonNode inc = income.get(date);
             JsonNode bal = balance.get(date);
@@ -163,10 +249,19 @@ final class FmpCompanyMapper {
             if (year == null) {
                 continue;
             }
-            if (currency == null) {
-                currency = FmpJson.text(any, "reportedCurrency", "currency");
-            }
             String fiscal = FmpJson.text(any, "period");
+            if (!matchesPeriod(period, fiscal)) {
+                continue;
+            }
+            String rowCurrency = FmpJson.text(any, "reportedCurrency", "currency");
+            if (rowCurrency != null) {
+                if (currency == null && !mixedCurrency) {
+                    currency = rowCurrency;
+                } else if (currency != null && !currency.equalsIgnoreCase(rowCurrency)) {
+                    currency = null;
+                    mixedCurrency = true;
+                }
+            }
             String yearText = String.valueOf(year);
             String yy = yearText.length() >= 2 ? yearText.substring(yearText.length() - 2) : yearText;
             String label = yearText;
@@ -192,15 +287,32 @@ final class FmpCompanyMapper {
 
     private static CompanyQuote quote(JsonNode profile, Instant fetchedAt) {
         BigDecimal[] range = week52Range(FmpJson.text(profile, "range"));
+        BigDecimal price = FmpJson.decimal(profile, "price");
+        BigDecimal change = FmpJson.decimal(profile, "change", "changes");
+        BigDecimal changePercent = FmpJson.decimal(profile, "changePercentage", "changesPercentage");
+        if (changePercent == null) {
+            changePercent = dailyChangePercent(price, change);
+        }
         return new CompanyQuote(
-                FmpJson.decimal(profile, "price"),
-                FmpJson.decimal(profile, "change", "changes"),
-                FmpJson.decimal(profile, "changePercentage", "changesPercentage"),
+                price,
+                change,
+                changePercent,
                 FmpJson.decimal(profile, "mktCap", "marketCap"),
                 range[0],
                 range[1],
                 fetchedAt
         );
+    }
+
+    static BigDecimal dailyChangePercent(BigDecimal price, BigDecimal change) {
+        if (price == null || change == null) {
+            return null;
+        }
+        BigDecimal previousClose = price.subtract(change);
+        if (previousClose.compareTo(BigDecimal.ZERO) == 0) {
+            return null;
+        }
+        return change.multiply(new BigDecimal("100")).divide(previousClose, 4, RoundingMode.HALF_UP);
     }
 
     private static CompanyFinancials financials(
@@ -213,39 +325,91 @@ final class FmpCompanyMapper {
             List<JsonNode> incomeStatements
     ) {
         JsonNode statements = present(income) ? income : profile;
-        String period = FmpJson.text(statements, "period", "calendarYear");
-        if (period == null) {
-            period = "TTM";
+        String period = present(income) ? FmpJson.text(income, "period") : null;
+        if (period == null && present(income)) {
+            period = "FY";
         }
+        boolean ttm = present(ratios) || present(metrics);
+        String ratioPeriod = ttm ? "TTM" : period;
         return new CompanyFinancials(
                 period,
-                FmpJson.text(statements, "date", "calendarYear", "ipoDate"),
+                present(income) ? FmpJson.text(income, "date") : null,
                 FmpJson.decimal(statements, "revenue"),
                 FmpJson.decimal(statements, "netIncome"),
                 FmpJson.decimal(statements, "eps", "epsdiluted"),
-                firstDecimal(ratios, metrics, profile, "peRatioTTM", "priceEarningsRatioTTM", "peRatio"),
+                ttmRatio(ratios, metrics, "peRatioTTM", "priceEarningsRatioTTM"),
                 firstDecimal(ratios, metrics, profile, "forwardPE", "forwardPERatio", "peRatioForward"),
-                firstDecimal(ratios, metrics, profile, "netProfitMarginTTM", "netProfitMargin"),
-                firstDecimal(ratios, metrics, profile, "grossProfitMarginTTM", "grossProfitMargin", "grossMargin"),
-                firstDecimal(ratios, metrics, profile, "operatingProfitMarginTTM", "operatingProfitMargin", "operatingMargin"),
-                firstDecimal(ratios, metrics, profile, "returnOnEquityTTM", "roeTTM", "returnOnEquity"),
-                firstDecimal(ratios, metrics, profile, "debtToEquityRatioTTM", "debtToEquityTTM", "debtEquityRatio"),
-                firstDecimal(
-                        ratios,
-                        metrics,
-                        profile,
-                        "dividendYieldPercentageTTM",
-                        "dividendYielPercentageTTM",
-                        "dividendYieldTTM",
-                        "dividendYield"
-                ),
-                firstDecimal(cashFlow, metrics, statements, "freeCashFlow", "freeCashFlowTTM"),
+                ttmRatio(ratios, metrics, "netProfitMarginTTM"),
+                ttmRatio(ratios, metrics, "grossProfitMarginTTM"),
+                ttmRatio(ratios, metrics, "operatingProfitMarginTTM"),
+                ttmRatio(ratios, metrics, "returnOnEquityTTM", "roeTTM"),
+                ttmRatio(ratios, metrics, "debtToEquityRatioTTM", "debtToEquityTTM"),
+                dividendYieldPercent(ratios, metrics),
+                matchingFreeCashFlow(income, cashFlow),
                 firstNonNull(growth(incomeStatements, "revenue"), FmpJson.decimal(statements, "growthRevenue")),
                 firstNonNull(growth(incomeStatements, "eps"), FmpJson.decimal(statements, "growthEps", "growthEPS")),
-                firstDecimal(balance, metrics, profile, "cashAndShortTermInvestments", "cashAndCashEquivalents", "cash"),
-                firstDecimal(balance, metrics, profile, "totalDebt", "netDebt"),
-                firstDecimal(ratios, metrics, balance, "currentRatioTTM", "currentRatio")
+                cashAndInvestments(balance),
+                totalDebt(balance),
+                ttm ? ttmRatio(ratios, metrics, "currentRatioTTM") : FmpJson.decimal(balance, "currentRatio"),
+                ratioPeriod
         );
+    }
+
+    private static BigDecimal ttmRatio(JsonNode ratios, JsonNode metrics, String... keys) {
+        return firstDecimal(ratios, metrics, null, keys);
+    }
+
+    private static BigDecimal matchingFreeCashFlow(JsonNode income, JsonNode cashFlow) {
+        if (!present(cashFlow)) {
+            return null;
+        }
+        if (present(income)) {
+            String incomeDate = FmpJson.text(income, "date");
+            String cashDate = FmpJson.text(cashFlow, "date");
+            if (incomeDate == null || cashDate == null || !incomeDate.equals(cashDate)) {
+                return null;
+            }
+        }
+        return FmpJson.decimal(cashFlow, "freeCashFlow");
+    }
+
+    /**
+     * {@code dividendYieldPercent} is stored in percentage points: {@code 0.44} means 0.44%.
+     * Percentage fields stay as reported. Ratio fields such as {@code dividendYieldTTM} are
+     * converted once here. A cash dividend amount is never treated as a yield.
+     */
+    static BigDecimal dividendYieldPercent(JsonNode ratios, JsonNode metrics) {
+        BigDecimal percent = firstDecimal(ratios, metrics, null, "dividendYieldPercentageTTM", "dividendYielPercentageTTM");
+        if (percent != null) {
+            return percent;
+        }
+        BigDecimal ratio = firstDecimal(ratios, metrics, null, "dividendYieldTTM");
+        return ratio == null ? null : ratio.movePointRight(2);
+    }
+
+    private static BigDecimal cashAndInvestments(JsonNode balance) {
+        if (!present(balance)) {
+            return null;
+        }
+        BigDecimal reported = FmpJson.decimal(balance, "cashAndShortTermInvestments", "cashAndInvestments");
+        if (reported != null) {
+            return reported;
+        }
+        return add(
+                FmpJson.decimal(balance, "cashAndCashEquivalents", "cash"),
+                FmpJson.decimal(balance, "shortTermInvestments")
+        );
+    }
+
+    private static BigDecimal totalDebt(JsonNode balance) {
+        if (!present(balance)) {
+            return null;
+        }
+        BigDecimal reported = FmpJson.decimal(balance, "totalDebt");
+        if (reported != null) {
+            return reported;
+        }
+        return add(FmpJson.decimal(balance, "shortTermDebt"), FmpJson.decimal(balance, "longTermDebt"));
     }
 
     private static List<AnnualFigure> annuals(List<JsonNode> incomeStatements, List<JsonNode> cashFlows) {
@@ -446,18 +610,33 @@ final class FmpCompanyMapper {
         return null;
     }
 
-    private static Map<String, JsonNode> byDate(JsonNode payload) {
+    private static Map<String, JsonNode> byDate(JsonNode payload, String symbol) {
         Map<String, JsonNode> indexed = new LinkedHashMap<>();
-        for (JsonNode node : asList(payload)) {
-            if (node.has("Error Message")) {
-                continue;
-            }
+        for (JsonNode node : rowsFor(payload, symbol)) {
             String date = FmpJson.text(node, "date");
             if (date != null) {
                 indexed.putIfAbsent(date, node);
             }
         }
         return indexed;
+    }
+
+    private static boolean matchesPeriod(StatementPeriod period, String fiscal) {
+        if (fiscal == null) {
+            return true;
+        }
+        if (period == StatementPeriod.ANNUAL) {
+            return "FY".equalsIgnoreCase(fiscal) || "annual".equalsIgnoreCase(fiscal);
+        }
+        return fiscal.matches("Q[1-4]");
+    }
+
+    private static List<JsonNode> newestFirst(List<JsonNode> rows) {
+        return rows.stream()
+                .sorted(Comparator.comparing(
+                        (JsonNode node) -> FmpJson.text(node, "date"),
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
     }
 
     private static IncomeStatement incomeOf(JsonNode node) {
@@ -504,7 +683,7 @@ final class FmpCompanyMapper {
         return new BalanceSheet(
                 cash,
                 shortTerm,
-                firstNonNull(sum(cash, shortTerm, longTerm), FmpJson.decimal(node, "cashAndShortTermInvestments")),
+                firstNonNull(FmpJson.decimal(node, "cashAndShortTermInvestments", "cashAndInvestments"), add(cash, shortTerm)),
                 FmpJson.decimal(node, "totalCurrentAssets"),
                 longTerm,
                 FmpJson.decimal(node, "totalAssets"),
@@ -554,20 +733,10 @@ final class FmpCompanyMapper {
     }
 
     private static BigDecimal add(BigDecimal left, BigDecimal right) {
-        if (left == null) {
-            return right;
-        }
-        if (right == null) {
-            return left;
-        }
-        return left.add(right);
-    }
-
-    private static BigDecimal sum(BigDecimal first, BigDecimal second, BigDecimal third) {
-        if (first == null && second == null && third == null) {
+        if (left == null || right == null) {
             return null;
         }
-        return add(add(first, second), third);
+        return left.add(right);
     }
 
     private static String issuerKey(String name) {

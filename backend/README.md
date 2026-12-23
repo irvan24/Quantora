@@ -1,5 +1,10 @@
 # Sapio AI conversation API
 
+## Rate limits and quotas
+
+Auth POSTs stay on the existing IP and email limiters. Other routes use a per-user limit when authenticated and a per-IP limit otherwise, including `GET /api/auth/me`. Chat messages, Deep Research, web searches and document analyses use persistent PostgreSQL counters keyed by Free or Pro. Replaying the same `clientMessageId` does not consume a second unit. One generation slot is held per user across chat and Deep Research. Failed chats keep the message charge and still record observed paid tools. A retry records paid tools for the new attempt. When remaining web or document quota is 0, those tools are withheld before FastAPI runs, and the remaining web count is sent so a turn cannot exceed it. `GET /api/users/me/usage` returns consumption, limits and reset times. A 429 includes `Retry-After` when the reset is known. Client IP comes from `getRemoteAddr()` after the trusted proxy strategy rewrites it.
+
+
 ## Phase 1
 
 All endpoints require the existing Spring Security authentication. Spring derives
@@ -142,12 +147,12 @@ browser write stalls. On a browser write failure, heartbeat write failure or
 generation timeout, Spring
 closes the upstream body and interrupts the reader. Disconnect detection
 depends on the servlet container and any intermediary proxies. Spring can
-cancel its upstream HTTP request, but cannot guarantee that Ollama has stopped
+cancel its upstream HTTP request, but cannot guarantee that Bedrock has stopped
 computing. Each live downstream stream occupies one servlet request thread.
 
 ### Authenticated local examples
 
-Start FastAPI and Ollama, then point Spring to the FastAPI URL and start it
+Start FastAPI with Bedrock configured, then point Spring to the FastAPI URL and start it
 with the `dev` profile. Set `ACCESS_TOKEN` to the access token from the
 existing login endpoint. The examples use `jq` to build the JSON request.
 
@@ -190,7 +195,7 @@ Spring émet un UUID dans `X-Request-ID` et le transmet à FastAPI. Les logs
 Spring inclut la préparation, le relais et la persistance. Le TTFT Spring
 s’arrête à la réception du premier fragment de texte en provenance de
 FastAPI, sans inclure le rendu navigateur. Une reprise déjà terminée est
-journalisée avec `outcome=replayed` et sans appel Ollama. Les compteurs de
+journalisée avec `outcome=replayed` et sans appel Bedrock. Les compteurs de
 tokens mesurés sont dans le log FastAPI. Aucun compteur de tokens n’est
 extrapolé depuis la taille du texte.
 
@@ -264,7 +269,7 @@ production. The local limiter is per JVM and requires no billing ledger.
 
 ## Sapio AI platform navigation and page context
 
-Spring owns the feature registry and resolves Learn resources from the Content Studio metadata. For local draft preview, run Spring with the `dev` profile and set `LEARN_DRAFT_PREVIEW=true` on both Spring and the Next.js dev server. The standard local checkout can use the sibling `content-studio` directory. For deployment, mount the same read-only editorial snapshot in both runtimes and set `SAPIO_PLATFORM_CONTENT_ROOT` to its absolute path in each. The snapshot must contain published subjects, modules and lessons. Missing or unpublished content is unavailable. Company context requires `SAPIO_FINANCIAL_TOOLS_ENABLED=true` and an exact listing from the configured provider.
+Spring owns the feature registry and resolves Learn resources from the Content Studio metadata. For local draft preview, run Spring with the `dev` profile and set `LEARN_DRAFT_PREVIEW=true` on both Spring and the Next.js dev server. The standard local checkout can use the sibling `content-studio` directory. For deployment, mount the same read-only editorial snapshot in both runtimes and set `SAPIO_PLATFORM_CONTENT_ROOT` to its absolute path in each. The snapshot must contain published subjects, modules and lessons. Missing or unpublished content is unavailable. Company context requires one exact listing from the configured provider or, when financial tools are disabled, the local SEC directory. A page may name a metric but contains no observed value. `done.contextStatus` reports `validated` or `unavailable` for submitted references. Configure the same `SAPIO_CHAT_SERVICE_KEY` (32–256 visible ASCII characters) in Spring and FastAPI. It is required even on loopback. A restricted upstream answer suppresses suggested cards.
 
 An optional `platformContext` on `POST /api/conversations/messages/stream` describes the originating page. Spring checks the resource and the authenticated user before forwarding minimal page metadata to the private FastAPI service. A thesis reference verifies ownership without transmitting the thesis text. Keep FastAPI on the internal network.
 

@@ -23,13 +23,19 @@ public class FinancialReadGrants {
     private final ConcurrentHashMap<String, Grant> active = new ConcurrentHashMap<>();
     private final Semaphore slots = new Semaphore(64);
 
+    @org.springframework.beans.factory.annotation.Autowired
     public FinancialReadGrants(@Value("${SAPIO_FINANCIAL_TOOLS_ENABLED:false}") boolean enabled,
-                               @Value("${SAPIO_FINANCIAL_SERVICE_KEY:}") String serviceKey) {
+                               @Value("${SAPIO_FINANCIAL_SERVICE_KEY:}") String serviceKey,
+                               @Value("${SAPIO_LEARN_TOOLS_ENABLED:false}") boolean learn) {
         this.enabled = enabled;
         this.serviceKey = serviceKey.getBytes(StandardCharsets.UTF_8);
-        if (enabled && this.serviceKey.length < 32) {
-            throw new IllegalStateException("SAPIO_FINANCIAL_SERVICE_KEY must be configured for financial tools");
+        if ((enabled || learn) && (this.serviceKey.length < 32 || serviceKey.length() > 256)) {
+            throw new IllegalStateException("SAPIO_FINANCIAL_SERVICE_KEY must be configured for financial or Learn tools");
         }
+    }
+
+    public FinancialReadGrants(boolean enabled, String serviceKey) {
+        this(enabled, serviceKey, false);
     }
 
     public boolean authenticate(String supplied) {
@@ -38,6 +44,7 @@ public class FinancialReadGrants {
     }
 
     public boolean active(String token) {
+        if (token == null) return false;
         Grant grant = active.get(token);
         return grant != null && System.nanoTime() - grant.expiresAt < 0;
     }
@@ -89,7 +96,7 @@ public class FinancialReadGrants {
         Grant grant = learnGrant(token, requestId);
         if (grant == null) return false;
         synchronized (grant) {
-            if (grant.learnReads >= 3) return false;
+            if (learnGrant(token, requestId) != grant || grant.learnReads >= 3) return false;
             grant.learnReads++;
             return true;
         }
@@ -99,7 +106,7 @@ public class FinancialReadGrants {
         Grant grant = learnGrant(token, requestId);
         if (grant != null) {
             synchronized (grant) {
-                grant.learnResults.addAll(ids);
+                if (learnGrant(token, requestId) == grant) grant.learnResults.addAll(ids);
             }
         }
     }
@@ -108,7 +115,7 @@ public class FinancialReadGrants {
         Grant grant = learnGrant(token, requestId);
         if (grant == null) return false;
         synchronized (grant) {
-            return grant.learnResults.containsAll(ids);
+            return learnGrant(token, requestId) == grant && grant.learnResults.containsAll(ids);
         }
     }
 

@@ -2,14 +2,18 @@ package com.quantora.backend.auth.service;
 
 import com.quantora.backend.auth.dto.AuthResponse;
 import com.quantora.backend.auth.dto.ForgotPasswordRequest;
-import com.quantora.backend.auth.dto.ForgotPasswordResponse;
 import com.quantora.backend.auth.dto.LoginRequest;
 import com.quantora.backend.auth.dto.RegisterRequest;
+import com.quantora.backend.auth.dto.ResendVerificationRequest;
 import com.quantora.backend.auth.dto.ResetPasswordRequest;
 import com.quantora.backend.auth.dto.UserResponse;
+import com.quantora.backend.auth.dto.VerifyEmailStatusResponse;
 import com.quantora.backend.auth.security.AuthCookieService;
+import com.quantora.backend.config.EmailVerificationProperties;
+import com.quantora.backend.config.FrontendProperties;
 import com.quantora.backend.config.PasswordResetProperties;
-import com.quantora.backend.mail.MailClient;
+import com.quantora.backend.mail.MailDeliveryException;
+import com.quantora.backend.mail.TransactionalMailService;
 import com.quantora.backend.auth.exception.EmailAlreadyExistsException;
 import com.quantora.backend.auth.exception.InvalidCredentialsException;
 import com.quantora.backend.auth.exception.InvalidRefreshTokenException;
@@ -33,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Optional;
 
 @Service
@@ -46,11 +51,15 @@ public class AuthService {
     private final JwtProperties jwtProperties;
     private final RefreshTokenService refreshTokenService;
     private final PasswordResetService passwordResetService;
+    private final EmailVerificationService emailVerificationService;
     private final AuthCookieService authCookieService;
     private final PasswordResetProperties passwordResetProperties;
+    private final EmailVerificationProperties emailVerificationProperties;
+    private final FrontendProperties frontendProperties;
     private final InMemoryRateLimiter rateLimiter;
     private final int loginAttemptsPerEmail;
-    private final MailClient mailClient;
+    private final int mailRequestsPerEmail;
+    private final TransactionalMailService mailService;
 
     public AuthService(
             UserRepository userRepository,
@@ -59,11 +68,14 @@ public class AuthService {
             JwtProperties jwtProperties,
             RefreshTokenService refreshTokenService,
             PasswordResetService passwordResetService,
+            EmailVerificationService emailVerificationService,
             AuthCookieService authCookieService,
             PasswordResetProperties passwordResetProperties,
+            EmailVerificationProperties emailVerificationProperties,
+            FrontendProperties frontendProperties,
             InMemoryRateLimiter rateLimiter,
             ApiSecurityProperties securityProperties,
-            MailClient mailClient
+            TransactionalMailService mailService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -71,11 +83,15 @@ public class AuthService {
         this.jwtProperties = jwtProperties;
         this.refreshTokenService = refreshTokenService;
         this.passwordResetService = passwordResetService;
+        this.emailVerificationService = emailVerificationService;
         this.authCookieService = authCookieService;
         this.passwordResetProperties = passwordResetProperties;
+        this.emailVerificationProperties = emailVerificationProperties;
+        this.frontendProperties = frontendProperties;
         this.rateLimiter = rateLimiter;
         this.loginAttemptsPerEmail = securityProperties.rateLimit().loginAttemptsPerEmail();
-        this.mailClient = mailClient;
+        this.mailRequestsPerEmail = securityProperties.rateLimit().mailRequestsPerEmail();
+        this.mailService = mailService;
     }
 
     @Transactional
@@ -91,11 +107,13 @@ public class AuthService {
                 .email(email)
                 .password(passwordEncoder.encode(request.password()))
                 .role(Role.USER)
+                .emailVerified(false)
                 .build();
 
         try {
             User savedUser = userRepository.saveAndFlush(user);
             log.info("auth.register.success userId={}", savedUser.getId());
+            sendVerificationQuietly(savedUser);
             return issueAuthResponse(savedUser, response);
         } catch (DataIntegrityViolationException ex) {
             throw new EmailAlreadyExistsException();
@@ -105,10 +123,9 @@ public class AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request, HttpServletResponse response) {
         String email = request.email();
-        // Per-account throttle: complements the per-IP filter against distributed guessing.
         if (!rateLimiter.tryAcquire("login-email:" + email, loginAttemptsPerEmail)) {
             log.warn("auth.login.throttled email={}", maskEmail(email));
-            throw new TooManyRequestsException();
+            throw new TooManyRequestsException("Too many requests. Please try again later.", rateLimiter.retryAfterSeconds());
         }
 
         User user = userRepository.findByEmailIgnoreCase(email)
@@ -140,30 +157,91 @@ public class AuthService {
     }
 
     @Transactional
-    public Optional<ForgotPasswordResponse> forgotPassword(ForgotPasswordRequest request) {
+    public void forgotPassword(ForgotPasswordRequest request) {
+        if (!rateLimiter.tryAcquire("mail-email:" + request.email(), mailRequestsPerEmail)) {
+            log.warn("auth.password-reset.throttled email={}", maskEmail(request.email()));
+            throw new TooManyRequestsException("Too many requests. Please try again later.", rateLimiter.retryAfterSeconds());
+        }
         Optional<String> token = passwordResetService.requestReset(request.email());
         if (token.isEmpty()) {
-            return Optional.empty();
+            return;
         }
-        mailClient.sendPasswordReset(request.email(), resetUrl(token.get()));
-        if (passwordResetProperties.exposeTokenInResponse()) {
-            return Optional.of(new ForgotPasswordResponse(token.get()));
+        try {
+            mailService.sendPasswordReset(
+                    request.email(),
+                    actionUrl("/reset-password", token.get()),
+                    Duration.ofMillis(passwordResetProperties.expirationMs())
+            );
+        } catch (MailDeliveryException ex) {
+            log.warn("auth.password-reset.mail-failed");
         }
-        return Optional.empty();
     }
 
-    private String resetUrl(String token) {
-        String encoded = URLEncoder.encode(token, StandardCharsets.UTF_8);
-        return passwordResetProperties.linkBaseUrl() + "/reset-password?token=" + encoded;
+    @Transactional(readOnly = true)
+    public VerifyEmailStatusResponse inspectResetToken(String token) {
+        return new VerifyEmailStatusResponse(passwordResetService.inspect(token).name().toLowerCase());
     }
 
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
         User user = passwordResetService.consumeValidToken(request.token());
         user.setPassword(passwordEncoder.encode(request.password()));
+        user.setAuthVersion(user.getAuthVersion() + 1);
         userRepository.save(user);
         refreshTokenService.revokeAllForUser(user.getId());
+        passwordResetService.invalidateForUser(user.getId());
+        try {
+            mailService.sendPasswordChanged(user.getEmail(), frontendProperties.requireFrontendBaseUrl() + "/login");
+        } catch (MailDeliveryException | IllegalStateException ex) {
+            log.warn("auth.password-reset.confirmation-mail-failed userId={}", user.getId());
+        }
         log.info("auth.password-reset.success userId={}", user.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public VerifyEmailStatusResponse inspectVerificationToken(String token) {
+        return new VerifyEmailStatusResponse(emailVerificationService.inspect(token).name().toLowerCase());
+    }
+
+    @Transactional
+    public UserResponse verifyEmail(String token) {
+        User user = emailVerificationService.consumeValidToken(token);
+        log.info("auth.email-verification.success userId={}", user.getId());
+        return UserResponse.from(user);
+    }
+
+    @Transactional
+    public void resendVerification(Long userId, ResendVerificationRequest request) {
+        User user;
+        if (userId != null) {
+            user = userRepository.findById(userId)
+                    .filter(u -> u.getDeletedAt() == null)
+                    .orElseThrow(UnauthorizedException::new);
+        } else if (request != null && request.email() != null) {
+            if (!rateLimiter.tryAcquire("mail-email:" + request.email(), mailRequestsPerEmail)) {
+                throw new TooManyRequestsException("Too many requests. Please try again later.", rateLimiter.retryAfterSeconds());
+            }
+            user = userRepository.findByEmailIgnoreCase(request.email())
+                    .filter(u -> u.getDeletedAt() == null)
+                    .orElse(null);
+            if (user == null) {
+                return;
+            }
+        } else {
+            return;
+        }
+
+        if (user.isEmailVerified()) {
+            return;
+        }
+        if (!rateLimiter.tryAcquire("verify-resend:" + user.getId(), mailRequestsPerEmail)) {
+            throw new TooManyRequestsException("Too many requests. Please try again later.", rateLimiter.retryAfterSeconds());
+        }
+        if (emailVerificationService.cooldownActive(user.getId())) {
+            throw new TooManyRequestsException("Please wait before requesting another verification email.",
+                    Math.max(1, emailVerificationProperties.resendCooldownMs() / 1000));
+        }
+        sendVerificationOrThrow(user);
     }
 
     @Transactional(readOnly = true)
@@ -174,11 +252,32 @@ public class AuthService {
         return UserResponse.from(user);
     }
 
-    /**
-     * When cookies carry the session, the tokens must stay out of the JSON body too — a
-     * response field is readable by any page script, which defeats the point of HttpOnly
-     * cookies (the whole reason to use them is to keep tokens out of JS reach for XSS).
-     */
+    private void sendVerificationQuietly(User user) {
+        try {
+            sendVerificationOrThrow(user);
+        } catch (RuntimeException ex) {
+            log.warn("auth.email-verification.mail-failed userId={}", user.getId());
+        }
+    }
+
+    private void sendVerificationOrThrow(User user) {
+        Optional<String> token = emailVerificationService.issueToken(user);
+        if (token.isEmpty()) {
+            return;
+        }
+        mailService.sendEmailVerification(
+                user.getEmail(),
+                user.getFirstName(),
+                actionUrl("/verify-email", token.get()),
+                Duration.ofMillis(emailVerificationProperties.expirationMs())
+        );
+    }
+
+    private String actionUrl(String path, String token) {
+        String encoded = URLEncoder.encode(token, StandardCharsets.UTF_8);
+        return frontendProperties.requireFrontendBaseUrl() + path + "?token=" + encoded;
+    }
+
     private AuthResponse issueAuthResponse(User user, HttpServletResponse response) {
         UserPrincipal userPrincipal = UserPrincipal.from(user);
         String accessToken = jwtService.generateToken(userPrincipal);
@@ -193,7 +292,6 @@ public class AuthService {
         );
     }
 
-    /** Keeps audit logs useful without writing full e-mail addresses (PII) to disk. */
     static String maskEmail(String email) {
         int at = email.indexOf('@');
         if (at <= 0) {

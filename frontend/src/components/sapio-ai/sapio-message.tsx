@@ -1,20 +1,29 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import { Children, type ReactNode, useId, useState } from "react";
 import Markdown from "react-markdown";
 import { SparkleIcon } from "@/components/icons";
 import { sapioMarkdownOptions } from "@/lib/sapio-markdown";
 import { PlatformCards } from "./platform-cards";
 import { AgentThinking } from "./agent-thinking";
 import { CitationSource, CitationSources } from "./citation-sources";
-import { platformComponents, sapioActivityList, sapioCitations } from "@/lib/sapio-sse";
+import { platformComponents, sapioActivityList, sapioCitations, sapioToolList } from "@/lib/sapio-sse";
 import { frenchChat, type DisplayMessage } from "@/lib/sapio-state";
 
-export function SapioMessage({ message, streaming = false, activity }: {
+function textOf(node: ReactNode): string {
+  return Children.toArray(node).map((child) => typeof child === "string" || typeof child === "number" ? String(child) : "").join("");
+}
+
+function numericCell(value: string) {
+  return /^[\s$€£+\-−(]*\d[\d\s.,%]*\)?$/.test(value.trim());
+}
+
+export function SapioMessage({ message, streaming = false, activity, conversationId }: {
   message: DisplayMessage;
   streaming?: boolean;
   activity?: ReactNode;
+  conversationId?: string | null;
 }) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -31,7 +40,9 @@ export function SapioMessage({ message, streaming = false, activity }: {
     );
   }
 
+  const french = frenchChat(message.content, []);
   const steps = sapioActivityList(message.activity);
+  const tools = sapioToolList(message.tools);
   const components = platformComponents(message.components);
   const citations = sapioCitations(message.citations);
   const preview = citations.find((item) => item.number === selected);
@@ -41,19 +52,20 @@ export function SapioMessage({ message, streaming = false, activity }: {
         <SparkleIcon />
       </div>
       <div className="min-w-0 flex-1">
-        {activity ?? (steps.length > 0 && (
-          <AgentThinking stages={steps} french={frenchChat(message.content, [])} completed />
+        {activity ?? ((steps.length > 0 || tools.length > 0) && (
+          <AgentThinking stages={steps} tools={tools} french={french} completed />
         ))}
-        <div className="sapio-markdown text-sm leading-7 break-words text-foreground sm:text-[15px]">
-          <Markdown {...sapioMarkdownOptions} components={{
+        <div className={`sapio-markdown text-sm leading-7 break-words text-foreground sm:text-[15px] ${streaming ? "sapio-streaming" : ""}`}>
+          {message.content ? <Markdown {...sapioMarkdownOptions} components={{
             a: ({ href, children }) => {
               const marker = href?.match(/^#sapio-cite-(\d+)$/);
               if (marker) {
                 const citation = citations.find((item) => item.number === Number(marker[1]));
                 if (!citation) return <span>{children}</span>;
-                return <button type="button" aria-label={`Source ${citation.number}: ${citation.sourceName}`}
+                return <button type="button" aria-label={`Source ${citation.number}: ${citation.title}`}
                   aria-expanded={selected === citation.number} aria-controls={previewId}
-                  className="mx-0.5 min-h-6 min-w-6 rounded border border-link/30 px-1 align-baseline text-xs text-link focus-visible:outline-2 focus-visible:outline-link"
+                  title={citation.title}
+                  className="mx-0.5 inline-flex min-h-6 min-w-6 items-center rounded-md bg-surface-selected px-1.5 align-baseline text-[11px] font-semibold text-link hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-link"
                   onClick={() => setSelected(selected === citation.number ? undefined : citation.number)}>
                   [{citation.number}]
                 </button>;
@@ -62,17 +74,24 @@ export function SapioMessage({ message, streaming = false, activity }: {
                 ? <a href={href} target={href.startsWith("#") ? undefined : "_blank"} rel="noopener noreferrer">{children}</a>
                 : <span>{children}</span>;
             },
-            table: ({ children }) => <div className="my-4 overflow-x-auto"><table>{children}</table></div>,
-          }}>{message.content}</Markdown>
+            table: ({ children }) => <div className="sapio-table my-4 overflow-x-auto"><table>{children}</table></div>,
+            td: ({ children }) => <td className={numericCell(textOf(children)) ? "sapio-numeric" : undefined}>{children}</td>,
+            th: ({ children }) => <th className={numericCell(textOf(children)) ? "sapio-numeric" : undefined}>{children}</th>,
+          }}>{message.content}</Markdown> : streaming ? (
+            <p className="text-sm text-muted">{french ? "Préparation de la réponse…" : "Preparing the response…"}</p>
+          ) : null}
         </div>
         <div id={previewId} aria-live="polite">
-          {preview && <div className="mt-2 max-w-md rounded-xl border border-edge bg-card px-3 py-2">
-            <CitationSource citation={preview} />
+          {preview && <div className="mt-2 max-w-md rounded-xl bg-card px-3 py-2">
+            <CitationSource citation={preview} french={french} />
           </div>}
         </div>
-        <CitationSources citations={citations} />
-        {components.length > 0 && <PlatformCards components={components} />}
         {!streaming && (
+          <CitationSources citations={citations} conversationId={conversationId} messageId={message.id}
+            evidenceCount={message.evidenceCount} evidenceDocuments={message.evidenceDocuments} french={french} />
+        )}
+        {components.length > 0 && <PlatformCards components={components} />}
+        {!streaming && message.content && (
           <button type="button" aria-label="Copy response" title="Copy response"
             className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-muted hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-link"
             onClick={async () => {

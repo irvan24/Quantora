@@ -65,7 +65,15 @@ public class Message {
     @Column(name = "activity_stages", updatable = false, length = 128)
     private String activityStages;
 
+    @Column(name = "tool_events", updatable = false, length = 1024)
+    private String toolEvents;
+
     public Message(Conversation conversation, MessageRole role, String content, long sequenceNumber, UUID clientMessageId, String platformResources, String citationMetadata, String activityStages) {
+        this(conversation, role, content, sequenceNumber, clientMessageId, platformResources, citationMetadata, activityStages, null);
+    }
+
+    public Message(Conversation conversation, MessageRole role, String content, long sequenceNumber, UUID clientMessageId, String platformResources, String citationMetadata, String activityStages, String toolEvents) {
+        this.toolEvents = toolEvents;
         this.activityStages = activityStages;
         this.citationMetadata = citationMetadata;
         this.platformResources = platformResources;

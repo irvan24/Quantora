@@ -17,13 +17,18 @@ function validRoute(card: Card) {
   if (typeof card.route !== "string") return false;
   switch (card.type) {
     case "learning_card":
+      if (card.resourceId === "learn-catalog") return card.route === "/learn/catalog";
       return card.route === "/learn" || new RegExp(`^/learn/${slug}/${slug}(?:/${slug})?$`).test(card.route);
     case "feature_card":
-      return ["/learn/glossary", "/research", "/theses", "/sapio-ai"].includes(card.route);
+      if (card.resourceId.startsWith("conversation:")) {
+        return card.route === "/sapio-ai/" + card.resourceId.slice(13)
+          && /^\/sapio-ai\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(card.route);
+      }
+      return ["/home#thesis-health-heading", "/learn/glossary", "/research", "/theses", "/sapio-ai", "/watchlist", "/portfolio", "/plan", "/journal", "/settings"].includes(card.route);
     case "company_card":
       return new RegExp(`^/company/${symbol}$`).test(card.route);
     case "suggested_action":
-      return new RegExp(`^/company/${symbol}/(?:financials|valuation)$`).test(card.route);
+      return new RegExp(`^/company/${symbol}/(?:financials|valuation|business|thesis)$`).test(card.route);
   }
   return false;
 }

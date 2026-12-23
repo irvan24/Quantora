@@ -17,13 +17,17 @@ export default function OnboardingPage() {
       router.replace("/login");
       return;
     }
+    if (user.emailVerified === false) {
+      router.replace("/check-email");
+      return;
+    }
     if (user.onboardingCompleted) {
       router.replace("/home");
     }
   }, [ready, user, router]);
 
-  if (!ready || !user || user.onboardingCompleted) {
-    return <div className="min-h-screen bg-app-background" />;
+  if (!ready || !user || user.emailVerified === false || user.onboardingCompleted) {
+    return <div className="sapio-app sapio-onboarding min-h-screen bg-app-background" />;
   }
 
   return <OnboardingWizard firstName={user.firstName} />;

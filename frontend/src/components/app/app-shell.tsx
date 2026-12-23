@@ -18,6 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     if (!user) router.replace("/login");
+    else if (user.emailVerified === false) router.replace("/check-email");
     else if (!user.onboardingCompleted) router.replace("/onboarding");
   }, [ready, user, router]);
 
@@ -35,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
-  if (!ready || !user || !user.onboardingCompleted) {
+  if (!ready || !user || user.emailVerified === false || !user.onboardingCompleted) {
     return <div className="sapio-app h-dvh bg-app-shell" />;
   }
 

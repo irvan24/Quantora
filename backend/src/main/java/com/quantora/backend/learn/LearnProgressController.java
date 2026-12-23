@@ -27,16 +27,16 @@ import java.util.UUID;
 public class LearnProgressController {
     private final JdbcClient jdbc;
 
-    public LearnProgressController(JdbcClient jdbc) {
+    private final LearnProgressReader progress;
+
+    public LearnProgressController(JdbcClient jdbc, LearnProgressReader progress) {
+        this.progress = progress;
         this.jdbc = jdbc;
     }
 
     @GetMapping
     public List<Progress> list(@CurrentUserId Long userId) {
-        return jdbc.sql("""
-                SELECT lesson_id, position, completed, updated_at, completed_at
-                FROM learn_progress WHERE user_id = :userId ORDER BY updated_at DESC
-                """).param("userId", userId).query(Progress.class).list();
+        return progress.list(userId);
     }
 
     @PutMapping
@@ -60,11 +60,7 @@ public class LearnProgressController {
 
     @GetMapping("/quiz/{lessonId}")
     public List<Attempt> attempts(@CurrentUserId Long userId, @PathVariable String lessonId) {
-        return jdbc.sql("""
-                SELECT attempt_id, lesson_id, score, question_count, submitted_at
-                FROM learn_quiz_attempt WHERE user_id = :userId AND lesson_id = :lessonId
-                ORDER BY submitted_at DESC LIMIT 50
-                """).param("userId", userId).param("lessonId", lessonId).query(Attempt.class).list();
+        return progress.attempts(userId, lessonId);
     }
 
     @PostMapping("/quiz")

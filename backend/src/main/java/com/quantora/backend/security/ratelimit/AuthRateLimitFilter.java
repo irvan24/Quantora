@@ -40,8 +40,15 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
-        return !"POST".equalsIgnoreCase(request.getMethod())
-                || !request.getRequestURI().startsWith(AUTH_PATH_PREFIX);
+        String path = request.getRequestURI();
+        if (!path.startsWith(AUTH_PATH_PREFIX)) {
+            return true;
+        }
+        if ("POST".equalsIgnoreCase(request.getMethod())) {
+            return false;
+        }
+        return !("GET".equalsIgnoreCase(request.getMethod())
+                && (path.equals("/api/auth/verify-email") || path.equals("/api/auth/reset-password")));
     }
 
     @Override
@@ -50,7 +57,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
-        String clientIp = request.getRemoteAddr();
+        String clientIp = ClientAddress.of(request);
         if (!rateLimiter.tryAcquire("auth-ip:" + clientIp, authRequestsPerIp)) {
             log.warn("Rate limit exceeded for {} on {}", clientIp, request.getRequestURI());
             writeTooManyRequests(response);

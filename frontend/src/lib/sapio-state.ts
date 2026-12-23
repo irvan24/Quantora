@@ -1,4 +1,4 @@
-import type { PlatformComponent, SapioActivity, SapioCitation } from "@/lib/sapio-sse";
+import type { PlatformComponent, SapioActivity, SapioCitation, SapioTool } from "@/lib/sapio-sse";
 
 export type DisplayMessage = {
   id: string;
@@ -8,8 +8,11 @@ export type DisplayMessage = {
   clientMessageId?: string | null;
   pending?: boolean;
   activity?: SapioActivity[];
+  tools?: SapioTool[];
   components?: PlatformComponent[];
   citations?: SapioCitation[];
+  evidenceCount?: number;
+  evidenceDocuments?: number;
 };
 
 export function mergeMessages(current: DisplayMessage[], incoming: DisplayMessage[]): DisplayMessage[] {
@@ -51,6 +54,7 @@ export function httpFailure(status: number, french = false) {
       case 401: return { detail: "Ta session a expiré. Reconnecte-toi pour continuer.", retryable: false };
       case 404: return { detail: "Cette conversation n’est plus disponible.", retryable: false };
       case 409: return { detail: "Une réponse est en cours ou un envoi est en conflit. Patiente un instant puis réessaie.", retryable: true };
+      case 429: return { detail: "La limite d’utilisation est atteinte. Réessaie plus tard.", retryable: true };
       default: return { detail: "L’envoi n’a pas pu être confirmé. Réessaie pour vérifier son état.", retryable: true };
     }
   }
@@ -59,6 +63,7 @@ export function httpFailure(status: number, french = false) {
     case 401: return { detail: "Your session expired. Sign in to continue.", retryable: false };
     case 404: return { detail: "This conversation is no longer available.", retryable: false };
     case 409: return { detail: "This conversation has a generation in progress or a conflicting submission. Wait a moment and retry.", retryable: true };
+    case 429: return { detail: "The usage limit is reached. Try again later.", retryable: true };
     default: return { detail: "The message could not be confirmed. Retry to check its status.", retryable: true };
   }
 }

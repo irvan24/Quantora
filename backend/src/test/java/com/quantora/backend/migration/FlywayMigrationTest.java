@@ -6,6 +6,7 @@ import com.quantora.backend.conversation.dto.SubmitMessageRequest;
 import com.quantora.backend.conversation.service.ConversationService;
 import com.quantora.backend.conversation.service.GenerationTransactions;
 import com.quantora.backend.common.exception.ConflictException;
+import com.quantora.backend.common.exception.TooManyRequestsException;
 import com.quantora.backend.common.exception.BadRequestException;
 import com.quantora.backend.rag.RagIndexController;
 import com.quantora.backend.rag.RagIndexService;
@@ -86,6 +87,14 @@ class FlywayMigrationTest {
         assertThat(Arrays.stream(applied).allMatch(info -> info.getState().isApplied() && !info.getState().isFailed())).isTrue();
         assertThat(flyway.info().current().getVersion().getVersion())
                 .isEqualTo(Arrays.stream(flyway.info().all()).reduce((first, last) -> last).orElseThrow().getVersion().getVersion());
+        assertThat(jdbc.queryForObject(
+                "select count(*) from information_schema.columns where table_name = 'users' and column_name in ('email_verified', 'email_verified_at', 'auth_version')",
+                Integer.class
+        )).isEqualTo(3);
+        assertThat(jdbc.queryForObject(
+                "select count(*) from information_schema.tables where table_name = 'email_verification_tokens'",
+                Integer.class
+        )).isEqualTo(1);
     }
 
     @Test
@@ -168,7 +177,7 @@ class FlywayMigrationTest {
         assertThatThrownBy(() -> generations.begin(owner, request)).isInstanceOf(ConflictException.class);
         assertThatThrownBy(() -> generations.begin(owner,
                 new SubmitMessageRequest(generation.conversationId(), UUID.randomUUID(), "Another")))
-                .isInstanceOf(ConflictException.class);
+                .isInstanceOf(TooManyRequestsException.class);
         assertThatThrownBy(() -> jdbc.update("""
                 insert into conversation_submissions
                 (id, user_id, conversation_id, client_message_id, user_message_id, started_conversation,

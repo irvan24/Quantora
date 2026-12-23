@@ -45,6 +45,30 @@ class FinancialReadTest {
     }
 
     @Test
+    void rejectsMalformedExchangeAndControlCharactersBeforeAnyProviderCall() {
+        var grant = grants.issue(requestId, Duration.ofSeconds(20));
+        assertThat(controller.read("profile", SERVICE_KEY, grant, requestId.toString(), 1,
+                query(null, "DEMO", "NASDAQ\nNEXT", null, null, null)).getStatusCode().value()).isEqualTo(400);
+        assertThat(controller.read("search", SERVICE_KEY, grant, requestId.toString(), 2,
+                query("A\nB", null, null, null, null, null)).getStatusCode().value()).isEqualTo(400);
+        fmp.verify();
+    }
+
+    @Test
+    void revocationDuringFetchPreventsReturningTheObservation() {
+        var grant = grants.issue(requestId, Duration.ofSeconds(20));
+        fmp.expect(requestTo(containsString("/profile?"))).andRespond(request -> {
+            grants.revoke(grant);
+            return withSuccess(PROFILE, MediaType.APPLICATION_JSON).createResponse(request);
+        });
+        var result = controller.read("profile", SERVICE_KEY, grant, requestId.toString(), 1,
+                query(null, "DEMO", "NASDAQ", null, null, null));
+        assertThat(result.getStatusCode().value()).isEqualTo(403);
+        assertThat(result.getBody().toString()).doesNotContain("NASDAQ", "DEMO");
+        fmp.verify();
+    }
+
+    @Test
     void identityUsesOneProviderCallAndSharesCache() {
         fmp.expect(requestTo(containsString("/profile?"))).andRespond(withSuccess(PROFILE, MediaType.APPLICATION_JSON));
         String grant = grants.issue(requestId, Duration.ofSeconds(20));

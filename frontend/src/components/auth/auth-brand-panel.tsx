@@ -6,7 +6,7 @@ export function AuthBrandPanel() {
     <aside aria-label="The Sapio philosophy" className={styles.visual}>
       <AnimatedSapioField />
       <div aria-hidden="true" className={styles.visualOverlay} />
-      <p className={styles.label}>SAPIO</p>
+      <p className={styles.label}></p>
       <div className={styles.editorial}>
         <h2>
           Understand before

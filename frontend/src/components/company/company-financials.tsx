@@ -1,5 +1,6 @@
 "use client";
 
+import { AskAboutRatio } from "./ask-about-ratio";
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -419,6 +420,7 @@ export function CompanyFinancials() {
               <div key={series.label} className="flex items-center gap-2 text-[13px] text-muted">
                 <span className="h-0.5 w-2.5 rounded-sm" style={{ background: series.color }} />
                 {series.label}
+                <AskAboutRatio label={series.label} />
                 <span className="font-medium text-foreground">{latest != null ? `${latest.toFixed(1)}%` : "—"}</span>
                 {series.info ? (
                   <button

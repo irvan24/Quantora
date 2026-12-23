@@ -38,6 +38,8 @@ public class RagRetrievalController {
             if (owner == null || !(body instanceof ObjectNode object)
                     || (body.has("owner_id") && !body.path("owner_id").isNull())) return forbidden();
             body = object.deepCopy().put("owner_id", owner);
+        } else if (body.has("owner_id") && !body.path("owner_id").isNull()) {
+            return forbidden();
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(retrieval.search(body));
     }

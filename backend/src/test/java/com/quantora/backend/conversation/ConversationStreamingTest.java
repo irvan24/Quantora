@@ -8,6 +8,7 @@ import com.quantora.backend.conversation.repository.SubmissionRepository;
 import com.quantora.backend.conversation.service.ConversationService;
 import com.quantora.backend.conversation.service.GenerationTransactions;
 import com.quantora.backend.support.ApiTestSupport;
+import com.quantora.backend.reflect.service.ThesisDraftService;
 import com.quantora.backend.user.repository.UserRepository;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -63,6 +64,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ConversationStreamingTest extends ApiTestSupport {
 
     private static final String FINANCIAL_KEY = "test-service-key-for-fixture-only";
+    private static final String CHAT_KEY = "test-chat-key-for-stream-fixtures-only";
     private static final String PATH = "/api/conversations/messages/stream";
     private static final AtomicReference<Upstream> BEHAVIOR = new AtomicReference<>();
     private static final AtomicReference<String> CONTEXT = new AtomicReference<>();
@@ -77,6 +79,7 @@ class ConversationStreamingTest extends ApiTestSupport {
     @Autowired private ConversationService conversations;
     @Autowired private SubmissionRepository submissions;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private ThesisDraftService drafts;
     @MockitoSpyBean private GenerationTransactions transactions;
 
     @DynamicPropertySource
@@ -84,6 +87,7 @@ class ConversationStreamingTest extends ApiTestSupport {
         registry.add("quantora.ai.base-url", () -> "http://127.0.0.1:" + UPSTREAM.getAddress().getPort());
         registry.add("quantora.ai.generation-timeout", () -> "4s");
         registry.add("quantora.ai.context-message-limit", () -> 4);
+        registry.add("SAPIO_CHAT_SERVICE_KEY", () -> CHAT_KEY);
         registry.add("SAPIO_FINANCIAL_TOOLS_ENABLED", () -> true);
         registry.add("SAPIO_FINANCIAL_SERVICE_KEY", () -> FINANCIAL_KEY);
     }
@@ -111,6 +115,120 @@ class ConversationStreamingTest extends ApiTestSupport {
         UPSTREAM.stop(0);
         UPSTREAM_WORKERS.shutdownNow();
         CLIENT.close();
+    }
+
+    @Test
+    void refusesMissingRemoteChatKeyOrUnsafeHeaderValueAtStartup() {
+        var grants = new com.quantora.backend.marketdata.internal.FinancialReadGrants(false, "");
+        var target = new com.quantora.backend.config.AiServiceProperties(
+                URI.create("https://ai.example.invalid"), Duration.ofSeconds(2), Duration.ofSeconds(30), 20);
+        for (String supplied : List.of("", "too-short", CHAT_KEY + "\ninvalid")) {
+            assertThatThrownBy(() -> new com.quantora.backend.conversation.client.FastApiClient(
+                    target, objectMapper, grants, supplied)).isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("SAPIO_CHAT_SERVICE_KEY").hasMessageNotContaining(CHAT_KEY);
+        }
+    }
+
+    @Test
+    void retainsTheCorrectAnswerWhenARetryCompletesOutOfOrder() throws Exception {
+        Session owner = register(uniqueEmail("retry-order"));
+        Long user = userId(owner);
+        UUID earlierKey = UUID.randomUUID();
+        var earlier = transactions.begin(user, new SubmitMessageRequest(null, earlierKey, "Earlier question"));
+        transactions.fail(earlier);
+        UUID conversation = earlier.conversationId();
+        var later = transactions.begin(user, new SubmitMessageRequest(conversation, UUID.randomUUID(), "Later question"));
+        transactions.complete(user, later, "Later answer");
+        var retry = transactions.begin(user, new SubmitMessageRequest(conversation, earlierKey, "Earlier question"));
+        transactions.complete(user, retry, "Earlier answer");
+        events(owner, input(conversation, UUID.randomUUID(), "Now?"));
+        // The configured 4-message suffix omits the earlier question, so its late answer is an orphan.
+        assertThat(objectMapper.readTree(CONTEXT.get()).path("messages")).isEqualTo(objectMapper.readTree("""
+                [{"role":"user","content":"Later question"},{"role":"assistant","content":"Later answer"},
+                 {"role":"user","content":"Now?"}]
+                """));
+    }
+
+    @Test
+    void revalidatesEachPageWithoutSendingDraftDataOrReusingARejectedReference() throws Exception {
+        Session owner = register(uniqueEmail("handoff-owner"));
+        Session other = register(uniqueEmail("handoff-other"));
+        drafts.save(userId(owner), "AAPL", "PRIVATE_APPLE_DRAFT");
+        drafts.save(userId(owner), "MSFT", "PRIVATE_MICROSOFT_DRAFT");
+        var apple = Map.of("section", "thesis", "resourceType", "draft", "symbol", "AAPL");
+        var microsoft = Map.of("section", "thesis", "resourceType", "draft", "symbol", "MSFT");
+        var key = UUID.randomUUID();
+        var request = input(null, key, "Que penses-tu de cette entreprise ?");
+        request.put("platformContext", apple);
+        var first = events(owner, request);
+        assertThat(first.getLast().data().path("contextStatus").asString()).isEqualTo("validated");
+        assertThat(CONTEXT.get()).contains("Owned thesis workspace", "AAPL").doesNotContain("PRIVATE_", CHAT_KEY);
+        UUID id = id(first.getFirst(), "conversationId");
+        request.put("platformContext", microsoft);
+        assertJsonError(owner, request, 409);
+        var follow = input(id, UUID.randomUUID(), "Et ses risques ?");
+        follow.put("platformContext", microsoft);
+        assertThat(events(owner, follow).getLast().data().path("contextStatus").asString()).isEqualTo("validated");
+        var body = objectMapper.readTree(CONTEXT.get());
+        assertThat(body.path("platform_reference").path("symbol").asString()).isEqualTo("MSFT");
+        assertThat(body.path("messages").size()).isEqualTo(3);
+        assertThat(CONTEXT.get()).doesNotContain("PRIVATE_", "AAPL");
+        drafts.discard(userId(owner), "AAPL");
+        var missing = input(id, UUID.randomUUID(), "Cette thèse ?");
+        missing.put("platformContext", apple);
+        assertThat(events(owner, missing).getLast().data().path("contextStatus").asString()).isEqualTo("unavailable");
+        assertThat(CONTEXT.get()).contains("Unavailable").doesNotContain("AAPL", "MSFT", "PRIVATE_");
+        assertThat(events(other, request).getLast().data().path("contextStatus").asString()).isEqualTo("unavailable");
+        assertThat(CONTEXT.get()).contains("Unavailable").doesNotContain("MSFT", "PRIVATE_");
+        events(owner, input(id, UUID.randomUUID(), "Explain diversification"));
+        assertThat(objectMapper.readTree(CONTEXT.get()).has("platform_reference")).isFalse();
+    }
+
+    @Test
+    void authenticatesChatAndSuppressesProactiveCardsForRestrictedTurns() throws Exception {
+        Session owner = register(uniqueEmail("restricted-answer"));
+        BEHAVIOR.set(exchange -> {
+            assertThat(exchange.getRequestHeaders().getFirst("X-Sapio-Service-Key")).isEqualTo(CHAT_KEY);
+            try (var out = stream(exchange)) {
+                write(out, "event: delta\ndata: {\"text\":\"Financial research only.\"}\n\n"
+                        + "event: done\ndata: {\"restricted\":true}\n\n");
+            }
+        });
+        var frames = events(owner, input(null, UUID.randomUUID(), "I want to organize my company research and learn async."));
+        assertThat(frames.getLast().name()).isEqualTo("done");
+        assertThat(frames.getLast().data().has("components")).isFalse();
+        var conversation = id(frames.getFirst(), "conversationId");
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
+                .andExpect(jsonPath("$.items[1].components").isEmpty());
+        for (String invalid : List.of("{\"restricted\":1}", "{\"restricted\":true,\"citations\":[]}")) {
+            BEHAVIOR.set(exchange -> {
+                try (var out = stream(exchange)) {
+                    write(out, "event: delta\ndata: {\"text\":\"Partial\"}\n\nevent: done\ndata: " + invalid + "\n\n");
+                }
+            });
+            assertFailure(owner, "INVALID_UPSTREAM_RESPONSE");
+        }
+    }
+
+    @Test
+    void omitsUnansweredTurnsAndStopsSuggestingOldCardsAcrossAPageSwitch() throws Exception {
+        Session owner = register(uniqueEmail("stream-page-change"));
+        var question = "I want to organize my company research.";
+        var initial = events(owner, input(null, UUID.randomUUID(), question));
+        UUID conversation = id(initial.getFirst(), "conversationId");
+        var success = BEHAVIOR.get();
+        BEHAVIOR.set(exchange -> exchange.sendResponseHeaders(503, -1));
+        var interrupted = events(owner, input(conversation, UUID.randomUUID(), "An unrelated interrupted question"));
+        assertThat(interrupted.getLast().name()).isEqualTo("error");
+        BEHAVIOR.set(success);
+        var switched = input(conversation, UUID.randomUUID(), question);
+        switched.put("platformContext", Map.of("section", "research", "resourceType", "workspace", "resourceId", "companies"));
+        var done = events(owner, switched).getLast().data();
+        assertThat(done.path("components").path(0).path("resourceId").asString()).isEqualTo("research");
+        var body = objectMapper.readTree(CONTEXT.get());
+        assertThat(body.path("messages").size()).isEqualTo(3);
+        assertThat(body.path("platform_reference").path("detail").asString()).isEqualTo("Companies");
+        assertThat(CONTEXT.get()).doesNotContain("interrupted");
     }
 
     @Test
@@ -154,6 +272,36 @@ class ConversationStreamingTest extends ApiTestSupport {
                 HttpResponse.BodyHandlers.ofString());
         assertThat(legacy.statusCode()).isEqualTo(200);
         assertThat(legacy.body()).doesNotContain("event: activity").contains("event: done");
+    }
+
+    @Test
+    void persistsPublicToolsAndStreamsThemToClientsThatOptIn() throws Exception {
+        Session owner = register(uniqueEmail("stream-tools"));
+        BEHAVIOR.set(exchange -> {
+            try (var out = stream(exchange)) {
+                write(out, "event: activity\ndata: {\"stage\":\"documents\"}\n\n"
+                        + "event: tool\ndata: {\"name\":\"inspect_filing\",\"status\":\"running\"}\n\n"
+                        + "event: tool\ndata: {\"name\":\"inspect_filing\",\"status\":\"ok\"}\n\n"
+                        + "event: delta\ndata: {\"text\":\"Filing identified.\"}\n\n"
+                        + "event: done\ndata: {}\n\n");
+            }
+        });
+        UUID key = UUID.randomUUID();
+        var enabled = CLIENT.send(request(owner, input(null, key, "Question"), true),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(enabled.statusCode()).isEqualTo(200);
+        assertThat(enabled.body()).containsSubsequence("event: tool", "\"status\":\"running\"",
+                "event: tool", "\"status\":\"ok\"", "event: done", "\"tools\":[{\"name\":\"inspect_filing\",\"status\":\"ok\"}]");
+        UUID conversation = id(events(owner, input(null, key, "Question")).getFirst(), "conversationId");
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[1].tools[0].name").value("inspect_filing"))
+                .andExpect(jsonPath("$.items[1].tools[0].status").value("ok"));
+
+        var legacy = CLIENT.send(request(owner, input(null, UUID.randomUUID(), "Legacy")),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(legacy.statusCode()).isEqualTo(200);
+        assertThat(legacy.body()).doesNotContain("event: tool").contains("event: done");
     }
 
     @Test
@@ -276,6 +424,41 @@ class ConversationStreamingTest extends ApiTestSupport {
     }
 
     @Test
+    void readsArePrivateAndLinksCannotBeResolvedByAnotherOwner() throws Exception {
+        Session owner = register(uniqueEmail("workspace-owner"));
+        Session other = register(uniqueEmail("workspace-other"));
+        var saved = conversations.create(userId(owner), new ConversationTitleRequest("Nvidia valuation")).id();
+        var result = events(owner, input(null, UUID.randomUUID(), "Retrouve ma conversation sur Nvidia"));
+        var key = "conversation:" + saved;
+        assertThat(result.getLast().data().path("components").path(0).path("resourceId").asString()).isEqualTo(key);
+        mockMvc.perform(get("/api/platform/resource").param("id", key).with(bearer(other.accessToken())))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/platform/resource").param("id", key).with(bearer(owner.accessToken())))
+                .andExpect(jsonPath("$.route").value("/sapio-ai/" + saved));
+        var id = id(result.getFirst(), "conversationId");
+        var plan = events(owner, input(id, UUID.randomUUID(), "Quand dois-je revoir mon plan d’investissement ?"));
+        assertThat(plan.get(1).data().path("text").asString()).contains("aucune révision programmée");
+        assertThat(CALLS.get()).isZero();
+        events(owner, input(id, UUID.randomUUID(), "Explain diversification"));
+        assertThat(CONTEXT.get()).doesNotContain("Nvidia valuation", "aucune révision", "mon plan");
+    }
+
+    @Test
+    void accountSummaryStaysLocalEvenOnLaterModelTurns() throws Exception {
+        Session owner = register(uniqueEmail("health-private"));
+        var summary = events(owner, input(null, UUID.randomUUID(), "Montre-moi mon Thesis Health"));
+        assertThat(summary.get(1).data().path("text").asString()).contains("0 à jour", "0 à revoir");
+        assertThat(CALLS.get()).isZero();
+        var id = id(summary.getLast(), "conversationId");
+        mockMvc.perform(get("/api/conversations/" + id + "/messages").with(bearer(owner.accessToken())))
+                .andExpect(jsonPath("$.items[1].components[1].resourceId").value("thesis-health"));
+        events(owner, input(id, UUID.randomUUID(), "Explain diversification"));
+        var body = objectMapper.readTree(CONTEXT.get());
+        assertThat(body.path("messages").size()).isEqualTo(1);
+        assertThat(body.path("messages").toString()).doesNotContain("Thesis Health", "à revoir");
+    }
+
+    @Test
     void aCourseClaimInAssistantHistoryDoesNotBecomeCatalogueEvidence() throws Exception {
         Session owner = register(uniqueEmail("catalogue-history"));
         Long id = userId(owner);
@@ -334,6 +517,55 @@ class ConversationStreamingTest extends ApiTestSupport {
                 .andExpect(status().isNotFound());
         conversations.delete(userId(owner), conversation);
         assertThat(messageCount(conversation)).isZero();
+    }
+
+    @Test
+    void persistsDocumentaryEvidenceForTheOwnerAndReusesItOnFollowUp() throws Exception {
+        Session owner = register(uniqueEmail("evidence"));
+        Session other = register(uniqueEmail("evidence-other"));
+        String hash = "a".repeat(64);
+        String snapshot = "Net sales were 88.8 billion.";
+        var first = input(null, UUID.randomUUID(), "Cite the annual report");
+        BEHAVIOR.set(exchange -> {
+            try (var out = stream(exchange)) {
+                write(out, "event: delta\ndata: {\"text\":\"Net sales. [1](#sapio-cite-1)\"}\n\n");
+                write(out, """
+                        event: done
+                        data: {"citations":[{"number":1,"sourceId":"sec-edgar","sourceName":"SEC EDGAR","provider":"SEC_EDGAR","type":"sec_filing_document","title":"JNJ · 10-K · 2025-12-28","url":"https://www.sec.gov/Archives/edgar/data/200406/jnj.htm","documentIdentifier":"0000200406-25-000057","publicationDate":"2026-02-13"}],"evidence":[{"evidenceId":"sec-edgar:%s","role":"cited","citationNumber":1,"sourceId":"sec-edgar","sourceName":"SEC EDGAR","provider":"SEC_EDGAR","type":"sec_filing_document","title":"JNJ · 10-K · 2025-12-28","url":"https://www.sec.gov/Archives/edgar/data/200406/jnj.htm","documentIdentifier":"0000200406-25-000057","publicationDate":"2026-02-13","ticker":"JNJ","section":"Item 8","snapshotAllowed":true,"snapshot":"%s"}]}
+
+                        """.formatted(hash, snapshot));
+            }
+        });
+        var frames = events(owner, first);
+        var done = frames.getLast();
+        var conversation = id(done, "conversationId");
+        var assistant = id(done, "assistantMessageId");
+        assertThat(done.data().path("evidenceCount").asInt()).isEqualTo(1);
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages").with(bearer(owner.accessToken())))
+                .andExpect(jsonPath("$.items[1].evidenceCount").value(1))
+                .andExpect(jsonPath("$.items[1].evidenceDocuments").value(1));
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages/" + assistant + "/evidence")
+                        .with(bearer(owner.accessToken())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].snapshot").value(snapshot))
+                .andExpect(jsonPath("$[0].role").value("cited"))
+                .andExpect(jsonPath("$[0].ticker").value("JNJ"));
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages/" + assistant + "/evidence")
+                        .with(bearer(other.accessToken())))
+                .andExpect(status().isNotFound());
+        BEHAVIOR.set(exchange -> {
+            try (var out = stream(exchange)) {
+                write(out, "event: delta\ndata: {\"text\":\"The same filing still applies.\"}\n\n");
+                write(out, "event: done\ndata: {}\n\n");
+            }
+        });
+        events(owner, input(conversation, UUID.randomUUID(), "What did that source say about sales?"));
+        var upstream = objectMapper.readTree(CONTEXT.get());
+        assertThat(upstream.path("prior_evidence").path(0).path("snapshot").asString()).isEqualTo(snapshot);
+        conversations.delete(userId(owner), conversation);
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages/" + assistant + "/evidence")
+                        .with(bearer(owner.accessToken())))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -430,7 +662,7 @@ class ConversationStreamingTest extends ApiTestSupport {
         try (var response = open(owner, input(null, key, "First"))) {
             UUID conversationId = id(event(response), "conversationId");
             assertJsonError(owner, input(null, key, "First"), 409);
-            assertJsonError(owner, input(conversationId, UUID.randomUUID(), "Second"), 409);
+            assertJsonError(owner, input(conversationId, UUID.randomUUID(), "Second"), 429);
             assertThat(messageCount(conversationId)).isEqualTo(1);
             finish.countDown();
             assertThat(event(response).name()).isEqualTo("delta");
@@ -464,6 +696,33 @@ class ConversationStreamingTest extends ApiTestSupport {
         assertThat(retried.getFirst().data()).isEqualTo(failed.getFirst().data());
         assertThat(retried.getLast().name()).isEqualTo("done");
         assertThat(messageCount(conversation)).isEqualTo(2);
+    }
+
+    @Test
+    void failedGenerationStillRecordsObservedPaidTools() throws Exception {
+        Session owner = register(uniqueEmail("stream-paid-fail"));
+        BEHAVIOR.set(exchange -> {
+            try (var out = stream(exchange)) {
+                write(out, "event: tool\ndata: {\"name\":\"web_search\",\"status\":\"running\"}\n\n"
+                        + "event: tool\ndata: {\"name\":\"web_search\",\"status\":\"ok\"}\n\n"
+                        + "event: error\ndata: {\"status\":503,\"detail\":\"upstream failed\"}\n\n");
+            }
+        });
+        UUID key = UUID.randomUUID();
+        List<Event> failed = events(owner, input(null, key, "Question"));
+        assertThat(failed.getLast().name()).isEqualTo("error");
+        mockMvc.perform(get("/api/users/me/usage").with(bearer(owner.accessToken())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.webSearches.used").value(1))
+                .andExpect(jsonPath("$.chatMessages.used").value(1));
+
+        UUID conversation = id(failed.getFirst(), "conversationId");
+        List<Event> retried = events(owner, input(conversation, key, "Question"));
+        assertThat(retried.getLast().name()).isEqualTo("error");
+        mockMvc.perform(get("/api/users/me/usage").with(bearer(owner.accessToken())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.webSearches.used").value(2))
+                .andExpect(jsonPath("$.chatMessages.used").value(1));
     }
 
     @Test
@@ -547,7 +806,7 @@ class ConversationStreamingTest extends ApiTestSupport {
     void neverEmitsDoneWhenAssistantPersistenceFails() throws Exception {
         Session owner = register(uniqueEmail("stream-commit"));
         doThrow(new DataIntegrityViolationException("sensitive persistence details"))
-                .when(transactions).complete(eq(userId(owner)), any(), any(), any(), any(), any());
+                .when(transactions).complete(eq(userId(owner)), any(), any(), any(), any(), any(), any(), any());
         assertFailure(owner, "PERSISTENCE_FAILED");
     }
 

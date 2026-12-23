@@ -1,7 +1,7 @@
 import pytest
 
 from app.schemas.chat import ChatMessage
-from app.services.evidence_routing import route_evidence
+from app.services.evidence_routing import document_intent, route_evidence
 
 
 @pytest.mark.parametrize(("question", "expected"), [
@@ -20,6 +20,9 @@ from app.services.evidence_routing import route_evidence
     ("How much did it spend on dividends in FY2026?", "clarify"),
     ("What is Contoso's stock price today?", "market"),
     ("What is the latest inflation figure?", "current"),
+    ("Explain liquidity in the latest 10-K of $CAT.", "document"),
+    ("Récupère le dernier rapport 10-K de $MSFT.", "document"),
+    ("What are $IBM's principal risk factors in its annual report?", "document"),
     ("Calculate the percentage change from 100 to 125.", "calculation"),
     ("Calculate the change in net sales using the annual report.", "research_calculation"),
     ("Which should I sell today, Contoso or Fabrikam?", "advice"),
@@ -178,3 +181,18 @@ def test_platform_wording_does_not_remove_tools_for_a_contextual_financial_read(
 ])
 def test_learning_goals_do_not_fetch_figures_for_generic_concepts(question, expected):
     assert route_evidence([ChatMessage(role="user", content=question)]).kind == expected
+
+
+@pytest.mark.parametrize(("question", "prior", "expected"), [
+    ("Récupère le dernier rapport 10-K de $MSFT.", False, "locate"),
+    ("Find the latest annual report for $IBM.", False, "locate"),
+    ("Summarize the latest 10-K of $CAT.", False, "summarize"),
+    ("Explain how management discusses volume in the annual report.", False, "analyze"),
+    ("What was the reported contractor invoice amount?", False, "lookup"),
+    ("Compare the two annual reports on liquidity.", False, "compare"),
+    ("What does item 1A contain?", False, "inspect"),
+    ("Dans le dernier 10-K, que dit la direction sur le trafic, et quel chiffre d'affaires est reporté ?", False, "analyze"),
+    ("And this passage, go deeper on the same filing.", True, "deepen"),
+])
+def test_document_intent_is_generic(question, prior, expected):
+    assert document_intent(question, prior=prior) == expected

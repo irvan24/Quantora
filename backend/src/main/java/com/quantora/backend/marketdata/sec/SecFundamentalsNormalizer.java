@@ -304,7 +304,7 @@ final class SecFundamentalsNormalizer {
                 number(summary, "profitMargin"), number(summary, "grossMargin"), number(summary, "operatingMargin"),
                 number(summary, "roe"), number(summary, "debtToEquity"), null, number(summary, "freeCashFlow"),
                 number(summary, "revenueGrowth"), number(summary, "epsGrowth"), number(summary, "cashAndInvestments"),
-                number(summary, "totalDebt"), number(summary, "currentRatio"));
+                number(summary, "totalDebt"), number(summary, "currentRatio"), trailing ? "TTM" : "FY");
         var figures = annual.stream().skip(Math.max(0, annual.size() - 5)).map(row -> new AnnualFigure(row.period.year,
                 row.statement.income().revenue(), row.statement.income().netIncome(),
                 row.statement.cashFlow().freeCashFlow())).toList();

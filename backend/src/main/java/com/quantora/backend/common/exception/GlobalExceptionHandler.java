@@ -41,6 +41,18 @@ public class GlobalExceptionHandler {
         return handleApiException(ex);
     }
 
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<Map<String, String>> handleTooManyRequests(TooManyRequestsException ex) {
+        var response = ResponseEntity.status(ex.status()).contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("message", ex.getMessage()));
+        if (ex.retryAfterSeconds() != null) {
+            return ResponseEntity.status(ex.status()).contentType(MediaType.APPLICATION_JSON)
+                    .header("Retry-After", String.valueOf(ex.retryAfterSeconds()))
+                    .body(Map.of("message", ex.getMessage()));
+        }
+        return response;
+    }
+
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Map<String, String>> handleApiException(ApiException ex) {
         return message(ex.status(), ex.getMessage());

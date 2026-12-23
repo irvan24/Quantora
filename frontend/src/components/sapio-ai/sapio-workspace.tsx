@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowDown, ArrowUp, BookOpen, Compass, FastForward, PanelLeftOpen, Scale, Square, Target } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Compass, FastForward, PanelLeftOpen, Scale, Square, Target, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { SparkleIcon } from "@/components/icons";
 import { deleteConversation, renameConversation, type Conversation } from "@/lib/sapio-api";
+import { Button } from "@/components/ui/button";
+import { contextLabel } from "@/lib/sapio-platform";
 import { canSend, MAX_MESSAGE_LENGTH } from "@/lib/sapio-state";
 import { MAX_RESEARCH_QUESTION } from "@/lib/sapio-research";
 import { AgentThinking } from "./agent-thinking";
@@ -33,7 +35,7 @@ function Workspace({ userId }: { userId: number }) {
   const { thread, draft, setDraft, live, recovery } = chat;
   const research = useSapioResearch(thread.id, () => { chat.refresh(); history.reload(); });
   const [researchMode, setResearchMode] = useState(false);
-  const deepResearch = research.enabled && researchMode;
+  const deepResearch = research.enabled && researchMode && !recovery?.pending;
   const researchActive = research.run?.status === "running" || research.busy;
   const draftLimit = deepResearch ? MAX_RESEARCH_QUESTION : MAX_MESSAGE_LENGTH;
   const [historyOpen, setHistoryOpen] = useState<boolean | null>(null);
@@ -54,7 +56,7 @@ function Workspace({ userId }: { userId: number }) {
   const expandVisibility = historyOpen === true ? "hidden" : historyOpen === false ? "hidden md:grid" : "hidden md:grid xl:hidden";
   const active = thread.id !== null || live !== null;
   const blocked = thread.loading || Boolean(thread.problem && thread.messages.length === 0);
-  const allowSend = canSend(draft) && draft.length <= draftLimit && !blocked && !researchActive;
+  const allowSend = !recovery?.pending && canSend(draft) && draft.length <= draftLimit && !blocked && !researchActive;
   const optimistic = live?.optimistic;
   const partial = live?.partial;
 
@@ -73,7 +75,7 @@ function Workspace({ userId }: { userId: number }) {
     } else if (follow.current) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [thread.id, thread.messages, optimistic, partial, live?.stages, recovery, research.run?.status, research.progress]);
+  }, [thread.id, thread.messages, optimistic, partial, live?.stages, live?.tools, recovery, research.run?.status, research.progress]);
 
   useEffect(() => {
     if (action && actionRef.current && !actionRef.current.open) actionRef.current.showModal();
@@ -98,6 +100,7 @@ function Workspace({ userId }: { userId: number }) {
     follow.current = true;
     olderAnchor.current = null;
     setNearBottom(true);
+    setResearchMode(false);
     chat.select(id);
   }
 
@@ -160,6 +163,7 @@ function Workspace({ userId }: { userId: number }) {
       {recovery && (
         <div className="mb-3 rounded-xl border border-edge bg-card px-4 py-3 text-sm text-secondary">
           <p role="alert">{recovery.detail}</p>
+          {recovery.pending && <p className="mt-1 text-xs text-muted">Retry the original submission or dismiss to send a new message.</p>}
           <div className="mt-1 flex gap-4">
             {recovery.pending && (
               <button type="button" className="min-h-8 font-semibold text-link hover:text-link-hover focus-visible:outline-2 focus-visible:outline-link"
@@ -173,6 +177,17 @@ function Workspace({ userId }: { userId: number }) {
       {research.problem && !research.run && <p role="alert" className="mb-2 text-sm text-secondary">{research.problem}</p>}
       <form className="sapio-chat-composer rounded-[18px] bg-card px-4 pt-3 pb-2.5 focus-within:bg-card-alt sm:px-5"
         onSubmit={(event) => { event.preventDefault(); submit(); }}>
+        {deepResearch ? (
+          <p role="status" className="mb-2 text-xs text-muted">Include the company and time period. Deep Research uses only your question, without page context or chat history.</p>
+        ) : chat.reference ? (
+          <div className="mb-2 flex items-center gap-2 text-xs text-secondary">
+            <span role="status" className="min-w-0 break-words">From {contextLabel(chat.reference.context)}</span>
+            <Button variant="quiet" className="grid size-7 shrink-0 place-items-center focus-visible:outline-2 focus-visible:outline-link"
+              disabled={Boolean(live || recovery?.pending)} onClick={chat.clearReference} aria-label="Remove page context" title="Remove page context">
+              <X size={14} aria-hidden="true" />
+            </Button>
+          </div>
+        ) : chat.pageNotice && <p role="status" className="mb-2 text-xs text-muted">{chat.pageNotice}</p>}
         <label htmlFor="sapio-draft" className="sr-only">Message Sapio AI</label>
         <textarea
           ref={inputRef}
@@ -302,12 +317,13 @@ function Workspace({ userId }: { userId: number }) {
                       {chat.olderProblem && <p role="alert" className="text-muted">Could not load older messages.</p>}
                     </div>
                   )}
-                  {thread.messages.map((message) => <SapioMessage key={message.id} message={message} />)}
-                  {optimistic && <SapioMessage message={optimistic} />}
+                  {thread.messages.map((message) => <SapioMessage key={message.id} message={message} conversationId={thread.id} />)}
+                  {optimistic && <SapioMessage message={optimistic} conversationId={thread.id} />}
                   <SapioResearchProgress research={research} />
                   {live && (
                     <SapioMessage message={{ id: "stream", role: "ASSISTANT", content: live.partial }} streaming
-                      activity={<AgentThinking stages={live.stages} french={live.french} />} />
+                      activity={<AgentThinking stages={live.stages} tools={live.tools} french={live.french}
+                        answering={Boolean(live.partial) || live.stages.includes("writing")} />} />
                   )}
                 </div>
               </div>

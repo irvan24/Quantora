@@ -41,6 +41,9 @@ def test_provider_filters_ranks_deduplicates_and_bounds_evidence():
                 assert "www.bea.gov" in args["advanced_settings"]["source_policy"]["include_domains"]
                 rows = [result(FRED), result(BEA + "#overview"), result(BEA),
                         result("https://bea.gov.example.test"), result("https://www.reuters.com/gdp")]
+                older = result("https://www.bea.gov/data/older-gdp")
+                older["publish_date"] = "2024-01-02"
+                rows.append(older)
                 rows.extend(result(f"https://www.bea.gov/data/{n}", excerpt="word " * 200) for n in range(7))
                 return httpx.Response(200, json=payload(rows))
             assert args["advanced_settings"]["full_content"] is False
@@ -53,6 +56,8 @@ def test_provider_filters_ranks_deduplicates_and_bounds_evidence():
             rows = search["evidence"]
             assert len(rows) == 5 and rows[0]["canonical_url"] == BEA and rows[0]["source_id"] == "bea"
             assert rows[0]["publication_date"] == "2026-01-02" and rows[0]["retrieved_at"]
+            dated = [row["publication_date"] for row in rows if row["source_id"] == "bea"]
+            assert dated == sorted(dated, reverse=True)
             assert rows[0]["evidence_id"].startswith("web:")
             assert len({row["url"] for row in rows}) == 5
             assert all(len(row["excerpts"][0]) <= 320 for row in rows)
@@ -284,11 +289,103 @@ def test_invalid_search_arguments_cannot_fall_back_to_unverified_answer(client, 
     monkeypatch.setattr(parallel_provider, "client", http)
     try:
         mock_bedrock(monkeypatch, model, enable_tools=True)
-        response = client.post("/chat", json={"messages": [{"role": "user", "content": "Please verify this passage."}]})
+        response = client.post("/chat", json={"messages": [{"role": "user", "content": "Please verify this GDP passage."}]})
         assert response.json() == {"response": "I couldn't verify an answer from the available sources."}
         assert len(calls) == 2
     finally:
         asyncio.run(http.close())
+
+
+def test_follow_up_reextracts_a_prior_public_url_without_a_stored_snapshot(client, monkeypatch):
+    monkeypatch.setattr(settings, "parallel_web_enabled", True)
+    calls = []
+    prior_id = "web:" + "c" * 24
+
+    def model(request):
+        body = json.loads(request.content)
+        calls.append(body)
+        if len(calls) == 1:
+            assert body["messages"][-1]["role"] == "tool"
+            evidence = json.loads(body["messages"][-1]["content"])["evidence"][0]
+            return httpx.Response(200, content=bedrock_fixture_chunk(
+                f"The published series still covers US GDP. [{evidence['cite']}]") + bedrock_fixture_chunk(done=True))
+        raise AssertionError("Follow-up reuse should extract once, then answer")
+
+    def provider(request):
+        assert request.url.path.endswith("/extract")
+        return httpx.Response(200, json=payload([result(BEA, excerpt="US GDP release " + "detail " * 20)], extract=True))
+
+    http = sdk(provider)
+    monkeypatch.setattr(parallel_provider, "client", http)
+    try:
+        mock_bedrock(monkeypatch, model, enable_tools=True)
+        response = client.post("/chat", json={
+            "messages": [{"role": "user", "content": "What is the latest US GDP estimate?"}],
+            "prior_evidence": [{
+                "evidenceId": prior_id, "provider": "parallel", "sourceId": "bea",
+                "title": "GDP", "url": BEA, "type": "web_publication",
+            }],
+        })
+        assert response.status_code == 200 and len(calls) == 1
+        assert "The published series still covers US GDP." in response.text and BEA in response.text
+    finally:
+        asyncio.run(http.close())
+
+
+def test_thin_current_search_can_extract_then_complementary_search(client, monkeypatch):
+    monkeypatch.setattr(settings, "parallel_web_enabled", True)
+    calls = []
+    searches = []
+
+    def model(request):
+        body = json.loads(request.content)
+        calls.append(body)
+        if body["messages"][-1]["role"] == "tool":
+            payload = json.loads(body["messages"][-1]["content"])
+            if payload.get("evidence"):
+                cite = payload["evidence"][0]["cite"]
+                return httpx.Response(200, content=bedrock_fixture_chunk(
+                    f"The official release reports the latest GDP figure. [{cite}]") + bedrock_fixture_chunk(done=True))
+        return httpx.Response(200, content=bedrock_fixture_chunk("I need a stronger official source.")
+                              + bedrock_fixture_chunk(done=True))
+
+    def provider(request):
+        if request.url.path.endswith("/search"):
+            searches.append(json.loads(request.content))
+            if len(searches) == 1:
+                return httpx.Response(200, json=payload([]))
+            return httpx.Response(200, json=payload([result(BEA, excerpt="Latest GDP " + "figure " * 20)]))
+        return httpx.Response(200, json=payload([result(BEA, excerpt="Latest GDP " + "figure " * 20)], extract=True))
+
+    http = sdk(provider)
+    monkeypatch.setattr(parallel_provider, "client", http)
+    try:
+        mock_bedrock(monkeypatch, model, enable_tools=True)
+        response = client.post("/chat", json={"messages": [{"role": "user", "content": "What is the latest US GDP estimate?"}]})
+        assert response.status_code == 200 and len(searches) == 2
+        assert "official release reports the latest GDP figure." in response.text and BEA in response.text
+    finally:
+        asyncio.run(http.close())
+
+
+def test_chat_disables_web_search_when_spring_quota_header_is_zero(client, monkeypatch):
+    monkeypatch.setattr(settings, "parallel_web_enabled", True)
+    offered = []
+
+    def model(request):
+        body = json.loads(request.content)
+        offered.append([tool["function"]["name"] for tool in body.get("tools", [])])
+        return httpx.Response(200, content=bedrock_fixture_chunk("No live search is available.")
+                              + bedrock_fixture_chunk(done=True))
+
+    monkeypatch.setattr(parallel_provider, "client", sdk(lambda request: httpx.Response(500)))
+    mock_bedrock(monkeypatch, model, enable_tools=True)
+    blocked = client.post("/chat", json={"messages": [{"role": "user", "content": OBJECTIVE}]},
+                          headers={"X-Sapio-Web-Search": "0"})
+    allowed = client.post("/chat", json={"messages": [{"role": "user", "content": OBJECTIVE}]})
+    assert blocked.status_code == 200 and allowed.status_code == 200
+    assert offered and all("web_search" not in names and "web_extract" not in names for names in offered[:1])
+    assert any("web_search" in names for names in offered[1:])
 
 
 def test_source_url_canonicalization_preserves_meaningful_filters_and_document_identity():

@@ -1,6 +1,6 @@
 import { api, apiResponse } from "@/lib/auth";
 import type { PlatformContext } from "@/lib/sapio-platform";
-import { readSapioEvents, type PlatformComponent, type SapioActivity, type SapioCitation } from "@/lib/sapio-sse";
+import { readSapioEvents, type PlatformComponent, type SapioActivity, type SapioCitation, type SapioTool } from "@/lib/sapio-sse";
 
 const conversationsPath = "/api/conversations";
 const messagePageSize = 25;
@@ -24,8 +24,34 @@ export type Message = {
   sequenceNumber: number;
   clientMessageId: string | null;
   activity?: SapioActivity[];
+  tools?: SapioTool[];
   components?: PlatformComponent[];
   citations?: SapioCitation[];
+  evidenceCount?: number;
+  evidenceDocuments?: number;
+};
+
+export type MessageEvidence = {
+  id: string;
+  ordinal: number;
+  role: "retrieved" | "in_context" | "cited" | string;
+  evidenceId: string;
+  citationNumber?: number;
+  sourceId: string;
+  sourceName: string;
+  provider: string;
+  type: string;
+  title: string;
+  url?: string;
+  ticker?: string;
+  company?: string;
+  section?: string;
+  page?: number;
+  publicationDate?: string;
+  fiscalPeriod?: string;
+  snapshot?: string;
+  snapshotAllowed: boolean;
+  relevance?: string;
 };
 
 export class StreamHttpError extends Error {
@@ -52,6 +78,13 @@ export function renameConversation(id: string, title: string) {
 
 export function deleteConversation(id: string) {
   return api<void>(`${conversationsPath}/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export function getMessageEvidence(conversationId: string, messageId: string, signal?: AbortSignal) {
+  return api<MessageEvidence[]>(
+    `${conversationsPath}/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/evidence`,
+    { signal },
+  );
 }
 
 export function getMessagePage(id: string, page: number, signal?: AbortSignal) {

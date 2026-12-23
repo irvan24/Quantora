@@ -1,7 +1,9 @@
 import pytest
 
 from app.core.telemetry import GenerationMetrics
-from app.services.citations import publish_citations, validate_web_text, web_metadata
+from app.services.citations import (
+    document_numbers, publish_citations, repair_citations, validate_web_text, web_metadata,
+)
 
 FIRST = "web:" + "1" * 24
 SECOND = "web:" + "2" * 24
@@ -111,6 +113,25 @@ def test_structural_headings_are_allowed_but_factual_headings_require_evidence()
     assert validate_web_text("## GDP rose 4.3% [E1]", evidence, metrics, aliases)
     assert validate_web_text("## Risk Factors\nClaim. [E2]", evidence, metrics, aliases) is None
     assert validate_web_text("## Risk Factors", evidence, metrics, aliases) is None
+
+
+def test_document_prose_may_omit_citations_on_framing_lines():
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    evidence = {FIRST: {**metadata("https://www.bea.gov/a"), "type": "sec_filing_document",
+                        "_numbers": document_numbers("Revenue was 10.")}}
+    aliases = {"E1": FIRST}
+    assert validate_web_text("Overview of the filing.\nRevenue was 10. [E1]", evidence, metrics, aliases,
+                             allow_uncited_prose=True)
+    assert validate_web_text("Revenue was 10.\nThis is interpretation.", evidence, metrics, aliases,
+                             allow_uncited_prose=True) is None
+    repaired = repair_citations("Revenue was 10. This is interpretation.", evidence, aliases)
+    assert repaired and "[E1]" in repaired
+    assert validate_web_text(repaired, evidence, metrics, aliases, allow_uncited_prose=True)
+    absent = validate_web_text(
+        "The 10-K does not contain any discussion of traffic. [E1]", evidence, metrics, aliases,
+        allow_uncited_prose=True)
+    assert absent is None
+    assert metrics.citation_stats["reason"] == "unsupported_absence"
 
 
 def test_web_and_indexed_passages_share_a_source_at_the_same_url():

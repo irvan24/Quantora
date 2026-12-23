@@ -14,6 +14,11 @@ spring:
     hibernate:
       ddl-auto: create-drop
     show-sql: false
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:learn-schema-test.sql
 
 jwt:
   secret: test-only-jwt-secret-0123456789-abcdefghijklmnopqrstuvwxyz
@@ -31,6 +36,9 @@ quantora:
       window: 1m
       auth-requests-per-ip: 1000
       login-attempts-per-email: 1000
+      mail-requests-per-email: 1000
+      api-requests-per-ip: 1000
+      api-requests-per-user: 1000
   market-data:
     provider: stub
     cache-ttl: 1h
@@ -43,8 +51,31 @@ quantora:
       base-url: http://localhost
       api-key: test
       from-email: test@quantora.test
+      from-name: Sapio
   auth:
+    frontend-base-url: http://localhost:3001
+    email-verification:
+      expiration-ms: 86400000
+      resend-cooldown-ms: 0
     password-reset:
-      expiration-ms: 3600000
-      expose-token-in-response: true
+      expiration-ms: 1800000
+      expose-token-in-response: false
       link-base-url: http://localhost:3001
+
+SAPIO_CHAT_SERVICE_KEY: test-chat-key-for-all-spring-tests-only
+SAPIO_RAG_STORAGE_SERVICE_KEY: test-rag-storage-key-for-spring-tests
+
+sapio:
+  quota:
+    enabled: true
+    concurrent-generations: 1
+    free:
+      chat-messages-per-day: 1000
+      web-searches-per-month: 1000
+      document-analyses-per-month: 1000
+      deep-research-per-month: 1000
+    pro:
+      chat-messages-per-day: 1000
+      web-searches-per-month: 1000
+      document-analyses-per-month: 1000
+      deep-research-per-month: 1000

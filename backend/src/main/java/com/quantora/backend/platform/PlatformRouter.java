@@ -20,12 +20,18 @@ public class PlatformRouter {
     private static final Set<String> BEGINNER = Set.of("i want to learn about investing", "i am completely new to finance",
             "how do i learn to invest", "comment apprendre a investir", "je debute en finance", "je veux apprendre a investir");
     private static final Map<String, String> TARGETS = Map.ofEntries(
+            Map.entry("business", "business"), Map.entry("the business tab", "business"), Map.entry("le rapport annuel", "business"),
             Map.entry("the glossary", "glossary"), Map.entry("glossary", "glossary"), Map.entry("le glossaire", "glossary"),
             Map.entry("learn", "learn"), Map.entry("the courses", "learn"), Map.entry("les cours", "learn"),
             Map.entry("financial statements", "financial-statements"), Map.entry("les etats financiers", "financial-statements"),
             Map.entry("valuation", "valuation"), Map.entry("la valorisation", "valuation"), Map.entry("company details", "company"),
             Map.entry("research", "research"), Map.entry("la recherche", "research"),
-            Map.entry("thesis builder", "thesis"), Map.entry("mes theses", "thesis"));
+            Map.entry("thesis builder", "thesis"), Map.entry("mes theses", "thesis"), Map.entry("my theses", "thesis"),
+            Map.entry("my portfolio", "portfolio"), Map.entry("mon portefeuille", "portfolio"),
+            Map.entry("my watchlist", "watchlist"), Map.entry("ma watchlist", "watchlist"),
+            Map.entry("my plan", "plan"), Map.entry("mon plan", "plan"),
+            Map.entry("my journal", "journal"), Map.entry("mon journal", "journal"),
+            Map.entry("settings", "settings"), Map.entry("les parametres", "settings"));
     private static final java.util.regex.Pattern NAVIGATION = java.util.regex.Pattern.compile(
             "^(?:where (?:can i (?:find|access)|do i find)|how (?:can|do) i (?:access|open)|ou (?:trouver|voir)|comment acceder (?:a|au|aux)) (.+)$");
 
@@ -34,7 +40,7 @@ public class PlatformRouter {
                     + "des cours|tutoriels?|ressources? pedagogiques?|"
                     + "learn(?:ing)?|lessons?|courses?|study|tutorials?|educational resources?)\\b");
     private static final Pattern FINANCIAL_TOPIC = Pattern.compile(
-            "\\b(?:invest\\w*|financ\\w*|bourse|marches?|actions?|obligations?|portefeuille|stocks?|bonds?|etfs?)\\b");
+            "\\b(?:invest\\w*|financ\\w*|bourse|marches?|actions?|obligations?|portefeuille|stocks?|bonds?|etfs?|present value|valeur actuelle|valuation|valorisation)\\b");
     private static final Pattern LOCAL_RESOURCES = Pattern.compile(
             "\\b(?:sapio learn|vos cours|your courses|votre catalogue|your course catalog)\\b");
     // Unqualified course discovery in a financial assistant needs no prior chat topic.
@@ -98,6 +104,10 @@ public class PlatformRouter {
     private static final Pattern VIEW_STATEMENTS = Pattern.compile(
             "^(?:consulter|voir|ouvrir|view|open|look at) (?:ses|les|its|the) "
                     + "(?:resultats financiers|etats financiers|financial statements|financial results|earnings)$");
+    private static final Pattern CREATE_THESIS = Pattern.compile(
+            "^(?:(?:comment (?:puis-je )?|ou )(?:creer|rediger|construire|commencer|faire) (?:une|ma) these(?: d'investissement)?"
+                    + "(?: (?:sur|dans) sapios?)?|how (?:do i |can i |to )(?:create|write|build|start) "
+                    + "(?:an?|my) (?:investment )?thesis(?: (?:on|in) sapios?)?)$");
     private static final Pattern THESIS_TASK = Pattern.compile("\\b(?:investment thesis|these d'investissement)\\b");
     private static final Pattern VALUATION_TASK = Pattern.compile("\\b(?:value|valuat\\w*|valoris\\w*|estimer la valeur)\\b");
     private static final Pattern STATEMENTS_TASK = Pattern.compile("\\b(?:financial statements|financial results|earnings|resultats financiers|etats financiers|bilan)\\b");
@@ -224,11 +234,22 @@ public class PlatformRouter {
         if (GREETINGS.contains(value)) return answer("greeting", french ? "Bonjour ! Que peut-on explorer ensemble ?" : "Hi! How can I help?");
         if (IDENTITIES.contains(value)) return new Answer("identity", french
                 ? "Je suis Sapio AI. Je peux expliquer des notions financières, faire des calculs et orienter vers les outils de Sapio."
-                : "I’m Sapio AI. I can explain financial concepts, run calculations, and help you find your way around Sapios.",
+                : "I’m Sapio AI. I can explain financial concepts, run calculations, and help you find your way around Sapio.",
                 legacyLearn && registry.learningAvailable() ? List.of("learn", "research") : List.of("research"));
         if (PHYSICAL_CAPABILITY.matcher(value).matches()) {
-            return answer("capability", french ? "Je suis un assistant virtuel, je n’ai pas de corps."
-                    : "I’m a virtual assistant, so I can’t do physical activities.");
+            return answer("capability", french ? "Je peux t’aider avec la finance, l’investissement et les outils de Sapio."
+                    : "I can help with financial research, investing and using Sapio.");
+        }
+        if (CREATE_THESIS.matcher(value).matches()) {
+            var editor = page == null || page.symbol() == null ? null : registry.resolve("write-thesis:" + page.symbol());
+            String start = editor != null
+                    ? (french ? "Ouvre l’onglet **Thesis** de " : "Open the **Thesis** tab for ") + page.symbol() + "."
+                    : french ? "Dans **Theses**, choisis **New thesis**, recherche l’entreprise puis ouvre son onglet **Thesis**."
+                             : "In **Theses**, choose **New thesis**, find the company and open its **Thesis** tab.";
+            String steps = french
+                    ? " Résume ton idée, puis indique tes raisons, les moteurs de croissance, les risques et ce qui te ferait changer d’avis. Choisis **Save as draft** ou **Save thesis**."
+                    : " Describe your view, reasons, growth drivers, risks and what would change your mind. Choose **Save as draft** or **Save thesis**.";
+            return new Answer("navigation", start + steps, List.of(editor == null ? "thesis" : editor.resourceId()));
         }
         if (legacyLearn) {
             var learning = legacyLearningResponse(text, value, normalize(previousUserText), french);
@@ -256,7 +277,7 @@ public class PlatformRouter {
         if (!navigation.matches()) return null;
         String id = TARGETS.get(navigation.group(1));
         if (id == null || (!legacyLearn && id.equals("learn"))) return null;
-        if (Set.of("company", "financial-statements", "valuation").contains(id)) {
+        if (Set.of("company", "financial-statements", "valuation", "business").contains(id)) {
             if (page == null || page.symbol() == null) {
                 return new Answer("navigation", french ? "Depuis Research, il suffit d’ouvrir une société pour accéder à cette rubrique."
                         : "Find a company in Research first, then open the tab you need.", List.of("research"));
@@ -266,7 +287,8 @@ public class PlatformRouter {
         var card = registry.resolve(id);
         if (card == null) return answer("navigation", french ? "Cette ressource n’est pas disponible pour le moment."
                 : "That resource is currently unavailable.");
-        return new Answer("navigation", (french ? "Voici l’accès à " : "You can open ") + (french && id.equals("glossary") ? "le glossaire" : card.title()) + ".", List.of(id));
+        String title = id.equals("thesis") ? "Theses" : card.title();
+        return new Answer("navigation", (french ? "Ouvre " : "You can open ") + title + ".", List.of(id));
     }
 
     private Answer legacyLearningResponse(String text, String value, String previous, boolean french) {
@@ -277,6 +299,10 @@ public class PlatformRouter {
                     : "I can recommend courses verified in Sapio Learn.");
         }
         if (STUDY_PLAN.matcher(value).find() || BEYOND_BASICS.matcher(value).find()) {
+            // A roadmap can be about anything. Defer ambiguous topics to the shared domain check.
+            if (!FINANCIAL_TOPIC.matcher(value).find() && !LOCAL_RESOURCES.matcher(value).find()
+                    && !beginnerContext(previous)
+                    && registry.relevantCourse(PlatformLearnCatalog.catalogTerms(value), false) == null) return null;
             return studyPlan(value, previous, french);
         }
         var courseTopic = CATALOG_TOPIC.matcher(value);
@@ -333,7 +359,7 @@ public class PlatformRouter {
         return new Answer(category, text, List.of());
     }
 
-    private static String normalize(String text) {
+    static String normalize(String text) {
         return Normalizer.normalize(text, Normalizer.Form.NFKD).replaceAll("\\p{M}+", "")
                 .toLowerCase(Locale.ROOT).replace('’', '\'').strip().replaceAll("[.!?]+$", "").strip()
                 .replaceAll("\\s+", " ");

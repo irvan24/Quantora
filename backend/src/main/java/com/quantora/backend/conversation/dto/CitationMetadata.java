@@ -50,6 +50,8 @@ public final class CitationMetadata {
             }
             boolean financial = item.path("type").asString().equals("financial_data");
             boolean indexed = item.path("type").asString().equals("indexed_document");
+            boolean filingDoc = item.path("type").asString().equals("sec_filing_document")
+                    || item.path("type").asString().equals("sec_filing_attachment");
             boolean learn = indexed && "sapios-learn".equals(item.path("sourceId").asString());
             boolean sec = financial && "sec-edgar".equals(item.path("sourceId").asString())
                     && "SEC_EDGAR".equals(item.path("provider").asString());
@@ -59,6 +61,9 @@ public final class CitationMetadata {
                 }
             } else if (item.has("url") ? !safeUrl(item.path("url").asString("")) : !learn) return false;
             if (indexed && (!hash(item.path("documentIdentifier")) || !validPassages(item.path("passages")))) {
+                return false;
+            }
+            if (filingDoc && item.has("passages") && !validPassages(item.path("passages"), true)) {
                 return false;
             }
             for (var field : item.properties()) {
@@ -73,7 +78,7 @@ public final class CitationMetadata {
                         }
                     }
                 } else if (field.getKey().equals("passages")) {
-                    if (!indexed) return false;
+                    if (!indexed && !filingDoc) return false;
                 } else if (!field.getKey().equals("number") && !text(field.getValue())) return false;
             }
         }
@@ -130,13 +135,20 @@ public final class CitationMetadata {
     }
 
     private static boolean validPassages(JsonNode passages) {
+        return validPassages(passages, false);
+    }
+
+    private static boolean validPassages(JsonNode passages, boolean filing) {
         if (!passages.isArray() || passages.isEmpty() || passages.size() > 15) return false;
         String version = passages.get(0).path("documentVersion").asString("");
         var ids = new HashSet<String>();
         for (var entry : passages) {
             var id = entry.path("evidenceId");
-            if (!entry.isObject() || !id.isString() || !id.asString().matches("doc-[a-f0-9]{64}")
-                    || !ids.add(id.asString()) || !hash(entry.path("chunkId")) || !hash(entry.path("documentVersion"))
+            String evidenceId = id.asString("");
+            boolean known = evidenceId.matches("doc-[a-f0-9]{64}")
+                    || (filing && evidenceId.matches("sec-edgar:[a-f0-9]{64}"));
+            if (!entry.isObject() || !id.isString() || !known
+                    || !ids.add(evidenceId) || !hash(entry.path("chunkId")) || !hash(entry.path("documentVersion"))
                     || !version.equals(entry.path("documentVersion").asString())) return false;
             for (var field : entry.properties()) {
                 if (!PASSAGE.contains(field.getKey())) return false;

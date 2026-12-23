@@ -1,5 +1,6 @@
 "use client";
 
+import { AskAboutRatio } from "./ask-about-ratio";
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -25,7 +26,7 @@ const INFO: Record<string, { title: string; text: string }> = {
   margin: { title: "Operating margin", text: "Operating income divided by revenue for the same reporting period." },
   pfcf: { title: "Price / free cash flow", text: "Market value divided by free cash flow. History uses the fiscal-year figure and the price at year-end." },
   ev: { title: "EV / EBITDA", text: "Enterprise value — market value plus debt, minus cash — divided by operating profit before depreciation." },
-  peg: { title: "PEG ratio", text: "P/E divided by the annual EPS growth rate over the years shown. It is hidden when earnings did not grow." },
+  peg: { title: "PEG ratio", text: "Fiscal-year P/E divided by the annual EPS growth rate over the years shown. It is hidden when earnings did not grow." },
   cagr: { title: "CAGR", text: "Average annual growth rate between the first and last fiscal year in the series." },
 };
 
@@ -73,7 +74,9 @@ export function CompanyValuation() {
   const currency = company.currency ?? "USD";
   const asOf = formatShortDate(company.quote?.asOf);
   const snapshot = snapshotCards(company, lines);
-  const growth = growthView(lines, snapshot.find((card) => card.key === "pe")?.raw ?? null);
+  const latestEps = lines[lines.length - 1]?.income.epsDiluted ?? lines[lines.length - 1]?.income.eps ?? null;
+  const fiscalPe = price != null && latestEps != null && latestEps > 0 ? price / latestEps : null;
+  const growth = growthView(lines, fiscalPe);
   const infoCard = info ? INFO[info.key] : null;
   const chart = values.length >= 2 ? chartGeometry(values) : null;
   const hoverIndex = hover != null && hover < series.length ? hover : null;
@@ -118,6 +121,7 @@ export function CompanyValuation() {
               <div key={card.key} className={`min-w-0 px-5 sm:px-7 ${index > 0 ? "sm:border-l sm:border-line" : ""}`}>
                 <div className="flex items-center gap-1.5 text-[13px] text-muted">
                   {card.label}
+                  <AskAboutRatio label={card.label} />
                   <TipButton label={card.label} onEnter={(event) => showInfo(card.key, event)} onLeave={() => setInfo(null)} />
                 </div>
                 <div className="mt-2 text-[26px] font-light tracking-[-0.02em] text-foreground">{card.value}</div>
@@ -232,7 +236,7 @@ export function CompanyValuation() {
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
             <div className="min-w-[110px]">
-              <div className="text-[12.5px] text-muted">P/E</div>
+              <div className="text-[12.5px] text-muted">P/E · latest fiscal year</div>
               <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-foreground">{multiple(growth.pe)}</div>
             </div>
             <span className="pt-4 text-lg font-light text-faint">÷</span>
@@ -249,6 +253,7 @@ export function CompanyValuation() {
                 <div className="min-w-[110px] rounded-[10px] bg-link/9 px-4 py-2.5">
                   <div className="flex items-center gap-1.5 text-[12.5px] text-secondary">
                     PEG ratio
+                    <AskAboutRatio label="PEG ratio" />
                     <TipButton label="PEG ratio" onEnter={(event) => showInfo("peg", event)} onLeave={() => setInfo(null)} />
                   </div>
                   <div className="mt-1.5 text-2xl font-light tracking-[-0.015em] text-foreground">{growth.peg.toFixed(2)}</div>
@@ -301,13 +306,13 @@ function snapshotCards(company: CompanyProfile, lines: StatementLine[]) {
       key: "pe",
       label: "P/E ratio",
       value: multiple(pe),
-      basis: reportedPe != null ? "Trailing 12 months" : latest ? `Today’s price / ${latest.label} earnings` : "Latest filing",
+      basis: reportedPe != null ? (financials?.ratioPeriod ?? "Reported P/E") : latest ? `Today’s price / ${latest.label} earnings` : "Latest filing",
       raw: pe,
     });
   }
   const margin = formatRatioPercent(financials?.operatingMargin);
   if (margin != null) {
-    cards.push({ key: "margin", label: "Operating margin", value: margin, basis: financials?.period ?? "Latest filing", raw: financials?.operatingMargin ?? null });
+    cards.push({ key: "margin", label: "Operating margin", value: margin, basis: financials?.ratioPeriod ?? "Reported margin", raw: financials?.operatingMargin ?? null });
   }
   const fcf = latest?.cashFlow.freeCashFlow ?? null;
   if (marketCap != null && fcf != null && fcf > 0) {

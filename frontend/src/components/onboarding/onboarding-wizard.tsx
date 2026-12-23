@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, Check } from "lucide-react";
 import { OptionCard, OptionChip } from "@/components/onboarding/option-card";
 import { useAuth } from "@/components/auth/auth-provider";
+import { ProgressBar } from "@/components/learn/boardui-learn";
+import { Button, buttonClass } from "@/components/ui/button";
 import { patchSessionUser } from "@/lib/auth";
 import {
   APPROACH_OPTIONS,
@@ -33,6 +34,8 @@ import {
 type OnboardingWizardProps = {
   firstName: string;
 };
+
+const actionClass = "inline-flex min-h-10 items-center justify-center px-4 text-sm";
 
 export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
   const router = useRouter();
@@ -115,6 +118,10 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Enter" && canContinue(step, answers)) {
+        const target = event.target;
+        if (target instanceof HTMLElement && (target.tagName === "TEXTAREA" || target.tagName === "BUTTON" || target.tagName === "A")) {
+          return;
+        }
         event.preventDefault();
         void goNext();
       }
@@ -131,7 +138,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
   }
 
   const inQuestions = step >= 1 && step <= QUESTION_COUNT;
-  const progress = step === 8 ? 100 : (step / QUESTION_COUNT) * 100;
+  const progress = step === 8 ? QUESTION_COUNT : Math.max(step, 0);
   const stepLabel =
     inQuestions ? `Step ${step} of ${QUESTION_COUNT}` : step === 8 ? "Setup complete" : "About 2 minutes";
   const readyToContinue = inQuestions && canContinue(step, answers);
@@ -157,47 +164,45 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-app-background" />;
+    return <div className="sapio-app sapio-onboarding min-h-screen bg-app-background" />;
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-app-background text-[#F2F3F5]">
-      <header className="sticky top-0 z-10 bg-app-background">
-        <div className="mx-auto flex max-w-[1080px] items-center gap-5 px-8 pt-[22px] pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-[#1B1F26] text-xs font-semibold text-[#7C8CF8]">
-              Q
-            </span>
-            <span className="text-[11.5px] font-semibold tracking-[0.17em] text-[#F2F3F5]">QUANTORA</span>
-          </div>
-          <div className="ml-auto flex items-center gap-4 text-[12.5px] text-[#949BA5]">
+    <div className="sapio-app sapio-onboarding flex min-h-screen flex-col bg-app-background text-foreground">
+      <header className="sticky top-0 z-10 border-b border-hairline bg-app-background">
+        <div className="mx-auto flex max-w-[720px] items-center gap-4 px-4 py-4 sm:px-8">
+          <span className="text-[17px] font-extrabold tracking-tight text-foreground">Sapio</span>
+          <div className="ml-auto flex items-center gap-3 text-sm text-muted">
             <span>{stepLabel}</span>
-            <button type="button" className="hover:text-[#F2F3F5]" onClick={() => void leaveToLogin()}>
+            <Button variant="quiet" className={`${actionClass} min-h-9 px-3`} onClick={() => void leaveToLogin()}>
               Sign out
-            </button>
+            </Button>
           </div>
         </div>
-        <div className="h-0.5 bg-[#191D23]">
-          <div className="h-full bg-[#7C8CF8] transition-[width] duration-300" style={{ width: `${progress}%` }} />
-        </div>
+        {inQuestions || step === 8 ? (
+          <div className="mx-auto max-w-[720px] px-4 pb-3 sm:px-8">
+            <ProgressBar
+              value={progress}
+              maxValue={QUESTION_COUNT}
+              aria-label="Onboarding progress"
+              valueLabel={`${progress} of ${QUESTION_COUNT}`}
+            />
+          </div>
+        ) : null}
       </header>
 
-      <main className="flex flex-1 flex-col px-8">
-        <div className="mx-auto w-full max-w-[660px] flex-1 py-10 md:py-[76px]">
+      <main className="flex flex-1 flex-col px-4 sm:px-8">
+        <div className={`mx-auto w-full max-w-[720px] flex-1 py-10 sm:py-14 ${inQuestions ? "pb-24" : ""}`}>
           {step === 0 ? <WelcomeStep firstName={firstName} onStart={() => setStep(1)} /> : null}
           {step === 1 ? (
-            <Question
-              title="What are you investing for?"
-              subtitle="Choose what feels closest to your goal today."
-            >
-              <div className="flex flex-col gap-2.5">
+            <Question title="What are you investing for?" subtitle="Choose the goal that feels closest today.">
+              <div role="radiogroup" aria-label="Investment goal" className="flex flex-col gap-2.5">
                 {GOAL_OPTIONS.map((option) => (
                   <OptionCard
                     key={option.value}
                     selected={answers.goal === option.value}
                     title={option.title}
                     subtitle={option.subtitle}
-                    check
                     onClick={() => patch({ goal: option.value })}
                   />
                 ))}
@@ -207,9 +212,9 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
           {step === 2 ? (
             <Question
               title="When might you need this money?"
-              subtitle="Your time horizon is simply how long your money can stay invested before you may need it."
+              subtitle="Your time horizon is how long this money can stay invested."
             >
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-2.5">
+              <div role="radiogroup" aria-label="Time horizon" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {HORIZON_OPTIONS.map((option) => (
                   <OptionCard
                     key={option.value}
@@ -224,16 +229,12 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
             </Question>
           ) : null}
           {step === 3 ? (
-            <Question
-              title="Before investing, where are you today?"
-              subtitle="Two short questions. Nothing here is judged."
-            >
-              <div className="mt-2">
-                <div className="text-[11px] font-semibold tracking-[0.16em] text-[#949BA5]">EMERGENCY SAVINGS</div>
-                <div className="mt-3 text-[16.5px] font-medium text-[#F2F3F5]">
+            <Question title="Before investing, where are you today?" subtitle="Two short questions. Nothing here is judged.">
+              <fieldset>
+                <legend className="text-sm font-semibold text-foreground">
                   Do you have money set aside for unexpected expenses?
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2.5">
+                </legend>
+                <div role="radiogroup" aria-label="Emergency savings" className="mt-3 flex flex-wrap gap-2">
                   {SAVINGS_OPTIONS.map((option) => (
                     <OptionChip
                       key={option.value}
@@ -244,13 +245,10 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
                     />
                   ))}
                 </div>
-              </div>
-              <div className="mt-[34px] border-t border-edge pt-[30px]">
-                <div className="text-[11px] font-semibold tracking-[0.16em] text-[#949BA5]">HIGH-INTEREST DEBT</div>
-                <div className="mt-3 text-[16.5px] font-medium text-[#F2F3F5]">
-                  Do you currently have high-interest debt?
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2.5">
+              </fieldset>
+              <fieldset className="mt-8 border-t border-hairline pt-8">
+                <legend className="text-sm font-semibold text-foreground">Do you currently have high-interest debt?</legend>
+                <div role="radiogroup" aria-label="High-interest debt" className="mt-3 flex flex-wrap gap-2">
                   {DEBT_OPTIONS.map((option) => (
                     <OptionChip
                       key={option.value}
@@ -261,33 +259,32 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
                     />
                   ))}
                 </div>
-              </div>
+              </fieldset>
               <button
                 type="button"
-                className="mt-7 text-[13px] font-medium text-[#7C8CF8] hover:text-[#99A6FF]"
+                className="mt-6 text-sm font-medium text-link hover:text-link-hover"
+                aria-expanded={whyOpen}
                 onClick={() => setWhyOpen((open) => !open)}
               >
                 Why does this matter?
               </button>
               {whyOpen ? (
-                <div className="mt-3.5 rounded-xl border border-[#292D33] bg-[#14171B] px-5 py-[18px] text-[13.5px] leading-relaxed text-[#949BA5]">
-                  Money you might need soon is hard to keep invested, and debt that costs more than your investments
-                  are likely to earn works against you. Knowing this simply helps Quantora choose what to teach you first
-                  — it never blocks you from continuing.
-                </div>
+                <p className="mt-3 max-w-[56ch] text-sm leading-6 text-muted">
+                  Money you might need soon is hard to keep invested, and costly debt can work against you. This only
+                  helps Sapio choose what to teach first. It never blocks you from continuing.
+                </p>
               ) : null}
             </Question>
           ) : null}
           {step === 4 ? (
-            <Question title="How do you plan to invest?" subtitle="Your current preference. You can change it anytime.">
-              <div className="flex flex-col gap-2.5">
+            <Question title="How do you plan to invest?" subtitle="You can change this later.">
+              <div role="radiogroup" aria-label="Contribution plan" className="flex flex-col gap-2.5">
                 {CONTRIB_OPTIONS.map((option) => (
                   <OptionCard
                     key={option.value}
                     selected={answers.contributionPlan === option.value}
                     title={option.title}
                     subtitle={option.subtitle}
-                    check
                     onClick={() =>
                       patch({
                         contributionPlan: option.value,
@@ -298,34 +295,39 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
                 ))}
               </div>
               {answers.contributionPlan === "REGULARLY" && !answers.amountSkipped ? (
-                <div className="mt-[22px] border-t border-edge pt-[26px]">
-                  <div className="text-[16.5px] font-medium text-[#F2F3F5]">How much would you like to invest?</div>
-                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                    <label className="flex h-12 items-center gap-2.5 rounded-[10px] border border-[#292D33] bg-[#14171B] px-4 focus-within:border-[#4A5270]">
-                      <span className="text-[17px] text-[#949BA5]">€</span>
+                <div className="mt-8 border-t border-hairline pt-8">
+                  <label htmlFor="onboarding-amount" className="text-sm font-semibold text-foreground">
+                    How much would you like to invest?
+                  </label>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <div className="flex h-11 items-center gap-2 rounded-[10px] border border-edge bg-input px-3.5 focus-within:border-outline-accent">
+                      <span className="text-sm text-muted">€</span>
                       <input
+                        id="onboarding-amount"
                         value={answers.monthlyContribution}
                         onChange={(event) =>
                           patch({ monthlyContribution: event.target.value.replace(/[^0-9]/g, "") })
                         }
-                        className="w-24 bg-transparent text-[19px] font-medium text-[#F2F3F5] outline-none"
+                        className="w-24 bg-transparent text-[14.5px] font-medium text-foreground outline-none"
                         inputMode="numeric"
                       />
-                    </label>
-                    {PERIOD_OPTIONS.map((option) => (
-                      <OptionChip
-                        key={option.value}
-                        selected={answers.contributionPeriod === option.value}
-                        label={option.label}
-                        onClick={() => patch({ contributionPeriod: option.value })}
-                      />
-                    ))}
+                    </div>
+                    <div role="radiogroup" aria-label="Contribution period" className="flex flex-wrap gap-2">
+                      {PERIOD_OPTIONS.map((option) => (
+                        <OptionChip
+                          key={option.value}
+                          selected={answers.contributionPeriod === option.value}
+                          label={option.label}
+                          onClick={() => patch({ contributionPeriod: option.value })}
+                        />
+                      ))}
+                    </div>
                   </div>
-                  <div className="mt-3.5 flex items-center gap-[18px]">
-                    <span className="text-[12.5px] text-[#949BA5]">This is just your target. You can change it anytime.</span>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <p className="text-sm text-muted">This is a target. You can change it later.</p>
                     <button
                       type="button"
-                      className="ml-auto text-[13px] text-[#949BA5] hover:text-[#F2F3F5]"
+                      className="ml-auto text-sm font-medium text-muted hover:text-foreground"
                       onClick={() => patch({ amountSkipped: true })}
                     >
                       Skip for now
@@ -337,23 +339,25 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
           ) : null}
           {step === 5 ? (
             <Question title="Imagine you invested €10,000.">
-              <div className="rounded-[14px] border border-[#292D33] bg-[#14171B] px-6 py-[22px]">
-                <div className="text-[11px] font-semibold tracking-[0.16em] text-[#949BA5]">A FEW MONTHS LATER</div>
-                <div className="mt-[18px] flex flex-wrap items-center gap-[22px]">
+              <div className="rounded-2xl border border-hairline bg-card px-5 py-5 sm:px-7">
+                <p className="text-sm text-muted">A few months later</p>
+                <dl className="mt-4 grid gap-4 sm:grid-cols-3">
                   <div>
-                    <div className="text-[12.5px] text-[#949BA5]">You invested</div>
-                    <div className="mt-1 text-[22px] font-light text-[#949BA5]">€10,000</div>
+                    <dt className="text-[13px] text-muted">You invested</dt>
+                    <dd className="mt-1 text-xl tracking-tight text-foreground">€10,000</dd>
                   </div>
-                  <ArrowDown size={24} strokeWidth={1.6} color="#949BA5" aria-hidden="true" />
                   <div>
-                    <div className="text-[12.5px] text-[#949BA5]">Now worth</div>
-                    <div className="mt-1 text-[28px] font-normal text-[#F2F3F5]">€7,500</div>
+                    <dt className="text-[13px] text-muted">Now worth</dt>
+                    <dd className="mt-1 text-xl tracking-tight text-foreground">€7,500</dd>
                   </div>
-                  <div className="ml-auto text-sm font-semibold text-[#C1605A]">−25%</div>
-                </div>
+                  <div>
+                    <dt className="text-[13px] text-muted">Change</dt>
+                    <dd className="mt-1 text-xl tracking-tight text-negative">−25%</dd>
+                  </div>
+                </dl>
               </div>
-              <div className="mt-[30px] text-[16.5px] font-medium text-[#F2F3F5]">How would you most likely react?</div>
-              <div className="mt-4 flex flex-col gap-2.5">
+              <p className="mt-8 text-sm font-semibold text-foreground">How would you most likely react?</p>
+              <div role="radiogroup" aria-label="Reaction to a loss" className="mt-3 flex flex-col gap-2.5">
                 {RISK_OPTIONS.map((option) => (
                   <OptionCard
                     key={option.value}
@@ -369,7 +373,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
           ) : null}
           {step === 6 ? (
             <Question title="How familiar are you with investing?">
-              <div className="flex flex-col gap-2.5">
+              <div role="radiogroup" aria-label="Investing experience" className="flex flex-col gap-2.5">
                 {EXPERIENCE_OPTIONS.map((option) => (
                   <OptionCard
                     key={option.value}
@@ -382,18 +386,16 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
                 ))}
               </div>
               {answers.experience ? (
-                <div className="mt-7 border-t border-edge pt-[26px]">
-                  <div className="flex flex-wrap items-baseline gap-2.5">
-                    <div className="text-[16.5px] font-medium text-[#F2F3F5]">What do you already understand?</div>
-                    <div className="text-[12.5px] text-[#949BA5]">Optional</div>
+                <div className="mt-8 border-t border-hairline pt-8">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <p className="text-sm font-semibold text-foreground">What do you already understand?</p>
+                    <p className="text-sm text-muted">Optional</p>
                   </div>
-                  <div className="mt-2 text-[13px] text-[#949BA5]">
-                    This isn&apos;t a test. It simply helps Quantora personalize what you learn.
-                  </div>
-                  <div className="mt-[18px] flex flex-wrap gap-2.5">
+                  <div role="group" aria-label="Investment knowledge" className="mt-3 flex flex-wrap gap-2">
                     {KNOWLEDGE_OPTIONS.map((option) => (
                       <OptionChip
                         key={option.value}
+                        multi
                         selected={answers.knowledge.includes(option.value)}
                         label={option.label}
                         muted={option.muted}
@@ -407,14 +409,13 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
           ) : null}
           {step === 7 ? (
             <Question title="What sounds most like you today?" subtitle="There is no better answer here.">
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-2.5">
+              <div role="radiogroup" aria-label="Investing approach" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {APPROACH_OPTIONS.map((option) => (
                   <OptionCard
                     key={option.value}
                     selected={answers.approach === option.value}
                     title={option.title}
                     subtitle={option.subtitle}
-                    className="rounded-[14px] p-5"
                     onClick={() => patch({ approach: option.value })}
                   />
                 ))}
@@ -430,38 +431,28 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
             />
           ) : null}
 
-          {error ? <p className="mt-6 text-[13px] leading-relaxed text-[#D7A3A3]">{error}</p> : null}
+          {error ? (
+            <p role="alert" className="mt-6 text-sm leading-6 text-danger-text">
+              {error}
+            </p>
+          ) : null}
         </div>
       </main>
 
       {inQuestions ? (
-        <footer className="sticky bottom-0 border-t border-[#1A1E23] bg-app-background">
-          <div className="mx-auto flex max-w-[660px] items-center gap-4 px-8 py-[18px]">
-            <button
-              type="button"
-              onClick={goBack}
-              className="px-1 py-2 text-sm font-medium text-[#949BA5] hover:text-[#F2F3F5]"
+        <footer className="sticky bottom-0 border-t border-hairline bg-app-background">
+          <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 py-4 sm:px-8">
+            <Button variant="secondary" className={actionClass} onClick={goBack}>
+              Back
+            </Button>
+            <Button
+              variant="primary"
+              className={`${actionClass} ml-auto`}
+              disabled={!readyToContinue || saving}
+              onClick={() => void goNext()}
             >
-              ← Back
-            </button>
-            {readyToContinue ? (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void goNext()}
-                className="ml-auto rounded-full bg-[#7C8CF8] px-[26px] py-[13px] text-[14.5px] font-semibold text-[#0D0F12] hover:bg-[#99A6FF] disabled:opacity-60"
-              >
-                {saving ? "Saving…" : step === QUESTION_COUNT ? "See my plan →" : "Continue →"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled
-                className="ml-auto cursor-not-allowed rounded-full border border-[#23272D] bg-[#181B20] px-[26px] py-[13px] text-[14.5px] font-semibold text-faint"
-              >
-                Continue →
-              </button>
-            )}
+              {saving ? "Saving…" : step === QUESTION_COUNT ? "See my plan" : "Continue"}
+            </Button>
           </div>
         </footer>
       ) : null}
@@ -480,10 +471,8 @@ function Question({
 }) {
   return (
     <div>
-      <h1 className="text-[clamp(26px,3.2vw,34px)] font-light tracking-[-0.025em] leading-snug text-[#F2F3F5]">
-        {title}
-      </h1>
-      {subtitle ? <p className="mt-3.5 max-w-[480px] text-[15px] leading-relaxed text-[#949BA5]">{subtitle}</p> : null}
+      <h1 className="text-[34px] font-light leading-[1.15] tracking-[-0.02em] text-foreground">{title}</h1>
+      {subtitle ? <p className="mt-2 max-w-[52ch] text-sm leading-6 text-muted">{subtitle}</p> : null}
       <div className="mt-8">{children}</div>
     </div>
   );
@@ -492,32 +481,17 @@ function Question({
 function WelcomeStep({ firstName, onStart }: { firstName: string; onStart: () => void }) {
   return (
     <div>
-      <h1 className="text-[clamp(32px,4vw,44px)] font-light tracking-[-0.03em] leading-[1.12] text-[#F2F3F5]">
-        Welcome to Quantora, {firstName.trim() || "there"}.
+      <h1 className="text-[34px] font-light leading-[1.15] tracking-[-0.02em] text-foreground">
+        Welcome, {firstName.trim() || "there"}
       </h1>
-      <p className="mt-[22px] text-[19px] font-light text-[#F2F3F5]">Let&apos;s build your investment plan.</p>
-      <p className="mt-4 max-w-[520px] text-[15px] leading-[1.65] text-[#949BA5]">
-        A few questions will help Quantora adapt your learning, research and investment process to you.
+      <p className="mt-2 max-w-[52ch] text-sm leading-6 text-muted">
+        A few questions will help Sapio adapt your plan, learning, and research. You can change everything later.
       </p>
-      <div className="my-11 flex flex-wrap items-center gap-3.5 border-y border-edge py-[26px]">
-        {["Plan", "Learn", "Research", "Thesis", "Review"].map((item, index) => (
-          <span key={item} className="flex items-center gap-3.5">
-            {index > 0 ? <span className="h-px w-[22px] bg-[#292D33]" /> : null}
-            <span className={`text-[13.5px] ${index === 0 ? "text-[#F2F3F5]" : "text-[#949BA5]"}`}>{item}</span>
-          </span>
-        ))}
+      <div className="mt-8">
+        <Button variant="primary" className={actionClass} onClick={onStart}>
+          Get started
+        </Button>
       </div>
-      <div className="flex flex-wrap items-center gap-5">
-        <button
-          type="button"
-          onClick={onStart}
-          className="rounded-full bg-[#7C8CF8] px-7 py-3.5 text-[14.5px] font-semibold text-[#0D0F12] hover:bg-[#99A6FF]"
-        >
-          Let&apos;s start →
-        </button>
-        <span className="text-[13px] text-[#949BA5]">About 2 minutes</span>
-      </div>
-      <p className="mt-[26px] text-[12.5px] text-[#949BA5]">You can change everything later.</p>
     </div>
   );
 }
@@ -535,92 +509,63 @@ function PlanSummary({
 }) {
   return (
     <div>
-      <h1 className="text-[clamp(28px,3.4vw,38px)] font-light tracking-[-0.025em] text-[#F2F3F5]">Your starting plan</h1>
-      <p className="mt-3.5 text-[15px] text-[#949BA5]">Here&apos;s what we understand so far.</p>
+      <h1 className="text-[34px] font-light leading-[1.15] tracking-[-0.02em] text-foreground">Your starting plan</h1>
+      <p className="mt-2 text-sm leading-6 text-muted">Here is what we understand so far.</p>
 
-      <div className="mt-[30px] rounded-[14px] border border-[#292D33] bg-[#14171B] p-6">
-        <div className="text-[11px] font-semibold tracking-[0.16em] text-[#949BA5]">YOUR PLAN</div>
-        <div className="mt-[18px] flex flex-col">
+      <section className="mt-8 rounded-2xl border border-hairline bg-card px-5 py-5 sm:px-7">
+        <h2 className="text-[17px] font-semibold text-foreground">Your investment plan</h2>
+        <dl className="mt-4 divide-y divide-foreground/5">
           <SummaryRow label="Goal" value={labels.goal} />
-          <SummaryRow label="Time" value={labels.horizon} />
+          <SummaryRow label="Time horizon" value={labels.horizon} />
           <SummaryRow label="Contribution" value={labels.contribution} />
           <SummaryRow label="Experience" value={labels.experience} />
-          <SummaryRow label="Approach" value={labels.approach} last />
-        </div>
-      </div>
+          <SummaryRow label="Approach" value={labels.approach} />
+        </dl>
+      </section>
 
-      <div className="mt-3.5 rounded-[14px] border border-[#292D33] bg-[#14171B] p-6">
-        <div className="text-[11px] font-semibold tracking-[0.16em] text-[#949BA5]">FOUNDATION</div>
-        <div className="mt-4 flex flex-col gap-[11px]">
-          {["Goal", "Time horizon", "Contribution", "How you react to losses", "Approach"].map((item) => (
-            <div key={item} className="flex items-center gap-3 text-[13.5px] text-[#F2F3F5]">
-              <Check size={13} strokeWidth={2.6} color="#6FA383" aria-hidden="true" />
-              {item}
-            </div>
-          ))}
-          <div className="flex items-center gap-3 text-[13.5px] text-[#949BA5]">
-            <span className="h-[13px] w-[13px] shrink-0 rounded-full border-[1.5px] border-[#2E333A]" />
-            Target allocation
-            <span className="ml-auto text-[12.5px] text-[#949BA5]">Not defined yet</span>
-          </div>
-          <div className="flex items-center gap-3 text-[13.5px] text-[#949BA5]">
-            <span className="h-[13px] w-[13px] shrink-0 rounded-full border-[1.5px] border-[#2E333A]" />
-            Personal rules
-            <span className="ml-auto text-[12.5px] text-[#949BA5]">Not defined yet</span>
-          </div>
-        </div>
-        <div className="mt-[18px] text-[12.5px] leading-relaxed text-[#949BA5]">
-          Quantora leaves these to you. You&apos;ll define them yourself, once you&apos;ve learned enough to decide.
-        </div>
-      </div>
+      <p className="mt-4 text-sm leading-6 text-muted">
+        Target allocation and personal rules stay with you. You will define them later, once you have learned enough to
+        decide.
+      </p>
 
-      <div className="mt-[38px]">
-        <div className="text-[16.5px] font-medium text-[#F2F3F5]">A good place to start</div>
-        <div className="mt-4 flex flex-col gap-2.5">
-          <LessonCard index="01" title="Risk & return" body="Understand why investments move and what risk really means." time="3 min" />
-          <LessonCard index="02" title="Diversification" body="Learn why spreading your investments can reduce certain risks." time="4 min" />
-          <LessonCard index="03" title="What is an ETF?" body="Understand one of the simplest ways to own many investments at once." time="4 min" />
-        </div>
-      </div>
+      <section className="mt-8">
+        <h2 className="text-[17px] font-semibold text-foreground">A good place to start</h2>
+        <ul className="mt-4 divide-y divide-hairline rounded-2xl border border-hairline bg-card">
+          <LessonRow title="Risk & return" body="Understand why investments move and what risk really means." />
+          <LessonRow title="Diversification" body="Learn why spreading investments can reduce certain risks." />
+          <LessonRow title="What is an ETF?" body="Understand one of the simplest ways to own many investments at once." />
+        </ul>
+      </section>
 
-      <div className="mt-[38px] flex flex-wrap items-center gap-[22px]">
-        <button
-          type="button"
-          disabled={saving}
-          onClick={onDashboard}
-          className="rounded-full bg-[#7C8CF8] px-[26px] py-3.5 text-[14.5px] font-semibold text-[#0D0F12] hover:bg-[#99A6FF] disabled:opacity-60"
-        >
-          {saving ? "Saving…" : "Go to my dashboard →"}
-        </button>
-        <Link href="/learn" className="text-sm font-medium text-[#949BA5] hover:text-[#F2F3F5]">
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <Button variant="primary" className={actionClass} disabled={saving} onClick={onDashboard}>
+          {saving ? "Saving…" : "Go to dashboard"}
+        </Button>
+        <Link href="/learn" className={buttonClass("secondary", actionClass)}>
           Start learning
         </Link>
-        <button type="button" onClick={onReview} className="ml-auto text-[12.5px] text-[#949BA5] hover:text-[#F2F3F5]">
-          Review my answers
+        <button type="button" onClick={onReview} className="ml-auto text-sm font-medium text-muted hover:text-foreground">
+          Review answers
         </button>
       </div>
     </div>
   );
 }
 
-function SummaryRow({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
+function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className={`flex gap-5 py-[11px] ${last ? "" : "border-b border-edge"}`}>
-      <span className="w-[130px] shrink-0 text-[13.5px] text-[#949BA5]">{label}</span>
-      <span className="text-[14.5px] text-[#F2F3F5]">{value}</span>
+    <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-6">
+      <dt className="w-[130px] shrink-0 text-[13px] text-muted">{label}</dt>
+      <dd className="text-sm text-foreground">{value}</dd>
     </div>
   );
 }
 
-function LessonCard({ index, title, body, time }: { index: string; title: string; body: string; time: string }) {
+function LessonRow({ title, body }: { title: string; body: string }) {
   return (
-    <div className="flex items-start gap-4 rounded-xl border border-[#292D33] bg-[#14171B] px-[18px] py-4">
-      <span className="pt-0.5 text-[11px] font-semibold tracking-[0.1em] text-[#7C8CF8]">{index}</span>
-      <div className="min-w-0">
-        <div className="text-[15px] font-semibold text-[#F2F3F5]">{title}</div>
-        <div className="mt-1 text-[13.5px] leading-relaxed text-[#949BA5]">{body}</div>
-      </div>
-      <span className="ml-auto whitespace-nowrap text-[12.5px] text-[#949BA5]">{time}</span>
-    </div>
+    <li className="px-5 py-4 sm:px-7">
+      <p className="text-sm font-semibold text-foreground">{title}</p>
+      <p className="mt-1 text-sm leading-6 text-muted">{body}</p>
+    </li>
   );
 }

@@ -160,7 +160,7 @@ class EmbeddingService:
                 valid = all(type(value) in (float, int) and isfinite(value) for value in vector)
             except OverflowError:
                 valid = False
-            if not valid:
+            if not valid or not any(vector):
                 raise EmbeddingProviderError("Embedding contains a nonfinite or invalid coordinate")
             result.append(tuple(float(value) for value in vector))
         return result

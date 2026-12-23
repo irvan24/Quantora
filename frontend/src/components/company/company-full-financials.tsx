@@ -1,5 +1,6 @@
 "use client";
 
+import { AskAboutRatio } from "./ask-about-ratio";
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -228,6 +229,7 @@ export function CompanyFullFinancials() {
                         <div key={metric.label} className={`grid items-center px-3 py-2.5 ${metric.emphasize === 2 ? "my-1 rounded-[9px] bg-link/9" : "border-t border-line"}`} style={{ gridTemplateColumns: columns }}>
                           <span className={`sticky left-0 flex min-w-0 items-center gap-1.5 bg-card text-[13.5px] ${metric.emphasize ? "font-semibold text-foreground" : "text-muted"}`}>
                             {metric.label}
+                            <AskAboutRatio label={metric.label} />
                             {metric.info ? (
                               <button type="button" className="text-faint hover:text-link" aria-label={metric.label} onMouseEnter={(event) => showInfo(metric.info!, event)} onMouseLeave={() => setInfo(null)}>
                                 <Info size={13} strokeWidth={1.8} />
@@ -553,11 +555,8 @@ function minus(left: number | null, right: number | null) {
 }
 
 function add(left: number | null, right: number | null) {
-  if (left == null) {
-    return right;
-  }
-  if (right == null) {
-    return left;
+  if (left == null || right == null) {
+    return null;
   }
   return left + right;
 }

@@ -4,6 +4,14 @@
 `{"response":"…"}`. `POST /chat/stream` reçoit le même historique et renvoie
 les fragments progressivement en SSE (`Content-Type: text/event-stream`).
 
+Le [bilan technique](../HANDOFF_AI.md) précise les règles de domaine, les tests et les limites.
+Définir le même `SAPIO_CHAT_SERVICE_KEY` dans les deux services, y compris en local.
+Les deux routes de chat exigent `X-Sapio-Service-Key`. Le loopback n’authentifie pas l’appelant.
+Garder FastAPI hors du proxy public.
+Un refus renvoie une réponse courte et `restricted: true` dans le JSON ou l’événement final SSE.
+En SSE, les événements facultatifs `activity` indiquent les étapes. Seul le message final
+validé porte les citations et les identifiants de cours.
+
 ## Essayer en local
 
 Depuis `ai-service`, installez les dépendances dans l’environnement Python
@@ -225,8 +233,7 @@ Converse transmet les schémas d’outils et les blocs `toolUse` et
 et conserve les identifiants. Le budget réserve de la place pour les
 schémas, les instructions et les résultats avant un appel suivant.
 
-En SSE, tous les fragments d’un tour sont mis en tampon jusqu’à ce que sa
-nature soit connue. Seuls les fragments de la réponse finale, ou le résultat
+En SSE, un tour avec outils reste en tampon jusqu’à validation. Les explications sans outil peuvent être diffusées progressivement. Seuls les fragments de la réponse finale, ou le résultat
 calculé, sont émis selon le contrat `delta` / `done` / `error` existant.
 Le délai au premier fragment augmente, y compris pour les réponses sans
 outil. La boucle reste soumise au délai de premier texte et au plafond
@@ -267,8 +274,7 @@ retrieved observations with equal listing, metric, currency, unit, scale and
 period type, a known fiscal year and dates in chronological order. The
 calculator still requires a positive base and its existing input bounds.
 Historical financial values are labeled as provider-reported and the separate
-percentage change is calculated locally. Financial evidence is scoped to one
-generation and currently has no durable structured citation storage.
+percentage change is calculated locally. Financial evidence is scoped to one generation. Spring persists validated citation metadata with the assistant message.
 
 ## Trusted Sources Registry
 
@@ -292,7 +298,7 @@ PARALLEL_WEB_ENABLED=true python -m uvicorn app.main:app --env-file ../.env --po
 
 Omit `--env-file ../.env` if the key is already exported or lives in `ai-service/.env`. Try asking for an official Apple 10-K risk factor via `/chat` or `/chat/stream`. Mocked tests run with `python -m pytest -q tests/test_parallel_web.py`. For a live check, use a single public question and inspect the redacted `tool_events` in the generation log.
 
-Qwen selects tools locally. Search ranks registry sources by category and jurisdiction and supplies bounded excerpts. Extract accepts one evidence ID from the same generation. Parallel returns excerpts only. The client checks the exact returned URL, preserves original and canonical URLs and distinguishes the SEC accession, publication date, retrieval time and extracted item's parent evidence ID. Retrieved passages are untrusted, transient tool data. The answer can include registry-validated links; structured claim-level citations are future work.
+Bedrock can select tools within the allowed route. Current public questions start with a Fast search whose category and jurisdiction follow the question. Search ranks registry sources by authority, then publication date, and supplies bounded excerpts. Extract accepts one evidence ID from this generation or from a public Parallel URL already cited in the conversation. If the first sources stay thin, one complementary search is allowed within the same two-search budget. Parallel returns excerpts only. The client checks the exact returned URL, preserves original and canonical URLs and distinguishes the SEC accession, publication date, retrieval time and extracted item's parent evidence ID. Retrieved passages are untrusted, transient tool data. Parallel excerpts stay metadata-only in persistence.
 
 The opt-in development limits are two distinct Fast searches, five results per search, one single-URL extract, four concurrent requests per process and zero SDK retries, under existing generation deadlines. `PARALLEL_TIMEOUT_SECONDS` bounds queue wait and each API operation together. Whole evidence items are removed when they exceed the 900-token per-response limit, 1,800-token cumulative cap or remaining prompt budget. The published list price implies at most $0.003 per generation at these limits; telemetry records estimated cost per initiated attempt separately from billed usage. This is not a durable spending cap. [Parallel pricing](https://docs.parallel.ai/getting-started/pricing)
 
@@ -300,7 +306,7 @@ Remote fetches and redirects are performed by Parallel. Sapio AI validates URLs 
 
 ## Structured citations
 
-Financial observations and web evidence use the same assistant citation contract. For web-backed answers, Qwen supplies one claim per line with a short label such as `[E1]` from its request-local tool context. The service validates the references, groups sources by canonical document URL, and replaces raw IDs with numbered links. Invalid references and unsupported formatting produce an abstention. Validation establishes provenance and visibility, not semantic entailment. Financial statements and calculations attach sources deterministically. FMP observations have provider and period metadata without a fabricated filing URL. Rows expose the calculation method when used as operands.
+Financial observations and web evidence use the same assistant citation contract. For web-backed answers, Bedrock supplies one claim per line with a short label such as `[E1]` from its request-local tool context. The service validates the references, groups sources by canonical document URL, and replaces raw IDs with numbered links. Invalid references and unsupported formatting produce an abstention. Validation establishes provenance and visibility, not semantic entailment. Financial statements and calculations attach sources deterministically. FMP observations have provider and period metadata without a fabricated filing URL. Rows expose the calculation method when used as operands.
 
 Both chat endpoints return optional `citations`. SSE carries the complete array in `done`; deltas contain only display-safe markers. Tool-backed answers are buffered before validation, so first text arrives after synthesis. The Spring web API stores metadata alongside the assistant message with Flyway V16. The normal conversation ownership, retry and deletion lifecycle protects the citations. Retrieved excerpts, raw evidence identifiers and full documents are excluded from persisted metadata. The browser renders numbered preview buttons and an expandable Sources list using safe Markdown.
 

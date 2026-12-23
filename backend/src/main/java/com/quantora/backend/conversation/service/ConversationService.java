@@ -29,13 +29,15 @@ public class ConversationService {
     private final MessageRepository messages;
     private final ActiveUsers activeUsers;
     private final tools.jackson.databind.ObjectMapper json;
+    private final ConversationEvidenceService evidence;
 
     public ConversationService(ConversationRepository conversations, MessageRepository messages, ActiveUsers activeUsers,
-                               tools.jackson.databind.ObjectMapper json) {
+                               tools.jackson.databind.ObjectMapper json, ConversationEvidenceService evidence) {
         this.json = json;
         this.conversations = conversations;
         this.messages = messages;
         this.activeUsers = activeUsers;
+        this.evidence = evidence;
     }
 
     @Transactional
@@ -75,8 +77,12 @@ public class ConversationService {
     public PageResponse<MessageResponse> listMessages(Long userId, UUID conversationId, Pageable pageable) {
         activeUsers.require(userId);
         requireOwned(userId, conversationId);
-        return PageResponse.of(messages.findAllByConversationIdAndConversationUserId(conversationId, userId, pageable),
-                message -> MessageResponse.from(message, json));
+        var page = messages.findAllByConversationIdAndConversationUserId(conversationId, userId, pageable);
+        var counts = evidence.counts(page.getContent().stream().map(Message::getId).toList());
+        return PageResponse.of(page, message -> {
+            var tally = counts.get(message.getId());
+            return MessageResponse.from(message, json, tally == null ? null : tally.asDto());
+        });
     }
 
     @Transactional
@@ -93,7 +99,7 @@ public class ConversationService {
                 return MessageResponse.from(message, json);
             }
         }
-        return append(conversation, MessageRole.USER, content, clientMessageId, null, null, null);
+        return append(conversation, MessageRole.USER, content, clientMessageId, null, null, null, null);
     }
 
     @Transactional
@@ -115,9 +121,16 @@ public class ConversationService {
     @Transactional
     public MessageResponse appendAssistantMessage(Long userId, UUID conversationId, String content,
                                                   String platformResources, String citationMetadata, String activityStages) {
+        return appendAssistantMessage(userId, conversationId, content, platformResources, citationMetadata, activityStages, null);
+    }
+
+    @Transactional
+    public MessageResponse appendAssistantMessage(Long userId, UUID conversationId, String content,
+                                                  String platformResources, String citationMetadata, String activityStages,
+                                                  String toolEvents) {
         Conversation conversation = lockOwned(userId, conversationId);
         validateContent(content);
-        return append(conversation, MessageRole.ASSISTANT, content, null, platformResources, citationMetadata, activityStages);
+        return append(conversation, MessageRole.ASSISTANT, content, null, platformResources, citationMetadata, activityStages, toolEvents);
     }
 
     @EventListener
@@ -128,9 +141,13 @@ public class ConversationService {
     }
 
     private MessageResponse append(Conversation conversation, MessageRole role, String content, UUID clientMessageId, String platformResources, String citationMetadata, String activityStages) {
+        return append(conversation, role, content, clientMessageId, platformResources, citationMetadata, activityStages, null);
+    }
+
+    private MessageResponse append(Conversation conversation, MessageRole role, String content, UUID clientMessageId, String platformResources, String citationMetadata, String activityStages, String toolEvents) {
         // The parent row lock serializes sequence allocation and idempotent retries.
         long sequence = messages.lastSequenceNumber(conversation.getId()) + 1;
-        Message message = messages.save(new Message(conversation, role, content, sequence, clientMessageId, platformResources, citationMetadata, activityStages));
+        Message message = messages.save(new Message(conversation, role, content, sequence, clientMessageId, platformResources, citationMetadata, activityStages, toolEvents));
         conversation.markActivity(message.getCreatedAt());
         return MessageResponse.from(message, json);
     }
