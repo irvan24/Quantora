@@ -2,14 +2,26 @@ package com.quantora.backend.security;
 
 import com.quantora.backend.support.ApiTestSupport;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Map;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Auth rate limits use a fixed UTC window. A wall-clock {@link Clock} lets a slow
+ * burst (e.g. several BCrypt registrations) cross a minute boundary and reset the
+ * counter mid-test, so this suite freezes time.
+ */
+@Import(RateLimitTest.FixedClockConfig.class)
 @TestPropertySource(properties = {
         "quantora.security.rate-limit.auth-requests-per-ip=3",
         "quantora.security.rate-limit.login-attempts-per-email=2"
@@ -78,5 +90,14 @@ class RateLimitTest extends ApiTestSupport {
         mockMvc.perform(jsonPost("/api/auth/register", registerPayload(uniqueEmail("spam"), PASSWORD))
                         .with(fromIp("203.0.113.9")))
                 .andExpect(status().isTooManyRequests());
+    }
+
+    @TestConfiguration
+    static class FixedClockConfig {
+
+        @Bean
+        Clock clock() {
+            return Clock.fixed(Instant.parse("2020-01-01T00:00:30Z"), ZoneOffset.UTC);
+        }
     }
 }
