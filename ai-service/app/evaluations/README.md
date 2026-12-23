@@ -150,7 +150,7 @@ Le corpus `datasets/citation_stability.json` contient 15 cas synthétiques. Le r
 
 ## Sapio RAG v1
 
-The [RAG evaluation runbook](RAG_V1.md) covers the frozen FY2026 SEC judgments,
+The [RAG evaluation runbook](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/ai-service/app/evaluations/RAG_V1.md) covers the frozen FY2026 SEC judgments,
 isolated authorization and injection fixtures, retrieval and context comparisons,
-and end-to-end Spring/FastAPI checks. The [routing results and release blockers](RAG_ROUTING_RESULTS.md)
+and end-to-end Spring/FastAPI checks. The [routing results and release blockers](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/ai-service/app/evaluations/RAG_ROUTING_RESULTS.md)
 link to the published captures and manual judgments.

@@ -4,7 +4,7 @@ Education-first investing workspace: a Next.js client and a Spring Boot API.
 
 ## Run Sapio AI locally
 
-See [HANDOFF_AI.md](HANDOFF_AI.md) for the architecture, validation results,
+See [historical AI handoff](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/HANDOFF_AI.md) for the architecture, validation results,
 release limits and the configuration of optional tools. Use Java 25, Node 22.13+,
 Python 3.13 and Docker Compose.
 
@@ -49,8 +49,10 @@ model weights, build output and dependency directories out of version control.
 
 ## Sapio AI reliability
 
-The [AI Reliability Policy](AI_RELIABILITY_POLICY.md) defines the
+The [AI Reliability Policy (historical snapshot)](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/AI_RELIABILITY_POLICY.md) defines the
 non-advisory contract, current implementation gaps and release roadmap.
 
-The [AI Usage & Monetization Policy](AI_USAGE_MONETIZATION_POLICY.md) covers
+The [AI Usage & Monetization Policy (historical snapshot)](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/AI_USAGE_MONETIZATION_POLICY.md) covers
 provisional plans, resource budgets and economic scenarios.
+
+The historical [project handoff](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/HANDOFF.md), [Deep Research design](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/DEEP_RESEARCH.md) and [economy-data notes](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/backend/ECONOMY.md) remain available at the last pre-cleanup commit. Historical notes are not current deployment instructions.

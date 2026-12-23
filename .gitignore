@@ -81,11 +81,6 @@ coverage/
 .claude/
 *.md
 !README.md
-!/AI_RELIABILITY_POLICY.md
-!/AI_USAGE_MONETIZATION_POLICY.md
-!/DEEP_RESEARCH.md
-!/HANDOFF.md
-!/backend/ECONOMY.md
 !/content-studio/**/*.md
 !frontend/README.md
 !frontend/AGENTS.md
@@ -101,5 +96,4 @@ backups/
 # Local Bedrock experiment dumps (full model responses and costs)
 /ai-service/experiments/*_results.json
 
-!/HANDOFF_AI.md
 !/ai-service/tests/fixtures/document_ingestion/**/lesson.md

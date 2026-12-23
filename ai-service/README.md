@@ -4,7 +4,7 @@
 `{"response":"…"}`. `POST /chat/stream` reçoit le même historique et renvoie
 les fragments progressivement en SSE (`Content-Type: text/event-stream`).
 
-Le [bilan technique](../HANDOFF_AI.md) précise les règles de domaine, les tests et les limites.
+Le [bilan technique](https://github.com/irvan24/Quantora/blob/0a87043950221204cf8398b14ad344498943594c/HANDOFF_AI.md) précise les règles de domaine, les tests et les limites.
 Définir le même `SAPIO_CHAT_SERVICE_KEY` dans les deux services, y compris en local.
 Les deux routes de chat exigent `X-Sapio-Service-Key`. Le loopback n’authentifie pas l’appelant.
 Garder FastAPI hors du proxy public.
