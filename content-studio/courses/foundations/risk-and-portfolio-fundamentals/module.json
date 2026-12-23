@@ -1,0 +1,36 @@
+{
+  "id": "risk-and-portfolio-fundamentals",
+  "title": "Risk & Portfolio Fundamentals",
+  "level": "foundations",
+  "difficulty": "Beginner",
+  "order": 3,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Interpret uncertainty, concentration, portfolio changes and investment costs."
+  ],
+  "lessons": [
+    {
+      "id": "foundations-009",
+      "slug": "risk-and-return",
+      "metadata": "risk-and-return/metadata.json"
+    },
+    {
+      "id": "foundations-010",
+      "slug": "diversification",
+      "metadata": "diversification/metadata.json"
+    },
+    {
+      "id": "foundations-011",
+      "slug": "portfolio-fundamentals",
+      "metadata": "portfolio-fundamentals/metadata.json"
+    },
+    {
+      "id": "foundations-012",
+      "slug": "fees-taxes-and-investor-protection",
+      "metadata": "fees-taxes-and-investor-protection/metadata.json"
+    }
+  ]
+}

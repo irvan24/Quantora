@@ -1,0 +1,36 @@
+{
+  "id": "valuation-fundamentals",
+  "title": "Valuation Fundamentals",
+  "level": "valuation",
+  "difficulty": "Intermediate",
+  "order": 1,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Distinguish price from value and establish a consistent valuation basis."
+  ],
+  "lessons": [
+    {
+      "id": "valuation-025",
+      "slug": "price-vs-value",
+      "metadata": "price-vs-value/metadata.json"
+    },
+    {
+      "id": "valuation-026",
+      "slug": "market-cap-and-enterprise-value",
+      "metadata": "market-cap-and-enterprise-value/metadata.json"
+    },
+    {
+      "id": "valuation-027",
+      "slug": "time-value-of-money",
+      "metadata": "time-value-of-money/metadata.json"
+    },
+    {
+      "id": "valuation-028",
+      "slug": "cost-of-capital",
+      "metadata": "cost-of-capital/metadata.json"
+    }
+  ]
+}

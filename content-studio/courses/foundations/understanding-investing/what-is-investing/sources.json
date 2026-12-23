@@ -1,0 +1,84 @@
+[
+  {
+    "id": "sec-investing",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Introduction to Investing",
+    "url": "https://www.investor.gov/introduction-investing",
+    "locator": "What is Investing?; Savings and Short-Term Investments",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "I1"
+    ]
+  },
+  {
+    "id": "sec-stocks",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Stocks – FAQs",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",
+    "locator": "What are stocks?; What kinds of stock are there?; What are the benefits and risks of stocks?",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "I2",
+      "I3"
+    ]
+  },
+  {
+    "id": "sec-bonds",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Corporate Bonds",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products",
+    "locator": "Opening stock comparison; A bond’s interest rate, or “coupon”; What are some of the risks of corporate bonds?",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "I2"
+    ]
+  },
+  {
+    "id": "os-returns",
+    "publisher": "OpenStax (Rice University)",
+    "title": "15.1 Risk and Return to an Individual Asset",
+    "url": "https://openstax.org/books/principles-finance/pages/15-1-risk-and-return-to-an-individual-asset",
+    "locator": "Calculating returns and geometric average",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "I3",
+      "I4"
+    ]
+  },
+  {
+    "id": "sec-fee-impact",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "How Fees and Expenses Affect Your Investment Portfolio",
+    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated?page=2",
+    "locator": "Fees and Expenses Reduce Your Investment Returns; Transaction Fees; Ongoing Fees",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-07-23",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "I5"
+    ]
+  }
+]

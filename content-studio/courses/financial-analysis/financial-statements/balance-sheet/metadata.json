@@ -1,0 +1,29 @@
+{
+  "id": "financial-analysis-018",
+  "slug": "balance-sheet",
+  "title": "The Balance Sheet",
+  "level": "beginner",
+  "module": "financial-statements",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 2,
+  "prerequisites": [
+    "financial-analysis-017"
+  ],
+  "topics": [
+    "equity"
+  ],
+  "sources": [
+    "statements",
+    "os-links"
+  ],
+  "glossaryTerms": [
+    "asset",
+    "liability",
+    "equity",
+    "working-capital"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

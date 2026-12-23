@@ -1,6 +1,11 @@
 # --- Environment & secrets ---
 .env
 .env.*
+ai-service/.env
+ai-service/**/.env
+!/.env.example
+!/frontend/.env.example
+!/ai-service/.env.example
 # Machine-local Spring Boot overrides (picked up from the working directory)
 backend/config/
 
@@ -41,6 +46,27 @@ logs/
 docker-compose.override.yml
 docker-compose.*.local.yml
 
+# --- Python / AI service ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.dump
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.ckpt
+.ollama/
+
 # --- Frontend (when added) ---
 node_modules/
 dist/
@@ -55,6 +81,7 @@ coverage/
 .claude/
 *.md
 !README.md
+!/content-studio/**/*.md
 !frontend/README.md
 !frontend/AGENTS.md
 !frontend/CLAUDE.md
@@ -63,3 +90,10 @@ coverage/
 deploy/
 docker-compose.prod.yml
 backups/
+
+# Local Sapio AI evaluation reports
+/ai-service/app/evaluations/results/
+# Local Bedrock experiment dumps (full model responses and costs)
+/ai-service/experiments/*_results.json
+
+!/ai-service/tests/fixtures/document_ingestion/**/lesson.md

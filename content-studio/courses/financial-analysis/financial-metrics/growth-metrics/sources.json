@@ -1,0 +1,18 @@
+[
+  {
+    "id": "statements",
+    "publisher": "SEC",
+    "title": "Beginners’ Guide to Financial Statements",
+    "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
+    "locator": "Balance Sheets; Income Statements; Cash Flow Statements; Financial Statement Ratios",
+    "accessedOn": "2026-12-09",
+    "editionOrDate": null,
+    "jurisdiction": "United States publisher",
+    "licenseOrTerms": "Consultation and original paraphrase only. Reproduction rights not cleared; no text, figures or data reused.",
+    "reuseDecision": "Reference only",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  }
+]

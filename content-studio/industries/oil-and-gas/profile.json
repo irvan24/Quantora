@@ -1,0 +1,109 @@
+{
+  "industryId": "industry:oil-and-gas",
+  "version": 2,
+  "language": "en",
+  "overview": "Oil and gas companies find, produce, transport or process hydrocarbons used for energy and industrial products. An integrated company can operate across several stages whose economics respond differently to commodity prices.",
+  "businessModels": [
+    {
+      "title": "Upstream producers",
+      "explanation": "Sell extracted oil and gas. Realized prices, production volume, operating costs and spending on wells and facilities drive results."
+    },
+    {
+      "title": "Midstream and downstream",
+      "explanation": "Midstream operators transport, process or store volumes for fees or other contract terms. Refiners buy crude and sell products, so feedstock cost and product prices both matter."
+    }
+  ],
+  "valueChain": [
+    {
+      "title": "Exploration and production",
+      "explanation": "Operators identify resources, drill and develop wells, then extract and separate hydrocarbons."
+    },
+    {
+      "title": "Transport and processing",
+      "explanation": "Pipelines, terminals, storage and gas processing connect production areas with customers and plants."
+    },
+    {
+      "title": "Refining and sale",
+      "explanation": "Refineries convert crude oil into fuels and feedstocks. Processed natural gas follows a separate route to utilities, industrial users and other buyers."
+    }
+  ],
+  "keyDrivers": [
+    {
+      "title": "Market and contract exposure",
+      "explanation": "Commodity prices, location differentials, hedges and contract terms affect realized prices."
+    },
+    {
+      "title": "Capacity and capital",
+      "explanation": "Field decline, refinery outages, project lead times and capital efficiency influence volumes and costs."
+    }
+  ],
+  "risks": [
+    {
+      "title": "Cyclicality and execution",
+      "explanation": "Commodity swings, project delays, declining wells and maintenance outages can reduce cash flow."
+    },
+    {
+      "title": "Environmental and regulatory",
+      "explanation": "Spill, methane, emissions and site-restoration obligations can affect operating costs and investment. Exposure varies by operation and jurisdiction."
+    }
+  ],
+  "metrics": [
+    {
+      "name": "Realized price",
+      "definition": "Reported average selling price per unit for a specific commodity and period. Check whether the measure includes hedges.",
+      "interpretation": "Compare with a benchmark for a similar commodity, market and period to investigate price differences.",
+      "limitation": "Quality, location, product mix and the treatment of hedges can affect comparability."
+    },
+    {
+      "name": "Lifting cost per unit",
+      "definition": "Production operating costs divided by relevant production volume.",
+      "interpretation": "Helps assess operating efficiency at the upstream stage.",
+      "limitation": "Check the volume basis, treatment of taxes and transport, and exclusions. Assess exploration, development and reserve replacement costs separately."
+    },
+    {
+      "name": "Refining margin",
+      "definition": "The value of refined products less feedstock costs under the stated measure.",
+      "interpretation": "Highlights the economics of conversion apart from upstream commodity revenue.",
+      "limitation": "A benchmark crack spread uses a fixed product mix and omits most operating costs. Actual refinery margins depend on yields, inputs and the issuer’s cost definition."
+    }
+  ],
+  "researchQuestions": [
+    "How do upstream, transport and refining exposures differ?",
+    "How sensitive are realized prices to benchmark changes after differentials and hedges?",
+    "What spending is needed to sustain volumes and meet restoration obligations?"
+  ],
+  "sources": [
+    {
+      "id": "filing",
+      "publisher": "Exxon Mobil",
+      "title": "Annual report on Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm",
+      "locator": "Items 1 and 7, including Energy Products discussion of refining-margin drivers and operating results",
+      "accessedOn": "2026-12-18"
+    },
+    {
+      "id": "eia",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "Crude oil, petroleum products, and petroleum",
+      "url": "https://www.eia.gov/tools/faqs/faq.php?id=40",
+      "locator": "Definitions of crude oil and products from processing",
+      "accessedOn": "2026-12-18"
+    },
+    {
+      "id": "cop",
+      "publisher": "ConocoPhillips",
+      "title": "Annual report on Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000009/cop-20251231.htm",
+      "locator": "Exploration and production business, average sales prices and production costs",
+      "accessedOn": "2026-12-18"
+    },
+    {
+      "id": "eia-crack",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "3:2:1 Crack spreads based on WTI and LLS crude oils have diverged in 2011",
+      "url": "https://www.eia.gov/TODAYinEnergy/detail.php?id=3710",
+      "locator": "Input and output weighting and costs excluded from the benchmark",
+      "accessedOn": "2026-12-18"
+    }
+  ]
+}

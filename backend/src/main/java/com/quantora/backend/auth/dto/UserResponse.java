@@ -12,6 +12,8 @@ public record UserResponse(
         String email,
         Role role,
         boolean onboardingCompleted,
+        boolean emailVerified,
+        LocalDateTime emailVerifiedAt,
         LocalDateTime createdAt
 ) {
 
@@ -23,6 +25,8 @@ public record UserResponse(
                 user.getEmail(),
                 user.getRole(),
                 user.isOnboardingCompleted(),
+                user.isEmailVerified(),
+                user.getEmailVerifiedAt(),
                 user.getCreatedAt()
         );
     }

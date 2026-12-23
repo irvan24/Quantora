@@ -1,0 +1,55 @@
+[
+  {
+    "id": "fed-policy",
+    "publisher": "Federal Reserve Board",
+    "title": "Monetary Policy: What Are Its Goals? How Does It Work?",
+    "url": "https://www.federalreserve.gov/monetarypolicy/monetary-policy-what-are-its-goals-how-does-it-work.htm",
+    "locator": "What are the goals of monetary policy?; How does monetary policy work?",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States",
+    "licenseOrTerms": "Board disclaimer permits reuse of Board material unless indicated otherwise and excludes non-Board content and official insignia. Link without framing. https://www.federalreserve.gov/disclaimer.htm",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2",
+      "C3"
+    ]
+  },
+  {
+    "id": "fed-transmission",
+    "publisher": "Federal Reserve Board",
+    "title": "Transmission of Monetary Policy",
+    "url": "https://www.federalreserve.gov/newsevents/speech/kugler20250422a.htm",
+    "locator": "Mechanics of transmission, timing and household/business responses",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-04-22",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "Board disclaimer permits reuse of Board material unless indicated otherwise and excludes non-Board content and official insignia. Link without framing. https://www.federalreserve.gov/disclaimer.htm",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C2",
+      "C3"
+    ]
+  },
+  {
+    "id": "fed-decision",
+    "publisher": "Federal Reserve Board",
+    "title": "Federal Reserve issues FOMC statement",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm",
+    "locator": "Decision paragraph: target range cut and balance sheet policy",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2024-12-18",
+    "jurisdiction": "United States",
+    "licenseOrTerms": "Board disclaimer permits reuse of Board material unless indicated otherwise and excludes non-Board content and official insignia. Link without framing. https://www.federalreserve.gov/disclaimer.htm",
+    "reuseDecision": "Cite and link with original explanation. Use only limited attributed factual data where stated.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
+    ],
+    "period": "2024-12-18 FOMC decision",
+    "unit": "Percent and percentage points"
+  }
+]

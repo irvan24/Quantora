@@ -2,6 +2,8 @@ package com.quantora.backend.support;
 
 import com.jayway.jsonpath.JsonPath;
 import com.quantora.backend.config.JwtProperties;
+import com.quantora.backend.mail.MailClient;
+import com.quantora.backend.mail.stub.StubMailClient;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +49,9 @@ public abstract class ApiTestSupport {
     @Autowired
     protected JwtProperties jwtProperties;
 
+    @Autowired
+    protected MailClient mailClient;
+
     protected record Session(String accessToken, String refreshToken, String email) {
     }
 
@@ -69,11 +74,35 @@ public abstract class ApiTestSupport {
     }
 
     protected Session register(String email) throws Exception {
+        Session session = registerUnverified(email);
+        verifyEmail(email);
+        return session;
+    }
+
+    protected Session registerUnverified(String email) throws Exception {
         MvcResult result = mockMvc.perform(jsonPost("/api/auth/register", registerPayload(email, PASSWORD)))
                 .andExpect(status().isCreated())
                 .andReturn();
         String body = result.getResponse().getContentAsString();
         return new Session(JsonPath.read(body, "$.accessToken"), JsonPath.read(body, "$.refreshToken"), email);
+    }
+
+    protected void verifyEmail(String email) throws Exception {
+        StubMailClient stub = (StubMailClient) mailClient;
+        StubMailClient.SentMail mail = stub.lastTo(email);
+        if (mail == null) {
+            throw new IllegalStateException("No verification email was recorded for the test account");
+        }
+        mockMvc.perform(jsonPost("/api/auth/verify-email", Map.of("token", tokenFromUrl(mail.actionUrl()))))
+                .andExpect(status().isOk());
+    }
+
+    protected static String tokenFromUrl(String url) {
+        int index = url.indexOf("token=");
+        if (index < 0) {
+            throw new IllegalArgumentException("Missing token in mail URL");
+        }
+        return java.net.URLDecoder.decode(url.substring(index + 6), java.nio.charset.StandardCharsets.UTF_8);
     }
 
     protected MockHttpServletRequestBuilder jsonPost(String path, Object payload) {

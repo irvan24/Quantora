@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-032",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-032-q01",
+      "objective": "Comparable company analysis",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Comparable company analysis interprets a company alongside businesses with related economics."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Comparable company analysis interprets a company alongside businesses with related economics."
+    },
+    {
+      "id": "valuation-032-q02",
+      "objective": "Comparable company analysis",
+      "prompt": "Why might the 13 times observation differ from other peers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A median forces all observations to match"
+        },
+        {
+          "id": "b",
+          "text": "All companies in an industry have the same economics"
+        },
+        {
+          "id": "c",
+          "text": "Different growth or a different denominator convention"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Differences in economics or measurement can explain a wide multiple."
+    },
+    {
+      "id": "valuation-032-q03",
+      "objective": "Comparable company analysis",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A peer median is a benchmark, not a confirmed value for a different business."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A peer median is a benchmark, not a confirmed value for a different business."
+    }
+  ]
+}

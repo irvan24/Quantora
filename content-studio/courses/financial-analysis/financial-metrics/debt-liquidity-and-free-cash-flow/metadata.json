@@ -1,0 +1,40 @@
+{
+  "id": "financial-analysis-024",
+  "slug": "debt-liquidity-and-free-cash-flow",
+  "title": "Cash Flow, Debt & Capital Efficiency",
+  "level": "beginner",
+  "module": "financial-metrics",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 5,
+  "prerequisites": [
+    "financial-analysis-049"
+  ],
+  "topics": [
+    "free-cash-flow"
+  ],
+  "sources": [
+    "statements",
+    "sec-nongaap",
+    "os-ratios",
+    "nyu-roic"
+  ],
+  "glossaryTerms": [
+    "ebit",
+    "ebitda",
+    "operating-cash-flow",
+    "free-cash-flow",
+    "liquidity",
+    "solvency",
+    "leverage",
+    "current-ratio",
+    "debt-to-equity",
+    "interest-coverage",
+    "roe",
+    "roa",
+    "roic"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

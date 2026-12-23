@@ -1,7 +1,9 @@
 package com.quantora.backend.research.entity;
 
 import com.quantora.backend.user.entity.User;
+import com.quantora.backend.research.enums.ResearchArea;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -18,6 +20,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.EnumSet;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -53,4 +57,9 @@ public class CompanyVisit {
 
     @Column(name = "last_viewed_at", nullable = false)
     private LocalDateTime lastViewedAt;
+
+    @Convert(converter = ResearchAreasConverter.class)
+    @Column(name = "reviewed_areas", nullable = false, length = 120)
+    @Builder.Default
+    private Set<ResearchArea> reviewedAreas = EnumSet.noneOf(ResearchArea.class);
 }

@@ -1,0 +1,35 @@
+{
+  "id": "investment-research-051",
+  "slug": "monetary-policy-and-interest-rates",
+  "module": "qualitative-analysis",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "interactiveComponents": [],
+  "title": "Monetary Policy & Interest Rates",
+  "level": "beginner",
+  "prerequisites": [
+    "investment-research-040"
+  ],
+  "estimatedMinutes": 3,
+  "topics": [
+    "central-bank",
+    "monetary-policy",
+    "policy-rate"
+  ],
+  "sources": [
+    "fed-policy",
+    "fed-transmission",
+    "fed-decision"
+  ],
+  "glossaryTerms": [
+    "central-bank",
+    "monetary-policy",
+    "policy-rate",
+    "basis-point",
+    "monetary-transmission"
+  ],
+  "visualPlaceholders": [
+    "investment-research-051-visual-01"
+  ]
+}

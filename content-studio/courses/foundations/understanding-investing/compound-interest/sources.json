@@ -1,0 +1,67 @@
+[
+  {
+    "id": "investor-gov",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Compound Interest Calculator",
+    "url": "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator",
+    "locator": "Initial Investment; Length of Time; Estimated Interest Rate; Compounding Frequency",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "openstax-finance",
+    "publisher": "OpenStax (Rice University)",
+    "title": "7.3 Methods for Solving Time Value of Money Problems",
+    "url": "https://openstax.org/books/principles-finance-2e/pages/7-3-methods-for-solving-time-value-of-money-problems",
+    "locator": "Using Timelines; Example 1: Future Value of a Single Payment or Lump Sum",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance-2e/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2"
+    ]
+  },
+  {
+    "id": "os-simple",
+    "publisher": "OpenStax (Rice University)",
+    "title": "6.3 Simple Interest",
+    "url": "https://openstax.org/books/contemporary-mathematics/pages/6-3-simple-interest",
+    "locator": "Compute Simple Interest; formula I = P × r × t",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/contemporary-mathematics/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  },
+  {
+    "id": "os-growth",
+    "publisher": "OpenStax (Rice University)",
+    "title": "15.1 Risk and Return to an Individual Asset",
+    "url": "https://openstax.org/books/principles-finance/pages/15-1-risk-and-return-to-an-individual-asset",
+    "locator": "Geometric average discussion and changing yearly returns",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C4"
+    ]
+  }
+]

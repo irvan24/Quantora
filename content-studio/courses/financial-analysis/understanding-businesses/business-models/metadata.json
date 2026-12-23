@@ -1,0 +1,29 @@
+{
+  "id": "financial-analysis-013",
+  "slug": "business-models",
+  "title": "Understanding Business Models",
+  "level": "beginner",
+  "module": "understanding-businesses",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [],
+  "topics": [
+    "business-model"
+  ],
+  "sources": [
+    "filing",
+    "fasb-segments",
+    "msft-10k",
+    "fasb-606"
+  ],
+  "glossaryTerms": [
+    "business-model",
+    "recurring-revenue",
+    "revenue-stream",
+    "reportable-segment"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

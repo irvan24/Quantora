@@ -1,0 +1,31 @@
+{
+  "id": "investment-research-042",
+  "slug": "reading-an-annual-report",
+  "title": "Finding Reliable Information & Reading a 10-K",
+  "level": "beginner",
+  "module": "research-methodology",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "investment-research-037"
+  ],
+  "topics": [
+    "financial-statement"
+  ],
+  "sources": [
+    "filing",
+    "sec-edgar",
+    "cfa-diligence",
+    "msft-10k",
+    "msft-index"
+  ],
+  "glossaryTerms": [
+    "primary-source",
+    "secondary-source",
+    "form-10-k"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

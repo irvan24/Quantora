@@ -21,6 +21,7 @@ public record CompanyFinancials(
         BigDecimal epsGrowth,
         BigDecimal cashAndInvestments,
         BigDecimal totalDebt,
-        BigDecimal currentRatio
+        BigDecimal currentRatio,
+        String ratioPeriod
 ) {
 }

@@ -1,0 +1,111 @@
+{
+  "lessonId": "foundations-009",
+  "version": 2,
+  "questions": [
+    {
+      "id": "foundations-009-q01",
+      "objective": "Distinguish types of risk",
+      "prompt": "A bond’s price barely moved this month, but there are few bids and it is hard to sell in a hurry. Which risk does this directly illustrate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Liquidity risk"
+        },
+        {
+          "id": "b",
+          "text": "High observed volatility"
+        },
+        {
+          "id": "c",
+          "text": "A confirmed default"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Difficulty selling quickly at a reasonable price is liquidity risk. It can exist even when observed prices are stable."
+    },
+    {
+      "id": "foundations-009-q02",
+      "objective": "Interpret expected versus realized",
+      "prompt": "Two equally likely modeled returns are +18% and −8%. Which statement describes their expected return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is 5%, so the investment must gain at least 5%."
+        },
+        {
+          "id": "b",
+          "text": "It is 10% because the two returns sum to 10%."
+        },
+        {
+          "id": "c",
+          "text": "It is 5%, while the realized result is uncertain."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Half of 18% plus half of −8% equals 5%. This is a model average, not a minimum or a forecast you can count on."
+    },
+    {
+      "id": "foundations-009-q03",
+      "objective": "Evaluate a common exposure",
+      "prompt": "A portfolio holds shares in fictional Nova Technologies and a fund focused on subscription software. What can happen in an industry-wide setback?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The fund must increase when Nova falls."
+        },
+        {
+          "id": "b",
+          "text": "Both can fall because they share industry exposure."
+        },
+        {
+          "id": "c",
+          "text": "Their returns must have zero correlation."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Different positions can share important drivers. Correlation is measured from observations, not implied by the number of holdings."
+    },
+    {
+      "id": "foundations-009-q04",
+      "objective": "Interpret correlation",
+      "prompt": "Two assets have a historical correlation of −0.8. What is the best interpretation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They showed strong opposite-direction linear co-movement in the sample."
+        },
+        {
+          "id": "b",
+          "text": "They can never fall at the same time."
+        },
+        {
+          "id": "c",
+          "text": "One asset is sure to return 80% more."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Correlation summarizes a pattern in the observations. It does not fix future behavior or return levels."
+    },
+    {
+      "id": "foundations-009-q05",
+      "objective": "Interpret time horizon",
+      "prompt": "One fictional bill is due in six months and another goal needs money in ten years. Why does the timing matter after a loss?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A longer horizon makes any loss disappear."
+        },
+        {
+          "id": "b",
+          "text": "A short horizon changes what the investment earned yesterday."
+        },
+        {
+          "id": "c",
+          "text": "The near-term bill leaves less time for a possible recovery."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "There is less time before the proceeds are needed, and a recovery remains uncertain at any horizon."
+    }
+  ]
+}

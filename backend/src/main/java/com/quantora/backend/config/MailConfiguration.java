@@ -32,7 +32,7 @@ public class MailConfiguration {
 
     private static MailClient resendClient(MailProperties properties) {
         if (!properties.resend().apiKeyConfigured()) {
-            log.warn("quantora.mail: RESEND_API_KEY is missing; password-reset emails are disabled");
+            log.warn("quantora.mail: RESEND_API_KEY is missing; transactional emails are disabled");
             return new UnavailableMailClient();
         }
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -42,7 +42,12 @@ public class MailConfiguration {
                 .baseUrl(trimTrailingSlash(properties.resend().baseUrl()))
                 .requestFactory(factory)
                 .build();
-        return new ResendMailClient(restClient, properties.resend().apiKey().trim(), properties.resend().fromEmail());
+        return new ResendMailClient(
+                restClient,
+                properties.resend().apiKey().trim(),
+                properties.resend().fromEmail(),
+                properties.resend().fromName()
+        );
     }
 
     private static String trimTrailingSlash(String baseUrl) {

@@ -1,0 +1,85 @@
+[
+  {
+    "id": "openstax-markets",
+    "publisher": "OpenStax (Rice University)",
+    "title": "1.5 Markets and Participants",
+    "url": "https://openstax.org/books/principles-finance-2e/pages/1-5-markets-and-participants",
+    "locator": "Primary and Secondary Markets; Key Participants",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance-2e/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "M1",
+      "M2",
+      "M5"
+    ]
+  },
+  {
+    "id": "sec-execution",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Executing an Order",
+    "url": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/executing-order",
+    "locator": "Trade Execution Isn’t Instantaneous; Your Broker Has Options for Executing Your Trade",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "M2",
+      "M3"
+    ]
+  },
+  {
+    "id": "sec-bid-ask",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Updated Investor Bulletin: Exchange-Traded Funds (ETFs)",
+    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-24",
+    "locator": "What are some potential benefits and risks of ETFs? → Bid-ask spread",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2023-02-23",
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "M3"
+    ]
+  },
+  {
+    "id": "os-supply-demand",
+    "publisher": "OpenStax (Rice University)",
+    "title": "3.1 Microeconomics",
+    "url": "https://openstax.org/books/principles-finance/pages/3-1-microeconomics",
+    "locator": "Demand and Supply; Market Equilibrium; Changes in Equilibrium Price",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1e",
+    "jurisdiction": "Academic textbook; general concepts",
+    "licenseOrTerms": "CC BY-NC-SA 4.0 per edition preface; separately credited art may differ. https://openstax.org/books/principles-finance/pages/preface",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "M4"
+    ]
+  },
+  {
+    "id": "sec-investing",
+    "publisher": "U.S. Securities and Exchange Commission — Investor.gov",
+    "title": "Introduction to Investing",
+    "url": "https://www.investor.gov/introduction-investing",
+    "locator": "Diversification discussion; factors affecting stock prices",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; generally applicable mechanics unless explicitly scoped",
+    "licenseOrTerms": "SEC Website Dissemination policy permits copying public information on SEC.gov and excludes seals, logos and artwork. Investor.gov material is cited for facts only. https://www.sec.gov/about/privacy-information",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "M5"
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "id": "valuation-032",
+  "slug": "comparable-company-analysis",
+  "title": "Comparable company analysis",
+  "level": "intermediate",
+  "module": "relative-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "valuation-031"
+  ],
+  "topics": [
+    "enterprise-value"
+  ],
+  "sources": [
+    "multiples"
+  ],
+  "glossaryTerms": [
+    "enterprise-value"
+  ],
+  "visualPlaceholders": [
+    "valuation-032-visual-01"
+  ],
+  "interactiveComponents": []
+}

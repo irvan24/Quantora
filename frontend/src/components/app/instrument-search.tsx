@@ -5,22 +5,21 @@ import { useRouter } from "next/navigation";
 import { SearchIcon } from "@/components/icons";
 import {
   instrumentPath,
-  looksLikeTicker,
-  searchInstruments,
-  type InstrumentMatch,
+  searchCompanyCatalog,
+  type CatalogListing,
 } from "@/lib/instruments";
 
 const DEBOUNCE_MS = 280;
-const MIN_QUERY_LENGTH = 2;
+const MIN_QUERY_LENGTH = 1;
 
 export function InstrumentSearch({
   toPath = instrumentPath,
   variant = "default",
-  placeholder = "Search a company, ETF or thesis",
+  placeholder = "Search a company or ticker",
   autoFocus = false,
 }: {
   toPath?: (symbol: string) => string;
-  variant?: "default" | "hero";
+  variant?: "default" | "hero" | "topbar";
   placeholder?: string;
   autoFocus?: boolean;
 }) {
@@ -29,7 +28,7 @@ export function InstrumentSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLFormElement>(null);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<InstrumentMatch[]>([]);
+  const [results, setResults] = useState<CatalogListing[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -38,13 +37,14 @@ export function InstrumentSearch({
   useEffect(() => {
     function onShortcut(event: globalThis.KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        if (variant !== "topbar" && document.querySelector("[data-global-search]")) return;
         event.preventDefault();
         inputRef.current?.focus();
       }
     }
     window.addEventListener("keydown", onShortcut);
     return () => window.removeEventListener("keydown", onShortcut);
-  }, []);
+  }, [variant]);
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
@@ -73,7 +73,7 @@ export function InstrumentSearch({
       setLoading(true);
       setError(null);
       try {
-        const matches = await searchInstruments(q, controller.signal);
+        const matches = await searchCompanyCatalog(q, controller.signal);
         if (controller.signal.aborted) {
           return;
         }
@@ -114,44 +114,12 @@ export function InstrumentSearch({
     if (!q) {
       return;
     }
-    const selected = open ? results[activeIndex] : undefined;
-    if (selected) {
-      go(selected.symbol);
+    if (open && results.length) {
+      const match = results[activeIndex];
+      if (match?.canOpen) go(match.symbol);
       return;
     }
-    const exact = results.find((match) => match.symbol.toUpperCase() === q.toUpperCase());
-    if (exact) {
-      go(exact.symbol);
-      return;
-    }
-    if (results[0]) {
-      go(results[0].symbol);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const matches = await searchInstruments(q);
-      setResults(matches);
-      setActiveIndex(0);
-      if (matches[0]) {
-        go(matches[0].symbol);
-        return;
-      }
-      if (looksLikeTicker(q)) {
-        go(q);
-        return;
-      }
-      setOpen(true);
-    } catch (err) {
-      if (!isAbortError(err)) {
-        setResults([]);
-        setError(err instanceof Error ? err.message : "Search failed.");
-        setOpen(true);
-      }
-    } finally {
-      setLoading(false);
-    }
+    setOpen(true);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -172,30 +140,41 @@ export function InstrumentSearch({
   }
 
   const showPanel = open && query.trim().length >= MIN_QUERY_LENGTH;
-  const activeId = showPanel && results[activeIndex] ? `${listId}-${results[activeIndex].symbol}` : undefined;
+  const activeId = showPanel && results[activeIndex] ? `${listId}-${activeIndex}` : undefined;
 
   const hero = variant === "hero";
+  const topbar = variant === "topbar";
 
   return (
     <form
       ref={rootRef}
       onSubmit={onSubmit}
-      className={hero ? "relative w-full max-w-[680px]" : "relative min-w-0 max-w-[480px] flex-1"}
+      data-global-search={topbar ? "" : undefined}
+      className={topbar ? "relative w-full max-w-[18rem]" : hero ? "relative w-full max-w-[680px]" : "relative min-w-0 max-w-[480px] flex-1"}
     >
       <div
         className={
           hero
-            ? "flex h-[58px] items-center gap-3.5 rounded-[14px] bg-input px-5 focus-within:bg-[#14171B] focus-within:ring-4 focus-within:ring-[#8E9CE0]/10"
-            : "flex h-[38px] items-center gap-[11px] rounded-[10px] bg-input px-3 focus-within:bg-[#14171B]"
+            ? "flex h-[58px] items-center gap-3.5 rounded-[14px] bg-surface-raised px-5 focus-within:ring-4 focus-within:ring-link/10"
+            : topbar
+              ? "flex h-9 items-center gap-1.5 rounded-[10px] bg-surface-raised px-2 has-[:focus-visible]:bg-surface-hover md:gap-2.5 md:px-3"
+              : "flex h-[38px] items-center gap-[11px] rounded-[10px] bg-input px-3 focus-within:bg-surface-raised"
         }
       >
-        <SearchIcon className={hero ? "text-dim shrink-0" : "text-dim"} />
+        <SearchIcon className="shrink-0 text-dim" />
         <input
           ref={inputRef}
           type="search"
           role="combobox"
+          aria-label={placeholder}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setResults([]);
+            setOpen(false);
+            setError(null);
+            setLoading(Boolean(event.target.value.trim()));
+          }}
           onFocus={() => {
             if (results.length > 0 || query.trim().length >= MIN_QUERY_LENGTH) {
               setOpen(true);
@@ -206,8 +185,8 @@ export function InstrumentSearch({
           autoFocus={autoFocus}
           className={
             hero
-              ? "flex-1 bg-transparent text-[17px] text-[#ECECE8] outline-none placeholder:text-dim"
-              : "flex-1 bg-transparent text-[13.5px] text-[#ECECE8] outline-none placeholder:text-dim"
+              ? "flex-1 bg-transparent text-[17px] text-foreground outline-none placeholder:text-dim"
+              : "min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-dim"
           }
           autoComplete="off"
           spellCheck={false}
@@ -217,7 +196,7 @@ export function InstrumentSearch({
           aria-activedescendant={activeId}
         />
         {!hero ? (
-          <span className="hidden rounded-[5px] bg-[#191C21] px-1.5 py-0.5 text-[11px] text-dim sm:inline">⌘K</span>
+          <span className="hidden rounded-[5px] bg-surface-hover px-1.5 py-0.5 text-[11px] text-dim md:inline">⌘K</span>
         ) : null}
       </div>
 
@@ -225,36 +204,38 @@ export function InstrumentSearch({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-50 mt-1.5 max-h-[340px] w-full overflow-auto rounded-[12px] border border-[#1A1E24] bg-[#111316] py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          className={`absolute z-50 mt-1.5 max-h-[min(340px,65dvh)] overflow-auto rounded-[12px] bg-card py-1.5 ${topbar ? "right-0 w-[min(22rem,calc(100vw-2rem))]" : "w-full border border-line shadow-[0_16px_40px_rgba(0,0,0,0.35)] sapio-light:shadow-sm"}`}
         >
           {loading && results.length === 0 ? (
-            <li className="px-3.5 py-2.5 text-[13px] text-[#6C727B]">Searching…</li>
+            <li className="px-3.5 py-2.5 text-[13px] text-subtle">Searching…</li>
           ) : error && results.length === 0 ? (
-            <li className="px-3.5 py-2.5 text-[13px] text-[#6C727B]">{error}</li>
+            <li className="px-3.5 py-2.5 text-[13px] text-subtle">{error}</li>
           ) : results.length === 0 ? (
-            <li className="px-3.5 py-2.5 text-[13px] text-[#6C727B]">No company matches that name.</li>
+            <li className="px-3.5 py-2.5 text-[13px] text-subtle">No company matches that name.</li>
           ) : (
             results.map((match, index) => {
               const active = index === activeIndex;
               return (
-                <li key={match.symbol} role="option" id={`${listId}-${match.symbol}`} aria-selected={active}>
+                <li key={match.listingId} role="option" id={`${listId}-${index}`} aria-selected={active} aria-disabled={!match.canOpen}>
                   <button
                     type="button"
                     onMouseEnter={() => setActiveIndex(index)}
                     onMouseDown={(event) => event.preventDefault()}
+                    disabled={!match.canOpen}
                     onClick={() => go(match.symbol)}
-                    className={`flex w-full items-center gap-3 px-3 py-2 text-left ${active ? "bg-[#191C21]" : ""}`}
+                    className={`flex w-full items-center gap-3 px-3 py-2 text-left ${active ? "bg-surface-hover" : ""}`}
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#191C21] text-[12px] font-semibold text-[#BDC3CB]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-surface-hover text-[12px] font-semibold text-secondary">
                       {match.name[0]?.toUpperCase()}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] text-[#ECECE8]">
+                      <span className="block truncate text-[13.5px] text-foreground">
                         <Highlight text={match.name} query={query} />
                       </span>
-                      <span className="mt-0.5 block truncate text-[12px] text-[#6C727B]">
+                      <span className="mt-0.5 block truncate text-[12px] text-subtle">
                         {match.exchange ? `${match.exchange} · ` : ""}
                         <Highlight text={match.symbol} query={query} />
+                        {!match.canOpen && " · Listing unavailable for ticker-only navigation"}
                       </span>
                     </span>
                   </button>

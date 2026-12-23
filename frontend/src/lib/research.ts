@@ -5,18 +5,26 @@ import { api } from "@/lib/auth";
 
 export type ResearchSection = "OVERVIEW" | "FINANCIALS" | "VALUATION" | "RESEARCH";
 
+export type ResearchArea = "BUSINESS" | "GROWTH" | "PROFIT" | "HEALTH" | "VALUATION" | "RISKS";
+
 export type CompanyVisit = {
   symbol: string;
   maxSectionRank: number;
   viewCount: number;
   firstViewedAt: string;
   lastViewedAt: string;
+  reviewedAreas: ResearchArea[];
+};
+
+export type ResearchProgress = {
+  symbol: string;
+  reviewedAreas: ResearchArea[];
 };
 
 export const RESEARCH_SECTIONS: ResearchSection[] = ["OVERVIEW", "FINANCIALS", "VALUATION", "RESEARCH"];
 
-export async function listResearchVisits() {
-  return api<CompanyVisit[]>("/api/research/visits");
+export async function listResearchVisits(signal?: AbortSignal) {
+  return api<CompanyVisit[]>("/api/research/visits", { signal });
 }
 
 export async function recordResearchVisit(symbol: string, section: ResearchSection) {
@@ -26,49 +34,27 @@ export async function recordResearchVisit(symbol: string, section: ResearchSecti
   });
 }
 
+export async function getResearchProgress(symbol: string, signal?: AbortSignal) {
+  return api<ResearchProgress>(`/api/research/progress/${encodeURIComponent(symbol)}`, { signal });
+}
+
+export async function saveResearchProgress(symbol: string, reviewedAreas: ResearchArea[]) {
+  return api<ResearchProgress>(`/api/research/progress/${encodeURIComponent(symbol)}`, {
+    method: "PUT",
+    body: JSON.stringify({ reviewedAreas }),
+  });
+}
+
 /**
  * Fire-and-forget: a missed visit only means slightly stale "continue your research"
  * data, so a network failure here must never block or break the company page.
+ * A null section records nothing (tabs that are not part of the research steps).
  */
-export function useRecordResearchVisit(symbol: string, section: ResearchSection) {
+export function useRecordResearchVisit(symbol: string | null, section: ResearchSection | null) {
   useEffect(() => {
-    if (!symbol) {
+    if (!symbol || !section) {
       return;
     }
     recordResearchVisit(symbol, section).catch(() => {});
   }, [symbol, section]);
-}
-
-export function formatRelativeTime(iso: string | null | undefined) {
-  if (!iso) {
-    return null;
-  }
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-  const seconds = Math.round((Date.now() - date.getTime()) / 1000);
-  if (seconds < 60) {
-    return "Just now";
-  }
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) {
-    return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
-  }
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) {
-    return hours === 1 ? "An hour ago" : `${hours} hours ago`;
-  }
-  const days = Math.round(hours / 24);
-  if (days === 1) {
-    return "Yesterday";
-  }
-  if (days < 7) {
-    return `${days} days ago`;
-  }
-  if (days < 30) {
-    const weeks = Math.round(days / 7);
-    return `${weeks} week${weeks === 1 ? "" : "s"} ago`;
-  }
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(date);
 }

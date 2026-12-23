@@ -1,0 +1,69 @@
+{
+  "lessonId": "financial-analysis-023",
+  "version": 1,
+  "questions": [
+    {
+      "id": "financial-analysis-023-q01",
+      "objective": "Capital efficiency",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Capital efficiency compares an operating result with resources used to produce it."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Capital efficiency compares an operating result with resources used to produce it."
+    },
+    {
+      "id": "financial-analysis-023-q02",
+      "objective": "Capital efficiency",
+      "prompt": "What does €30 of after-tax operating profit on €200 average invested capital give?",
+      "options": [
+        {
+          "id": "a",
+          "text": "12%"
+        },
+        {
+          "id": "b",
+          "text": "30%"
+        },
+        {
+          "id": "c",
+          "text": "15%"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Divide €30 by €200. The 12% calculation uses a different, closing capital base."
+    },
+    {
+      "id": "financial-analysis-023-q03",
+      "objective": "Capital efficiency",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "The same label does not guarantee that two data providers used the same capital base."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The same label does not guarantee that two data providers used the same capital base."
+    }
+  ]
+}

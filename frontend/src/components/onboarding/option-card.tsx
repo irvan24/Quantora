@@ -1,13 +1,10 @@
 "use client";
 
-import { Check } from "lucide-react";
-
 type OptionCardProps = {
   selected: boolean;
   onClick: () => void;
   title: string;
   subtitle?: string;
-  check?: boolean;
   compact?: boolean;
   muted?: boolean;
   className?: string;
@@ -18,7 +15,6 @@ export function OptionCard({
   onClick,
   title,
   subtitle,
-  check = false,
   compact = false,
   muted = false,
   className = "",
@@ -26,25 +22,15 @@ export function OptionCard({
   return (
     <button
       type="button"
+      role="radio"
+      aria-checked={selected}
       onClick={onClick}
-      className={`relative w-full cursor-pointer rounded-xl border border-[#292D33] bg-[#14171B] text-left hover:border-[#3A3F47] ${
-        compact ? "px-[18px] py-[15px]" : "px-[18px] py-4"
-      } ${className}`}
+      className={`w-full rounded-xl border bg-surface-raised text-left hover:bg-surface-hover ${
+        compact ? "px-[15px] py-3" : "px-[15px] py-3.5"
+      } ${selected ? "border-cta bg-surface-selected" : "border-line-strong"} ${className}`}
     >
-      <div className={`font-semibold ${muted ? "text-[#949BA5]" : "text-[#F2F3F5]"} ${subtitle ? "text-[15.5px]" : "text-[15px]"}`}>
-        {title}
-      </div>
-      {subtitle ? <div className="mt-1 text-[13.5px] text-[#949BA5]">{subtitle}</div> : null}
-      {selected ? (
-        <>
-          <span className="pointer-events-none absolute inset-0 rounded-xl border-[1.5px] border-[#7C8CF8] bg-[rgba(124,140,248,0.06)]" />
-          {check ? (
-            <span className="absolute top-4 right-4 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#7C8CF8]">
-              <Check size={10} strokeWidth={3.4} color="#0D0F12" aria-hidden="true" />
-            </span>
-          ) : null}
-        </>
-      ) : null}
+      <div className={`text-sm font-semibold ${muted && !selected ? "text-muted" : "text-foreground"}`}>{title}</div>
+      {subtitle ? <div className="mt-1 text-[12.5px] leading-relaxed text-muted">{subtitle}</div> : null}
     </button>
   );
 }
@@ -54,24 +40,25 @@ export function OptionChip({
   onClick,
   label,
   muted = false,
+  multi = false,
 }: {
   selected: boolean;
   onClick: () => void;
   label: string;
   muted?: boolean;
+  multi?: boolean;
 }) {
   return (
     <button
       type="button"
+      role={multi ? "checkbox" : "radio"}
+      aria-checked={selected}
       onClick={onClick}
-      className={`relative cursor-pointer rounded-full border border-[#292D33] bg-[#14171B] px-[18px] py-2.5 text-sm hover:border-[#3A3F47] ${
-        muted ? "text-[#949BA5]" : "text-[#F2F3F5]"
+      className={`rounded-full border px-[17px] py-2 text-[13.5px] font-medium hover:bg-surface-hover ${
+        selected ? "border-cta bg-surface-selected text-foreground" : `border-line-strong ${muted ? "text-muted" : "text-secondary"}`
       }`}
     >
       {label}
-      {selected ? (
-        <span className="pointer-events-none absolute inset-0 rounded-full border-[1.5px] border-[#7C8CF8] bg-[rgba(124,140,248,0.08)]" />
-      ) : null}
     </button>
   );
 }

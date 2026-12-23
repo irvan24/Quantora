@@ -1,0 +1,111 @@
+{
+  "lessonId": "financial-analysis-016",
+  "version": 3,
+  "questions": [
+    {
+      "id": "financial-analysis-016-q01",
+      "objective": "Identify a report",
+      "prompt": "Where would you first look for a U.S. domestic public issuer’s audited full-year financial statements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Form 10-K, Item 8"
+        },
+        {
+          "id": "b",
+          "text": "Form 10-Q, in a three-month column"
+        },
+        {
+          "id": "c",
+          "text": "A daily share price chart"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Item 8 houses the audited annual financial statements and notes. A 10-Q is interim and a price chart does not contain statements."
+    },
+    {
+      "id": "financial-analysis-016-q02",
+      "objective": "Locate context",
+      "prompt": "You see an unusual restructuring expense in an annual filing. Where would you look for management’s explanation and the accounting details?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the cover page"
+        },
+        {
+          "id": "b",
+          "text": "MD&A and the relevant note to the statements"
+        },
+        {
+          "id": "c",
+          "text": "The number of common shares outstanding on its own"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "MD&A explains significant results and drivers, while the note gives accounting context. Cover and share count answer different questions."
+    },
+    {
+      "id": "financial-analysis-016-q03",
+      "objective": "Align fiscal periods",
+      "prompt": "A business shows nine months ended September and three months ended September. What should you use for year-over-year third-quarter revenue growth?",
+      "options": [
+        {
+          "id": "a",
+          "text": "This year's nine months and last year's three months"
+        },
+        {
+          "id": "b",
+          "text": "This year's full prior year and this year's three months"
+        },
+        {
+          "id": "c",
+          "text": "This year's three months and last year's same three months"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The matching three-month columns isolate the quarter and reduce seasonality mismatch."
+    },
+    {
+      "id": "financial-analysis-016-q04",
+      "objective": "Calculate a trailing period",
+      "prompt": "A calendar-year company reports €12m last year, €10m for the current nine months and €9m for the prior nine months. What is September TTM revenue?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€13m"
+        },
+        {
+          "id": "b",
+          "text": "€22m"
+        },
+        {
+          "id": "c",
+          "text": "€10m"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "€12m + €10m − €9m = €13m. Adding the first two figures alone double counts the prior nine months in the intended window."
+    },
+    {
+      "id": "financial-analysis-016-q05",
+      "objective": "Interpret a scale",
+      "prompt": "A yearly aggregate table labeled € in thousands shows revenue of 2,400. What is that amount in euros?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€2,400"
+        },
+        {
+          "id": "b",
+          "text": "€2,400,000"
+        },
+        {
+          "id": "c",
+          "text": "€2,400,000,000"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Each displayed unit is €1,000, so 2,400 × €1,000 = €2.4m."
+    }
+  ]
+}

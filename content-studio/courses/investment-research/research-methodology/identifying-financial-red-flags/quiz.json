@@ -1,0 +1,111 @@
+{
+  "lessonId": "investment-research-043",
+  "version": 2,
+  "questions": [
+    {
+      "id": "investment-research-043-q01",
+      "objective": "Distinguish concern from conclusion",
+      "prompt": "Current receivables rise more quickly than sales. What should you check before explaining why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the latest share price"
+        },
+        {
+          "id": "b",
+          "text": "Periods, allowance, billing and customer mix, and cash collection evidence"
+        },
+        {
+          "id": "c",
+          "text": "Only whether a competitor also reported sales"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A closing balance and a period flow require context. Multiple processes can produce the pattern."
+    },
+    {
+      "id": "investment-research-043-q02",
+      "objective": "Investigate profit and cash",
+      "prompt": "In one quarter profit rises and operating cash falls. What follows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reconcile cash and profit and investigate working-capital or one-off effects."
+        },
+        {
+          "id": "b",
+          "text": "The figures necessarily show fraud."
+        },
+        {
+          "id": "c",
+          "text": "Replace cash flow with profit in the research note."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The discrepancy raises a question. Accounting timing can explain it."
+    },
+    {
+      "id": "investment-research-043-q03",
+      "objective": "Recognize confirmation bias",
+      "prompt": "An analyst rejects all reliable counterevidence without reading it because it opposes their favorite explanation. Which bias fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anchoring only because the data are numerical"
+        },
+        {
+          "id": "b",
+          "text": "No bias if the explanation is plausible"
+        },
+        {
+          "id": "c",
+          "text": "Confirmation bias"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The researcher selectively favors evidence consistent with an existing belief."
+    },
+    {
+      "id": "investment-research-043-q04",
+      "objective": "Recognize anchoring",
+      "prompt": "After a new report changes the measured scope, an analyst keeps the old forecast only because it was the initial number. What should they do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep the number to be consistent."
+        },
+        {
+          "id": "b",
+          "text": "Rebuild the estimate from comparable evidence before reviewing the prior figure."
+        },
+        {
+          "id": "c",
+          "text": "Replace it with the most optimistic estimate."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Rebuilding before comparing can reduce reliance on an irrelevant initial anchor."
+    },
+    {
+      "id": "investment-research-043-q05",
+      "objective": "Check overconfidence",
+      "prompt": "A forecast uses a very narrow range despite missing cohort data. What should the author document?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Missing measurements and how different assumptions affect the result"
+        },
+        {
+          "id": "b",
+          "text": "A guarantee that the midpoint will be achieved"
+        },
+        {
+          "id": "c",
+          "text": "A reason to avoid considering other explanations"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Explicit uncertainty helps readers see how precise the evidence allows the model to be."
+    }
+  ]
+}

@@ -19,7 +19,10 @@ public record ApiSecurityProperties(
             boolean enabled,
             @NotNull Duration window,
             @Positive int authRequestsPerIp,
-            @Positive int loginAttemptsPerEmail
+            @Positive int loginAttemptsPerEmail,
+            @Positive int mailRequestsPerEmail,
+            @Positive int apiRequestsPerIp,
+            @Positive int apiRequestsPerUser
     ) {
     }
 }

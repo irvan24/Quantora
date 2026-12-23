@@ -1,0 +1,90 @@
+{
+  "lessonId": "valuation-026",
+  "version": 3,
+  "questions": [
+    {
+      "id": "valuation-026-q01",
+      "objective": "Use the correct share count",
+      "prompt": "At the date of the €12 quote, fictional Nova Technologies has 1.25m shares outstanding and 1.275m FY2026 weighted-average diluted shares. What is common market capitalization?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€15.00m"
+        },
+        {
+          "id": "b",
+          "text": "€15.30m"
+        },
+        {
+          "id": "c",
+          "text": "€12.00m"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Common market cap uses the actual snapshot share count. The higher denominator was used for historical diluted EPS."
+    },
+    {
+      "id": "valuation-026-q02",
+      "objective": "Bridge to enterprise value",
+      "prompt": "A fictional company has ten shares at €12, €35 of debt and €15 of separately valued cash. What is its simplified EV?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€120"
+        },
+        {
+          "id": "b",
+          "text": "€140"
+        },
+        {
+          "id": "c",
+          "text": "€170"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "€120 + €35 − €15 = €140. €120 measures common equity while €170 adds rather than subtracts cash."
+    },
+    {
+      "id": "valuation-026-q03",
+      "objective": "Recognize offsetting flows",
+      "prompt": "A company borrows €10 and holds all of it as separately valued cash. If its market equity is fixed, what happens to simple EV?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It rises by €10."
+        },
+        {
+          "id": "b",
+          "text": "It falls by €10."
+        },
+        {
+          "id": "c",
+          "text": "It stays unchanged."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Debt and cash move up by the same amount, so the two changes offset in the bridge."
+    },
+    {
+      "id": "valuation-026-q04",
+      "objective": "Interpret scope",
+      "prompt": "A parent’s EBITDA includes all of a subsidiary’s EBITDA. The parent owns 80% of the subsidiary. What adjustment might make the EV denominator pairing consistent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Include the outside owners’ interest in EV under the stated convention."
+        },
+        {
+          "id": "b",
+          "text": "Remove all debt from EV."
+        },
+        {
+          "id": "c",
+          "text": "Use diluted EPS weighted shares as the snapshot share count."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A bridge that uses all consolidated operating earnings should account for claims held by noncontrolling owners when relevant."
+    }
+  ]
+}

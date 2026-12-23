@@ -5,6 +5,10 @@ public record InstrumentMatch(
         String name,
         AssetType assetType,
         String exchange,
-        String currency
+        String currency,
+        String cik
 ) {
+    public InstrumentMatch(String symbol, String name, AssetType assetType, String exchange, String currency) {
+        this(symbol, name, assetType, exchange, currency, null);
+    }
 }

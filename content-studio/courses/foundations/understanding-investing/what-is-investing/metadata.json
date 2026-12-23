@@ -1,0 +1,37 @@
+{
+  "id": "foundations-001",
+  "slug": "what-is-investing",
+  "title": "What Is Investing?",
+  "level": "beginner",
+  "module": "understanding-investing",
+  "language": "en",
+  "estimatedMinutes": 3,
+  "version": 4,
+  "status": "draft",
+  "prerequisites": [],
+  "topics": [
+    "saving",
+    "shares",
+    "bonds",
+    "return"
+  ],
+  "sources": [
+    "sec-investing",
+    "sec-stocks",
+    "sec-bonds",
+    "os-returns",
+    "sec-fee-impact"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": [],
+  "glossaryTerms": [
+    "asset",
+    "share",
+    "dividend",
+    "bond",
+    "return",
+    "annualized-return",
+    "gross-return",
+    "net-return"
+  ]
+}

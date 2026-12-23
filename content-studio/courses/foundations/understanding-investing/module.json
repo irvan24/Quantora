@@ -1,0 +1,40 @@
+{
+  "id": "understanding-investing",
+  "title": "Understanding Investing",
+  "level": "foundations",
+  "audience": "absolute beginners",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "overview": "overview.md",
+  "objectives": [
+    "Distinguish saving from investing and ownership from lending.",
+    "Explain cash flows in primary and secondary markets and interpret a simple quote.",
+    "Compare simple interest and compounding using a hypothetical balance.",
+    "Compare nominal balances and purchasing power over the same period."
+  ],
+  "lessons": [
+    {
+      "id": "foundations-001",
+      "slug": "what-is-investing",
+      "metadata": "what-is-investing/metadata.json"
+    },
+    {
+      "id": "foundations-002",
+      "slug": "financial-markets",
+      "metadata": "financial-markets/metadata.json"
+    },
+    {
+      "id": "foundations-003",
+      "slug": "compound-interest",
+      "metadata": "compound-interest/metadata.json"
+    },
+    {
+      "id": "foundations-004",
+      "slug": "inflation",
+      "metadata": "inflation/metadata.json"
+    }
+  ],
+  "order": 1,
+  "difficulty": "Beginner"
+}

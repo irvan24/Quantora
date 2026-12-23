@@ -1,0 +1,69 @@
+{
+  "lessonId": "valuation-036",
+  "version": 1,
+  "questions": [
+    {
+      "id": "valuation-036-q01",
+      "objective": "Sensitivity & uncertainty",
+      "prompt": "Which statement describes the central idea of this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A sensitivity analysis changes one or more assumptions and shows what happens to the model output."
+        },
+        {
+          "id": "b",
+          "text": "The topic can be understood from a single price quote."
+        },
+        {
+          "id": "c",
+          "text": "The same definition automatically applies in every setting."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A sensitivity analysis changes one or more assumptions and shows what happens to the model output."
+    },
+    {
+      "id": "valuation-036-q02",
+      "objective": "Sensitivity & uncertainty",
+      "prompt": "What happens to present value when only the discount rate rises in the example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It falls to about €91.67"
+        },
+        {
+          "id": "b",
+          "text": "It rises to €120"
+        },
+        {
+          "id": "c",
+          "text": "It stays at €100"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The same €110 is divided by a larger factor, 1.20 instead of 1.10."
+    },
+    {
+      "id": "valuation-036-q03",
+      "objective": "Sensitivity & uncertainty",
+      "prompt": "What is the key interpretation to keep in mind?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single example removes the need to check further evidence."
+        },
+        {
+          "id": "b",
+          "text": "Inputs and conventions can be ignored once a number is calculated."
+        },
+        {
+          "id": "c",
+          "text": "A range of modeled values depends on the assumptions tested and is not a guaranteed range of outcomes."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A range of modeled values depends on the assumptions tested and is not a guaranteed range of outcomes."
+    }
+  ]
+}

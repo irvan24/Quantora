@@ -1,0 +1,90 @@
+{
+  "lessonId": "foundations-007",
+  "version": 2,
+  "questions": [
+    {
+      "id": "foundations-007-q01",
+      "objective": "Distinguish fund structure and strategy",
+      "prompt": "Fund A trades on an exchange and follows a manager’s own holdings list. Fund B is an open-end mutual fund that tracks an index. Which statement fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only A is an index fund."
+        },
+        {
+          "id": "b",
+          "text": "A is an ETF and B is an index fund."
+        },
+        {
+          "id": "c",
+          "text": "B must trade intraday because it tracks an index."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Exchange trading concerns structure. Index tracking concerns strategy, regardless of wrapper."
+    },
+    {
+      "id": "foundations-007-q02",
+      "objective": "Interpret a premium",
+      "prompt": "A fictional ETF trades at €30.30 when its NAV is €30. What does that tell you about the two values at that time?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The ETF gained 1% in the past day."
+        },
+        {
+          "id": "b",
+          "text": "NAV is 1% above the trade price."
+        },
+        {
+          "id": "c",
+          "text": "The trade price is at a 1% premium to NAV."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "€0.30 ÷ €30 = 1%. A premium is a price-to-NAV comparison, not a return over time."
+    },
+    {
+      "id": "foundations-007-q03",
+      "objective": "Calculate index performance",
+      "prompt": "A two-stock index starts evenly weighted at 100. One stock gains 8%, one loses 2%, and the first stock pays a dividend worth 2% of its opening price at period end. What are the price and total-return end levels?",
+      "options": [
+        {
+          "id": "a",
+          "text": "103 and 104"
+        },
+        {
+          "id": "b",
+          "text": "106 and 108"
+        },
+        {
+          "id": "c",
+          "text": "104 and 103"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The weighted price change is 3%. Half of the 2% payout adds one percentage point to total return."
+    },
+    {
+      "id": "foundations-007-q04",
+      "objective": "Interpret ETF creation",
+      "prompt": "Which participant normally exchanges baskets or cash for large blocks of new ETF shares directly with a U.S. ETF of the kind described?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Any retail holder of an ETF share"
+        },
+        {
+          "id": "b",
+          "text": "An authorized participant"
+        },
+        {
+          "id": "c",
+          "text": "The index provider"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The fund contracts with authorized participants for block creation and redemption. Ordinary investors generally trade existing ETF shares in the market."
+    }
+  ]
+}

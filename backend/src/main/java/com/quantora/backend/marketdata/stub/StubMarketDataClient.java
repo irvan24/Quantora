@@ -78,7 +78,8 @@ public class StubMarketDataClient implements MarketDataClient {
                         new BigDecimal("0.074"),
                         new BigDecimal("132400000000"),
                         new BigDecimal("98700000000"),
-                        new BigDecimal("0.89")
+                        new BigDecimal("0.89"),
+                        "TTM"
                 ),
                 List.of(
                         new AnnualFigure(2022, new BigDecimal("394328000000"), new BigDecimal("99803000000"), new BigDecimal("111443000000")),

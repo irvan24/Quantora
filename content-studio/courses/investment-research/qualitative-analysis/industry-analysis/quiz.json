@@ -1,0 +1,90 @@
+{
+  "lessonId": "investment-research-038",
+  "version": 2,
+  "questions": [
+    {
+      "id": "investment-research-038-q01",
+      "objective": "Use classifications carefully",
+      "prompt": "Two issuers share a broad technology sector. Which next check helps identify useful operating comparables?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compare products, customers and sources of revenue."
+        },
+        {
+          "id": "b",
+          "text": "Use the one with the closest share price."
+        },
+        {
+          "id": "c",
+          "text": "Assume their reportable segments match the sector."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A label does not resolve business economics or issuer reporting."
+    },
+    {
+      "id": "investment-research-038-q02",
+      "objective": "Test an industry-wide alternative",
+      "prompt": "Several suppliers report higher margins during the same temporary shortage. What should you test before assigning one supplier a durable advantage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether its trading volume fell"
+        },
+        {
+          "id": "b",
+          "text": "Whether higher prices fade when capacity returns, including at peer firms"
+        },
+        {
+          "id": "c",
+          "text": "Whether its sector title changed"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A shared temporary shock can lift profits without changing a firm's lasting abilities."
+    },
+    {
+      "id": "investment-research-038-q03",
+      "objective": "Name a competitive force",
+      "prompt": "Customers can replace paid software with an internal spreadsheet. Which force does that illustrate most directly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Supplier power"
+        },
+        {
+          "id": "b",
+          "text": "Threat of new entrants"
+        },
+        {
+          "id": "c",
+          "text": "Threat of substitutes"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A different solution satisfies the same customer need."
+    },
+    {
+      "id": "investment-research-038-q04",
+      "objective": "Trace a dependency",
+      "prompt": "A vendor relies on one hosting supplier that can raise prices. Where does this sit in the software value chain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Upstream inputs"
+        },
+        {
+          "id": "b",
+          "text": "Only the customer renewal stage"
+        },
+        {
+          "id": "c",
+          "text": "The shareholder register"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Hosting is an input to service delivery. Higher input cost may flow through margins."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "lessonId": "financial-analysis-020",
+  "version": 2,
+  "questions": [
+    {
+      "id": "financial-analysis-020-q01",
+      "objective": "Trace a billed sale",
+      "prompt": "A business delivers €40 of services on credit. Ignoring costs and taxes, which statement describes the delivery date?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Net income and receivables rise €40, while cash stays the same."
+        },
+        {
+          "id": "b",
+          "text": "Cash and revenue both rise €40."
+        },
+        {
+          "id": "c",
+          "text": "Receivables fall €40 without a change in income."
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Delivery earns revenue and establishes the amount owed. No collection has occurred."
+    },
+    {
+      "id": "financial-analysis-020-q02",
+      "objective": "Trace collection",
+      "prompt": "Next month the customer pays that €40. What changes at collection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Revenue rises another €40."
+        },
+        {
+          "id": "b",
+          "text": "Cash rises €40 and receivables fall €40."
+        },
+        {
+          "id": "c",
+          "text": "Receivables and profit both rise €40."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The collection turns a receivable into cash. The revenue was recognized at delivery."
+    },
+    {
+      "id": "financial-analysis-020-q03",
+      "objective": "Separate capex and depreciation",
+      "prompt": "Beginning net equipment is €300. Equipment purchases cost €100 cash and period depreciation is €40. With no disposals, what are closing net equipment and investing cash outflow?",
+      "options": [
+        {
+          "id": "a",
+          "text": "€400 and €40"
+        },
+        {
+          "id": "b",
+          "text": "€360 and €60"
+        },
+        {
+          "id": "c",
+          "text": "€360 and €100"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Equipment is €300 + €100 − €40. The €100 cash purchase is the investing outflow regardless of the period’s depreciation."
+    },
+    {
+      "id": "financial-analysis-020-q04",
+      "objective": "Interpret working capital",
+      "prompt": "Amounts owed by credit customers rise €25 and there are no other working-capital changes. How does this affect operating cash relative to net income, all else equal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It raises operating cash by €25."
+        },
+        {
+          "id": "b",
+          "text": "It reduces operating cash by €25 relative to net income."
+        },
+        {
+          "id": "c",
+          "text": "It is financing cash flow."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "More recognized revenue remains uncollected. The indirect method subtracts the increase in receivables."
+    }
+  ]
+}

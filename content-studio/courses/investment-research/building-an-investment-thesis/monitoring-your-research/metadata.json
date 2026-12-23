@@ -1,0 +1,27 @@
+{
+  "id": "investment-research-048",
+  "slug": "monitoring-your-research",
+  "title": "Monitoring your research",
+  "level": "advanced",
+  "module": "building-an-investment-thesis",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "investment-research-047"
+  ],
+  "topics": [
+    "margin"
+  ],
+  "sources": [
+    "filing"
+  ],
+  "glossaryTerms": [
+    "margin"
+  ],
+  "visualPlaceholders": [
+    "investment-research-048-visual-01"
+  ],
+  "interactiveComponents": []
+}

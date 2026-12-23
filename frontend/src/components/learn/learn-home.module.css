@@ -1,0 +1,24 @@
+.page {
+  display: grid;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 62rem;
+  margin-inline: auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  column-gap: 1.5rem;
+  row-gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .page {
+    gap: 2rem;
+    padding: 2.75rem 2rem 4rem;
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "lessonId": "foundations-005",
+  "version": 2,
+  "questions": [
+    {
+      "id": "foundations-005-q01",
+      "objective": "Interpret ownership",
+      "prompt": "When fictional Nova Technologies is wound down, who has the residual claim in the single-common-class example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Common shareholders after senior claims are settled"
+        },
+        {
+          "id": "b",
+          "text": "Common shareholders before bondholders"
+        },
+        {
+          "id": "c",
+          "text": "Any customer who prepaid a subscription"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Common shareholders only receive any value remaining after senior claims are paid."
+    },
+    {
+      "id": "foundations-005-q02",
+      "objective": "Calculate dilution",
+      "prompt": "Before a new issue, 2,000 shares out of 1,000,000 belong to one investor. After fictional Nova Technologies issues 250,000 shares, what percentage do those 2,000 shares represent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0.20%"
+        },
+        {
+          "id": "b",
+          "text": "0.25%"
+        },
+        {
+          "id": "c",
+          "text": "0.16%"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "2,000 ÷ 1,250,000 = 0.16%. The numerator stays fixed as the denominator grows."
+    },
+    {
+      "id": "foundations-005-q03",
+      "objective": "Interpret market capitalization",
+      "prompt": "At €12 each and 1,250,000 shares outstanding, what does €15 million represent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The cash Nova received from its share issue"
+        },
+        {
+          "id": "b",
+          "text": "The implied market value of Nova’s outstanding equity"
+        },
+        {
+          "id": "c",
+          "text": "The guaranteed proceeds if every holder sells"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Market capitalization multiplies the observed price by outstanding shares. It differs from proceeds and does not guarantee a sale price."
+    }
+  ]
+}

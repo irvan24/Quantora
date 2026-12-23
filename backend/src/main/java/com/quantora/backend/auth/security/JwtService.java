@@ -17,6 +17,7 @@ public class JwtService {
 
     private static final String TOKEN_TYPE_CLAIM = "type";
     private static final String ACCESS_TOKEN_TYPE = "access";
+    static final String AUTH_VERSION_CLAIM = "ver";
 
     private final JwtProperties jwtProperties;
 
@@ -32,6 +33,7 @@ public class JwtService {
                 .subject(userPrincipal.getUsername())
                 .claim("userId", userPrincipal.getId())
                 .claim("role", userPrincipal.getRole().name())
+                .claim(AUTH_VERSION_CLAIM, userPrincipal.getAuthVersion())
                 .claim(TOKEN_TYPE_CLAIM, ACCESS_TOKEN_TYPE)
                 .issuedAt(now)
                 .expiration(expiration)
@@ -51,7 +53,15 @@ public class JwtService {
                 && email.equalsIgnoreCase(userDetails.getUsername())
                 && claims.getExpiration() != null
                 && claims.getExpiration().after(new Date())
-                && userDetails.isEnabled();
+                && userDetails.isEnabled()
+                && authVersionMatches(claims, userDetails);
+    }
+
+    private static boolean authVersionMatches(Claims claims, UserDetails userDetails) {
+        int expected = userDetails instanceof UserPrincipal principal ? principal.getAuthVersion() : 0;
+        Object raw = claims.get(AUTH_VERSION_CLAIM);
+        int actual = raw instanceof Number number ? number.intValue() : 0;
+        return actual == expected;
     }
 
     private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {

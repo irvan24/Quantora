@@ -1,0 +1,31 @@
+{
+  "id": "valuation-031",
+  "slug": "ev-ebitda-and-ev-revenue",
+  "title": "EV/EBITDA & Comparable Company Analysis",
+  "level": "beginner",
+  "module": "relative-valuation",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "valuation-030"
+  ],
+  "topics": [
+    "enterprise-value"
+  ],
+  "sources": [
+    "multiples",
+    "sec-nongaap",
+    "nyu-comps"
+  ],
+  "glossaryTerms": [
+    "ev-ebitda",
+    "comparable-company-analysis",
+    "free-cash-flow-yield"
+  ],
+  "visualPlaceholders": [
+    "valuation-031-visual-01"
+  ],
+  "interactiveComponents": []
+}

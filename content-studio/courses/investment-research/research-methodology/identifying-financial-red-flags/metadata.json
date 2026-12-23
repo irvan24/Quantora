@@ -1,0 +1,32 @@
+{
+  "id": "investment-research-043",
+  "slug": "identifying-financial-red-flags",
+  "title": "Financial Red Flags & Cognitive Biases",
+  "level": "beginner",
+  "module": "research-methodology",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "investment-research-042"
+  ],
+  "topics": [
+    "cash-flow"
+  ],
+  "sources": [
+    "filing",
+    "sec-statements",
+    "msft-10k",
+    "os-bias",
+    "overconfidence"
+  ],
+  "glossaryTerms": [
+    "financial-red-flag",
+    "confirmation-bias",
+    "anchoring",
+    "overconfidence"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "dcf",
+    "publisher": "OpenStax",
+    "title": "Principles of Finance 2e, §11.3",
+    "url": "https://openstax.org/books/principles-finance-2e/pages/11-3-discounted-cash-flow-dcf-model",
+    "locator": "Discounted cash flow model and assumptions",
+    "accessedOn": "2026-12-09",
+    "editionOrDate": null,
+    "jurisdiction": null,
+    "licenseOrTerms": "CC BY-NC-SA 4.0, subject to T&Cs and third-party credits; citation only.",
+    "reuseDecision": "Reference only",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  },
+  {
+    "id": "nyu-fcff",
+    "publisher": "NYU Stern / Aswath Damodaran",
+    "title": "Cash Flows",
+    "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/littlebook/cashflows.htm",
+    "locator": "Free cash flow to the firm",
+    "accessedOn": "2026-12-09",
+    "editionOrDate": null,
+    "jurisdiction": null,
+    "licenseOrTerms": "Original explanatory prose; reproduction permissions not relied on.",
+    "reuseDecision": "Reference only",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1"
+    ]
+  }
+]

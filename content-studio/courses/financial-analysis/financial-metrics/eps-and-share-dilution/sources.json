@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fasb-eps",
+    "publisher": "Financial Accounting Standards Board",
+    "title": "Statement of Financial Accounting Standards No. 128, Earnings per Share (historical precursor to ASC 260)",
+    "url": "https://storage.fasb.org/fas128.pdf",
+    "locator": "Paragraphs 8–9 and 11–18, Basic and Diluted EPS, antidilution and treasury stock method; background only",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "1997-02",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "Financial Accounting Foundation copyright. Cite and link only, with original factual explanation and examples. No standards wording, worked examples or artwork reproduced.",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2",
+      "C3"
+    ]
+  },
+  {
+    "id": "fasb-update",
+    "publisher": "Financial Accounting Standards Board",
+    "title": "ASU 2023-06, Disclosure Improvements",
+    "url": "https://storage.fasb.org/ASU%202023-06.pdf",
+    "locator": "BC14, PDF p. 36, Topic 260 denominator reconciliation and methods, corroboration only",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2023-10",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "Financial Accounting Foundation copyright. Cite and link only, with original factual explanation and examples. No standards wording, worked examples or artwork reproduced.",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C3"
+    ]
+  },
+  {
+    "id": "msft-10k",
+    "publisher": "Microsoft Corporation, filed on SEC EDGAR",
+    "title": "Microsoft FY2025 Form 10-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+    "locator": "Part II Item 8, Note 2, numerator, weighted-average shares, stock awards, basic and diluted EPS",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": "2025-06-30 period end",
+    "jurisdiction": "United States, US GAAP",
+    "licenseOrTerms": "SEC Webmaster FAQ permits reuse of EDGAR public filings. Use only a few attributed numerical facts and navigational labels, with no full tables, exhibit text, XBRL feed, graphics or third-party assets. https://www.sec.gov/about/webmaster-frequently-asked-questions",
+    "reuseDecision": "Cite and link with original explanation and limited attributed filing facts.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C2",
+      "C4"
+    ],
+    "period": "Fiscal year ended 2025-06-30 with comparative years where presented",
+    "currency": "USD",
+    "unit": "USD millions, shares in millions or USD per share as labeled"
+  },
+  {
+    "id": "ias33",
+    "publisher": "IFRS Foundation",
+    "title": "IAS 33 Earnings per Share",
+    "url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-33-earnings-per-share/",
+    "locator": "About, numerator, denominator and potential common shares",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "IFRS Accounting Standards",
+    "licenseOrTerms": "IFRS Foundation published terms govern its copyrighted material. Link only with original factual explanation. https://www.ifrs.org/legal/terms-and-conditions/",
+    "reuseDecision": "Cite and link with original explanation. No protected content reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "C1",
+      "C3"
+    ]
+  }
+]

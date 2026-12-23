@@ -1,0 +1,127 @@
+{
+  "qwen3-embedding:0.6b": {
+    "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "details": {
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "595.78M",
+      "quantization_level": "Q8_0",
+      "context_length": 32768,
+      "embedding_length": 1024,
+      "runner": "ggml"
+    }
+  },
+  "qwen3:8b": {
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "details": {
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "8.2B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 40960,
+      "embedding_length": 4096,
+      "runner": "ggml"
+    }
+  },
+  "os": "26.5",
+  "arch": "arm64",
+  "python": "3.13.2",
+  "pg": "17.10",
+  "pgvector": "0.8.2",
+  "reranker": {
+    "repo": "Qwen/Qwen3-Reranker-0.6B",
+    "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "enabled_in_live_chat": false,
+    "mps_available_in_sandbox": false
+  },
+  "generation": {
+    "model": "qwen3:8b",
+    "temperature": 0.3,
+    "context": 8192,
+    "max_output": 1024,
+    "safety_tokens": 64,
+    "tool_round_limit": 3,
+    "tool_call_limit": 5
+  },
+  "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "chunks": {
+    "target_tokens": 512,
+    "overlap_tokens": 64,
+    "active_documents": 3,
+    "total_chunks": 926
+  },
+  "retrieval": {
+    "chat_mode": "hybrid",
+    "chat_top_k": 5,
+    "offline_k": 20,
+    "rrf_depth": 64,
+    "rrf_constant": 60
+  },
+  "hardware": {
+    "chip": "Apple M2 Pro",
+    "memory_gib": 16,
+    "ollama_observed_backend": "GPU reported by ollama ps"
+  },
+  "corpus": {
+    "AAPL": {
+      "local_file": "aapl.pdf",
+      "raw_sha256": "f9a3e5b32cb7cbf2c44dc2faadc0edc9946ff0189499a2a543e6eaec2158bf5e",
+      "document_version": "15f174384755e9bc2431e3c56ee125c85d14e0ad670d27c4e93513a4c2a0b8bd",
+      "chunks": 350,
+      "origin": {
+        "format": "pdf",
+        "title": "Apple FY2026 Form 10-K",
+        "source_id": "sec-edgar",
+        "original_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+        "company": "Apple",
+        "ticker": "AAPL",
+        "cik": "320193",
+        "accession": "000032019326000026",
+        "filing_form": "10-K",
+        "fiscal_year": 2026
+      }
+    },
+    "MSFT": {
+      "local_file": "msft.htm",
+      "raw_sha256": "39eb794ea9b672f42be282d5a3d483e932435cf4716f4c4aa6d9f6b5dc028fc7",
+      "document_version": "3d8e4849f5d8f6140bbaf7fc2c4e67188fcfffae983ea4ed5de6d8cf0dd746ed",
+      "chunks": 316,
+      "origin": {
+        "format": "html",
+        "title": "Microsoft FY2026 Form 10-K",
+        "source_id": "sec-edgar",
+        "original_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+        "company": "Microsoft",
+        "ticker": "MSFT",
+        "cik": "789019",
+        "accession": "000119312526323660",
+        "filing_form": "10-K",
+        "fiscal_year": 2026
+      }
+    },
+    "NVDA": {
+      "local_file": "nvda-readable.pdf",
+      "raw_sha256": "cb0c88419140b1100a16ff47f6121a3ae04933e6433d590ab9c6de76c7dc40d3",
+      "document_version": "601347b143269c5910aa2ce35db9431b0bfc5cf41ae82f5552e1152f4bb836d9",
+      "chunks": 260,
+      "origin": {
+        "format": "pdf",
+        "title": "NVIDIA FY2026 Form 10-K",
+        "source_id": "sec-edgar",
+        "original_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+        "company": "NVIDIA",
+        "ticker": "NVDA",
+        "cik": "1045810",
+        "accession": "000104581026000021",
+        "filing_form": "10-K",
+        "fiscal_year": 2026
+      }
+    }
+  }
+}

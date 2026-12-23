@@ -1,0 +1,27 @@
+{
+  "id": "valuation-025",
+  "slug": "price-vs-value",
+  "title": "Price vs. Value",
+  "level": "beginner",
+  "module": "valuation-fundamentals",
+  "language": "en",
+  "status": "draft",
+  "version": 3,
+  "estimatedMinutes": 3,
+  "prerequisites": [],
+  "topics": [
+    "share"
+  ],
+  "sources": [
+    "nyu-price",
+    "nyu-approach",
+    "nyu-expectations"
+  ],
+  "glossaryTerms": [
+    "market-price",
+    "intrinsic-value",
+    "expectations"
+  ],
+  "visualPlaceholders": [],
+  "interactiveComponents": []
+}

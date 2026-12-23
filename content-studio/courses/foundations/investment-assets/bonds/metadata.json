@@ -1,0 +1,35 @@
+{
+  "id": "foundations-006",
+  "slug": "bonds",
+  "title": "Understanding Bonds",
+  "level": "beginner",
+  "module": "investment-assets",
+  "language": "en",
+  "status": "draft",
+  "version": 2,
+  "estimatedMinutes": 3,
+  "prerequisites": [
+    "foundations-005"
+  ],
+  "topics": [
+    "bond"
+  ],
+  "sources": [
+    "sec-bonds",
+    "sec-bond-bulletin",
+    "finra-yield"
+  ],
+  "glossaryTerms": [
+    "bond",
+    "issuer",
+    "face-value",
+    "coupon",
+    "maturity",
+    "default",
+    "current-yield"
+  ],
+  "visualPlaceholders": [
+    "foundations-006-visual-01"
+  ],
+  "interactiveComponents": []
+}

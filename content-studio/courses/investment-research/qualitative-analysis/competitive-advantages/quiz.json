@@ -1,0 +1,90 @@
+{
+  "lessonId": "investment-research-037",
+  "version": 2,
+  "questions": [
+    {
+      "id": "investment-research-037-q01",
+      "objective": "Test durability",
+      "prompt": "An established workflow takes weeks to migrate, but competitors release migration tools. What should you monitor?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Actual migration effort and comparable renewal behavior"
+        },
+        {
+          "id": "b",
+          "text": "Only the number of registered trademarks"
+        },
+        {
+          "id": "c",
+          "text": "Only management's preferred headline"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The evidence tests whether the switching barrier persists and affects customers."
+    },
+    {
+      "id": "investment-research-037-q02",
+      "objective": "Separate retention explanations",
+      "prompt": "What helps distinguish switching costs from discount-driven renewal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the aggregate sales increase"
+        },
+        {
+          "id": "b",
+          "text": "Compare matched customer cohorts and their renewal prices and discounts."
+        },
+        {
+          "id": "c",
+          "text": "Use the forecast that assumes the highest renewals."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Comparable cohorts and actual pricing address both possible mechanisms."
+    },
+    {
+      "id": "investment-research-037-q03",
+      "objective": "Evaluate incentives",
+      "prompt": "Management bonuses emphasize new bookings. What question tests a potential unintended effect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Is the stock price higher this week?"
+        },
+        {
+          "id": "b",
+          "text": "What is the company's sector label?"
+        },
+        {
+          "id": "c",
+          "text": "Are new contracts coming with discounts, weaker collections or lower renewals?"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Those outcomes can undermine the economics even when bookings improve."
+    },
+    {
+      "id": "investment-research-037-q04",
+      "objective": "Distinguish formal from practical oversight",
+      "prompt": "What can a disclosed independent audit committee establish on its own?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That a formal oversight structure exists"
+        },
+        {
+          "id": "b",
+          "text": "That accounting errors cannot occur"
+        },
+        {
+          "id": "c",
+          "text": "That operating decisions were successful"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A stated committee structure is evidence of arrangements. The quality of oversight requires more evidence."
+    }
+  ]
+}

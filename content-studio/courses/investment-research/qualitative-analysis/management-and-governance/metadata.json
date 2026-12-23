@@ -1,0 +1,28 @@
+{
+  "id": "investment-research-039",
+  "slug": "management-and-governance",
+  "title": "Management & governance",
+  "level": "intermediate",
+  "module": "qualitative-analysis",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "investment-research-038"
+  ],
+  "topics": [
+    "equity"
+  ],
+  "sources": [
+    "filing",
+    "oecd-board"
+  ],
+  "glossaryTerms": [
+    "equity"
+  ],
+  "visualPlaceholders": [
+    "investment-research-039-visual-01"
+  ],
+  "interactiveComponents": []
+}

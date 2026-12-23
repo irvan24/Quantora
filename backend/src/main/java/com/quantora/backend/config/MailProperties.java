@@ -15,7 +15,8 @@ public record MailProperties(
     public record Resend(
             @NotBlank String baseUrl,
             String apiKey,
-            @NotBlank String fromEmail
+            @NotBlank String fromEmail,
+            @NotBlank String fromName
     ) {
         public boolean apiKeyConfigured() {
             return apiKey != null && !apiKey.isBlank();

@@ -53,6 +53,21 @@ class RateLimitTest extends ApiTestSupport {
     }
 
     @Test
+    void ignoresForwardedClientAddressWhenProxyHeadersAreDisabled() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(jsonPost("/api/auth/login", guess(uniqueEmail("xff")))
+                            .with(fromIp("198.51.100.10"))
+                            .header("X-Forwarded-For", "203.0.113." + i))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(jsonPost("/api/auth/login", guess(uniqueEmail("xff")))
+                        .with(fromIp("198.51.100.10"))
+                        .header("X-Forwarded-For", "203.0.113.99"))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
     void registrationIsRateLimitedToo() throws Exception {
         for (int i = 0; i < 3; i++) {
             mockMvc.perform(jsonPost("/api/auth/register", registerPayload(uniqueEmail("spam"), PASSWORD))

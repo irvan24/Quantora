@@ -1,0 +1,85 @@
+{
+  "industryId": "industry:software",
+  "version": 2,
+  "language": "en",
+  "overview": "Software helps people and organizations run workflows, store and process information, and build other products. Analysts should first identify what users buy and how the product is delivered.",
+  "businessModels": [
+    {
+      "title": "Subscriptions and usage",
+      "explanation": "Subscriptions usually charge for seats or features. Consumption pricing charges for a measure such as compute or storage. Hosting and customer support can scale with usage."
+    },
+    {
+      "title": "Licenses and services",
+      "explanation": "A perpetual license grants ongoing usage rights. Customers may pay separately for maintenance, upgrades or services such as implementation and training. Billing and revenue recognition can occur at different times."
+    }
+  ],
+  "valueChain": [
+    {
+      "title": "Build",
+      "explanation": "Engineering teams develop and test software and maintain security and reliability."
+    },
+    {
+      "title": "Distribute and deploy",
+      "explanation": "The vendor sells directly, through partners or via marketplaces. Delivery can be on premises or cloud hosted."
+    },
+    {
+      "title": "Support and renew",
+      "explanation": "Updates, integrations and support help customers keep using the product. Renewal behavior affects recurring revenue."
+    }
+  ],
+  "keyDrivers": [
+    {
+      "title": "Adoption and retention",
+      "explanation": "Customer additions, renewals, pricing, and expansion of seats or consumption can move revenue in different directions."
+    },
+    {
+      "title": "Infrastructure",
+      "explanation": "Compute costs, data-center investment and technical support can limit the margins of cloud products."
+    }
+  ],
+  "risks": [
+    {
+      "title": "Competition and switching",
+      "explanation": "Product substitution, new platforms or customer consolidation can reduce usage or raise acquisition costs."
+    },
+    {
+      "title": "Security and execution",
+      "explanation": "Outages, security incidents or poor migrations can affect trust, support costs and contract renewals."
+    }
+  ],
+  "metrics": [
+    {
+      "name": "Gross margin",
+      "definition": "Revenue less cost of revenue, divided by revenue.",
+      "interpretation": "Helps assess how much revenue remains after delivery and service costs.",
+      "limitation": "Hosting and services have different cost mixes. Check which expenses the issuer classifies as cost of revenue."
+    },
+    {
+      "name": "Operating margin",
+      "definition": "Operating income divided by revenue.",
+      "interpretation": "Shows the share of revenue left after operating costs, including development and selling expenses.",
+      "limitation": "Share-based compensation, acquisition expenses and capitalization policies can complicate comparisons."
+    },
+    {
+      "name": "Remaining performance obligations",
+      "definition": "The amount of the transaction price allocated to contractual promises that remain wholly or partly unfulfilled, within the issuer’s disclosed scope.",
+      "interpretation": "Shows how much revenue is allocated to delivering goods or services under existing contracts.",
+      "limitation": "Contract duration, disclosure exclusions and estimates affect comparability. Use separate disclosures to assess cash collection and renewal rates."
+    }
+  ],
+  "researchQuestions": [
+    "What triggers a charge, and what triggers revenue recognition?",
+    "Is growth primarily from customers, seats, prices, usage or acquisitions?",
+    "Which expenses are moving as cloud usage expands?"
+  ],
+  "sources": [
+    {
+      "id": "filing",
+      "publisher": "Microsoft",
+      "title": "Annual report on Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "locator": "Items 1 and 7, Note 1 revenue recognition and contract balances, and Note 12 remaining performance obligations",
+      "accessedOn": "2026-12-18"
+    }
+  ]
+}

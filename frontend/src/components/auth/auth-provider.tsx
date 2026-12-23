@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   type AuthUser,
   fetchCurrentUser,
@@ -58,32 +58,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // A second tab can replace the credentials used by apiResponse. Drop account-scoped
+  // views (including drafts and live streams) before letting the new session use them.
+  useEffect(() => {
+    if (!ready) return;
+    function onSessionChange() {
+      if (readSession()?.user.id !== user?.id) window.location.reload();
+    }
+    window.addEventListener("storage", onSessionChange);
+    return () => window.removeEventListener("storage", onSessionChange);
+  }, [ready, user?.id]);
+
+  // The actions only use setters, so they keep one identity for the whole session. Effects can
+  // then depend on them without re-running each time the user object changes.
+  const login = useCallback<AuthContextValue["login"]>(async (email, password) => {
+    const nextUser = await loginRequest(email, password);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+  const register = useCallback<AuthContextValue["register"]>(async (input) => {
+    const nextUser = await registerRequest(input);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+  const logout = useCallback(async () => {
+    await logoutRequest();
+    setUser(null);
+  }, []);
+  const updateUser = useCallback((patch: Partial<AuthUser>) => {
+    const nextUser = patchSessionUser(patch);
+    if (nextUser) {
+      setUser(nextUser);
+    }
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({
-      user,
-      ready,
-      login: async (email, password) => {
-        const nextUser = await loginRequest(email, password);
-        setUser(nextUser);
-        return nextUser;
-      },
-      register: async (input) => {
-        const nextUser = await registerRequest(input);
-        setUser(nextUser);
-        return nextUser;
-      },
-      logout: async () => {
-        await logoutRequest();
-        setUser(null);
-      },
-      updateUser: (patch) => {
-        const nextUser = patchSessionUser(patch);
-        if (nextUser) {
-          setUser(nextUser);
-        }
-      },
-    }),
-    [user, ready]
+    () => ({ user, ready, login, register, logout, updateUser }),
+    [user, ready, login, register, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

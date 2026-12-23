@@ -1,0 +1,27 @@
+{
+  "id": "foundations-008",
+  "slug": "understanding-asset-classes",
+  "title": "Understanding asset classes",
+  "level": "beginner",
+  "module": "investment-assets",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "estimatedMinutes": 1,
+  "prerequisites": [
+    "foundations-007"
+  ],
+  "topics": [
+    "asset"
+  ],
+  "sources": [
+    "invest"
+  ],
+  "glossaryTerms": [
+    "asset"
+  ],
+  "visualPlaceholders": [
+    "foundations-008-visual-01"
+  ],
+  "interactiveComponents": []
+}

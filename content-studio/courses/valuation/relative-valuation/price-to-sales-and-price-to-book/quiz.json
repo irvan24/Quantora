@@ -1,0 +1,90 @@
+{
+  "lessonId": "valuation-030",
+  "version": 2,
+  "questions": [
+    {
+      "id": "valuation-030-q01",
+      "objective": "Calculate P/S",
+      "prompt": "A company has €120 of common market capitalization and €80 annual revenue. What is P/S?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.50×"
+        },
+        {
+          "id": "b",
+          "text": "0.67×"
+        },
+        {
+          "id": "c",
+          "text": "2.00×"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Divide common market value by sales. Reversing the quotient gives 0.67×."
+    },
+    {
+      "id": "valuation-030-q02",
+      "objective": "Calculate P/B",
+      "prompt": "If common market capitalization is €120 and book equity is €60, what is P/B?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.50×"
+        },
+        {
+          "id": "b",
+          "text": "2.00×"
+        },
+        {
+          "id": "c",
+          "text": "0.50×"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The denominator is book equity, not sales. €120 ÷ €60 = 2.00×."
+    },
+    {
+      "id": "valuation-030-q03",
+      "objective": "Compare accounting and economics",
+      "prompt": "Two software businesses have equal P/B, but one recognizes qualifying development costs as an asset and the other expenses them. What should you check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the last share price for each."
+        },
+        {
+          "id": "b",
+          "text": "Whether the share counts are identical."
+        },
+        {
+          "id": "c",
+          "text": "How capitalization and later expense affect book equity and comparability."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Recognition can change the book balance independently of similar customer economics. A share price alone cannot explain the difference."
+    },
+    {
+      "id": "valuation-030-q04",
+      "objective": "Interpret P/S with leverage",
+      "prompt": "Two otherwise similar companies report the same sales, but one has far more debt. What makes P/S an incomplete comparison?",
+      "options": [
+        {
+          "id": "a",
+          "text": "P/S automatically adds all debt."
+        },
+        {
+          "id": "b",
+          "text": "The numerator covers common equity, while sales support the operating business."
+        },
+        {
+          "id": "c",
+          "text": "P/S uses profit after interest as its denominator."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A difference in financing can change equity quotes relative to operating scale. Compare EV/revenue or reconcile capital structures."
+    }
+  ]
+}

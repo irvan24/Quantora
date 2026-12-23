@@ -1,0 +1,36 @@
+{
+  "id": "understanding-businesses",
+  "title": "Understanding Businesses",
+  "level": "financial-analysis",
+  "difficulty": "Beginner",
+  "order": 1,
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "overview": "overview.md",
+  "objectives": [
+    "Trace how a business earns money and where to verify that explanation."
+  ],
+  "lessons": [
+    {
+      "id": "financial-analysis-013",
+      "slug": "business-models",
+      "metadata": "business-models/metadata.json"
+    },
+    {
+      "id": "financial-analysis-014",
+      "slug": "revenue-and-cost-structure",
+      "metadata": "revenue-and-cost-structure/metadata.json"
+    },
+    {
+      "id": "financial-analysis-015",
+      "slug": "corporate-structure",
+      "metadata": "corporate-structure/metadata.json"
+    },
+    {
+      "id": "financial-analysis-016",
+      "slug": "financial-reports",
+      "metadata": "financial-reports/metadata.json"
+    }
+  ]
+}

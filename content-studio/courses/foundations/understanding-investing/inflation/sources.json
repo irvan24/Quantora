@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ecb-inflation",
+    "publisher": "European Central Bank",
+    "title": "What is inflation?",
+    "url": "https://www.ecb.europa.eu/ecb-and-you/explainers/tell-me-more/html/what_is_inflation.en.html",
+    "locator": "Broad increase in prices; Different people buy different things; Compare the price of the shopping basket",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "Euro area; general concepts only",
+    "licenseOrTerms": "ECB copyright conditions include attribution, conditions on modification and linking without framing; no ECB content reproduced. https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "P1",
+      "P2"
+    ]
+  },
+  {
+    "id": "bls-cpi",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "title": "Math calculations to better utilize CPI data",
+    "url": "https://www.bls.gov/cpi/factsheets/cpi-math-calculations.pdf",
+    "locator": "Percent changes and Purchasing power (p. 2)",
+    "accessedOn": "2026-12-19",
+    "editionOrDate": null,
+    "jurisdiction": "United States; method only",
+    "licenseOrTerms": "BLS public domain except previously copyrighted photos and illustrations; emblem excluded; attribution requested. https://www.bls.gov/bls/linksite.htm",
+    "reuseDecision": "Link and explain factual concepts in original language. No source text, examples, datasets or visuals reproduced.",
+    "accessStatus": "consulted",
+    "claimIds": [
+      "P2",
+      "P3"
+    ]
+  }
+]

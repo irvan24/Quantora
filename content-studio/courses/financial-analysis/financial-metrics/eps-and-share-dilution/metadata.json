@@ -1,0 +1,35 @@
+{
+  "id": "financial-analysis-049",
+  "slug": "eps-and-share-dilution",
+  "module": "financial-metrics",
+  "language": "en",
+  "level": "beginner",
+  "status": "draft",
+  "version": 1,
+  "prerequisites": [
+    "financial-analysis-021"
+  ],
+  "interactiveComponents": [],
+  "title": "EPS & Share Dilution",
+  "estimatedMinutes": 3,
+  "topics": [
+    "basic-eps",
+    "diluted-eps",
+    "weighted-average-shares"
+  ],
+  "sources": [
+    "fasb-eps",
+    "fasb-update",
+    "msft-10k",
+    "ias33"
+  ],
+  "glossaryTerms": [
+    "basic-eps",
+    "weighted-average-shares",
+    "diluted-eps",
+    "antidilutive"
+  ],
+  "visualPlaceholders": [
+    "financial-analysis-049-visual-01"
+  ]
+}

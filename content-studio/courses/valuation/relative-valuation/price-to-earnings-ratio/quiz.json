@@ -1,0 +1,90 @@
+{
+  "lessonId": "valuation-029",
+  "version": 2,
+  "questions": [
+    {
+      "id": "valuation-029-q01",
+      "objective": "Read the window",
+      "prompt": "At the same quotation, which P/E uses an earnings estimate for the next fiscal year?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trailing twelve-month P/E"
+        },
+        {
+          "id": "b",
+          "text": "Forward next-fiscal-year P/E"
+        },
+        {
+          "id": "c",
+          "text": "Closing P/B"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The forward denominator is a forecast. Trailing uses reported earnings and P/B uses book equity."
+    },
+    {
+      "id": "valuation-029-q02",
+      "objective": "Calculate P/E",
+      "prompt": "What is P/E for a €24 fictional share with €2 of comparable annual EPS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "12×"
+        },
+        {
+          "id": "b",
+          "text": "22×"
+        },
+        {
+          "id": "c",
+          "text": "48×"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Divide €24 by €2. The ratio expresses euro price per euro of earnings."
+    },
+    {
+      "id": "valuation-029-q03",
+      "objective": "Interpret an unusually low multiple",
+      "prompt": "One company reports a one-off gain that raises already-positive EPS while its price is unchanged. What can happen to trailing P/E?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It must rise."
+        },
+        {
+          "id": "b",
+          "text": "It cannot change without a new quote."
+        },
+        {
+          "id": "c",
+          "text": "It falls because the reported earnings denominator rises."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "One-off earnings can depress a ratio even when recurring performance is unchanged. Compare adjusted measures on the same definition if used."
+    },
+    {
+      "id": "valuation-029-q04",
+      "objective": "Check the denominator",
+      "prompt": "A company’s EPS changes from +€1 to −€1 while price stays positive. How should the new P/E be interpreted?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A negative reading is proof of a bargain."
+        },
+        {
+          "id": "b",
+          "text": "The loss makes P/E unsuitable for simple relative ranking."
+        },
+        {
+          "id": "c",
+          "text": "The ratio remains positive because price is positive."
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A positive price divided by a loss gives a negative quotient, which does not represent a price for positive earnings."
+    }
+  ]
+}

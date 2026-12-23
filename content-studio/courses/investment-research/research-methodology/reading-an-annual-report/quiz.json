@@ -1,0 +1,90 @@
+{
+  "lessonId": "investment-research-042",
+  "version": 2,
+  "questions": [
+    {
+      "id": "investment-research-042-q01",
+      "objective": "Match source to claim",
+      "prompt": "A news report says consolidated sales doubled. Its link points to sales of one product. Where should you verify the group-wide claim?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The issuer's consolidated statements for both matched periods"
+        },
+        {
+          "id": "b",
+          "text": "A second story quoting the same report"
+        },
+        {
+          "id": "c",
+          "text": "The latest quote chart"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The product disclosure has a different scope. The consolidated statements answer the group-wide question."
+    },
+    {
+      "id": "investment-research-042-q02",
+      "objective": "Locate receivables context",
+      "prompt": "Which 10-K location gives recognized receivables and their accounting notes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The cover page"
+        },
+        {
+          "id": "b",
+          "text": "Item 8"
+        },
+        {
+          "id": "c",
+          "text": "Item 1 alone"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Item 8 covers statements and supplementary data, including notes."
+    },
+    {
+      "id": "investment-research-042-q03",
+      "objective": "Interpret an amendment",
+      "prompt": "A 10-K/A appears after your source. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assume all annual figures were replaced."
+        },
+        {
+          "id": "b",
+          "text": "Discard the original filing without reading anything."
+        },
+        {
+          "id": "c",
+          "text": "Read the amendment and identify what it changes."
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The amendment may address an issue outside the figures being checked."
+    },
+    {
+      "id": "investment-research-042-q04",
+      "objective": "Separate dates",
+      "prompt": "Microsoft FY2025 ended 30 June 2025 and its 10-K was filed 30 July 2025. Which date identifies the fiscal year-end?",
+      "options": [
+        {
+          "id": "a",
+          "text": "30 June 2025"
+        },
+        {
+          "id": "b",
+          "text": "30 July 2025"
+        },
+        {
+          "id": "c",
+          "text": "The date you opened EDGAR"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The period end describes the accounts. Filing and retrieval dates address publication and access."
+    }
+  ]
+}
