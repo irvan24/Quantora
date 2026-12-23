@@ -2,7 +2,7 @@ from app.services.chat_service import ChatService
 from app.services.citations import financial_metadata, publish_citations
 from app.services.financial_provenance import attach_financial_provenance
 from app.workflows.deep_research.research import financial_observations
-from types import SimpleNamespace
+from app.core.telemetry import GenerationMetrics
 
 
 def record():
@@ -31,8 +31,9 @@ def test_standard_chat_and_deep_research_share_sec_evidence():
     assert identifier.startswith("sec-edgar:")
     assert financial_observations(result, {"id": "test"})[0]["sources"] == evidence
     rendered = ChatService._render_financial([result], False, evidence)
-    metrics = SimpleNamespace(citation_stats={})
+    metrics = GenerationMetrics("sec-financial-test", False, 0, 0)
     assert "[1](#sapio-cite-1)" in publish_citations(rendered, evidence, metrics)
+    assert metrics.evidence_ledger[identifier]["role"] == "cited"
     citation = metrics.citations[0]
     assert citation.provider == "SEC_EDGAR"
     assert citation.documentIdentifier == "0000320193-25-000050"
