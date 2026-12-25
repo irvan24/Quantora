@@ -1,8 +1,17 @@
+from typing import Literal
+
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    llm_provider: Literal["bedrock", "deepinfra"] = "bedrock"
+    deepinfra_model: Literal["deepseek-ai/DeepSeek-V4.1-Flash-1214"] = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+    deepinfra_api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+    deepinfra_reasoning_effort: Literal["none", "low", "medium", "high"] = "none"
+    sapio_public_demo: bool = False
+    sapio_runtime: Literal["local", "production"] = "production"
+    sapio_citation_diagnostic: bool = False
     llm_model: str = Field(default="eu.amazon.nova-lite-v1:0", min_length=1)
     bedrock_region: str = Field(default="eu-west-3", min_length=1)
     bedrock_aws_profile: str | None = None
@@ -55,10 +64,26 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_context_budget(self):
+        if self.sapio_citation_diagnostic and self.sapio_runtime != "local":
+            raise ValueError("Citation diagnostics are local-only")
+        if self.llm_provider == "deepinfra" and not self.sapio_public_demo:
+            raise ValueError("DeepInfra must run in an isolated SAPIO_PUBLIC_DEMO deployment")
+        if self.sapio_public_demo and (not self.sapio_chat_service_key or self.langsmith_tracing):
+            raise ValueError("Public demo requires interservice authentication and disabled external tracing")
         if self.sapio_chat_service_key is not None:
             value = self.sapio_chat_service_key.get_secret_value()
             if not (32 <= len(value) <= 256 and all("!" <= char <= "~" for char in value)):
                 raise ValueError("SAPIO_CHAT_SERVICE_KEY requires 32–256 visible ASCII characters")
+        if self.llm_provider == "deepinfra":
+            # Nova-era defaults leave too little room for tool results and synthesis.
+            if self.llm_context_window < 32768:
+                self.llm_context_window = 32768
+            if self.llm_max_output_tokens < 2048:
+                self.llm_max_output_tokens = 2048
+            if self.llm_max_tool_rounds < 5:
+                self.llm_max_tool_rounds = 5
+            if self.llm_max_tool_calls < 8:
+                self.llm_max_tool_calls = 8
         if self.llm_max_output_tokens + self.llm_context_safety_tokens >= self.llm_context_window:
             raise ValueError("The context window must leave room for the prompt")
         return self

@@ -72,6 +72,8 @@ metrics or periods. Missing values are not zero. To compute a change from
 retrieved observations, fetch two values for the same listing, metric, period
 type and currency. Use calculate_percentage_change with the earlier value
 first. Do not use other calculators for provider-reported observations.
+Quote retrieved statement values exactly, with their fiscal year and currency.
+calculate_percentage_change cannot compare two different companies.
 """
 
 CONVERSATION_PROMPT = """

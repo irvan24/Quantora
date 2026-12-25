@@ -2,22 +2,10 @@
 
 import { PanelLeftClose, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { Conversation } from "@/lib/sapio-api";
+import { groupConversations } from "./conversation-groups";
 import type { SapioHistory } from "./use-sapio-history";
 
 export const iconButton = "size-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-link";
-
-function dayNumber(date: Date) {
-  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
-}
-
-function heading(value: string) {
-  const days = dayNumber(new Date()) - dayNumber(new Date(value));
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days <= 7) return "Previous 7 days";
-  if (days <= 30) return "Previous 30 days";
-  return "Older";
-}
 
 export function SapioHistoryPanel({ history, activeId, onClose, onNew, onSelect, onEdit, drawer = false }: {
   history: SapioHistory;
@@ -29,13 +17,7 @@ export function SapioHistoryPanel({ history, activeId, onClose, onNew, onSelect,
   drawer?: boolean;
 }) {
   const CloseIcon = drawer ? X : PanelLeftClose;
-  const groups = new Map<string, Conversation[]>();
-  for (const item of history.items) {
-    const label = heading(item.updatedAt);
-    const group = groups.get(label);
-    if (group) group.push(item);
-    else groups.set(label, [item]);
-  }
+  const groups = groupConversations(history.items);
 
   return (
     <div className="flex h-full min-h-0 flex-col">

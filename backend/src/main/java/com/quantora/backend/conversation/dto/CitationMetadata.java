@@ -25,6 +25,7 @@ public final class CitationMetadata {
     private static final Pattern MARKER = Pattern.compile("\\[([1-9][0-9]?)\\]\\(#sapio-cite-([1-9][0-9]?)\\)");
 
     public static boolean matchesAnswer(String answer, JsonNode citations) {
+        if (answer != null && answer.contains("[[cite:")) return false;
         var matcher = MARKER.matcher(answer);
         int expectedCount = citations == null ? 0 : citations.size();
         var seen = new HashSet<Integer>();

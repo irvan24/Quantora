@@ -18,6 +18,7 @@ public class UserPrincipal implements UserDetails {
     private final boolean enabled;
     private final boolean emailVerified;
     private final int authVersion;
+    private final boolean anonymous;
 
     private UserPrincipal(
             Long id,
@@ -26,7 +27,8 @@ public class UserPrincipal implements UserDetails {
             Role role,
             boolean enabled,
             boolean emailVerified,
-            int authVersion
+            int authVersion,
+            boolean anonymous
     ) {
         this.id = id;
         this.email = email;
@@ -35,6 +37,7 @@ public class UserPrincipal implements UserDetails {
         this.enabled = enabled;
         this.emailVerified = emailVerified;
         this.authVersion = authVersion;
+        this.anonymous = anonymous;
     }
 
     public static UserPrincipal from(User user) {
@@ -45,7 +48,8 @@ public class UserPrincipal implements UserDetails {
                 user.getRole(),
                 user.getDeletedAt() == null,
                 user.isEmailVerified(),
-                user.getAuthVersion()
+                user.getAuthVersion(),
+                user.isAnonymous()
         );
     }
 
@@ -63,6 +67,10 @@ public class UserPrincipal implements UserDetails {
 
     public int getAuthVersion() {
         return authVersion;
+    }
+
+    public boolean isAnonymous() {
+        return anonymous;
     }
 
     @Override

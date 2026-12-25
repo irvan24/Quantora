@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bookmark, BookOpen, FileText, House, Map, Moon, PanelLeftClose, PanelLeftOpen,
-  PieChart, Search, Settings, Sparkles, Star, Sun, X, type LucideIcon,
+  PieChart, Search, Sparkles, Star, Sun, X, type LucideIcon,
 } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { platformContextFor, stagePlatformQuestion } from "@/lib/sapio-platform";
@@ -112,7 +112,6 @@ export function AppSidebar({ user, onClose }: {
       </nav>
 
       <div className="mt-auto flex flex-col gap-0.5 pt-2">
-        <NavItem href="/settings" label="Settings" icon={Settings} onClick={onClose} compact={compact} />
         <button type="button" className={itemClass()} aria-label={themeLabel} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
           <Sun size={18} strokeWidth={1.7} aria-hidden="true" className="shrink-0 sapio-light:hidden" />
           <Moon size={18} strokeWidth={1.7} aria-hidden="true" className="hidden shrink-0 sapio-light:block" />

@@ -45,6 +45,7 @@ public class PasswordResetService {
     public Optional<String> requestReset(String email) {
         Optional<User> user = userRepository.findByEmailIgnoreCase(email)
                 .filter(u -> u.getDeletedAt() == null)
+                .filter(u -> !u.isAnonymous())
                 .filter(u -> u.getPassword() != null && !u.getPassword().isBlank());
         if (user.isEmpty()) {
             return Optional.empty();

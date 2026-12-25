@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import Markdown from "react-markdown";
 import { IncompleteStreamError, readSapioEvents } from "../src/lib/sapio-sse.ts";
 import { canSend, frenchChat, httpFailure, mergeMessages, sapioScope, streamFailureDetail } from "../src/lib/sapio-state.ts";
-import { sapioMarkdownOptions } from "../src/lib/sapio-markdown.ts";
+import { normalizeSapioMarkdown, sapioMarkdownOptions } from "../src/lib/sapio-markdown.ts";
 
 import { forgetConversationContext, readConversationContext, rememberConversationContext } from "../src/lib/sapio-platform.ts";
 
@@ -128,6 +128,23 @@ test("validates composer input, route scope and safe HTTP recovery", () => {
   assert.equal(sapioScope("/home"), undefined);
   assert.equal(httpFailure(404).retryable, false);
   assert.equal(httpFailure(409).retryable, true);
+});
+
+test("restores collapsed markdown lists and renders headings, quotes and bold", () => {
+  const collapsed = "Voici ce que je peux faire: **Expliquer** - Définir une notion. - Donner un exemple. **Analyser** - Lire un 10-K.";
+  const restored = normalizeSapioMarkdown(collapsed);
+  assert.match(restored, /\*\*Expliquer\*\*\n- Définir/);
+  assert.match(restored, /\n- Donner un exemple/);
+  assert.match(restored, /\n\n\*\*Analyser\*\*\n- Lire un 10-K/);
+  const markup = renderToStaticMarkup(createElement(Markdown, sapioMarkdownOptions, restored
+    + "\n\n## Suite\n\n> Citation utile\n\n| A | B |\n| - | - |\n| 1 | 2 |"));
+  assert.match(markup, /<strong>Expliquer<\/strong>/);
+  assert.match(markup, /<ul>/);
+  assert.match(markup, /<li>Définir une notion\.<\/li>/);
+  assert.match(markup, /<h2>Suite<\/h2>/);
+  assert.match(markup, /<blockquote>/);
+  assert.match(markup, /<table>/);
+  assert.doesNotMatch(markup, /\*\*Expliquer\*\*| - Définir/);
 });
 
 test("renders tables and code but discards model HTML, remote images and unsafe links", () => {

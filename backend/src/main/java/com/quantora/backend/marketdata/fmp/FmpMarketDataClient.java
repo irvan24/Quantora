@@ -145,12 +145,13 @@ public class FmpMarketDataClient implements MarketDataClient {
     public FinancialRead.Batch<FinancialRead.Fact> fetchFacts(
             String symbol, StatementPeriod period, FinancialRead.Metric metric) {
         String endpoint = switch (metric) {
-            case revenue, net_income -> "/income-statement";
+            case revenue, operating_income, net_income -> "/income-statement";
             case total_assets, total_liabilities -> "/balance-sheet-statement";
             case operating_cash_flow, capital_expenditure -> "/cash-flow-statement";
         };
         String field = switch (metric) {
             case revenue -> "revenue";
+            case operating_income -> "operatingIncome";
             case net_income -> "netIncome";
             case total_assets -> "totalAssets";
             case total_liabilities -> "totalLiabilities";

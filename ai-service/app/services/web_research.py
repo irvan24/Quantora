@@ -5,12 +5,11 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from app.services.evidence_routing import FOLLOWUP, MACRO, UNRESOLVED
+from app.services.domain import FOLLOWUP as DOMAIN_FOLLOWUP, REFERENCE, normalize
+from app.services.evidence_routing import FOLLOWUP, MACRO, NEWS, NON_ISSUER_WORDS, PROPER_NAME, UNRESOLVED
 from app.services.trusted_sources import Category
 from app.tools.web_search import WEB_CALL_LIMITS, public_url
 
-NEWS = re.compile(
-    r"\b(?:news|headline|announced|announcement|press release|communiqu[eé]|actualit[eé]s?)\b", re.I)
 POLICY = re.compile(
     r"\b(?:fomc|federal reserve|fed funds|ecb|bce|interest rates?|taux directeur|monetary policy|"
     r"politique mon[eé]taire)\b", re.I)
@@ -32,6 +31,14 @@ STOP = frozenset({
     "that", "this", "with", "from", "what", "when", "where", "which", "have", "been",
     "latest", "current", "about", "their", "there", "would", "could", "should",
     "dans", "pour", "avec", "quel", "quelle", "quels", "quelles", "dernier", "actuelle",
+})
+QUESTION_NAMES = frozenset({
+    "What", "Which", "Who", "How", "Why", "When", "Where", "Compare", "Give", "Find",
+    "Search", "Explain", "Please", "Can", "Could", "Would", "Should", "Does", "Did",
+    "The", "This", "That", "These", "Those", "Latest", "Current",
+    "Quels", "Quelle", "Quelles", "Quel", "Quoi", "Comment", "Pourquoi", "Combien",
+    "Comparez", "Comparer", "Donne", "Donnez", "Explique", "Expliquez", "Peux",
+    "Voici", "Dans", "Pour", "Avec", "Les", "Des", "Une", "Cette", "Cet",
 })
 
 
@@ -127,6 +134,40 @@ def seed_prior_sources(state, prior_evidence: list[dict]) -> None:
             "publication_date": item.get("publicationDate"),
             "excerpts": [],
         })
+
+
+def _tokens(text: str) -> set[str]:
+    return {token.casefold() for token in TOKEN.findall(text or "") if token.casefold() not in STOP}
+
+
+def _issuers(text: str) -> set[str]:
+    return {name.casefold() for name in PROPER_NAME.findall(text or "")
+            if name not in NON_ISSUER_WORDS and name not in QUESTION_NAMES}
+
+
+def prior_evidence_relevant(question: str, prior_evidence: list[dict], previous_user: str = "") -> bool:
+    """Reuse last-turn snapshots only when the current question still depends on them."""
+    if not prior_evidence:
+        return False
+    text = question or ""
+    asked_issuers = _issuers(text)
+    previous_issuers = _issuers(previous_user)
+    identity = " ".join(
+        str(item.get(key) or "")
+        for item in prior_evidence
+        for key in ("title", "url", "section", "documentIdentifier")
+    )
+    known_issuers = previous_issuers | _issuers(identity)
+    # A newly named company is a subject change even if an older filing mentions that name.
+    if asked_issuers and previous_issuers and asked_issuers.isdisjoint(previous_issuers):
+        return False
+    if asked_issuers and asked_issuers.isdisjoint(known_issuers):
+        return False
+    if (PRIOR_ASK.search(text) or FOLLOWUP.search(text) or UNRESOLVED.search(text)
+            or DOMAIN_FOLLOWUP.fullmatch(normalize(text)) or REFERENCE.search(text)):
+        return True
+    known = _tokens(previous_user) | _tokens(identity)
+    return bool(_tokens(text) & known)
 
 
 def prior_web_relevant(question: str, discovered: dict[str, dict]) -> bool:

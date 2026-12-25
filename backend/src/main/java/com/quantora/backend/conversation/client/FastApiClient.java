@@ -178,7 +178,7 @@ public class FastApiClient implements AutoCloseable {
         if (priorEvidence != null && !priorEvidence.isEmpty()) fields.put("prior_evidence", priorEvidence);
         String payload = json.writeValueAsString(fields);
         Long documentOwner = documentSearchEnabled && documentsAllowed ? owner : null;
-        String grant = publicData != null ? null : financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos), documentOwner, learnTools);
+        String grant = financialGrants.issue(requestId, java.time.Duration.ofNanos(generationNanos), documentOwner, learnTools);
         var request = requestTemplate.copy().header("X-Request-ID", requestId.toString())
                 .header("X-Chat-Activity", "1")
                 .header("X-Sapio-Web-Search", webSearchAllowed ? "1" : "0")

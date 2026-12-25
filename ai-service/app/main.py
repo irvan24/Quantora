@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 import asyncio
 import os
 
+import httpx
+
 from botocore.exceptions import BotoCoreError, ClientError
 
 from fastapi import FastAPI, Request, status
@@ -21,9 +23,10 @@ from app.workflows.deep_research.api import research_lifespan, router as researc
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     trusted_sources()
-    await financial_client.open()
+    inference = chat_service.llm if settings.llm_provider == "deepinfra" else None
     storage = None
     try:
+        await financial_client.open()
         if settings.sapio_document_search_enabled:
             storage = RagStorageClient.from_settings(settings)
             chat_service.tools.document_storage = storage
@@ -40,6 +43,10 @@ async def lifespan(_app: FastAPI):
             chat_service.tools.document_storage = None
             await storage.aclose()
         await financial_client.close()
+        if inference is not None:
+            await inference.client.aclose()
+            chat_service.__dict__.pop("llm", None)
+            chat_service.__dict__.pop("chain", None)
 
 
 app = FastAPI(title="Sapio AI service", description="API for Sapio AI service", lifespan=lifespan)
@@ -62,8 +69,16 @@ async def validation_error(_request: Request, exc: RequestValidationError):
 def health_check():
     return {"status": "healthy"}
 
-@app.get("/ready", responses={503: {"description": "Configured Bedrock model is unavailable"}})
+@app.get("/ready", responses={503: {"description": "Configured inference provider is unavailable"}})
 async def readiness_check():
+    if settings.llm_provider == "deepinfra":
+        try:
+            if await chat_service.llm.ready():
+                return {"status": "ready", "provider": "deepinfra", "model": "available"}
+        except (ValueError, KeyError, TypeError, AttributeError, httpx.HTTPError):
+            pass
+        return JSONResponse({"status": "deepinfra_unavailable"}, status_code=503)
+
     def model_status():
         model = chat_service.llm
         control = model.bedrock_client

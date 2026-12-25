@@ -4,7 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { Children, type ReactNode, useId, useState } from "react";
 import Markdown from "react-markdown";
 import { SparkleIcon } from "@/components/icons";
-import { sapioMarkdownOptions } from "@/lib/sapio-markdown";
+import { normalizeSapioMarkdown, sapioMarkdownOptions } from "@/lib/sapio-markdown";
 import { PlatformCards } from "./platform-cards";
 import { AgentThinking } from "./agent-thinking";
 import { CitationSource, CitationSources } from "./citation-sources";
@@ -77,7 +77,7 @@ export function SapioMessage({ message, streaming = false, activity, conversatio
             table: ({ children }) => <div className="sapio-table my-4 overflow-x-auto"><table>{children}</table></div>,
             td: ({ children }) => <td className={numericCell(textOf(children)) ? "sapio-numeric" : undefined}>{children}</td>,
             th: ({ children }) => <th className={numericCell(textOf(children)) ? "sapio-numeric" : undefined}>{children}</th>,
-          }}>{message.content}</Markdown> : streaming ? (
+          }}>{normalizeSapioMarkdown(message.content)}</Markdown> : streaming ? (
             <p className="text-sm text-muted">{french ? "Préparation de la réponse…" : "Preparing the response…"}</p>
           ) : null}
         </div>

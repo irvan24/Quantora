@@ -102,6 +102,27 @@ public class UserService {
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new InvalidCurrentPasswordException();
         }
+        retireAccount(user);
+        authCookieService.clearAuthCookies(response);
+    }
+
+    /**
+     * Soft-deletes an inactive guest and asks each module to drop the data it owns.
+     * Used by the scheduled public-demo cleanup; there is no password to check.
+     */
+    @Transactional
+    public void purgeAnonymousAccount(Long userId) {
+        User user = userRepository.findById(userId)
+                .filter(account -> account.getDeletedAt() == null && account.isAnonymous())
+                .orElse(null);
+        if (user == null) {
+            return;
+        }
+        retireAccount(user);
+    }
+
+    private void retireAccount(User user) {
+        Long userId = user.getId();
         events.publishEvent(new AccountDeletedEvent(userId));
         user.setDeletedAt(LocalDateTime.now());
         user.setFirstName(null);
@@ -112,11 +133,12 @@ public class UserService {
         user.setEmailVerifiedAt(null);
         user.setOnboardingCompleted(false);
         user.setAuthVersion(user.getAuthVersion() + 1);
+        user.setAnonymous(false);
+        user.setDemoIp(null);
         userRepository.save(user);
         refreshTokenService.deleteAllForUser(userId);
         passwordResetService.deleteForUser(userId);
         emailVerificationService.deleteForUser(userId);
-        authCookieService.clearAuthCookies(response);
     }
 
 }

@@ -428,3 +428,48 @@ RAG storage settings and a short-lived, request-bound grant for the caller's
 document scope. `SAPIO_DOCUMENT_RERANKING_ENABLED=true` on FastAPI optionally
 enables local reranking for this tool. Tool evidence is bounded by the chat
 context budget.
+
+### DeepInfra sur Lucille
+
+Le service utilise Bedrock par défaut. Pour sélectionner
+`deepseek-ai/DeepSeek-V4.1-Flash-1214`, configurez **une pile de démo isolée**
+avec `LLM_PROVIDER=deepinfra`, `SAPIO_PUBLIC_DEMO=true` et
+`DEEPINFRA_API_KEY` injectée depuis le gestionnaire de secrets.
+`SAPIO_CHAT_SERVICE_KEY` doit correspondre à la clé Spring. Les
+traces LangSmith doivent rester désactivées. Le modèle et l’hôte DeepInfra
+sont épinglés dans le code. `DEEPINFRA_REASONING_EFFORT` est à `none`
+par défaut. La boucle demande `low` sur les tours documentaires après
+collecte. Les délais et limites habituels restent configurables.
+
+Le mode démo doit avoir sa propre base, ses comptes, ses clés interservices
+et, si utilisé, son propre schéma de checkpoints Deep Research. Déployez
+Spring et FastAPI ensemble. Le chat et Deep Research utilisent les routes
+RAG publiques dans ce mode. Spring y consomme le droit de lecture sans
+utiliser l'identité du propriétaire dans la requête SQL. Seuls les contenus
+Learn publiés, approuvés et indexés comme publics sont éligibles. Les dépôts
+SEC publics restent accessibles par le tool EDGAR. L’indexeur SEC existant
+crée des documents privés et ceux-ci sont exclus du RAG de démo.
+Les comptes privés, documents propriétaires et conversations de la
+plateforme principale ne doivent pas être importés dans cette pile.
+
+Conservez les quotas et rate limits Spring et provisionnez une clé DeepInfra
+dédiée à la démo, avec un budget fournisseur vérifié. Affectez un quota
+documentaire et web explicite aux comptes de démo. Le quota documentaire
+gratuit par défaut est nul. Les limites par compte ne constituent pas
+un plafond global de dépense. Activez Parallel, SEC, FMP et le stockage
+RAG avec leurs réglages habituels uniquement si leurs droits de
+réutilisation couvrent la démo. Alimentez l’index public avec du contenu
+Learn approuvé et une empreinte d’embedding identique à celle du service.
+
+`GET /ready` vérifie la présence du modèle au catalogue sans inférence
+facturée. Cela ne confirme pas le droit d’inférence. Les compteurs du
+flux DeepInfra alimentent le journal structuré en tokens et, si fourni,
+coût estimé par le fournisseur. Les générations interrompues peuvent
+ne pas livrer de métriques. Utilisez la facturation du fournisseur comme
+source définitive. Les événements frontend restent les étapes et appels
+d’outils enregistrés dans Sapio.
+
+Avant publication, validez les usages, exceptions de rétention, sous-traitants,
+lieux de traitement et conditions applicables pour la démo avec les comptes
+fournisseurs. [DeepInfra API](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1214/api) ·
+[Conditions](https://deepinfra.com/terms) · [Confidentialité](https://deepinfra.com/privacy)

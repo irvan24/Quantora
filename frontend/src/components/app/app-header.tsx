@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 import { navigation, railButton } from "@/components/app/app-sidebar";
 import { InstrumentSearch } from "@/components/app/instrument-search";
 import { researchSections } from "@/components/research/research-sections";
+import { useConversations } from "@/components/sapio-ai/conversations-provider";
+import { isPublicDemo } from "@/lib/demo";
+import { openDemoWelcome } from "@/lib/demo-welcome";
+import { sapioScope } from "@/lib/sapio-state";
 
 function getBreadcrumb(pathname: string) {
   const [section, detail, subsection, leaf] = pathname.split("/").filter(Boolean);
@@ -29,7 +33,33 @@ function getBreadcrumb(pathname: string) {
   return { label };
 }
 
-export function AppHeader({ onMenu }: { onMenu: () => void }) {
+function DemoHeader({ onMenu }: { onMenu: () => void }) {
+  const pathname = usePathname();
+  const { history, activeId } = useConversations();
+  const conversation = history.items.find((item) => item.id === activeId);
+  const title = pathname.startsWith("/settings")
+    ? "Settings"
+    : conversation?.title ?? (sapioScope(pathname) ? "Conversation" : "Sapio AI");
+
+  return (
+    <header className="flex h-11 shrink-0 items-center gap-2 px-1 md:px-2">
+      <button type="button" className={`${railButton} size-9 justify-center md:hidden`} aria-label="Open navigation" aria-haspopup="dialog" aria-controls="sapio-navigation" onClick={onMenu}>
+        <Menu size={19} aria-hidden="true" />
+      </button>
+      <Link href="/sapio-ai" className="rounded-sm px-1 text-[17px] font-extrabold tracking-tight md:hidden">Sapio</Link>
+      <h1 className="min-w-0 truncate text-sm font-medium text-secondary">{title}</h1>
+      <button
+        type="button"
+        onClick={openDemoWelcome}
+        className="ml-auto shrink-0 rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-surface-raised hover:text-foreground focus-visible:outline-2 focus-visible:outline-link"
+      >
+        About this demo
+      </button>
+    </header>
+  );
+}
+
+function PlatformHeader({ onMenu }: { onMenu: () => void }) {
   const crumb = getBreadcrumb(usePathname());
 
   return (
@@ -54,4 +84,8 @@ export function AppHeader({ onMenu }: { onMenu: () => void }) {
       </div>
     </header>
   );
+}
+
+export function AppHeader({ onMenu }: { onMenu: () => void }) {
+  return isPublicDemo() ? <DemoHeader onMenu={onMenu} /> : <PlatformHeader onMenu={onMenu} />;
 }

@@ -186,40 +186,49 @@ class SecFilingController {
 
     static Result extract(Filing filing, Request q, List<SecBusinessExtractor.Block> blocks) {
         String heading = "";
-        String section = " " + words(q.section) + " ";
         var terms = Arrays.stream((bilingual(q.query) + " " + words(q.query)).split(" "))
                 .filter(w -> w.length() >= 3).distinct().limit(24).toList();
         var headings = new LinkedHashSet<String>();
         record Hit(Passage passage, int score) {}
         var hits = new ArrayList<Hit>();
         int position = 0;
+        boolean requested = q.section != null && !q.section.isBlank();
         for (var block : blocks) {
             String text = block.text();
             if (text == null) continue;
-            if (text.length() <= 220 && ITEM.matcher(text).matches()) {
+            if (itemHeading(text)) {
                 heading = text;
                 if (headings.size() < 24) headings.add(text.substring(0, Math.min(110, text.length())));
                 continue;
             }
             if (text.length() < 32) continue;
-            boolean within = !q.section.isBlank() && (" " + words(heading) + " ").contains(section);
-            if (!q.section.isBlank() && !within) continue;
+            boolean within = requested && sectionMatches(heading, q.section);
+            if (requested && !within) continue;
             String headingWords = words(heading);
             for (int start = 0; start < Math.min(text.length(), 7200); start += 1000) {
                 String snippet = clipSnippet(text, start, 1200);
+                if (snippet.length() < 32) continue;
+                if (requested) {
+                    hits.add(new Hit(new Passage(heading, snippet, position), 1));
+                    position++;
+                    continue;
+                }
                 String normalized = " " + words(snippet) + " ";
                 String headingTokens = " " + headingWords + " ";
                 int score = (int) terms.stream().filter(w -> normalized.contains(" " + w + " ")
                         || headingTokens.contains(" " + w + " ")).count();
-                if (within) score += 2;
                 score += topicBoost(heading, q.query);
-                if (BOILERPLATE.matcher(normalized).find() || BOILERPLATE.matcher(headingWords).find()) {
+                if (heading.isBlank() && (BOILERPLATE.matcher(normalized).find() || BOILERPLATE.matcher(headingWords).find())) {
                     score -= 4;
                     if (position < 3) score -= 3;
                 }
                 hits.add(new Hit(new Passage(heading, snippet, position), score));
                 position++;
             }
+        }
+        if (requested) {
+            var best = hits.stream().limit(5).map(Hit::passage).toList();
+            return new Result(List.of(filing), List.copyOf(headings), best);
         }
         hits.sort(Comparator.comparingInt(Hit::score).reversed().thenComparingInt(hit -> hit.passage.position()));
         boolean positive = hits.stream().anyMatch(hit -> hit.score() > 0);
@@ -229,6 +238,31 @@ class SecFilingController {
                 .limit(5)
                 .map(Hit::passage).toList();
         return new Result(List.of(filing), List.copyOf(headings), best);
+    }
+
+    static boolean itemHeading(String text) {
+        if (text == null || text.length() > 220) return false;
+        if (ITEM.matcher(text).matches()) return true;
+        String compact = text.replaceAll("[\\s\\p{Z}]+", "").toLowerCase(Locale.ROOT);
+        return compact.matches("(?:part[ivx]+)?item(?:1[0-6]|[1-9][a-c]?)[.:-].+");
+    }
+
+    static boolean sectionMatches(String heading, String requested) {
+        if (heading == null || requested == null || requested.isBlank()) return false;
+        String headingWords = " " + words(heading) + " ";
+        String sectionWords = " " + words(requested) + " ";
+        if (headingWords.contains(sectionWords)) return true;
+        String headingItem = itemId(heading);
+        String requestedItem = itemId(requested);
+        return headingItem != null && headingItem.equals(requestedItem);
+    }
+
+    private static String itemId(String text) {
+        var match = Pattern.compile("(?i)\\bitem\\s*(\\d{1,2}(?:\\.\\d{2}|[a-z])?)\\b").matcher(text);
+        if (match.find()) return match.group(1).toLowerCase(Locale.ROOT);
+        String compact = text.replaceAll("[\\s\\p{Z}]+", "").toLowerCase(Locale.ROOT);
+        var compactMatch = Pattern.compile("item(\\d{1,2}(?:\\.\\d{2}|[a-z])?)").matcher(compact);
+        return compactMatch.find() ? compactMatch.group(1) : null;
     }
 
     static String clipSnippet(String text, int start, int limit) {

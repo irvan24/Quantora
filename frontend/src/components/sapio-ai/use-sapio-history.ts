@@ -12,7 +12,7 @@ type History = {
   error: boolean;
 };
 
-export function useSapioHistory() {
+export function useSapioHistory(enabled = true) {
   const [query, setQueryState] = useState("");
   const queryRef = useRef("");
   const [history, setHistory] = useState<History>({ query: "", items: [], page: -1, hasNext: false, loading: true, error: false });
@@ -39,12 +39,13 @@ export function useSapioHistory() {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     const timer = window.setTimeout(() => { void load(query, 0); }, query ? 200 : 0);
     return () => {
       window.clearTimeout(timer);
       request.current?.abort();
     };
-  }, [load, query]);
+  }, [enabled, load, query]);
 
   const reload = useCallback(() => { void load(queryRef.current, 0); }, [load]);
 

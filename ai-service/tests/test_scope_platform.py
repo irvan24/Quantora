@@ -423,10 +423,11 @@ def test_uncited_filing_prose_still_publishes_retrieved_excerpts(client, monkeyp
         "messages": [user("Summarize the reportable segments in the latest 10-K of $JNJ.")]
     })
     body = response.json()["response"]
-    assert "several segments" in body
+    assert "several segments" not in body
     assert "sapio-cite-1" in body
-    assert "Partial answer" not in body and "Verified excerpts" not in body
-    assert "three business segments" not in body
+    assert "Partial answer" in body
+    assert "three business segments" in body
+    assert "[[cite:" not in body
     assert response.json()["citations"][0]["url"] == row["url"]
 
 
@@ -545,3 +546,46 @@ def test_nova_can_omit_prose_from_explanation_decision(client, monkeypatch):
     mock_bedrock(monkeypatch, provider, enable_tools=True)
     response = client.post("/chat", json={"messages": [user("j’ai pa capté")]})
     assert "un prêt" in response.json()["response"]
+
+
+def test_public_document_batch_overlaps_local_retrieval_with_filing_read(client, monkeypatch):
+    monkeypatch.setattr(settings, "sapio_public_demo", True)
+    monkeypatch.setattr(financial_client, "http", object())
+    row = dict(symbol="CAT", company="Example", form="10-K", accession="0000000042-25-000004",
+               cik="0000000042", document="annual.htm", periodEnd="2025-12-31", filed="2026-02-01",
+               url="https://www.sec.gov/Archives/edgar/data/42/000000004225000004/annual.htm")
+    rag_started = asyncio.Event()
+    calls = []
+
+    async def fetch(name, args, metrics):
+        assert name == "inspect_filing"
+        await asyncio.wait_for(rag_started.wait(), timeout=1)
+        calls.append("filing")
+        return {"provider": "SEC_EDGAR", "retrievedAt": "2026-02-21T10:00:00Z",
+                "data": {"filings": [row], "sections": ["Item 1A"],
+                         "passages": [{"section": "Item 1A",
+                                       "text": "Customer financing costs and equipment demand vary with interest rates."}]}}
+
+    async def indexed(args, seen, metrics):
+        calls.append("index")
+        rag_started.set()
+        return {"status": "no_evidence", "untrusted_evidence": []}
+
+    def provider(request):
+        data = json.loads(request.content)
+        if data.get("tools") and not any(m["role"] == "tool" for m in data["messages"]):
+            wire = bedrock_fixture_tool_call("inspect_filing", {"form": "10-K", "symbol": "CAT", "query": "risks"})
+            wire += bedrock_fixture_tool_call("search_documents", {"query": "Learn interest rate sensitivity"})
+        else:
+            wire = bedrock_fixture_chunk("Financing costs vary with interest rates. [E1]")
+        return httpx.Response(200, content=wire + bedrock_fixture_chunk(done=True))
+
+    service = mock_bedrock(monkeypatch, provider, enable_tools=True)
+    service.tools.document_storage = object()
+    service.tools._search_documents = indexed
+    monkeypatch.setattr(financial_client, "read", fetch)
+    response = client.post("/chat", headers={"X-Financial-Grant": "fixture", "X-Document-Grant": "fixture"}, json={
+        "messages": [user("Summarize financing risks in the latest 10-K of $CAT.")],
+    })
+    assert response.status_code == 200 and "sapio-cite-1" in response.text
+    assert calls == ["index", "filing"]

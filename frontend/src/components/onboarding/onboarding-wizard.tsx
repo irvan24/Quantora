@@ -156,7 +156,7 @@ export function OnboardingWizard({ firstName }: OnboardingWizardProps) {
         return;
       }
       patchSessionUser({ onboardingCompleted: true });
-      window.location.replace("/home");
+      window.location.replace(process.env.NEXT_PUBLIC_SAPIO_PUBLIC_DEMO === "true" ? "/sapio-ai" : "/home");
     } catch (err) {
       await handleAuthError(err, "Could not save your plan.");
       setSaving(false);

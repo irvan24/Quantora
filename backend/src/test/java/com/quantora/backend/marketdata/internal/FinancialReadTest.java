@@ -148,4 +148,13 @@ class FinancialReadTest {
         }
         fmp.verify();
     }
+
+    @Test
+    void acceptsEightOrderedReadsAndRejectsTheNinth() {
+        String grant = grants.issue(requestId, Duration.ofSeconds(20));
+        for (int sequence = 1; sequence <= 8; sequence++) {
+            assertThat(grants.consume(grant, requestId.toString(), sequence)).isTrue();
+        }
+        assertThat(grants.consume(grant, requestId.toString(), 9)).isFalse();
+    }
 }

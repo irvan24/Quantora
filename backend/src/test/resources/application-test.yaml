@@ -61,6 +61,19 @@ quantora:
       expiration-ms: 1800000
       expose-token-in-response: false
       link-base-url: http://localhost:3001
+  demo:
+    enabled: false
+    sessions-per-ip-per-day: 1000
+    sessions-global-per-day: 10000
+    chat-messages-per-ip-per-day: 1000
+    web-searches-per-ip-per-month: 1000
+    document-analyses-per-ip-per-month: 1000
+    deep-research-per-ip-per-month: 1000
+    chat-messages-global-per-day: 10000
+    web-searches-global-per-month: 10000
+    document-analyses-global-per-month: 10000
+    deep-research-global-per-month: 10000
+    guest-retention: 7d
 
 SAPIO_CHAT_SERVICE_KEY: test-chat-key-for-all-spring-tests-only
 SAPIO_RAG_STORAGE_SERVICE_KEY: test-rag-storage-key-for-spring-tests

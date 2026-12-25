@@ -28,15 +28,18 @@ public class UsageQuotaService {
     private final UsageLedgerRepository ledger;
     private final GenerationSlotRepository slots;
     private final ObjectMapper json;
+    private final DemoQuotaService demoQuotas;
 
     public UsageQuotaService(ActiveUsers users, UsageQuotaProperties properties, UsageCounterRepository counters,
-                             UsageLedgerRepository ledger, GenerationSlotRepository slots, ObjectMapper json) {
+                             UsageLedgerRepository ledger, GenerationSlotRepository slots, ObjectMapper json,
+                             DemoQuotaService demoQuotas) {
         this.users = users;
         this.properties = properties;
         this.counters = counters;
         this.ledger = ledger;
         this.slots = slots;
         this.json = json;
+        this.demoQuotas = demoQuotas;
     }
 
     @Transactional(readOnly = true)
@@ -62,25 +65,30 @@ public class UsageQuotaService {
 
     @Transactional(readOnly = true)
     public PaidTools paidTools(Long userId) {
-        if (!properties.enabled()) {
-            return PaidTools.allowed();
+        User user = users.require(userId);
+        if (!properties.enabled() || demoGuest(user)) {
+            int webRemaining = demoQuotas.remaining(user, UsageOperation.WEB_SEARCH);
+            int documentRemaining = demoQuotas.remaining(user, UsageOperation.DOCUMENT_ANALYSIS);
+            return new PaidTools(webRemaining > 0, documentRemaining > 0, webRemaining, documentRemaining);
         }
         UsageSnapshot usage = snapshot(userId);
-        int webRemaining = usage.webSearches().remaining();
-        int documentRemaining = usage.documentAnalyses().remaining();
+        int webRemaining = Math.min(usage.webSearches().remaining(), demoQuotas.remaining(user, UsageOperation.WEB_SEARCH));
+        int documentRemaining = Math.min(usage.documentAnalyses().remaining(), demoQuotas.remaining(user, UsageOperation.DOCUMENT_ANALYSIS));
         return new PaidTools(webRemaining > 0, documentRemaining > 0, webRemaining, documentRemaining);
     }
 
     @Transactional
     public void consumeChat(Long userId, String clientMessageId) {
-        consume(userId, UsageOperation.CHAT_MESSAGE, clientMessageId, dayStart(), limits(planOf(users.requireForUpdate(userId))).chatMessagesPerDay(),
+        User user = users.requireForUpdate(userId);
+        consume(user, UsageOperation.CHAT_MESSAGE, clientMessageId, dayStart(), limits(planOf(user)).chatMessagesPerDay(),
                 "Daily Sapio AI message limit reached.");
     }
 
     @Transactional
     public void consumeResearch(Long userId, String clientMessageId) {
-        consume(userId, UsageOperation.DEEP_RESEARCH, clientMessageId, monthStart(),
-                limits(planOf(users.requireForUpdate(userId))).deepResearchPerMonth(),
+        User user = users.requireForUpdate(userId);
+        consume(user, UsageOperation.DEEP_RESEARCH, clientMessageId, monthStart(),
+                limits(planOf(user)).deepResearchPerMonth(),
                 "Deep Research limit reached for this month.");
     }
 
@@ -109,13 +117,13 @@ public class UsageQuotaService {
 
     @Transactional
     public void recordPaidTools(Long userId, String keyPrefix, int searches, int documents) {
-        users.requireForUpdate(userId);
-        var limits = limits(planOf(users.require(userId)));
+        User user = users.requireForUpdate(userId);
+        var limits = limits(planOf(user));
         for (int i = 0; i < searches; i++) {
-            recordOrSkip(userId, UsageOperation.WEB_SEARCH, keyPrefix + ":web:" + i, monthStart(), limits.webSearchesPerMonth());
+            recordOrSkip(user, UsageOperation.WEB_SEARCH, keyPrefix + ":web:" + i, monthStart(), limits.webSearchesPerMonth());
         }
         for (int i = 0; i < documents; i++) {
-            recordOrSkip(userId, UsageOperation.DOCUMENT_ANALYSIS, keyPrefix + ":doc:" + i, monthStart(),
+            recordOrSkip(user, UsageOperation.DOCUMENT_ANALYSIS, keyPrefix + ":doc:" + i, monthStart(),
                     limits.documentAnalysesPerMonth());
         }
     }
@@ -159,43 +167,44 @@ public class UsageQuotaService {
         return limits(planOf(user)).deepResearchPerMonth();
     }
 
-    private void consume(Long userId, UsageOperation operation, String key, LocalDate period, int limit, String message) {
-        if (!properties.enabled()) {
-            return;
+    private void consume(User user, UsageOperation operation, String key, LocalDate period, int limit, String message) {
+        Long userId = user.getId();
+        if (properties.enabled() && !demoGuest(user)) {
+            if (ledger.existsByUserIdAndOperationAndIdempotencyKey(userId, operation.name(), key)) {
+                return;
+            }
+            if (limit <= 0 || used(userId, operation, period) >= limit) {
+                throw tooMany(message, resetAt(operation));
+            }
+            try {
+                ledger.saveAndFlush(new UsageLedgerEntry(userId, operation, key, period, Instant.now()));
+            } catch (DataIntegrityViolationException duplicate) {
+                return;
+            }
+            UsageCounter counter = counters.findByUserIdAndOperationAndPeriodStart(userId, operation.name(), period)
+                    .orElseGet(() -> new UsageCounter(userId, operation, period));
+            counter.increment();
+            counters.save(counter);
         }
-        if (ledger.existsByUserIdAndOperationAndIdempotencyKey(userId, operation.name(), key)) {
-            return;
-        }
-        if (limit <= 0 || used(userId, operation, period) >= limit) {
-            throw tooMany(message, resetAt(operation));
-        }
-        try {
-            ledger.saveAndFlush(new UsageLedgerEntry(userId, operation, key, period, Instant.now()));
-        } catch (DataIntegrityViolationException duplicate) {
-            return;
-        }
-        UsageCounter counter = counters.findByUserIdAndOperationAndPeriodStart(userId, operation.name(), period)
-                .orElseGet(() -> new UsageCounter(userId, operation, period));
-        counter.increment();
-        counters.save(counter);
+        demoQuotas.consume(user, operation, key);
     }
 
-    private void recordOrSkip(Long userId, UsageOperation operation, String key, LocalDate period, int limit) {
-        if (!properties.enabled() || ledger.existsByUserIdAndOperationAndIdempotencyKey(userId, operation.name(), key)) {
-            return;
+    private void recordOrSkip(User user, UsageOperation operation, String key, LocalDate period, int limit) {
+        Long userId = user.getId();
+        if (properties.enabled() && !demoGuest(user)
+                && !ledger.existsByUserIdAndOperationAndIdempotencyKey(userId, operation.name(), key)
+                && limit > 0 && used(userId, operation, period) < limit) {
+            try {
+                ledger.saveAndFlush(new UsageLedgerEntry(userId, operation, key, period, Instant.now()));
+                UsageCounter counter = counters.findByUserIdAndOperationAndPeriodStart(userId, operation.name(), period)
+                        .orElseGet(() -> new UsageCounter(userId, operation, period));
+                counter.increment();
+                counters.save(counter);
+            } catch (DataIntegrityViolationException duplicate) {
+                return;
+            }
         }
-        if (limit <= 0 || used(userId, operation, period) >= limit) {
-            return;
-        }
-        try {
-            ledger.saveAndFlush(new UsageLedgerEntry(userId, operation, key, period, Instant.now()));
-        } catch (DataIntegrityViolationException duplicate) {
-            return;
-        }
-        UsageCounter counter = counters.findByUserIdAndOperationAndPeriodStart(userId, operation.name(), period)
-                .orElseGet(() -> new UsageCounter(userId, operation, period));
-        counter.increment();
-        counters.save(counter);
+        demoQuotas.recordOrSkip(user, operation, key);
     }
 
     private int used(Long userId, UsageOperation operation, LocalDate period) {
@@ -213,6 +222,10 @@ public class UsageQuotaService {
 
     private static AccountPlan planOf(User user) {
         return user.getPlan() == null ? AccountPlan.FREE : user.getPlan();
+    }
+
+    private static boolean demoGuest(User user) {
+        return user != null && user.isAnonymous();
     }
 
     private static UsageSnapshot.Meter meter(int limit, int used, Instant resetsAt) {

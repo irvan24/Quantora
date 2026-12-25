@@ -1,15 +1,18 @@
 "use client";
 
-import { ArrowDown, ArrowUp, BookOpen, Compass, FastForward, PanelLeftOpen, Scale, Square, Target, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Compass, FastForward, PanelLeftOpen, Square, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { SparkleIcon } from "@/components/icons";
 import { deleteConversation, renameConversation, type Conversation } from "@/lib/sapio-api";
 import { Button } from "@/components/ui/button";
+import { isPublicDemo } from "@/lib/demo";
 import { contextLabel } from "@/lib/sapio-platform";
 import { canSend, MAX_MESSAGE_LENGTH } from "@/lib/sapio-state";
+import { CONVERSATIONS_CHANGED_EVENT, OPEN_CONVERSATION_EVENT } from "./conversations-provider";
 import { MAX_RESEARCH_QUESTION } from "@/lib/sapio-research";
 import { AgentThinking } from "./agent-thinking";
+import { DemoWelcomeDialog } from "./demo-welcome-dialog";
 import { iconButton, SapioHistoryPanel } from "./sapio-history";
 import { SapioMessage } from "./sapio-message";
 import { SapioResearchProgress } from "./sapio-research-progress";
@@ -17,23 +20,22 @@ import { useSapioResearch } from "./use-sapio-research";
 import { useSapioChat } from "./use-sapio-chat";
 import { useSapioHistory } from "./use-sapio-history";
 
-const suggestions = [
-  { label: "Understand a financial concept", prompt: "Explain free cash flow with a simple example. How is it different from net income?", icon: BookOpen },
-  { label: "Explore an investment strategy", prompt: "How do a broad index strategy and a concentrated portfolio differ in risk and diversification?", icon: Compass },
-  { label: "Challenge my investment thesis", prompt: "Help me stress-test my investment thesis. What assumptions and counterarguments should I examine?", icon: Target },
-  { label: "Learn how to value a company", prompt: "Walk me through valuing a company with discounted cash flow, including the assumptions that matter most.", icon: Scale },
-];
-
 export function SapioWorkspace() {
   const { user } = useAuth();
   return user ? <Workspace key={user.id} userId={user.id} /> : null;
 }
 
 function Workspace({ userId }: { userId: number }) {
+  const demo = isPublicDemo();
   const history = useSapioHistory();
-  const chat = useSapioChat(userId, history.reload);
+  const reloadHistory = history.reload;
+  const notifyHistory = useCallback(() => {
+    reloadHistory();
+    if (demo) window.dispatchEvent(new Event(CONVERSATIONS_CHANGED_EVENT));
+  }, [demo, reloadHistory]);
+  const chat = useSapioChat(userId, notifyHistory);
   const { thread, draft, setDraft, live, recovery } = chat;
-  const research = useSapioResearch(thread.id, () => { chat.refresh(); history.reload(); });
+  const research = useSapioResearch(thread.id, () => { chat.refresh(); notifyHistory(); });
   const [researchMode, setResearchMode] = useState(false);
   const deepResearch = research.enabled && researchMode && !recovery?.pending;
   const researchActive = research.run?.status === "running" || research.busy;
@@ -44,7 +46,17 @@ function Workspace({ userId }: { userId: number }) {
   const [title, setTitle] = useState("");
   const [actionError, setActionError] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
+  const goToRef = useRef<(id: string | null) => void>(() => undefined);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const resizeDraft = useCallback(() => {
+    const element = inputRef.current;
+    if (!element) return;
+    element.style.height = "auto";
+    const next = Math.min(element.scrollHeight, 160);
+    element.style.height = `${next}px`;
+    element.style.overflowY = element.scrollHeight > 160 ? "auto" : "hidden";
+  }, []);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const actionRef = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -59,6 +71,10 @@ function Workspace({ userId }: { userId: number }) {
   const allowSend = !recovery?.pending && canSend(draft) && draft.length <= draftLimit && !blocked && !researchActive;
   const optimistic = live?.optimistic;
   const partial = live?.partial;
+
+  useLayoutEffect(() => {
+    resizeDraft();
+  }, [draft, resizeDraft]);
 
   useLayoutEffect(() => {
     const element = scroller.current;
@@ -90,11 +106,6 @@ function Workspace({ userId }: { userId: number }) {
     return () => desktop.removeEventListener("change", closeDrawer);
   }, []);
 
-  function updateDraft(text: string) {
-    setDraft(text);
-    inputRef.current?.focus();
-  }
-
   function goTo(id: string | null) {
     drawerRef.current?.close();
     follow.current = true;
@@ -103,6 +114,19 @@ function Workspace({ userId }: { userId: number }) {
     setResearchMode(false);
     chat.select(id);
   }
+
+  useEffect(() => {
+    goToRef.current = goTo;
+  });
+
+  useEffect(() => {
+    if (!demo) return;
+    function onOpen(event: Event) {
+      goToRef.current((event as CustomEvent<string | null>).detail ?? null);
+    }
+    window.addEventListener(OPEN_CONVERSATION_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_CONVERSATION_EVENT, onOpen);
+  }, [demo]);
 
   function edit(conversation: Conversation, kind: "rename" | "delete") {
     drawerRef.current?.close();
@@ -124,12 +148,20 @@ function Workspace({ userId }: { userId: number }) {
         chat.forget(action.conversation.id);
       }
       actionRef.current?.close();
-      history.reload();
+      notifyHistory();
     } catch {
       setActionError(true);
     } finally {
       setActionBusy(false);
     }
+  }
+
+  function applyWelcomePrompt(prompt: string | null) {
+    if (prompt) setDraft(prompt);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      resizeDraft();
+    });
   }
 
   function submit() {
@@ -175,66 +207,68 @@ function Workspace({ userId }: { userId: number }) {
         </div>
       )}
       {research.problem && !research.run && <p role="alert" className="mb-2 text-sm text-secondary">{research.problem}</p>}
-      <form className="sapio-chat-composer rounded-[18px] bg-card px-4 pt-3 pb-2.5 focus-within:bg-card-alt sm:px-5"
+      <form className="sapio-chat-composer rounded-[28px] bg-card px-3 py-2 focus-within:bg-card-alt sm:px-4"
         onSubmit={(event) => { event.preventDefault(); submit(); }}>
         {deepResearch ? (
-          <p role="status" className="mb-2 text-xs text-muted">Include the company and time period. Deep Research uses only your question, without page context or chat history.</p>
-        ) : chat.reference ? (
-          <div className="mb-2 flex items-center gap-2 text-xs text-secondary">
+          <p role="status" className="mb-1 px-1 text-xs text-muted">Include the company and time period. Deep Research uses only your question, without page context or chat history.</p>
+        ) : !demo && chat.reference ? (
+          <div className="mb-1 flex items-center gap-2 px-1 text-xs text-secondary">
             <span role="status" className="min-w-0 break-words">From {contextLabel(chat.reference.context)}</span>
             <Button variant="quiet" className="grid size-7 shrink-0 place-items-center focus-visible:outline-2 focus-visible:outline-link"
               disabled={Boolean(live || recovery?.pending)} onClick={chat.clearReference} aria-label="Remove page context" title="Remove page context">
               <X size={14} aria-hidden="true" />
             </Button>
           </div>
-        ) : chat.pageNotice && <p role="status" className="mb-2 text-xs text-muted">{chat.pageNotice}</p>}
-        <label htmlFor="sapio-draft" className="sr-only">Message Sapio AI</label>
-        <textarea
-          ref={inputRef}
-          id="sapio-draft"
-          value={draft}
-          maxLength={draftLimit}
-          disabled={Boolean(live) || Boolean(blocked) || researchActive}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              submit();
-            }
-          }}
-          rows={1}
-          placeholder={deepResearch ? "Enter a financial research question…" : "Ask anything about investing..."}
-          className="block field-sizing-content min-h-8 max-h-40 w-full resize-none bg-transparent pt-1.5 text-base leading-6 text-foreground placeholder:text-soft/96 sm:text-sm"
-        />
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-3">
-            {research.enabled && (
-              <button type="button" aria-pressed={deepResearch} disabled={Boolean(live) || researchActive || Boolean(recovery?.pending)}
-                onClick={() => setResearchMode(value => !value)}
-                className={`rounded-lg border px-2 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-link disabled:opacity-50 ${deepResearch ? "border-link/40 bg-link/10 text-link" : "border-edge text-muted hover:text-foreground"}`}>
-                <Compass size={14} className="mr-1 inline" aria-hidden="true" />Deep Research
-              </button>
-            )}
-            <span role="status" className="text-xs text-muted">
-              {research.busy ? "Updating research…" :
-                draft.length > draftLimit - 200 ? `${draft.length} / ${draftLimit}` : ""}
-            </span>
-          </div>
+        ) : !demo && chat.pageNotice ? <p role="status" className="mb-1 px-1 text-xs text-muted">{chat.pageNotice}</p> : null}
+        <div className="flex items-end gap-2">
+          <label htmlFor="sapio-draft" className="sr-only">Message Sapio AI</label>
+          <textarea
+            ref={inputRef}
+            id="sapio-draft"
+            value={draft}
+            maxLength={draftLimit}
+            disabled={Boolean(live) || Boolean(blocked) || researchActive}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                submit();
+              }
+            }}
+            rows={1}
+            placeholder={deepResearch ? "Enter a financial research question…" : "Ask anything about investing..."}
+            className="block max-h-40 min-h-10 min-w-0 flex-1 resize-none overflow-hidden bg-transparent py-2 text-base leading-6 text-foreground placeholder:text-soft/96 sm:text-sm"
+          />
           {live ? (
             <button type="button" onClick={chat.stop} aria-label={stopLabel} title={stopLabel}
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-link text-on-link hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link">
+              className="mb-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-link text-on-link hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link">
               {live.finishing
                 ? <FastForward size={15} aria-hidden="true" />
                 : <Square size={14} fill="currentColor" aria-hidden="true" />}
             </button>
           ) : (
             <button type="submit" disabled={!allowSend} aria-label="Send message" title="Send message"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-link text-on-link hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link disabled:bg-link/15 disabled:text-link/60">
+              className="mb-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-link text-on-link hover:bg-link-hover focus-visible:outline-2 focus-visible:outline-link disabled:bg-link/15 disabled:text-link/60">
               <ArrowUp size={18} aria-hidden="true" />
             </button>
           )}
         </div>
       </form>
+      {(research.enabled || research.busy || draft.length > draftLimit - 200) && (
+        <div className="mt-2 flex min-w-0 items-center gap-3 px-1">
+          {research.enabled && (
+            <button type="button" aria-pressed={deepResearch} disabled={Boolean(live) || researchActive || Boolean(recovery?.pending)}
+              onClick={() => setResearchMode(value => !value)}
+              className={`rounded-lg px-2 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-link disabled:opacity-50 ${deepResearch ? "bg-link/10 text-link" : "text-muted hover:text-foreground"}`}>
+              <Compass size={14} className="mr-1 inline" aria-hidden="true" />Deep Research
+            </button>
+          )}
+          <span role="status" className="text-xs text-muted">
+            {research.busy ? "Updating research…" :
+              draft.length > draftLimit - 200 ? `${draft.length} / ${draftLimit}` : ""}
+          </span>
+        </div>
+      )}
       <p className="mt-2.5 text-center text-xs leading-relaxed text-soft/92">
         AI-generated insights may contain errors. Always verify important financial information.
       </p>
@@ -247,13 +281,18 @@ function Workspace({ userId }: { userId: number }) {
 
   return (
     <section aria-label="Sapio AI workspace" className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-      <aside aria-label="Conversation history" className={`hidden w-[248px] shrink-0 border-r border-hairline bg-panel ${panelVisibility}`}>
-        <SapioHistoryPanel {...sidebar} onClose={() => setHistoryOpen(false)} />
-      </aside>
+      {demo && <DemoWelcomeDialog onClosed={applyWelcomePrompt} />}
+      {!demo && (
+        <aside aria-label="Conversation history" className={`hidden w-[248px] shrink-0 border-r border-hairline bg-panel ${panelVisibility}`}>
+          <SapioHistoryPanel {...sidebar} onClose={() => setHistoryOpen(false)} />
+        </aside>
+      )}
 
-      <dialog ref={drawerRef} aria-label="Conversation history" className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(85vw,300px)] max-w-none border-r border-edge bg-panel p-0 text-foreground backdrop:bg-black/60 md:hidden">
-        <SapioHistoryPanel {...sidebar} drawer onClose={() => drawerRef.current?.close()} />
-      </dialog>
+      {!demo && (
+        <dialog ref={drawerRef} aria-label="Conversation history" className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(85vw,300px)] max-w-none border-r border-edge bg-panel p-0 text-foreground backdrop:bg-black/60 md:hidden">
+          <SapioHistoryPanel {...sidebar} drawer onClose={() => drawerRef.current?.close()} />
+        </dialog>
+      )}
 
       <dialog ref={actionRef} aria-labelledby="sapio-action-title" onClose={() => { setAction(null); setActionError(false); }}
         className="m-auto w-[min(calc(100%-2rem),420px)] rounded-2xl border border-edge bg-panel p-5 text-foreground backdrop:bg-black/60">
@@ -280,15 +319,17 @@ function Workspace({ userId }: { userId: number }) {
       </dialog>
 
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="flex min-h-14 shrink-0 items-center gap-2 px-3 sm:px-5">
-          <button type="button" className={`grid ${iconButton} md:hidden`} aria-label="Open conversation history" title="Open conversation history" onClick={() => drawerRef.current?.showModal()}>
-            <PanelLeftOpen size={18} aria-hidden="true" />
-          </button>
-          <button type="button" className={`${iconButton} ${expandVisibility}`} aria-label="Expand conversation history" title="Expand conversation history" onClick={() => setHistoryOpen(true)}>
-            <PanelLeftOpen size={18} aria-hidden="true" />
-          </button>
-          {thread.title && <h1 className="truncate text-sm font-semibold text-secondary">{thread.title}</h1>}
-        </div>
+        {!demo && (
+          <div className="flex min-h-14 shrink-0 items-center gap-2 px-3 sm:px-5">
+            <button type="button" className={`grid ${iconButton} md:hidden`} aria-label="Open conversation history" title="Open conversation history" onClick={() => drawerRef.current?.showModal()}>
+              <PanelLeftOpen size={18} aria-hidden="true" />
+            </button>
+            <button type="button" className={`${iconButton} ${expandVisibility}`} aria-label="Expand conversation history" title="Expand conversation history" onClick={() => setHistoryOpen(true)}>
+              <PanelLeftOpen size={18} aria-hidden="true" />
+            </button>
+            {thread.title && <h1 className="truncate text-sm font-semibold text-secondary">{thread.title}</h1>}
+          </div>
+        )}
 
         {active ? (
           <>
@@ -346,16 +387,6 @@ function Workspace({ userId }: { userId: number }) {
                 <p className="mt-2.5 text-sm text-muted sm:text-[15px]">Your intelligent financial research companion.</p>
               </div>
               <div className="mt-8">{composer}</div>
-              <ul aria-label="Suggested prompts" className="mx-auto mt-6 grid max-w-full grid-cols-1 gap-1 min-[540px]:grid-cols-2 min-[540px]:gap-x-5">
-                {suggestions.map(({ label, prompt, icon: Icon }) => (
-                  <li key={label}>
-                    <button type="button" onClick={() => updateDraft(prompt)} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm text-secondary hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-link">
-                      <Icon size={16} strokeWidth={1.6} aria-hidden="true" className="shrink-0 text-link" />
-                      {label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
         )}

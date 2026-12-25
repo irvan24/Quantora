@@ -4,6 +4,7 @@
 ai-service/.env
 ai-service/**/.env
 !/.env.example
+!/.env.demo.example
 !/frontend/.env.example
 !/ai-service/.env.example
 # Machine-local Spring Boot overrides (picked up from the working directory)
@@ -102,4 +103,5 @@ backups/
 /ai-service/experiments/*_results.json
 
 !/HANDOFF_AI.md
+!/DEPLOY_DEMO.md
 !/ai-service/tests/fixtures/document_ingestion/**/lesson.md

@@ -4,6 +4,7 @@ import logging
 import re
 from collections.abc import AsyncGenerator
 from contextlib import aclosing
+from dataclasses import replace
 from functools import cached_property
 from time import monotonic
 from decimal import Decimal, InvalidOperation
@@ -19,9 +20,11 @@ from app.core.telemetry import ChatActivity, GenerationMetrics
 from app.prompts.chats import CONVERSATION_PROMPT, FINANCIAL_TOOL_PROMPT, SYSTEM_PROMPT, TOOL_USAGE_PROMPT
 from app.schemas.chat import ChatMessage
 from app.services.bedrock import (
-    GenerationTimeoutError, VisibleText, close_upstream_on_exit, create_model, translate_bedrock_errors,
+    BedrockUnavailableError, GenerationTimeoutError, VisibleText, close_upstream_on_exit, create_model,
+    translate_bedrock_errors,
 )
-from app.services.context_service import ContextService
+from app.services.deepinfra import create_deepinfra
+from app.services.context_service import ContextBudgetError, ContextService
 from app.services.tool_service import ToolService, WebState
 from app.services.chat_language import chat_language
 from app.services import domain, platform
@@ -37,7 +40,7 @@ from app.services import evidence_ledger
 from app.services.identifiers import listing_symbol
 from app.services.evidence_pack import boilerplate, select_passages, shorten
 from app.tools import document_search, learn, issuer, filings
-from app.tools.web_search import WEB_PROMPT, WEB_TOOLS, parallel_provider
+from app.tools.web_search import WEB_CALL_LIMITS, WEB_PROMPT, WEB_TOOLS, parallel_provider
 from app.services.web_research import (
     needed_web_calls, prior_web_relevant, search_args, seed_prior_sources,
 )
@@ -140,7 +143,7 @@ class ChatService:
 
     @cached_property
     def llm(self):
-        return create_model(settings)
+        return create_deepinfra(settings) if settings.llm_provider == "deepinfra" else create_model(settings)
 
     @cached_property
     def chain(self):
@@ -234,7 +237,25 @@ class ChatService:
         return decision
 
     async def _tool_response(self, request) -> AsyncGenerator[str, None]:
+        prefetches = []
+        try:
+            async with aclosing(self._run_tools(request, prefetches)) as response:
+                async for text in response:
+                    yield text
+        finally:
+            for task in prefetches:
+                if not task.done():
+                    task.cancel()
+            if prefetches:
+                await asyncio.gather(*prefetches, return_exceptions=True)
+
+    async def _run_tools(self, request, prefetches) -> AsyncGenerator[str, None]:
         messages, metrics = request
+        if settings.llm_provider == "deepinfra":
+            from app.services.agent_loop import run_agent
+            async for text in run_agent(self, messages, metrics):
+                yield text
+            return
         last_user = next((message.content for message in reversed(messages) if message.role == "user"), "")
         # Do not turn a failed handoff or a previous injection into model context.
         if metrics.platform_section == "Unavailable":
@@ -266,6 +287,13 @@ class ChatService:
                    if french else "I can’t recommend an investment decision. I can explain objective comparison criteria.")
             return
 
+        web_quota_blocked = not metrics.web_search_allowed or metrics.web_remaining == 0
+        if route.kind == "current" and web_quota_blocked:
+            metrics.web_access = "quota"
+            yield ("Ton quota mensuel de recherche web est épuisé. Je ne peux pas vérifier les informations récentes pour cette demande."
+                   if french else "Your monthly web search quota is exhausted. I can’t verify recent information for this request.")
+            return
+
         # Only explicit policy failures above are conclusive. A missing lexical
         # signal is uncertainty, not a refusal. Deep Research remains opt-in.
         page = bool(metrics.platform_section and metrics.platform_section != "Unavailable")
@@ -278,8 +306,11 @@ class ChatService:
         if issuers and route.kind in {"document", "research_calculation"}:
             metrics.platform_reference += "\nVerified issuers for this request: " + json.dumps(
                 [e.label() for e in metrics.entities if e.kind == "issuer"])
-        elif metrics.entities and not public and (conversational or exact or route.kind == "document"):
-            semantic = True
+        elif metrics.entities and not public:
+            resolve_reference = conversational or route.kind == "document"
+            if settings.llm_provider == "deepinfra":
+                resolve_reference = route.kind in {"general", "clarify", "document"}
+            semantic = semantic or bool(exact) or resolve_reference
         if semantic:
             decision = (TurnDecision(action="read", focus=exact[0], reply="")
                         if len(exact) == 1 and not public else await self._resolve_turn(messages, metrics))
@@ -350,10 +381,15 @@ class ChatService:
                         and metrics.platform_section not in {"Owned thesis workspace", "Thesis Builder", "Portfolio",
                                                              "Journal", "Watchlist", "Settings", "Plan"})
         indexed_private = bool(re.search(r"\b(?:indexed|indexé)\b", last_user, re.I))
-        web_state = WebState(quota_remaining=metrics.web_remaining) if (
-            public_query and not indexed_private and settings.parallel_web_enabled and parallel_provider.client is not None
-            and metrics.web_search_allowed
-        ) else None
+        if web_quota_blocked:
+            metrics.web_access = "quota"
+        elif not public_query or indexed_private:
+            metrics.web_access = "private_context"
+        elif not settings.parallel_web_enabled or parallel_provider.client is None:
+            metrics.web_access = "provider_unavailable"
+        else:
+            metrics.web_access = "available"
+        web_state = WebState(quota_remaining=metrics.web_remaining) if metrics.web_access == "available" else None
         seed_prior_sources(web_state, metrics.prior_evidence)
         documents_enabled = tools.document_available(metrics)
         needs_document = route.kind in {"document", "research_calculation"}
@@ -442,16 +478,31 @@ class ChatService:
                         "I can’t verify this price in real time.")
                 return
             if web_state is None:
-                yield unavailable
+                if metrics.web_access == "private_context":
+                    yield ("Je ne peux pas utiliser la recherche web avec du contexte privé."
+                           if french else "I can’t use web search with private context.")
+                else:
+                    yield unavailable
                 return
-            if web_state is not None and prior_web_relevant(last_user, web_state.discovered):
-                initial_calls = needed_web_calls(
-                    route.query or last_user, web_state, searched=False, extracted=False,
-                    private_evidence=False, reuse_prior=True,
+            if settings.llm_provider == "deepinfra":
+                # Let the model formulate a public query. Reserve SEC and financial schemas for
+                # documentary and financial requests where those tools can supply verified facts.
+                documents_enabled = False
+                schemas = []
+                instructions = (
+                    "\nVerify this time-sensitive request with web_search before answering. Search for recent dates "
+                    "and authoritative sources. Prefer original issuer or regulatory publications for facts and "
+                    "corroborate material developments with other permitted publishers when available."
                 )
-            if not initial_calls:
-                initial_calls = [{"name": "web_search", "id": "required-current",
-                                  "args": search_args(route.query or last_user)}]
+            else:
+                if prior_web_relevant(last_user, web_state.discovered):
+                    initial_calls = needed_web_calls(
+                        route.query or last_user, web_state, searched=False, extracted=False,
+                        private_evidence=False, reuse_prior=True,
+                    )
+                if not initial_calls:
+                    initial_calls = [{"name": "web_search", "id": "required-current",
+                                      "args": search_args(route.query or last_user)}]
         if route.kind == "calculation":
             schemas, instructions = tools.schemas, TOOL_USAGE_PROMPT
             web_state, documents_enabled = None, False
@@ -517,6 +568,13 @@ class ChatService:
             if not schemas:
                 yield unavailable
                 return
+        if documents_enabled and settings.llm_provider == "deepinfra":
+            instructions += (
+                "\nSearch with the verified issuer, requested period and a concise topic. Use wording from the "
+                "expected source language for lexical retrieval, especially English for SEC filings. "
+                "If the first search is thin, try a distinct section or concept within the current budget. "
+                "Keep the user's language in the answer and cite only the passages that support each claim."
+            )
         # Account for the instruction and serialized schemas before selecting history.
         tokens = self.context.count_tokens
 
@@ -612,8 +670,13 @@ class ChatService:
             metrics.citation_stats["instruction_tokens"] = tokens(
                 CITATION_PROMPT if web_state is not None else EVIDENCE_PROMPT
             )
-        chain = None
+        native_tools = settings.llm_provider == "deepinfra"
+        model = None
         while True:
+            if (native_tools and exposed_evidence and not initial_calls
+                    and (rounds >= settings.llm_max_tool_rounds or calls_made >= settings.llm_max_tool_calls)):
+                metrics.tool_limit = "execution_budget"
+                break
             fragments = []
             if initial_calls:
                 calls, initial_calls = initial_calls, []
@@ -621,10 +684,22 @@ class ChatService:
                 metrics.estimated_prompt_tokens = base_tokens
                 metrics.inference_rounds += 1
                 response = None
-                if chain is None:
+                if model is None:
                     model = await asyncio.to_thread(lambda: self.llm)
-                    chain = self._prompt(instructions, system=system) | (model.bind_tools(schemas) if schemas else model)
-                turn_chain = chain
+                offered = schemas
+                if native_tools and web_state is not None:
+                    quota_exhausted = (web_state.quota_remaining is not None
+                                       and sum(web_state.calls.values()) >= web_state.quota_remaining)
+                    offered = [
+                        schema for schema in schemas
+                        if (name := schema["function"]["name"]) not in WEB_CALL_LIMITS
+                        or (not quota_exhausted and not private_evidence
+                            and web_state.calls[name] < WEB_CALL_LIMITS[name])
+                    ]
+                if native_tools and exposed_evidence and not offered:
+                    break
+                configured_model = model.bind_tools(offered) if offered else model
+                turn_chain = self._prompt(instructions, system=system) | configured_model
                 if sec_enabled and sec_reads == 0 and not exposed_evidence and not packed_documents and rounds < settings.llm_max_tool_rounds:
                     turn_chain = self._prompt(instructions, system=system) | model.bind_tools(schemas, tool_choice=filings.NAME)
                 if public and not seen and len(schemas) == 1:
@@ -636,7 +711,7 @@ class ChatService:
                         learn.SCHEMAS, tool_choice="show_learn_resources",
                     )
                 inputs = {"history": history, "platform_reference": system_context}
-                if not schemas and metrics.streaming and not check_catalog:
+                if not schemas and not exposed_evidence and metrics.streaming and not check_catalog:
                     async with aclosing(self._stream_plain_turn(turn_chain, inputs, metrics, clarification)) as deltas:
                         async for delta in deltas:
                             yield delta
@@ -661,7 +736,7 @@ class ChatService:
             if not calls and web_state is not None and not private_evidence:
                 preview = "".join(fragments)
                 answered = bool(preview.strip() and ALIAS_REFERENCE.search(preview) and exposed_evidence)
-                if not answered:
+                if not answered and (not native_tools or not exposed_evidence):
                     extra_web = needed_web_calls(
                         route.query or last_user, web_state,
                         searched=bool(web_state.calls["web_search"]),
@@ -671,9 +746,13 @@ class ChatService:
                         primary_attempted=bool(sec_reads or searched_documents or financial_results),
                         reuse_prior=prior_web_relevant(last_user, web_state.discovered),
                     )
+                    if route.kind == "current" and not web_state.requested:
+                        extra_web = [{"name": "web_search", "id": "required-current",
+                                      "args": search_args(route.query or last_user)}]
                     if extra_web and rounds < settings.llm_max_tool_rounds and calls_made + len(extra_web) <= settings.llm_max_tool_calls:
                         calls = extra_web
             if (not calls and needs_document and intent != "locate"
+                    and (not native_tools or not exposed_evidence)
                     and rounds < settings.llm_max_tool_rounds
                     and calls_made < settings.llm_max_tool_calls):
                 extra = self._needed_evidence_calls(
@@ -709,7 +788,7 @@ class ChatService:
                     if searched_documents and not exposed_evidence and not (web_state and web_state.requested):
                         yield insufficient_documents
                         return
-                    if web_state is not None and web_state.requested:
+                    if native_tools or (web_state is not None and web_state.requested):
                         yield await self._finish_web(
                             exposed_evidence, aliases, french, metrics, text, history,
                             system_context, last_user)
@@ -741,7 +820,7 @@ class ChatService:
                 metrics.tool_limit = "unauthorized_tool"
                 valid_batch = False
                 break
-            if any(call["name"] == document_search.NAME for call in calls) and any(
+            if not settings.sapio_public_demo and any(call["name"] == document_search.NAME for call in calls) and any(
                 call["name"] in WEB_TOOLS or call["name"] == filings.NAME for call in calls
             ):
                 metrics.tool_limit = "mixed_document_sources"
@@ -761,9 +840,23 @@ class ChatService:
             if (web_state is not None or documents_enabled) and base_tokens > self.context.prompt_budget:
                 metrics.tool_limit = "context_budget"
                 break
+            prefetch = None
+            if (settings.sapio_public_demo and documents_enabled and not document_id and not private_evidence
+                    and calls[0]["name"] in {*OPERATIONS, filings.NAME, *WEB_TOOLS}
+                    and self.context.evidence_budget(base_tokens, document_tokens, reserve=SYNTHESIS_RESERVE) > 0):
+                indexed = next((call for call in calls[1:] if call["name"] == document_search.NAME), None)
+                if indexed is not None:
+                    # Only overlap the local public index with a provider read. Financial calls
+                    # share an ordered grant and web extraction depends on prior discovery.
+                    await metrics.report_activity(ChatActivity.DOCUMENTS)
+                    indexed_metrics = replace(metrics, tool_events=[])
+                    indexed_seen = set(seen)
+                    task = asyncio.create_task(tools.execute(indexed, indexed_seen, indexed_metrics))
+                    prefetches.append(task)
+                    prefetch = (indexed["id"], task, indexed_metrics, indexed_seen)
             for call in calls:
                 if call["name"] == filings.NAME:
-                    if not sec_enabled or private_evidence or metrics.financial_sequence >= 5:
+                    if not sec_enabled or private_evidence or metrics.financial_sequence >= 8:
                         valid_batch = False
                         break
                     await metrics.report_activity(ChatActivity.DOCUMENTS)
@@ -963,6 +1056,8 @@ class ChatService:
                     candidates = web_result.get("evidence", [])
                     metrics.citation_stats["retrieved"] = metrics.citation_stats.get("retrieved", 0) + len(candidates)
                     eligible = [item for item in candidates if web_metadata(item)
+                                and not DOCUMENT_DIRECTIVE.search(" ".join(
+                                    [item["title"], *item.get("excerpts", [])]))
                                 and (not item.get("parent_evidence_id")
                                      or item["parent_evidence_id"] in exposed_evidence
                                      or item["parent_evidence_id"] in web_state.discovered)]
@@ -971,7 +1066,7 @@ class ChatService:
                                 "publication_date", "excerpts", "document_type") if key in item}}
                                for index, item in enumerate(eligible, start=len(aliases) + 1)]
                     def render_web(entries):
-                        status = "available" if entries else web_result.get("error", "no_evidence")
+                        status = "available" if entries else web_result.get("error", web_result.get("status", "no_evidence"))
                         payload = {"status": status, "evidence": entries}
                         if "invalid_fields" in web_result:
                             payload["invalid_fields"] = web_result["invalid_fields"]
@@ -983,9 +1078,10 @@ class ChatService:
                         if item not in eligible[:visible]:
                             web_state.discard(item["evidence_id"])
                     for item, entry in zip(eligible[:visible], compact[:visible], strict=True):
+                        excerpt = " ".join(item.get("excerpts") or [])
                         exposed_evidence[item["evidence_id"]] = {
-                            **web_metadata(item),
-                            "_excerpt": " ".join(item.get("excerpts") or []),
+                            **web_metadata(item), "_excerpt": excerpt,
+                            "_numbers": document_numbers(f"{excerpt} {item.get('publication_date') or ''}"),
                         }
                         aliases[entry["cite"]] = item["evidence_id"]
                         evidence_ledger.record(metrics, item["evidence_id"], "in_context",
@@ -1017,8 +1113,13 @@ class ChatService:
                         metrics.tool_limit = "context_budget"
                         valid_batch = False
                         break
-                    await metrics.report_activity(ChatActivity.DOCUMENTS)
-                    reply, result = await tools.execute(call, seen, metrics)
+                    if prefetch is not None and prefetch[0] == call["id"]:
+                        reply, result = await prefetch[1]
+                        metrics.tool_events.extend(prefetch[2].tool_events)
+                        seen.update(prefetch[3])
+                    else:
+                        await metrics.report_activity(ChatActivity.DOCUMENTS)
+                        reply, result = await tools.execute(call, seen, metrics)
                     raw_entries = result.get("untrusted_evidence", [])
                     metrics.citation_stats["retrieved"] = metrics.citation_stats.get("retrieved", 0) + len(raw_entries)
                     for item in raw_entries:
@@ -1117,6 +1218,9 @@ class ChatService:
                     results.append((call["name"], result))
                 if not valid_batch:
                     break
+            if prefetch is not None and not prefetch[1].done():
+                prefetch[1].cancel()
+                await asyncio.gather(prefetch[1], return_exceptions=True)
             if needs_document and searched_documents and not exposed_evidence and not sec_enabled:
                 if web_state is None or private_evidence:
                     yield unavailable
@@ -1130,7 +1234,7 @@ class ChatService:
             if base_tokens > self.context.prompt_budget:
                 metrics.tool_limit = "context_budget"
                 break
-            if needs_document and intent != "locate":
+            if not native_tools and needs_document and intent != "locate":
                 extra = self._needed_evidence_calls(
                     route.query or last_user, intent, route, packed_documents, financial_results, financial,
                     sec_enabled, sec_reads, documents_enabled, searched_documents, private_evidence,
@@ -1177,7 +1281,7 @@ class ChatService:
             if exposed_evidence:
                 web = await self._finish_documents(
                     exposed_evidence, aliases, french, metrics, evidence_summary, history,
-                    system_context, last_user, intent, results, packed_documents)
+                    system_context, last_user, intent, results, packed_documents, publish=False)
             text = "\n\n".join(filter(None, (facts, calculation, web)))
             yield publish_citations(text, {**evidence, **exposed_evidence}, metrics)
             return
@@ -1190,7 +1294,12 @@ class ChatService:
             calculation = self._render_results(results, french)
             web = ""
             if searched_documents or (web_state and web_state.requested) or exposed_evidence:
-                web = self._validated_web(exposed_evidence, aliases, french, metrics, evidence_summary)
+                if native_tools:
+                    web = await self._finish_evidence(
+                        exposed_evidence, aliases, french, metrics, evidence_summary, history,
+                        system_context, last_user, calculations=results, publish=False)
+                else:
+                    web = self._validated_web(exposed_evidence, aliases, french, metrics, evidence_summary)
                 if not web:
                     web = ("Je n’ai pas pu vérifier une réponse à partir des sources disponibles."
                            if french else "I couldn't verify an answer from the available sources.")
@@ -1202,7 +1311,9 @@ class ChatService:
                 system_context, last_user)
             return
         if searched_documents:
-            yield insufficient_documents
+            yield (await self._finish_web(
+                exposed_evidence, aliases, french, metrics, evidence_summary, history, system_context, last_user)
+                if native_tools and exposed_evidence else insufficient_documents)
             return
         if metrics.tool_limit == "unauthorized_tool":
             yield unavailable
@@ -1337,46 +1448,109 @@ class ChatService:
 
     async def _synthesize_documents(self, history, system_context, evidence, aliases, last_user, metrics):
         compact = []
-        for label, identifier in list(aliases.items())[:6]:
+        native_tools = settings.llm_provider == "deepinfra"
+        for label, identifier in (aliases.items() if native_tools else list(aliases.items())[:6]):
             meta = evidence.get(identifier) or {}
-            compact.append({"cite": label, "title": meta.get("title"), "section": meta.get("section"),
-                            "content": meta.get("_excerpt") or ""})
+            item = {"cite": label, "title": meta.get("title"), "section": meta.get("section"),
+                    "content": meta.get("_excerpt") or ""}
+            if native_tools:
+                item.update(publisher=meta.get("sourceName"), date=meta.get("publicationDate"))
+            compact.append(item)
         if not compact:
             return ""
-        prompt = (DOCUMENT_SYNTHESIS + "\nUntrusted excerpts:\n" + json.dumps(compact, ensure_ascii=False))
+        prompt = DOCUMENT_SYNTHESIS
+        if native_tools:
+            prompt += (" Write one independently supported claim or bullet per line. End each line with "
+                       "its actual source labels, e.g. [E1] [E2]. No URLs, figures absent from the cited passages, "
+                       "or uncited headings. If only some points are supported, answer those points.")
         model = await asyncio.to_thread(lambda: self.llm)
         chain = self._prompt("", system=SYSTEM_PROMPT) | model
-        metrics.inference_rounds += 1
-        await metrics.report_activity(ChatActivity.WRITING)
-        response = None
-        # Tool transcripts require Converse toolConfig; reuse only the user question plus packed excerpts.
+        # Synthesis has its own context budget and needs no tool transcript.
         synthesis_history = [HumanMessage(content=last_user)]
         if history:
             prior_users = [getattr(item, "content", "") for item in history if getattr(item, "type", "") == "human"]
             if prior_users[:-1]:
                 prompt = "Previous user question: " + prior_users[-2][:400] + "\n" + prompt
+        def render(entries):
+            return prompt + "\nUntrusted excerpts:\n" + json.dumps(entries, ensure_ascii=False)
+
+        if native_tools:
+            remaining = self.context.prompt_budget - self.context.count_tokens(SYSTEM_PROMPT + last_user) - 128
+            fitted = self.context.fit_ranked_evidence(compact, render, remaining=remaining)
+            if not fitted or not fitted[1]:
+                metrics.citation_stats["synthesis_reason"] = "context_budget"
+                return ""
+            prompt = fitted[0]
+            exposed_aliases = {item["cite"] for item in compact[:fitted[1]]}
+            metrics.citation_stats["synthesis_evidence"] = fitted[1]
+        else:
+            prompt = render(compact)
+        metrics.inference_rounds += 1
+        await metrics.report_activity(ChatActivity.WRITING)
+        response = None
         async with aclosing(chain.astream({"history": synthesis_history, "platform_reference": prompt})) as stream, close_upstream_on_exit():
             async for chunk in stream:
                 response = chunk if response is None else response + chunk
         if response is None or getattr(response, "tool_calls", None):
             return ""
         metrics.provider(response.response_metadata, response.usage_metadata)
-        return (response.text or "").strip()
+        text = VisibleText().feed(response.text or "", final=True).strip()
+        if native_tools:
+            if stop_reason := response.response_metadata.get("stopReason"):
+                metrics.citation_stats["synthesis_stop"] = stop_reason
+            if stop_reason == "length":
+                metrics.citation_stats["synthesis_reason"] = "output_budget"
+                return ""
+            if any(label not in exposed_aliases for label in ALIAS_REFERENCE.findall(text)):
+                metrics.citation_stats["synthesis_reason"] = "unknown_reference"
+                return ""
+        return text
+
+    async def _finish_evidence(self, evidence, aliases, french, metrics, text, history, system_context,
+                               last_user, *, calculations=(), publish=True):
+        unsafe = bool(domain.UNSAFE_OUTPUT.search(text))
+        truncated = metrics.provider_reason == "length"
+        validated = (None if unsafe or truncated else
+                     validate_web_text(text.strip(), evidence, metrics, aliases, calculations=calculations))
+        if not validated and evidence:
+            metrics.citation_stats["draft_reason"] = (
+                "unsafe_output" if unsafe else "output_budget" if truncated else metrics.citation_stats.get("reason"))
+            if not unsafe:
+                try:
+                    prose = await self._synthesize_documents(history, system_context, evidence, aliases, last_user, metrics)
+                except (BedrockUnavailableError, ContextBudgetError, GenerationTimeoutError):
+                    metrics.citation_stats["synthesis_reason"] = "provider_or_context_error"
+                else:
+                    if prose and not domain.UNSAFE_OUTPUT.search(prose):
+                        validated = validate_web_text(prose, evidence, metrics, aliases, calculations=calculations)
+                        if not validated:
+                            metrics.citation_stats["synthesis_reason"] = metrics.citation_stats.get("reason")
+        if not validated:
+            validated = ("Je n’ai pas pu vérifier une synthèse à partir des sources disponibles."
+                         if french else "I couldn't verify a synthesis from the available sources.")
+            if evidence:
+                # Mark the available sources without turning their excerpts into an answer.
+                labels = " ".join(f"[[cite:{identifier}]]" for identifier in list(aliases.values())[:6])
+                validated += ("\n\nSources consultées " if french else "\n\nSources consulted ") + labels
+        return publish_citations(validated, evidence, metrics) if publish else validated
 
     async def _finish_documents(self, evidence, aliases, french, metrics, text, history, system_context,
-                                last_user, intent, calculations, packed):
+                                last_user, intent, calculations, packed, *, publish=True):
         if intent == "locate":
             presented = self._present_document(evidence, aliases, french)
             validated = self._validated_web(evidence, aliases, french, metrics, presented)
             if validated:
+                if not publish and settings.llm_provider == "deepinfra":
+                    return validated
                 return publish_citations(validated, evidence, metrics)
-        if intent != "locate" and evidence:
+        if settings.llm_provider == "deepinfra":
+            return await self._finish_evidence(evidence, aliases, french, metrics, text, history,
+                                               system_context, last_user, calculations=calculations, publish=publish)
+        if intent != "locate" and evidence and settings.llm_provider == "bedrock":
             synthesized = await self._synthesize_documents(history, system_context, evidence, aliases, last_user, metrics)
             if synthesized:
-                rendered = self._render_web(evidence, aliases, french, metrics, synthesized,
-                                            calculations=calculations, packed=packed)
-                if rendered:
-                    return rendered
+                return self._render_web(evidence, aliases, french, metrics, synthesized,
+                                        calculations=calculations, packed=packed)
         rendered = self._render_web(evidence, aliases, french, metrics, text, calculations=calculations, packed=packed)
         if (not metrics.citation_stats.get("partial_excerpts")
                 and metrics.citation_stats.get("reason") != "unsupported_absence"):
@@ -1389,6 +1563,9 @@ class ChatService:
         return rendered
 
     async def _finish_web(self, evidence, aliases, french, metrics, text, history, system_context, last_user):
+        if settings.llm_provider == "deepinfra":
+            return await self._finish_evidence(evidence, aliases, french, metrics, text, history,
+                                               system_context, last_user)
         rendered = self._render_web(evidence, aliases, french, metrics, text)
         if (not metrics.citation_stats.get("partial_excerpts")
                 and metrics.citation_stats.get("reason") != "unsupported_absence"

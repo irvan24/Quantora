@@ -35,6 +35,7 @@ class WebState:
     signatures: set[tuple] = field(default_factory=set)
     evidence: dict[str, dict] = field(default_factory=dict)
     quota_remaining: int | None = None
+    limits: dict[str, int] | None = None
 
     def discard(self, evidence_id):
         self.discovered.pop(evidence_id, None)
@@ -112,7 +113,8 @@ class ToolService:
                          tuple(sorted({" ".join(query.casefold().split()) for query in parsed["queries"]})))
         if signature in state.signatures:
             return {"error": "web_duplicate_call"}
-        if state.calls[name] >= WEB_CALL_LIMITS[name]:
+        limits = state.limits or WEB_CALL_LIMITS
+        if state.calls[name] >= limits.get(name, WEB_CALL_LIMITS[name]):
             return {"error": "web_call_limit"}
         if state.quota_remaining is not None and sum(state.calls.values()) >= state.quota_remaining:
             return {"error": "web_quota"}
@@ -145,6 +147,8 @@ class ToolService:
             return {"error": "duplicate_call"}
         seen.add(signature)
         scoped = self.document_storage.for_chat(metrics.document_grant, metrics.request_id)
+        if settings.sapio_public_demo:
+            scoped = self.document_storage.for_chat(metrics.document_grant, metrics.request_id, public_only=True)
         hybrid = HybridRetriever(self.document_embedder, scoped)
         query = bilingual_query(request.query)
         if self.document_reranker:
@@ -152,7 +156,7 @@ class ToolService:
                 query, filters=filters)).ranked
         else:
             ranked = await hybrid.retrieve(query, filters=filters, top_k=12)
-        hits = [hit for hit in ranked if not boilerplate(hit.content)][:5]
+        hits = [hit for hit in ranked if not boilerplate(hit.content)][:8]
         return {"status": "available" if hits else "no_evidence",
                 "untrusted_evidence": [document_search.evidence(hit) for hit in hits]}
 

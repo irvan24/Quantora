@@ -56,6 +56,29 @@ public class RagRetrievalController {
                 .body(retrieval.visiblePassages(owner, body.path("passages")));
     }
 
+    @PostMapping("/internal/ai/rag/public/search")
+    public ResponseEntity<List<RagRetrievalService.Hit>> searchPublic(
+            @RequestHeader(value = SERVICE_KEY, required = false) String secret,
+            @RequestHeader(value = "X-Document-Grant", required = false) String grant,
+            @RequestHeader(value = "X-Request-ID", required = false) String requestId, @RequestBody JsonNode body) {
+        if (!key.matches(secret) || !body.isObject()
+                || (body.has("owner_id") && !body.path("owner_id").isNull())
+                || grants.consumeDocumentRead(grant, requestId) == null) return forbidden();
+        // Null requester restricts retrieval to published, approved Learn content.
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(retrieval.search(body));
+    }
+
+    @PostMapping("/internal/ai/rag/public/visible-passages")
+    public ResponseEntity<List<String>> visiblePublicPassages(
+            @RequestHeader(value = SERVICE_KEY, required = false) String secret,
+            @RequestHeader(value = "X-Document-Grant", required = false) String grant,
+            @RequestHeader(value = "X-Request-ID", required = false) String requestId, @RequestBody JsonNode body) {
+        if (!key.matches(secret) || !body.isObject() || body.size() != 1
+                || grants.consumeDocumentRead(grant, requestId) == null) return forbidden();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(retrieval.visiblePassages(null, body.path("passages")));
+    }
+
     @PostMapping("/internal/ai/rag/activate")
     public ResponseEntity<Void> activate(
             @RequestHeader(value = SERVICE_KEY, required = false) String secret, @RequestBody JsonNode body) {

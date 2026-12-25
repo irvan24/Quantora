@@ -27,12 +27,14 @@ class IndexReceipt:
 
 
 class RagStorageClient:
-    def __init__(self, http: httpx.AsyncClient, service_key: str, *, search_headers: dict[str, str] | None = None):
+    def __init__(self, http: httpx.AsyncClient, service_key: str, *, search_headers: dict[str, str] | None = None,
+                 public_only: bool = False):
         if len(service_key.encode()) < 32:
             raise ValueError("A dedicated RAG storage key is required")
         self._http = http
         self._key = service_key
         self._search_headers = search_headers or {}
+        self._public_only = public_only
 
     @classmethod
     def from_settings(cls, settings: Settings):
@@ -42,10 +44,10 @@ class RagStorageClient:
         return cls(httpx.AsyncClient(base_url=settings.rag_storage_base_url, timeout=15,
                                      follow_redirects=False, trust_env=False), secret.get_secret_value())
 
-    def for_chat(self, grant: str, request_id: str):
+    def for_chat(self, grant: str, request_id: str, *, public_only: bool = False):
         return RagStorageClient(self._http, self._key, search_headers={
             "X-Document-Grant": grant, "X-Request-ID": request_id,
-        })
+        }, public_only=public_only)
 
     async def aclose(self):
         await self._http.aclose()
@@ -133,7 +135,8 @@ class RagStorageClient:
 
     async def _post(self, operation: str, payload: dict) -> httpx.Response:
         try:
-            response = await self._http.post(f"/internal/ai/rag/{operation}", json=payload, headers={
+            route = f"public/{operation}" if self._public_only else operation
+            response = await self._http.post(f"/internal/ai/rag/{route}", json=payload, headers={
                 "X-Rag-Storage-Service-Key": self._key,
                 **(self._search_headers if operation in {"search", "visible-passages"} else {}),
             }, follow_redirects=False)

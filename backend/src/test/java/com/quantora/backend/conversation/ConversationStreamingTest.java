@@ -520,6 +520,31 @@ class ConversationStreamingTest extends ApiTestSupport {
     }
 
     @Test
+    void acceptsSecFilingMetadataFromParallelWithoutStoringTheExcerpt() throws Exception {
+        Session owner = register(uniqueEmail("parallel-evidence"));
+        BEHAVIOR.set(exchange -> {
+            try (var out = stream(exchange)) {
+                write(out, "event: delta\ndata: {\"text\":\"A filing. [1](#sapio-cite-1)\"}\n\n");
+                write(out, """
+                        event: done
+                        data: {"citations":[{"number":1,"sourceId":"sec-edgar","sourceName":"SEC EDGAR","provider":"parallel","type":"sec_filing_document","title":"Annual report","url":"https://www.sec.gov/Archives/test.htm"}],"evidence":[{"evidenceId":"web:aaaaaaaaaaaaaaaaaaaaaaaa","role":"cited","citationNumber":1,"sourceId":"sec-edgar","sourceName":"SEC EDGAR","provider":"parallel","type":"sec_filing_document","title":"Annual report","url":"https://www.sec.gov/Archives/test.htm","snapshotAllowed":false}]}
+
+                        """);
+            }
+        });
+        var frames = events(owner, input(null, UUID.randomUUID(), "Cite the public annual report"));
+        var done = frames.getLast();
+        assertThat(done.name()).isEqualTo("done");
+        var conversation = id(done, "conversationId");
+        var assistant = id(done, "assistantMessageId");
+        mockMvc.perform(get("/api/conversations/" + conversation + "/messages/" + assistant + "/evidence")
+                        .with(bearer(owner.accessToken())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].snapshotAllowed").value(false))
+                .andExpect(jsonPath("$[0].snapshot").doesNotExist());
+    }
+
+    @Test
     void persistsDocumentaryEvidenceForTheOwnerAndReusesItOnFollowUp() throws Exception {
         Session owner = register(uniqueEmail("evidence"));
         Session other = register(uniqueEmail("evidence-other"));

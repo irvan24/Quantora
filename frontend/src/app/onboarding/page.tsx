@@ -22,7 +22,7 @@ export default function OnboardingPage() {
       return;
     }
     if (user.onboardingCompleted) {
-      router.replace("/home");
+      router.replace(process.env.NEXT_PUBLIC_SAPIO_PUBLIC_DEMO === "true" ? "/sapio-ai" : "/home");
     }
   }, [ready, user, router]);
 

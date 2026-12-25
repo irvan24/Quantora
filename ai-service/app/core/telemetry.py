@@ -2,6 +2,7 @@ import json
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from time import monotonic
 from uuid import UUID, uuid4
@@ -86,6 +87,7 @@ class GenerationMetrics:
     evidence_route: str | None = None
     document_grant: str | None = field(default=None, repr=False)
     web_search_allowed: bool = True
+    web_access: str | None = None
     web_remaining: int | None = None
     financial_grant: str | None = field(default=None, repr=False)
     learn_grant: str | None = field(default=None, repr=False)
@@ -98,11 +100,15 @@ class GenerationMetrics:
     prior_evidence: list[dict] = field(default_factory=list, repr=False)
     tool_events: list[dict] = field(default_factory=list)
     offered_tools: list[str] = field(default_factory=list)
+    selected_tools: list[str] = field(default_factory=list)
     inference_rounds: int = 0
     tool_limit: str | None = None
     document_intent: str | None = None
     prompt_tokens_total: int | None = None
     generated_tokens_total: int | None = None
+    reasoning_tokens_total: int | None = None
+    provider_cost_usd: Decimal | None = None
+    provider_cost_reports: int = 0
 
     @classmethod
     def begin(cls, request_id: str, streaming: bool, messages: list[ChatMessage]):
@@ -117,9 +123,21 @@ class GenerationMetrics:
         reason = metadata.get("stopReason")
         if isinstance(reason, str):
             self.provider_reason = reason
+        deepinfra = metadata.get("sapio_provider") == "deepinfra"
+        if deepinfra and isinstance(metadata.get("provider_cost_usd"), str):
+            try:
+                cost = Decimal(metadata["provider_cost_usd"])
+                if cost.is_finite() and 0 <= cost < 1000:
+                    self.provider_cost_usd = (self.provider_cost_usd or Decimal(0)) + cost
+                    self.provider_cost_reports += 1
+            except InvalidOperation:
+                pass
         if usage is None:
             return
-        self.token_source = "bedrock"
+        self.token_source = "deepinfra" if deepinfra else "bedrock"
+        reasoning = (usage.get("output_token_details") or {}).get("reasoning")
+        if type(reasoning) is int and reasoning >= 0:
+            self.reasoning_tokens_total = (self.reasoning_tokens_total or 0) + reasoning
         for key, name, total in (
             ("input_tokens", "prompt_tokens", "prompt_tokens_total"),
             ("output_tokens", "generated_tokens", "generated_tokens_total"),
@@ -182,6 +200,11 @@ class GenerationMetrics:
             "inference_rounds": self.inference_rounds,
             "tool_calls": len(self.tool_events),
             "offered_tools": self.offered_tools,
+            "selected_tools": self.selected_tools,
+            "retrieved_passages": self.citation_stats.get("retrieved"),
+            "transmitted_passages": self.citation_stats.get("in_context"),
+            "cited_passages": self.citation_stats.get("valid"),
+            "web_access": self.web_access,
             "evidence_route": self.evidence_route, "document_intent": self.document_intent,
             "restricted": self.restricted,
             "tool_events": self.tool_events,
@@ -190,5 +213,8 @@ class GenerationMetrics:
             "prompt_tokens_total": self.prompt_tokens_total,
             "generated_tokens_total": self.generated_tokens_total,
             "tokens_per_second": self.tokens_per_second,
+            "reasoning_tokens_total": self.reasoning_tokens_total,
+            "provider_cost_usd": str(self.provider_cost_usd) if self.provider_cost_usd is not None else None,
+            "provider_cost_reports": self.provider_cost_reports,
             "token_source": self.token_source,
         }))

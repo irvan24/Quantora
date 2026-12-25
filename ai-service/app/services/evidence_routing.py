@@ -31,7 +31,13 @@ DOCUMENT_SCOPE = re.compile(
 REPORTED_RECORD = re.compile(
     r"\b(?:reported|recorded|stated|documented|indiqu[ée]|enregistr[ée])\b.*"
     r"\b(?:invoices?|receipts?|purchase orders?|factures?|reçus?)\b", re.I)
-CURRENT = re.compile(r"\b(?:today|current|latest|right now|live|aujourd.hui|actuel(?:le)?|dernier)\b", re.I)
+CURRENT = re.compile(
+    r"\b(?:today|current|latest|recent(?:ly)?|right now|live|aujourd.hui|actuel(?:le)?s?|"
+    r"derni[eè]re?s?|r[eé]cent(?:e|es|s)?|cette semaine|this week)\b", re.I
+)
+NEWS = re.compile(
+    r"\b(?:news|headlines?|announced|announcements?|press releases?|communiqu[eé]s?|actualit[eé]s?)\b", re.I
+)
 MARKET = re.compile(r"\b(?:price|quote|trading|cours|cotation|price target|stock performance)\b", re.I)
 MACRO = re.compile(r"\b(?:inflation|gdp|pib|unemployment|chômage|policy rate)\b", re.I)
 CALC = re.compile(r"\b(?:calculate|compute|calcule(?:z)?|variation en pourcentage)\b", re.I)
@@ -179,9 +185,15 @@ def route_evidence(messages, *, symbol: str | None = None, platform_titles: tupl
             or (LEARNING_EXPLANATION.search(question) and not FILING.search(question)))
     ):
         return EvidenceRoute("education")
-    if (CURRENT.search(question) and (MARKET.search(question) or MACRO.search(question) or BUSINESS.search(question))
+    current_news = bool(NEWS.search(question) and (
+        _mentions_issuer(without_product) or symbol or BUSINESS.search(question)
+        or MACRO.search(question) or FINANCIAL_FRAMING.search(question)
+    ))
+    if ((current_news or CURRENT.search(question) and (
+            MARKET.search(question) or MACRO.search(question) or BUSINESS.search(question)))
             and not FILING.search(question) and not DOCUMENT_SCOPE.search(question)):
-        return EvidenceRoute("market" if MARKET.search(question) else "current", question)
+        # News about a stock is different from a request for a tradable live quote.
+        return EvidenceRoute("market" if MARKET.search(question) and not current_news else "current", question)
 
     query = question
     previous = turns[-2] if len(turns) > 1 else ""

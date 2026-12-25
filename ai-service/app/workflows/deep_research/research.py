@@ -83,7 +83,12 @@ class ResearchRuntime:
         output = min(output, settings.llm_max_output_tokens)
         if size + 96 > min(config.max_context_tokens, context.prompt_budget):
             raise BudgetExhausted
-        await self.budget.reserve(name, llm=1, input_tokens=size + 96, output_tokens=output)
+        reserved_prompt = size + 96
+        cost = {}
+        if settings.llm_provider == "deepinfra":
+            # Use published standard (non-promotional) uncached pricing for reservations.
+            cost["estimated_microusd"] = (reserved_prompt + 3 * output + 4) // 5
+        await self.budget.reserve(name, llm=1, input_tokens=reserved_prompt, output_tokens=output, **cost)
         # Nova Lite v1 has no native JSON-schema output; validate the requested JSON locally.
         with translate_bedrock_errors():
             async with asyncio.timeout(min(settings.llm_timeout_seconds, config.max_seconds)):
@@ -91,6 +96,7 @@ class ResearchRuntime:
                 answer = await model.ainvoke(
                     [("system", SYSTEM_PROMPT + "\n" + instruction), ("human", payload)],
                     max_tokens=output,
+                    **({"reasoning_effort": "low"} if settings.llm_provider == "deepinfra" and not schema else {}),
                 )
         usage = answer.usage_metadata or {}
         await self.budget.reconcile_tokens(name, usage.get("input_tokens"), usage.get("output_tokens"))
@@ -110,6 +116,8 @@ class ResearchRuntime:
         try:
             await self.budget.reserve(f"{self.request_id}:{stage}:passage-check", passage_checks=1)
             storage = self.chat.tools.document_storage.for_chat(self.document_grant, self.request_id)
+            if settings.sapio_public_demo:
+                storage = self.chat.tools.document_storage.for_chat(self.document_grant, self.request_id, public_only=True)
             return await storage.visible_passages(list(passages.values()))
         except (BudgetExhausted, RagStorageError, ValueError):
             return set()

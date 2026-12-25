@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Building2 } from "lucide-react";
 import { api } from "@/lib/auth";
+import { isDemoPublicPath, isPublicDemo } from "@/lib/demo";
 import type { PlatformComponent } from "@/lib/sapio-sse";
 import { useApiQuery } from "@/lib/use-api-query";
 
@@ -37,6 +38,7 @@ function PlatformCard({ component }: { component: PlatformComponent }) {
   const { data: card } = useApiQuery(component.resourceId, (signal) =>
     api<Card>(`/api/platform/resource?id=${encodeURIComponent(component.resourceId)}`, { signal, cache: "no-store" }));
   if (!card || card.type !== component.type || card.resourceId !== component.resourceId || !validRoute(card)) return null;
+  if (isPublicDemo() && !isDemoPublicPath(card.route.split("#")[0] ?? card.route)) return null;
   const Icon = card.type === "learning_card" ? BookOpen : card.type === "company_card" ? Building2 : ArrowUpRight;
   const details = [card.symbol, card.exchange, card.sector, card.detail].filter(Boolean).join(" · ");
   return <Link href={card.route} className="flex items-start gap-3 rounded-xl border border-edge bg-card p-3 hover:border-link focus-visible:outline-2 focus-visible:outline-link">

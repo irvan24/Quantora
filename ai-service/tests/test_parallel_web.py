@@ -1,5 +1,6 @@
 import asyncio
 import json
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -66,6 +67,29 @@ def test_provider_filters_ranks_deduplicates_and_bounds_evidence():
             for url in ("https://bea.gov.example.test", "https://www.bea.gov@evil.test",
                         "http://127.0.0.1/", "https://www.bea.gov/redirect?to=http://localhost"):
                 assert await provider.extract(OBJECTIVE, url, rows[0]["evidence_id"]) == {"error": "unauthorized_url"}
+    asyncio.run(run())
+
+
+def test_news_uses_several_authorized_publishers_in_freshness_order():
+    async def run():
+        def handler(request):
+            domains = json.loads(request.content)["advanced_settings"]["source_policy"]["include_domains"]
+            assert {"www.sec.gov", "www.bea.gov"} <= set(domains)
+            assert "www.reuters.com" not in domains
+            filing = "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/report.htm"
+            recent = datetime.now(UTC).date().isoformat()
+            older = (datetime.now(UTC).date() - timedelta(days=90)).isoformat()
+            rows = [{**result(BEA), "publish_date": older},
+                    {**result(BEA + "-latest"), "publish_date": recent},
+                    {**result(filing), "publish_date": recent}, result("https://www.reuters.com/report")]
+            return httpx.Response(200, json=payload(rows))
+
+        provider = ParallelProvider()
+        async with sdk(handler) as provider.client:
+            search = await provider.search("Find recent reports", ["recent reports"], Category.NEWS, "US")
+        assert [row["canonical_url"] for row in search["evidence"]][0] == BEA + "-latest"
+        assert [row["source_id"] for row in search["evidence"]] == ["bea", "sec-edgar", "bea"]
+
     asyncio.run(run())
 
 
@@ -400,3 +424,81 @@ def test_source_url_canonicalization_preserves_meaningful_filters_and_document_i
     assert public_url(FRED + "?coed=2025-01-01&cosd=2024-01-01") != public_url(
         FRED + "?cosd=2024-01-01&coed=2025-01-01")
     assert public_url(FRED + "?redirect=evil.test") is None
+
+
+def test_recent_issuer_news_with_exhausted_quota_reports_the_limit(client, monkeypatch):
+    def no_provider(request):
+        pytest.fail("An exhausted quota must not invoke a provider for this request")
+
+    monkeypatch.setattr(parallel_provider, "client", sdk(no_provider))
+    monkeypatch.setattr(settings, "parallel_web_enabled", True)
+    mock_bedrock(monkeypatch, no_provider, enable_tools=True)
+    response = client.post("/chat", headers={"X-Sapio-Web-Search": "0", "X-Sapio-Web-Remaining": "0"},
+                           json={"messages": [{"role": "user", "content": "Quelles sont les dernières actualités de Microsoft ?"}]})
+    assert response.status_code == 200 and "quota mensuel" in response.json()["response"]
+
+
+@pytest.mark.parametrize("extract_fails", [False, True])
+def test_deepinfra_current_route_allows_native_web_call_and_returns_evidence(client, monkeypatch, extract_fails):
+    monkeypatch.setattr(settings, "llm_provider", "deepinfra")
+    monkeypatch.setattr(settings, "parallel_web_enabled", True)
+
+    async def parallel_search(objective, queries, category, jurisdiction):
+        assert category == Category.MACRO
+        return {"status": "available", "evidence": [{
+            "provider": "parallel", "evidence_id": "web:" + "a" * 24, "source_id": "bea",
+            "canonical_url": BEA, "title": "GDP", "publication_date": "2026-01-02",
+            "excerpts": ["The official GDP estimate measures economic activity across domestic production."],
+        }], "usage": {"attempts": 1}}
+
+    monkeypatch.setattr(parallel_provider, "client", object())
+    monkeypatch.setattr(parallel_provider, "search", parallel_search)
+
+    async def parallel_extract(objective, url, evidence_id):
+        assert extract_fails and url == BEA
+        return {"status": "extraction_failed", "evidence": [], "usage": {"attempts": 1}}
+
+    monkeypatch.setattr(parallel_provider, "extract", parallel_extract)
+    rounds = []
+
+    from app.services.deepinfra import DeepInfraChat
+    from test_deepinfra import frame, sse
+
+    def model(request):
+        data = json.loads(request.content)
+        rounds.append(data)
+        if extract_fails and len(rounds) == 3:
+            assert any("domestic production" in (item.get("content") or "") for item in data["messages"])
+            return sse(frame({"content": "The estimate measures output. [E1] It covers domestic activity [E1]."}),
+                       frame({}, "stop"))
+        assert data.get("tool_choice", "auto") == "auto"
+        tools = {item["function"]["name"]: item["function"]["parameters"] for item in data["tools"]}
+        assert {"web_search", "web_extract"} <= set(tools)
+        assert "evidence_id" in tools["web_extract"]["required"]
+        assert "url" not in tools["web_extract"]["properties"]
+        if len(rounds) == 1:
+            assert all(item["role"] != "tool" for item in data["messages"])
+            return sse(frame({"tool_calls": [{"index": 0, "id": "lookup", "function": {
+                "name": "web_search", "arguments": json.dumps(SEARCH_ARGS),
+            }}]}), frame({}, "tool_calls"))
+        assert data["messages"][-1]["tool_call_id"] == "lookup"
+        assert "domestic production" in data["messages"][-1]["content"]
+        if extract_fails:
+            return sse(frame({"tool_calls": [{"index": 0, "id": "extract", "function": {
+                "name": "web_extract", "arguments": json.dumps({"objective": OBJECTIVE, "evidence_id": "web:" + "a" * 24}),
+            }}]}), frame({}, "tool_calls"))
+        return sse(frame({"content": "The official estimate measures domestic economic activity. [E1]"}), frame({}, "stop"))
+
+    service = mock_bedrock(monkeypatch, lambda _: pytest.fail("unexpected Bedrock call"), enable_tools=True)
+    upstream = httpx.AsyncClient(base_url="https://fixture/", transport=httpx.MockTransport(model))
+    service.llm = DeepInfraChat(model=settings.deepinfra_model, max_tokens=128, temperature=.3,
+                                reasoning_effort="none", client=upstream)
+    try:
+        response = client.post("/chat", headers={"X-Sapio-Web-Search": "1", "X-Sapio-Web-Remaining": "2"},
+                               json={"messages": [{"role": "user", "content": "What is the latest US GDP estimate?"}]})
+        assert response.status_code == 200 and "sapio-cite-1" in response.text
+        assert len(rounds) == (3 if extract_fails else 2)
+        if extract_fails:
+            assert "It covers domestic activity" in response.json()["response"]
+    finally:
+        asyncio.run(upstream.aclose())

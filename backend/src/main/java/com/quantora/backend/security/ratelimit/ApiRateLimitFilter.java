@@ -53,6 +53,9 @@ public class ApiRateLimitFilter extends OncePerRequestFilter {
         boolean allowed;
         if (authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal) {
             allowed = rateLimiter.tryAcquire("api-user:" + principal.getId(), requestsPerUser);
+            if (allowed && principal.isAnonymous()) {
+                allowed = rateLimiter.tryAcquire("api-ip:" + ClientAddress.of(request), requestsPerIp);
+            }
         } else {
             allowed = rateLimiter.tryAcquire("api-ip:" + ClientAddress.of(request), requestsPerIp);
         }

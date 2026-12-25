@@ -1,5 +1,6 @@
 package com.quantora.backend.config;
 
+import com.quantora.backend.auth.security.AnonymousAccessFilter;
 import com.quantora.backend.auth.security.EmailVerificationFilter;
 import com.quantora.backend.auth.security.JwtAuthenticationFilter;
 import com.quantora.backend.security.ratelimit.ApiRateLimitFilter;
@@ -36,11 +37,13 @@ public class SecurityConfig {
             "/api/auth/forgot-password",
             "/api/auth/reset-password",
             "/api/auth/verify-email",
-            "/api/auth/resend-verification"
+            "/api/auth/resend-verification",
+            "/api/auth/demo-session"
     };
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final EmailVerificationFilter emailVerificationFilter;
+    private final AnonymousAccessFilter anonymousAccessFilter;
     private final JsonAuthenticationEntryPoint authenticationEntryPoint;
     private final CorsProperties corsProperties;
     private final ApiRateLimitFilter apiRateLimitFilter;
@@ -48,6 +51,7 @@ public class SecurityConfig {
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             EmailVerificationFilter emailVerificationFilter,
+            AnonymousAccessFilter anonymousAccessFilter,
             JsonAuthenticationEntryPoint authenticationEntryPoint,
             CorsProperties corsProperties,
             RateLimiter rateLimiter,
@@ -55,6 +59,7 @@ public class SecurityConfig {
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.emailVerificationFilter = emailVerificationFilter;
+        this.anonymousAccessFilter = anonymousAccessFilter;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.corsProperties = corsProperties;
         this.apiRateLimitFilter = new ApiRateLimitFilter(rateLimiter, securityProperties);
@@ -84,13 +89,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/internal/ai/financial/*", "/internal/ai/learn/search", "/internal/ai/learn/read").permitAll()
                         // The indexing controller requires a dedicated service credential.
                         .requestMatchers(HttpMethod.POST, "/internal/ai/rag/index", "/internal/ai/rag/activate",
-                                "/internal/ai/rag/search", "/internal/ai/rag/visible-passages").permitAll()
+                                "/internal/ai/rag/search", "/internal/ai/rag/visible-passages",
+                                "/internal/ai/rag/public/search", "/internal/ai/rag/public/visible-passages").permitAll()
                         .requestMatchers("/internal/ai/rag/**").denyAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(apiRateLimitFilter, JwtAuthenticationFilter.class)
-                .addFilterAfter(emailVerificationFilter, ApiRateLimitFilter.class);
+                .addFilterAfter(emailVerificationFilter, ApiRateLimitFilter.class)
+                .addFilterAfter(anonymousAccessFilter, EmailVerificationFilter.class);
 
         return http.build();
     }

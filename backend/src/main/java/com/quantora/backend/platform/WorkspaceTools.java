@@ -191,17 +191,13 @@ public class WorkspaceTools {
         }
         if (domains.stream().allMatch(d -> d == Domain.FINANCIALS || d == Domain.BUSINESS)) {
             var data = financials.publicData(issuers, q, domains.contains(Domain.FINANCIALS), domains.contains(Domain.BUSINESS));
+            if (data == null) return Result.none();
             for (var issuer : issuers) {
                 String id = (domains.contains(Domain.FINANCIALS) ? "financial-statements:" : "business:") + issuer.symbol();
                 if (registry.resolve(id) != null) links.add(id);
             }
             if (links.isEmpty()) links.add("research");
-            if (data != null) return new Result(null, data, List.copyOf(links));
-            if (issuers.isEmpty()) return clarification(fr);
-            String company = String.join(", ", issuers.stream().map(i -> i.name() + " (" + i.symbol() + ")").toList());
-            String missing = fr ? "Pour **" + company + "**, les états SEC ne sont pas vérifiés ici. Je regarderais d’abord si les marges et la trésorerie suivent la croissance du chiffre d’affaires, puis les risques dans **Business**."
-                    : "I can’t verify the required data. Check the listing in Research and the availability of SEC filings.";
-            return new Result(new PlatformRouter.Answer("platform", missing, List.copyOf(links)), null, List.of());
+            return new Result(null, data, List.copyOf(links));
         }
         for (var domain : domains.stream().limit(4).toList()) {
             if (!registry.available(domain.link)) continue;

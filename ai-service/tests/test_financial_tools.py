@@ -113,6 +113,11 @@ def test_financial_client_bounds_response_handles_timeout_and_propagates_cancell
     asyncio.run(exercise())
 
 
+def test_operating_income_is_an_allowed_statement_metric():
+    parsed = FinancialStatements(symbol="DEMO", period="annual", metric="operating_income")
+    assert parsed.metric == "operating_income"
+
+
 def test_fiscal_year_accepts_only_an_integer_or_its_four_digit_string():
     fields = {"symbol": "DEMO", "period": "annual", "metric": "revenue"}
     assert FinancialStatements(**fields, fiscal_year="2025").model_dump(by_alias=True)["fiscalYear"] == 2025

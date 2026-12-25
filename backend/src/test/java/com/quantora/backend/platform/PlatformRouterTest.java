@@ -114,6 +114,35 @@ class PlatformRouterTest {
             assertThat(registry.validateContext(1L, new PlatformRegistry.Context(section, "workspace", "42", null, null))).isNull();
         }
         assertThat(registry.publicCapabilities()).hasSizeLessThanOrEqualTo(24);
+        registry.publicDemo = true;
+        registry.documentSearchEnabled = true;
+        assertThat(registry.publicCapabilities(true, true)).extracting(PlatformRegistry.Capability::id)
+                .containsExactly("financial-analysis", "company-analysis", "web-search", "sec-filings",
+                        "financial-statements", "document-search", "calculations", "financial-education", "conversation")
+                .doesNotContain("learn", "research", "portfolio", "watchlist", "thesis", "plan");
+        assertThat(registry.publicCapabilities(true, true))
+                .filteredOn(capability -> capability.id().equals("financial-analysis") || capability.id().equals("sec-filings"))
+                .allMatch(capability -> !capability.available());
+        registry.publicDemo = false;
+        registry.documentSearchEnabled = false;
+        var enabled = new PlatformRegistry(new ObjectMapper(),
+                new PlatformLearnCatalog(new ObjectMapper(), new MockEnvironment(), home.toString(), false),
+                market, drafts, theses, listings, true);
+        enabled.publicDemo = true;
+        enabled.documentSearchEnabled = true;
+        assertThat(enabled.publicCapabilities(true, true))
+                .filteredOn(PlatformRegistry.Capability::available)
+                .extracting(PlatformRegistry.Capability::id)
+                .containsExactly("financial-analysis", "company-analysis", "web-search", "sec-filings",
+                        "financial-statements", "document-search", "calculations", "financial-education", "conversation");
+        assertThat(enabled.publicCapabilities(false, false))
+                .filteredOn(capability -> capability.id().equals("web-search") || capability.id().equals("document-search"))
+                .allMatch(capability -> !capability.available());
+        assertThat(enabled.publicCapabilities()).extracting(PlatformRegistry.Capability::id)
+                .doesNotContain("learn", "research", "portfolio", "watchlist", "thesis", "plan");
+        enabled.publicDemo = false;
+        assertThat(enabled.publicCapabilities()).extracting(PlatformRegistry.Capability::id)
+                .contains("learn", "portfolio", "watchlist", "thesis");
         for (String section : List.of("watchlist", "journal", "plan", "portfolio", "settings")) {
             assertThat(registry.resolve(section).route()).isEqualTo("/" + section);
             assertThat(PlatformComponent.decode(section).getFirst().type()).isEqualTo("feature_card");

@@ -15,6 +15,7 @@ import { getThemePreference, setTheme, subscribeToTheme, type ThemePreference } 
 import { changePassword, deleteAccount, updateProfile } from "@/lib/user";
 import { useApiQuery } from "@/lib/use-api-query";
 import { getUsage, type UsageMeter } from "@/lib/usage";
+import { isPublicDemo } from "@/lib/demo";
 
 const sections = [
   { id: "profile", label: "Profile", Icon: UserRound },
@@ -23,7 +24,7 @@ const sections = [
   { id: "security", label: "Security", Icon: Shield },
   { id: "usage", label: "Usage", Icon: Gauge },
   { id: "privacy", label: "Privacy & data", Icon: Database },
-];
+].filter((section) => !(isPublicDemo() && section.id === "investment-profile"));
 
 const actionClass = "inline-flex min-h-10 items-center justify-center gap-2 px-4 text-sm";
 const cardClass = "rounded-xl border border-edge bg-card p-4 sm:p-6";
@@ -70,13 +71,15 @@ export function SettingsView({ user }: { user: AuthUser }) {
             <Appearance />
           </Section>
 
-          <Section id="investment-profile" title="Investment profile" description="Review the answers that shape your investment plan.">
-            <div className={cardClass}>
-              <SettingsLink href="/plan/edit" label="Edit investor profile">
-                Update your goals, time horizon, and investing experience.
-              </SettingsLink>
-            </div>
-          </Section>
+          {!isPublicDemo() && (
+            <Section id="investment-profile" title="Investment profile" description="Review the answers that shape your investment plan.">
+              <div className={cardClass}>
+                <SettingsLink href="/plan/edit" label="Edit investor profile">
+                  Update your goals, time horizon, and investing experience.
+                </SettingsLink>
+              </div>
+            </Section>
+          )}
 
           <Section id="security" title="Security" description="Manage your password and current session.">
             <SecuritySection />
@@ -91,7 +94,9 @@ export function SettingsView({ user }: { user: AuthUser }) {
             <div className={cardClass}>
               <SettingsLink href={SAPIO_AI_PATH} label="Open Sapio AI"
                 onNavigate={() => stagePlatformQuestion(user.id, "", platformContextFor("/settings"))}>
-                Open History in Sapio AI to review or delete individual conversations.
+                {isPublicDemo()
+                  ? "Review or delete individual conversations from the sidebar."
+                  : "Open History in Sapio AI to review or delete individual conversations."}
               </SettingsLink>
             </div>
             <DangerZone />
@@ -457,7 +462,9 @@ function DangerZone() {
     <div className="rounded-xl border border-danger-edge bg-danger-surface p-4 sm:p-6">
       <h3 className="text-sm font-semibold text-danger-text">Delete account</h3>
       <p className="mb-4 mt-1 text-sm leading-6 text-muted">
-        Close your Sapio account and remove saved work, including your conversations, portfolio, theses, journal, and watchlist.
+        {isPublicDemo()
+          ? "Close your Sapio account and remove saved conversations and account data."
+          : "Close your Sapio account and remove saved work, including your conversations, portfolio, theses, journal, and watchlist."}
       </p>
       <Button variant="secondary" className={`${actionClass} border-danger-edge text-danger-text`}
         onClick={(event) => {

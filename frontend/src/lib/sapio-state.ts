@@ -42,7 +42,7 @@ export function sapioPath(id: string | null) {
 }
 
 export function sapioScope(path: string): string | null | undefined {
-  if (path === "/sapio-ai") return null;
+  if (path === "/" || path === "/sapio-ai") return null;
   if (path.startsWith("/sapio-ai/")) return path.slice("/sapio-ai/".length);
   return undefined;
 }
@@ -51,7 +51,7 @@ export function httpFailure(status: number, french = false) {
   if (french) {
     switch (status) {
       case 400: case 413: return { detail: "Vérifie le format et la longueur du message.", retryable: false };
-      case 401: return { detail: "Ta session a expiré. Reconnecte-toi pour continuer.", retryable: false };
+      case 401: return { detail: "Ta session a expiré. Recharge la page pour continuer.", retryable: false };
       case 404: return { detail: "Cette conversation n’est plus disponible.", retryable: false };
       case 409: return { detail: "Une réponse est en cours ou un envoi est en conflit. Patiente un instant puis réessaie.", retryable: true };
       case 429: return { detail: "La limite d’utilisation est atteinte. Réessaie plus tard.", retryable: true };
@@ -60,7 +60,7 @@ export function httpFailure(status: number, french = false) {
   }
   switch (status) {
     case 400: case 413: return { detail: "Check that the message is valid and within the length limit.", retryable: false };
-    case 401: return { detail: "Your session expired. Sign in to continue.", retryable: false };
+    case 401: return { detail: "Your session expired. Reload the page to continue.", retryable: false };
     case 404: return { detail: "This conversation is no longer available.", retryable: false };
     case 409: return { detail: "This conversation has a generation in progress or a conflicting submission. Wait a moment and retry.", retryable: true };
     case 429: return { detail: "The usage limit is reached. Try again later.", retryable: true };

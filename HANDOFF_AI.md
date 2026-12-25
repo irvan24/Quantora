@@ -1,6 +1,168 @@
-# Sapio AI — bilan et reprise du 22 décembre 2026
+# Sapio AI — bilan et reprise du 24 décembre 2026
 
-**Dépôt Quantora, branche `feature/learn`, base `715d82b`.** Modifications locales non commitées. Ce fichier complète le HANDOFF historique et remplace ses indications de lancement du chat. La validation couvre le chemin déterministe réel et les intégrations simulées décrites ci-dessous. La mise en production des fonctions expérimentales reste ouverte.
+**Dépôt Quantora, branche `experiment/lucille-prelude-ictus`, base `0a87043`.** Modifications locales non commitées. Ce fichier complète le HANDOFF historique et remplace ses indications de lancement du chat. La validation couvre le chemin déterministe réel et les intégrations simulées décrites ci-dessous. La mise en production des fonctions expérimentales reste ouverte.
+
+## DeepSeek — boucle d’outils native
+
+Le chat DeepInfra n’utilise plus `resolve_turn`, `route_evidence` ni les
+relances lexicales pour choisir les outils. Après le contrôle de périmètre,
+d’autorisation et de budget, DeepSeek reçoit les outils autorisés, peut
+répondre sans appel, ou combiner FMP, SEC, RAG, Parallel et Learn. Les
+familles d’outils indépendantes s’exécutent en parallèle. Un index vide
+n’empêche pas une autre source publique autorisée. Les citations acceptent
+un libellé dans la phrase ; le serveur vérifie toujours les références et
+les chiffres. Un échec nomme la cause (`unsupported_number`,
+`unknown_reference`, `output_budget`, etc.). Le chemin Bedrock conserve
+l’ancienne orchestration.
+
+Budgets DeepInfra : fenêtre 32768, sortie 2048, 5 tours, 8 appels. Les logs
+distinguent outils proposés, sélectionnés et exécutés, passages récupérés,
+transmis et cités, tokens, coût et `finish_reason`. Aucun raisonnement brut
+n’est journalisé.
+
+**Validation locale.** Contrôles hors ligne ciblés, sans appel fournisseur.
+La validation en jeu réel est laissée à l’utilisateur.
+
+## Citations et lectures financières — 24 décembre 2026
+
+La génération `56e6a9e6-d5f5-4aef-a4bc-4fa6c8264872` a transmis 12 passages
+Item 1A du 10-K MSFT, puis a échoué avec `unsupported_format`. Le brouillon
+et la synthèse DeepSeek n’ont été ni journalisés ni stockés. La trace montre
+un brouillon sans `[E#]` (`no_references`) puis une synthèse avec 22 libellés
+reconnus, tous rejetés. Les formes réparables `[E1, E2]`, `[e1]`, `(E1)` et
+un titre contenant une année suffisaient à produire ce rejet. Le validateur
+normalise désormais ces libellés vers `[E#]` et le serveur les associe aux
+identifiants réels. Les références inconnues, les affirmations non sourcées
+et les chiffres financiers restent contrôlés. Une citation n’est plus
+rattachée parce qu’un nombre identique apparaît dans un extrait.
+
+L’échec affichait des identifiants bruts `[[cite:sec-edgar:...]]` parce que
+le chemin d’échec n’appelait pas `publish_citations`. Ces sources passent
+maintenant par les marqueurs `#sapio-cite-n`.
+
+Les cinq lectures `inspect_filing` portaient toutes sur le même 10-K Item 1A.
+Elles étaient pertinentes pour la question, mais le packing n’exposait que
+4 passages par appel, ce qui a poussé des relectures. `get_company_profile`
+et ces lectures ont consommé le droit séquentiel plafonné à 5, puis
+`get_financial_statements` a reçu `not_authorized`. Le packing expose
+jusqu’à 5 passages, et le droit accepte les séquences 1–8, alignées sur le
+budget de 8 appels DeepInfra.
+
+## Diagnostic local des citations — 24 décembre 2026
+
+La génération `570ff01d-0e22-4917-af67-d986981bf689` a encore échoué avec
+`unsupported_format` après 15 passages Item 1A. Le brouillon et la synthèse
+DeepSeek n’étaient toujours pas conservés. Le premier `inspect_filing` était
+en mode `list`, puis trois lectures ont relu la même section avec des
+libellés de section différents. Les deux étapes de rédaction ont été
+rejetées par le même validateur.
+
+Un mode diagnostic local, `SAPIO_RUNTIME=local` et
+`SAPIO_CITATION_DIAGNOSTIC=true`, capture la réponse brute, la version
+normalisée, les rejets et la réponse publiée. Il reste interdit si le
+runtime n’est pas explicitement local. En observation, seules les erreurs
+de format réparables cessent de bloquer. Les références inconnues, les
+URL, le HTML, les marqueurs internes, les chiffres non cités ou non
+supportés, et les affirmations d’absence documentaire restent bloquants.
+Le validateur de production a ensuite été simplifié : le Markdown, les
+dates et les références documentaires ne sont plus traités comme des
+chiffres financiers. Une affirmation chiffrée non vérifiée est retirée
+sans supprimer le reste de l’analyse. Le mode diagnostic local a été
+désactivé après la reproduction hors ligne du brouillon Microsoft.
+
+Les relances Microsoft suivantes ont bien produit une analyse citée
+côté FastAPI (`cited_passages` 23 puis 20), puis Spring a renvoyé
+`INVALID_UPSTREAM_RESPONSE`. Le contrat de citation n’accepte que 15
+passages par source. La publication plafonne désormais les passages et
+les observations à 15, et borne la section d’évidence à 220 caractères.
+Les marqueurs `[n](#sapio-cite-n)` restent publiés pour toutes les
+références citées.
+
+Les tests réels suivants ont montré quatre échecs. « Actualités de
+Nvidia » était rejeté par `domain.scope` avant DeepSeek. La comparaison
+Apple/Microsoft était interceptée par `WorkspaceTools` faute de séries
+SEC préchargées. Les relances Microsoft perdaient `inspect_filing` parce
+que « vie privée » dans la réponse précédente déclenchait `PRIVATE`.
+Les quotas FREE (web 5, documents 0) retiraient Parallel et le RAG.
+DeepSeek reçoit de nouveau les outils autorisés ; Spring ne court-circuite
+plus une comparaison financière sans données. En local, les plafonds
+FREE web et documents de la démo sont relevés, avec la concurrence
+inchangée.
+
+## Lucille — synthèse du chat après recherche
+
+La trace locale `8ce6635e-0630-41f3-8dab-554a0ad50e6f` montre cinq preuves
+présentées au modèle, un arrêt `stop`, zéro token de raisonnement et six
+citations rejetées avec `unsupported_format`. Une extraction répétée a
+rencontré le plafond web. Le brouillon brut ne figure pas dans les logs.
+
+DeepSeek choisit et reformule ses appels dans les outils autorisés. Les outils
+web épuisés sont retirés des tours suivants. Les relances documentaires
+automatiques restent réservées au chemin historique ou aux cas sans preuve.
+Dès que les appels sont épuisés, ou si le brouillon échoue à la validation,
+le chat peut effectuer une passe de synthèse sans outils avec les preuves
+pertinentes et le budget de contexte existant. Les citations enchaînées sur
+une même ligne sont validées par segment, avec contrôle des références et des
+chiffres. Si aucune synthèse ne passe, le chat indique la limite et pointe
+vers les sources consultées. Les preuves conservent leurs règles de
+persistance et d’accès dans Sources & Evidence.
+
+L’actualité interroge le registre de sources autorisées au-delà de la
+catégorie presse, notamment les publications réglementaires et officielles.
+Le classement combine pertinence fournisseur, date, préférence du registre
+et diversité des éditeurs. Les sources de presse sous licence et les
+domaines émetteurs sans identité vérifiée restent soumis à leur politique
+actuelle. Les plafonds d’appels, les quotas, l’ordre SEC et l’isolation des
+passages privés sont conservés.
+
+**Validation locale.** 116 contrôles ciblés hors ligne, dont SSE DeepInfra
+simulé, échec d’extraction suivi d’une synthèse, classement des sources et
+contrôle des chiffres. Aucun appel fournisseur. La validation en jeu réel
+est laissée à l’utilisateur.
+
+## Migration expérimentale Lucille · DeepInfra
+
+`LLM_PROVIDER=deepinfra` sélectionne DeepSeek V4.1 Flash 1214 dans la boucle
+existante. Bedrock reste le réglage par défaut. Le transport asynchrone
+réutilise HTTPX, valide la fin du SSE et recompose les appels d’outils natifs
+par index. Il n’exécute aucun appel partiel et ignore le raisonnement brut.
+Les flux sont fermés en cas d’annulation. Le seul retry concerne une
+connexion non établie. Les tokens et coûts éventuels proviennent du flux
+fournisseur. Les chemins simples déjà vérifiés continuent à utiliser les
+résultats locaux et les chemins documentaires DeepInfra essaient la réponse
+de la boucle avant une éventuelle resynthèse.
+
+Le mode démo est exigé pour DeepInfra. Il nécessite des services, comptes,
+clés et bases séparés de la plateforme principale. Les lectures RAG passent
+par une route Spring qui exige un droit et renvoie seulement les contenus
+Learn publics approuvés. Elle permet le chevauchement de la recherche
+publique indexée avec une lecture de fournisseur dans le même lot.
+Les appels financiers restent ordonnés par le protocole de droit Spring.
+Les preuves et citations utilisent les validateurs et le registre existants.
+L'indexage SEC privé existant reste privé.
+
+**Vérifications.** 299 tests Python ciblés et 11 tests Spring ont réussi,
+dont le calcul par le flux HTTP Sapio, le rejet d’une injection, le
+transport SSE avec deux calls entrelacés, l’annulation, le contrôle d’accès
+public RAG et les quotas. Les flux fournisseur des nouveaux tests sont
+simulés. Aucune clé DeepInfra trouvée dans l’environnement et les fichiers
+locaux contrôlés. Aucun appel de génération facturé. Le fournisseur actif
+n’a pas été changé sur la pile du compte principal.
+
+**Validation réelle à reprendre.** Sur une pile isolée avec corpus Learn
+public et identifiants fournisseurs, mesurer une question pédagogique,
+puis une analyse SEC/FMP/Parallel, une comparaison et une relance RAG avec
+rechargement de Sources & Evidence. Enregistrer appels effectifs, TTFT,
+latence totale, passages pertinents, fidélité des citations et coûts fournis.
+Réutiliser les traces Nova existantes lorsque les questions et sources
+correspondent. Pour un premier lot, limiter à 12 inférences de 8 192
+tokens d’entrée maximum par inférence, 1 024 tokens de sortie et trois
+appels Parallel. Aux tarifs standard affichés pour le modèle
+(0,20 USD/M en entrée et 0,60 USD/M en sortie), l’inférence de ce lot
+représente environ 0,03 USD hors autres fournisseurs. Confirmer les tarifs
+et le corpus avant le lot, garder un plafond agrégé séparé pour le
+déploiement public. [Fiche DeepInfra](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1214/api)
+
 
 ## Correctifs pré-bêta (23 décembre 2026)
 

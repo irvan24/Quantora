@@ -34,3 +34,16 @@ def test_publish_citations_marks_cited_evidence():
     cited = export(metrics)[0]
     assert cited["role"] == "cited" and cited["citationNumber"] == 1
     assert cited["relevance"].startswith("Cited in the answer")
+
+
+def test_exported_section_stays_within_spring_limit():
+    metadata = dict(sourceId="sec-edgar", sourceName="SEC EDGAR", provider="SEC_EDGAR",
+                    type="sec_filing_document", title="MSFT · 10-K · 2026-06-30",
+                    url="https://www.sec.gov/Archives/edgar/data/1/a.htm",
+                    section="Item 1A. " + ("Risk " * 80))
+    metrics = GenerationMetrics("mock", False, 0, 0)
+    record(metrics, "sec-edgar:" + "4" * 64, "in_context", metadata, snapshot="Competition remains intense.")
+    section = export(metrics)[0]["section"]
+    assert len(section.encode("utf-16-le")) // 2 <= 220
+    assert section.startswith("Item 1A.")
+    assert "\n" not in section

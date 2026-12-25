@@ -1,5 +1,6 @@
 package com.quantora.backend.auth.security;
 
+import com.quantora.backend.config.PublicDemoProperties;
 import jakarta.servlet.http.Cookie;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -25,10 +26,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
+    private final PublicDemoProperties publicDemoProperties;
 
-    public JwtAuthenticationFilter(JwtService jwtService, CustomUserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(
+            JwtService jwtService,
+            CustomUserDetailsService userDetailsService,
+            PublicDemoProperties publicDemoProperties
+    ) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.publicDemoProperties = publicDemoProperties;
     }
 
     @Override
@@ -65,7 +72,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
 
-                if (jwtService.isTokenValid(jwt, userDetails) && userDetails.isEnabled()) {
+                if (jwtService.isTokenValid(jwt, userDetails) && userDetails.isEnabled()
+                        && guestAccessAllowed(userDetails)) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,
@@ -83,5 +91,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean guestAccessAllowed(UserDetails userDetails) {
+        return publicDemoProperties.enabled()
+                || !(userDetails instanceof UserPrincipal principal)
+                || !principal.isAnonymous();
     }
 }

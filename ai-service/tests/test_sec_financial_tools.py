@@ -31,7 +31,7 @@ def test_standard_chat_and_deep_research_share_sec_evidence():
     assert identifier.startswith("sec-edgar:")
     assert financial_observations(result, {"id": "test"})[0]["sources"] == evidence
     rendered = ChatService._render_financial([result], False, evidence)
-    metrics = SimpleNamespace(citation_stats={})
+    metrics = SimpleNamespace(citation_stats={}, evidence_ledger={})
     assert "[1](#sapio-cite-1)" in publish_citations(rendered, evidence, metrics)
     citation = metrics.citations[0]
     assert citation.provider == "SEC_EDGAR"

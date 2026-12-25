@@ -41,6 +41,22 @@ public class RefreshTokenService {
         return rawToken;
     }
 
+    @Transactional(readOnly = true)
+    public User findActiveUser(String rawToken) {
+        if (rawToken == null || rawToken.isBlank()) {
+            return null;
+        }
+        RefreshToken refreshToken = refreshTokenRepository.findByTokenHash(hashToken(rawToken)).orElse(null);
+        if (refreshToken == null || refreshToken.isRevoked() || refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            return null;
+        }
+        User user = refreshToken.getUser();
+        if (user.getDeletedAt() != null) {
+            return null;
+        }
+        return user;
+    }
+
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public User consumeRefreshToken(String rawToken) {
         String tokenHash = hashToken(rawToken);

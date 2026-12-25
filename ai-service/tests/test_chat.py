@@ -290,7 +290,9 @@ def test_stream_preserves_history_and_filters_reasoning(client, monkeypatch):
         assert payload["model"] == chat_service.settings.llm_model
         assert payload["inferenceConfig"]["temperature"] == chat_service.settings.llm_temperature
         assert payload["messages"][0]["role"] == "system"
-        assert payload["messages"][0]["content"] == chat_service.SYSTEM_PROMPT
+        system = payload["messages"][0]["content"]
+        assert system.startswith(chat_service.SYSTEM_PROMPT)
+        assert "# RESPONSE FORM" in system
         assert [
             {"role": message["role"], "content": message["content"]}
             for message in payload["messages"][1:]
@@ -886,9 +888,9 @@ def test_search_documents_tool(client, monkeypatch, scenario, route):
         else:
             evidence = result["untrusted_evidence"]
             if scenario in {"trimmed", "excluded"}:
-                assert 0 < len(evidence) < 5
+                assert 0 < len(evidence) < 6
             else:
-                assert len(evidence) == 5
+                assert len(evidence) == 6
             assert all("chunk_id" not in entry["provenance"] and "document_id" not in entry["provenance"]
                        and "canonical_url" not in entry["provenance"] for entry in evidence)
             assert len(tool_messages[-1]["content"]) <= 900 * 4
@@ -1050,7 +1052,11 @@ def test_explicit_language_guidance_does_not_override_an_unrecognized_language(q
 
     messages = [ChatMessage(role="user", content=question)]
     instructions = chat_guidance(messages, chat_language(messages, default=None))
-    assert (expected in instructions) if expected else not instructions
+    if expected:
+        assert expected in instructions
+    else:
+        assert "Write the whole answer in English" not in instructions
+        assert "Reply in French" not in instructions
 
 
 def test_metric_guidance_is_selective_and_respects_the_core_definitions():
@@ -1101,6 +1107,36 @@ def test_platform_snapshot_does_not_depend_on_an_active_page(client, monkeypatch
     assert ("Deep Research: Unavailable." in system) is (not expected_tools)
     assert "# VALIDATED SAPIO REFERENCE" not in system
     assert bool(payloads[0]["tools"]) is expected_tools
+
+
+def test_demo_overview_lists_only_supplied_demo_capabilities(monkeypatch):
+    from app.core.config import settings
+    from app.schemas.chat import ChatMessage, ChatRequest, PlatformCapability
+
+    monkeypatch.setattr(settings, "sapio_public_demo", True)
+    request = ChatRequest(
+        messages=[ChatMessage(role="user", content="presente moi tes fonctionnalites")],
+        platform_capabilities=[
+            PlatformCapability(id="sec-filings", title="SEC filings",
+                               description="Read public SEC filings such as 10-K.",
+                               available=True, listingRequired=False),
+            PlatformCapability(id="calculations", title="Financial calculations",
+                               description="Run supported calculations.",
+                               available=True, listingRequired=False),
+            PlatformCapability(id="document-search", title="Document search",
+                               description="", available=False, listingRequired=False),
+        ],
+    )
+    metrics = chat_router._metrics(request, False, "demo-capabilities", None, None, None)
+    assert "SEC filings: Read public SEC filings such as 10-K." in metrics.platform_reference
+    assert "Financial calculations: Run supported calculations." in metrics.platform_reference
+    assert "Document search" not in metrics.platform_reference
+    assert "Unavailable." not in metrics.platform_reference
+    assert "Learn" not in metrics.platform_reference
+    assert "Research" not in metrics.platform_reference
+    assert "Watchlist" not in metrics.platform_reference
+    assert "Portfolio" not in metrics.platform_reference
+    assert "Thesis" not in metrics.platform_reference
 
 
 def test_validated_page_does_not_replace_global_capabilities():

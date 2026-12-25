@@ -2,6 +2,7 @@ package com.quantora.backend.conversation.service;
 
 import com.quantora.backend.common.exception.ApiException;
 import com.quantora.backend.config.AiServiceProperties;
+import com.quantora.backend.config.PublicDemoProperties;
 import com.quantora.backend.conversation.client.FastApiClient;
 import com.quantora.backend.conversation.client.FastApiClient.Problem;
 import com.quantora.backend.conversation.dto.SubmitMessageRequest;
@@ -46,15 +47,17 @@ public class ConversationStreamingService {
     private final PlatformGuidance guidance;
     private final WorkspaceTools workspaceTools;
     private final UsageQuotaService quotas;
+    private final PublicDemoProperties demo;
     @org.springframework.beans.factory.annotation.Value("${SAPIO_LEARN_TOOLS_ENABLED:false}")
     private boolean learnToolsEnabled;
 
     public ConversationStreamingService(GenerationTransactions transactions, FastApiClient client,
                                         AiServiceProperties properties, ObjectMapper json,
                                         PlatformRegistry registry, PlatformRouter router, PlatformGuidance guidance, WorkspaceTools workspaceTools,
-                                        UsageQuotaService quotas) {
+                                        UsageQuotaService quotas, PublicDemoProperties demo) {
         this.workspaceTools = workspaceTools;
         this.quotas = quotas;
+        this.demo = demo;
         this.guidance = guidance;
         this.transactions = transactions;
         this.client = client;
@@ -144,7 +147,7 @@ public class ConversationStreamingService {
                 if (!named) direct = guidance.answer(userId, request.content(), page, last.question(), last.cards(), !entities.isEmpty());
                 if (direct == null && entities.isEmpty()) direct = router.route(request.content(), page, previousUserText, !learnToolsEnabled);
             }
-            Boolean learnAvailable = direct == null && (learnToolsEnabled || router.learningTopic(request.content()))
+            Boolean learnAvailable = !demo.enabled() && direct == null && (learnToolsEnabled || router.learningTopic(request.content()))
                     ? registry.learningAvailable() : null;
             List<String> resources;
             if (workspace.publicData() != null) resources = workspace.links();
@@ -196,6 +199,12 @@ public class ConversationStreamingService {
                 resources = List.of();
             } else if (!result.learnSelection().isEmpty()) resources = registry.orderLearnSelection(result.learnSelection());
             boolean account = direct != null && direct.category().equals("account");
+            if (demo.enabled()) {
+                resources = resources.stream()
+                        .filter(id -> id.startsWith("company:") || id.startsWith("financial-statements:")
+                                || id.startsWith("valuation:") || id.startsWith("business:"))
+                        .toList();
+            }
             var components = PlatformComponent.decode((account ? PlatformComponent.PRIVATE_PREFIX : "") + String.join(",", resources));
             metrics.components = components.size();
 
@@ -278,7 +287,8 @@ public class ConversationStreamingService {
         long deadline = System.nanoTime() + properties.generationTimeout().toNanos();
         var paid = quotas.paidTools(userId);
         try (FastApiClient.Stream stream = client.open(context, metrics.id, page, userId, learnAvailable,
-                registry.publicCapabilities(), learnEvidence, learnToolsEnabled && Boolean.TRUE.equals(learnAvailable), publicData, entities, priorEvidence,
+                registry.publicCapabilities(paid.webSearch(), paid.documents()), learnEvidence,
+                !demo.enabled() && learnToolsEnabled && Boolean.TRUE.equals(learnAvailable), publicData, entities, priorEvidence,
                 paid.webSearch(), paid.documents(), paid.webRemaining())) {
             while (true) {
                 long remaining = deadline - System.nanoTime();

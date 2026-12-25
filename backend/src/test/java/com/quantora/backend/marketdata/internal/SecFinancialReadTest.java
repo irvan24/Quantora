@@ -66,7 +66,7 @@ class SecFinancialReadTest {
         var missing = new FinancialReadController.Read(null, "AAPL", "NASDAQ", "annual", Metric.capital_expenditure, 2025, null);
         assertThat(controller.read("statements", key, grant, request.toString(), 5, missing).getBody().toString())
                 .contains("missing_metric", "value=null");
-        assertThat(controller.read("profile", key, grant, request.toString(), 6, profile).getStatusCode().value())
+        assertThat(controller.read("profile", key, grant, request.toString(), 9, profile).getStatusCode().value())
                 .isEqualTo(403);
         verify(fundamentals, times(2)).load(apple.cik());
     }
@@ -88,5 +88,33 @@ class SecFinancialReadTest {
                 [{"number":1,"type":"financial_data","provider":"FMP","sourceId":"fmp","sourceName":"FMP",
                   "title":"Historical observation","observations":[{"symbol":"AAPL","metric":"revenue"}]}]
                 """))).isTrue();
+    }
+
+    @Test
+    void returnsOperatingIncomeWhenTheFilingSupportsIt() {
+        var catalog = mock(CompanyReferenceProvider.class);
+        var fundamentals = mock(FundamentalDataProvider.class);
+        var now = Instant.now();
+        var apple = new Listing("apple", "0000320193", "AAPL", "Apple Inc.", "NASDAQ", false);
+        when(catalog.resolve("AAPL")).thenReturn(new CompanyReferenceProvider.ExactMatches(List.of(apple), now));
+        var filing = new FilingEvidence("0000320193-25-000079", "10-K", "2025-10-31",
+                "us-gaap:OperatingIncomeLoss", "USD", "2024-09-29", "2025-09-27",
+                "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm");
+        var line = new StatementLine("2025-09-27", "FY", 2025, "FY 2025", "FY",
+                new IncomeStatement(null, null, null, null, null, null, new BigDecimal("133050000000"),
+                        null, null, null, null, null, null, null, null, null),
+                new BalanceSheet(null, null, null, null, null, null, null, null, null, null, null, null),
+                new CashFlowStatement(null, null, null, null, null, null, null, null, null, null),
+                null, Map.of("operatingIncome", List.of(filing)));
+        when(fundamentals.load(apple.cik()))
+                .thenReturn(new FundamentalDataProvider.Fundamentals("USD", null, List.of(), List.of(line), List.of(), now, Map.of()));
+        var grants = new FinancialReadGrants(true, "local-test-key-at-least-thirty-two-bytes");
+        var controller = new FinancialReadController(new SecFinancialReadAdapter(catalog, fundamentals), grants);
+        var request = UUID.randomUUID();
+        var grant = grants.issue(request, Duration.ofSeconds(20));
+        String key = "local-test-key-at-least-thirty-two-bytes";
+        var exact = new FinancialReadController.Read(null, "AAPL", "NASDAQ", "annual", Metric.operating_income, 2025, null);
+        assertThat(controller.read("statements", key, grant, request.toString(), 1, exact).getBody().toString())
+                .contains("133050000000", "operating_income", filing.accession(), filing.url());
     }
 }

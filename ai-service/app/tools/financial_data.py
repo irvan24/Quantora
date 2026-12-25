@@ -43,7 +43,7 @@ class FinancialStatements(CompanyProfile):
     """Read one financial metric in annual FY or quarterly Q1–Q4 periods. Values use original currency units. Unsupported or missing observations are unavailable."""
 
     period: Literal["annual", "quarterly"]
-    metric: Literal["revenue", "net_income", "total_assets", "total_liabilities",
+    metric: Literal["revenue", "operating_income", "net_income", "total_assets", "total_liabilities",
                     "operating_cash_flow", "capital_expenditure"]
     fiscal_year: int | None = Field(default=None, ge=1900, le=2200, strict=True,
                                     serialization_alias="fiscalYear")

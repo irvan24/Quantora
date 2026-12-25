@@ -55,7 +55,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "spring.flyway.enabled=true",
         "spring.jpa.hibernate.ddl-auto=validate",
         "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.flyway.connect-retries=10"
+        "spring.flyway.connect-retries=10",
+        "spring.jpa.defer-datasource-initialization=false",
+        "spring.sql.init.mode=never"
 })
 @ActiveProfiles("test")
 @Testcontainers
@@ -88,9 +90,13 @@ class FlywayMigrationTest {
         assertThat(flyway.info().current().getVersion().getVersion())
                 .isEqualTo(Arrays.stream(flyway.info().all()).reduce((first, last) -> last).orElseThrow().getVersion().getVersion());
         assertThat(jdbc.queryForObject(
-                "select count(*) from information_schema.columns where table_name = 'users' and column_name in ('email_verified', 'email_verified_at', 'auth_version')",
+                "select count(*) from information_schema.columns where table_name = 'users' and column_name in ('email_verified', 'email_verified_at', 'auth_version', 'anonymous', 'last_seen_at', 'demo_ip')",
                 Integer.class
-        )).isEqualTo(3);
+        )).isEqualTo(6);
+        assertThat(jdbc.queryForObject(
+                "select count(*) from information_schema.tables where table_name in ('demo_quota_counters', 'demo_quota_ledger')",
+                Integer.class
+        )).isEqualTo(2);
         assertThat(jdbc.queryForObject(
                 "select count(*) from information_schema.tables where table_name = 'email_verification_tokens'",
                 Integer.class

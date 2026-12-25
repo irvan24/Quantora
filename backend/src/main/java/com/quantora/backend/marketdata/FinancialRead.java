@@ -26,5 +26,5 @@ public final class FinancialRead {
         }
     }
 
-    public enum Metric { revenue, net_income, total_assets, total_liabilities, operating_cash_flow, capital_expenditure }
+    public enum Metric { revenue, operating_income, net_income, total_assets, total_liabilities, operating_cash_flow, capital_expenditure }
 }

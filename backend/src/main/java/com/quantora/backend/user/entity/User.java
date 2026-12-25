@@ -66,4 +66,14 @@ public class User {
     @Column(nullable = false, length = 8)
     private AccountPlan plan = AccountPlan.FREE;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean anonymous = false;
+
+    @Column(name = "last_seen_at")
+    private LocalDateTime lastSeenAt;
+
+    @Column(name = "demo_ip", length = 64)
+    private String demoIp;
+
 }

@@ -10,6 +10,7 @@ import com.quantora.backend.config.MarketDataProperties;
 import com.quantora.backend.config.EmailVerificationProperties;
 import com.quantora.backend.config.FrontendProperties;
 import com.quantora.backend.config.PasswordResetProperties;
+import com.quantora.backend.config.PublicDemoProperties;
 import com.quantora.backend.config.UsageQuotaProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -29,7 +30,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         FrontendProperties.class,
         MarketDataProperties.class,
         MailProperties.class,
-        UsageQuotaProperties.class
+        UsageQuotaProperties.class,
+        PublicDemoProperties.class
 })
 public class QuaantoraApplication {
 

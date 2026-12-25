@@ -29,6 +29,8 @@ spring:
     show-sql: false
 
 server:
+  # Railway, Render and similar hosts inject PORT. Local default stays 8080.
+  port: ${PORT:8080}
   error:
     include-message: never
     include-stacktrace: never
@@ -74,6 +76,20 @@ quantora:
       expiration-ms: ${PASSWORD_RESET_EXPIRATION_MS:1800000}
       expose-token-in-response: false
       link-base-url: ${FRONTEND_PUBLIC_URL:${PASSWORD_RESET_LINK_BASE_URL:}}
+  demo:
+    enabled: ${SAPIO_PUBLIC_DEMO:false}
+    sessions-per-ip-per-day: ${SAPIO_DEMO_SESSIONS_PER_IP_PER_DAY:12}
+    sessions-global-per-day: ${SAPIO_DEMO_SESSIONS_GLOBAL_PER_DAY:5000}
+    chat-messages-per-ip-per-day: ${SAPIO_DEMO_IP_CHAT_PER_DAY:20}
+    web-searches-per-ip-per-month: ${SAPIO_DEMO_IP_WEB_PER_MONTH:10}
+    document-analyses-per-ip-per-month: ${SAPIO_DEMO_IP_DOCUMENTS_PER_MONTH:20}
+    deep-research-per-ip-per-month: ${SAPIO_DEMO_IP_RESEARCH_PER_MONTH:0}
+    chat-messages-global-per-day: ${SAPIO_DEMO_GLOBAL_CHAT_PER_DAY:2000}
+    web-searches-global-per-month: ${SAPIO_DEMO_GLOBAL_WEB_PER_MONTH:500}
+    document-analyses-global-per-month: ${SAPIO_DEMO_GLOBAL_DOCUMENTS_PER_MONTH:500}
+    deep-research-global-per-month: ${SAPIO_DEMO_GLOBAL_RESEARCH_PER_MONTH:0}
+    guest-retention: ${SAPIO_DEMO_GUEST_RETENTION:7d}
+    guest-cleanup-cron: ${SAPIO_DEMO_GUEST_CLEANUP_CRON:0 30 3 * * *}
   security:
     max-request-body-bytes: ${MAX_REQUEST_BODY_BYTES:65536}
     rate-limit:

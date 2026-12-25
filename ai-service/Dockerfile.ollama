@@ -1,0 +1,9 @@
+# syntax=docker/dockerfile:1
+
+FROM ollama/ollama:0.40.25
+ENV OLLAMA_HOST=0.0.0.0:11434
+ENV OLLAMA_KEEP_ALIVE=30m
+COPY ollama-entrypoint.sh /ollama-entrypoint.sh
+RUN chmod +x /ollama-entrypoint.sh
+EXPOSE 11434
+ENTRYPOINT ["/ollama-entrypoint.sh"]

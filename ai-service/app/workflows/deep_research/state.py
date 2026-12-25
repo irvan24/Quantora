@@ -8,7 +8,7 @@ from app.services.trusted_sources import Category
 from app.tools.web_search import Region
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=240)]
-Metric = Literal["revenue", "net_income", "total_assets", "total_liabilities",
+Metric = Literal["revenue", "operating_income", "net_income", "total_assets", "total_liabilities",
                  "operating_cash_flow", "capital_expenditure"]
 Capability = Literal["financial", "document", "web", "extract"]
 Status = Literal["running", "completed", "partial", "abstained", "failed", "cancelled"]

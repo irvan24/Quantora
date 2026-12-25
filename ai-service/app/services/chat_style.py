@@ -82,6 +82,8 @@ def chat_guidance(messages, language: str | None, *, pedagogical: bool = True) -
         instructions.append(f"Use exactly {count} {unit} in one plain paragraph. No heading or offer.")
     elif brief:
         instructions.append("Answer in at most two short sentences, in plain words. No list of categories, heading or offer.")
+    if not sentence_count and not brief:
+        instructions.append("If you use a heading, list, table, quote or bold text, write each Markdown block on its own line.")
     if DETAILED.search(question):
         if not (sentence_count or brief):
             instructions.append("Develop the requested mechanisms and limitations in enough detail to answer the question.")

@@ -51,3 +51,31 @@ async def test_conflict_does_not_expose_provider_response():
             await RagStorageClient(http, "test-key-" * 4).index(
                 result.document, [(chunk, embedded)], owner_id=42, storage_authorized=True,
             )
+
+
+def test_public_rag_calls_use_fail_closed_endpoints_with_scoped_grant():
+    import asyncio
+    import httpx
+
+    from app.clients.rag_storage import RagStorageClient
+    from app.services.embedding_service import Embedding, EmbeddingIdentity
+
+    paths = []
+
+    def spring(request):
+        paths.append(request.url.path)
+        assert request.headers["X-Document-Grant"] == "scoped-grant"
+        assert request.headers["X-Request-ID"] == "request-id"
+        return httpx.Response(200, json=[])
+
+    async def run():
+        async with httpx.AsyncClient(base_url="http://local", transport=httpx.MockTransport(spring)) as http:
+            public = RagStorageClient(http, "test-fixture-rag-storage-key-long").for_chat(
+                "scoped-grant", "request-id", public_only=True,
+            )
+            vector = Embedding((1.0,) * 1024, EmbeddingIdentity("ollama", "fixture", 1024, "v1", "revision"))
+            assert await public.search(vector, query="bond term") == []
+            assert await public.visible_passages([{"chunk_id": "chunk"}]) == set()
+
+    asyncio.run(run())
+    assert paths == ["/internal/ai/rag/public/search", "/internal/ai/rag/public/visible-passages"]

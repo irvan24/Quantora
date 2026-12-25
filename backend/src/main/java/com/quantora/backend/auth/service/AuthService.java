@@ -12,25 +12,35 @@ import com.quantora.backend.auth.security.AuthCookieService;
 import com.quantora.backend.config.EmailVerificationProperties;
 import com.quantora.backend.config.FrontendProperties;
 import com.quantora.backend.config.PasswordResetProperties;
+import com.quantora.backend.config.PublicDemoProperties;
 import com.quantora.backend.mail.MailDeliveryException;
 import com.quantora.backend.mail.TransactionalMailService;
 import com.quantora.backend.auth.exception.EmailAlreadyExistsException;
 import com.quantora.backend.auth.exception.InvalidCredentialsException;
 import com.quantora.backend.auth.exception.InvalidRefreshTokenException;
+import com.quantora.backend.common.exception.ConflictException;
+import com.quantora.backend.common.exception.NotFoundException;
 import com.quantora.backend.common.exception.TooManyRequestsException;
 import com.quantora.backend.common.exception.UnauthorizedException;
 import com.quantora.backend.auth.security.JwtService;
+import com.quantora.backend.auth.security.SecureTokens;
 import com.quantora.backend.auth.security.UserPrincipal;
 import com.quantora.backend.config.ApiSecurityProperties;
 import com.quantora.backend.config.JwtProperties;
+import com.quantora.backend.security.ratelimit.ClientAddress;
 import com.quantora.backend.security.ratelimit.InMemoryRateLimiter;
+import com.quantora.backend.usage.DemoQuotaService;
 import com.quantora.backend.user.entity.Role;
 import com.quantora.backend.user.entity.User;
 import com.quantora.backend.user.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +48,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -60,6 +72,8 @@ public class AuthService {
     private final int loginAttemptsPerEmail;
     private final int mailRequestsPerEmail;
     private final TransactionalMailService mailService;
+    private final PublicDemoProperties publicDemoProperties;
+    private final DemoQuotaService demoQuotaService;
 
     public AuthService(
             UserRepository userRepository,
@@ -75,7 +89,9 @@ public class AuthService {
             FrontendProperties frontendProperties,
             InMemoryRateLimiter rateLimiter,
             ApiSecurityProperties securityProperties,
-            TransactionalMailService mailService
+            TransactionalMailService mailService,
+            PublicDemoProperties publicDemoProperties,
+            DemoQuotaService demoQuotaService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -92,6 +108,8 @@ public class AuthService {
         this.loginAttemptsPerEmail = securityProperties.rateLimit().loginAttemptsPerEmail();
         this.mailRequestsPerEmail = securityProperties.rateLimit().mailRequestsPerEmail();
         this.mailService = mailService;
+        this.publicDemoProperties = publicDemoProperties;
+        this.demoQuotaService = demoQuotaService;
     }
 
     @Transactional
@@ -132,7 +150,7 @@ public class AuthService {
                 .filter(u -> u.getDeletedAt() == null)
                 .orElse(null);
 
-        if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
+        if (user == null || user.isAnonymous() || !passwordEncoder.matches(request.password(), user.getPassword())) {
             log.warn("auth.login.failure email={}", maskEmail(email));
             throw new InvalidCredentialsException();
         }
@@ -144,6 +162,14 @@ public class AuthService {
     @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public AuthResponse refresh(String refreshToken, HttpServletResponse response) {
         User user = refreshTokenService.consumeRefreshToken(refreshToken);
+        if (user.isAnonymous() && !publicDemoProperties.enabled()) {
+            refreshTokenService.revokeAllForUser(user.getId());
+            throw new InvalidRefreshTokenException();
+        }
+        if (user.isAnonymous()) {
+            user.setLastSeenAt(LocalDateTime.now());
+            userRepository.save(user);
+        }
         log.info("auth.refresh.success userId={}", user.getId());
         return issueAuthResponse(user, response);
     }
@@ -244,12 +270,66 @@ public class AuthService {
         sendVerificationOrThrow(user);
     }
 
+    @Transactional
+    public AuthResponse startDemoSession(HttpServletRequest request, HttpServletResponse response) {
+        if (!publicDemoProperties.enabled()) {
+            throw new NotFoundException();
+        }
+        User existing = currentSessionUser(request);
+        if (existing != null && !existing.isAnonymous()) {
+            throw new ConflictException("An authenticated session is already active.");
+        }
+        if (existing != null && existing.isAnonymous()) {
+            existing.setLastSeenAt(LocalDateTime.now());
+            userRepository.save(existing);
+            log.info("auth.demo-session.resume userId={}", existing.getId());
+            return issueAuthResponse(existing, response);
+        }
+        String clientIp = ClientAddress.of(request);
+        demoQuotaService.consumeNewSession(clientIp);
+        String id = UUID.randomUUID().toString();
+        LocalDateTime now = LocalDateTime.now();
+        User user = User.builder()
+                .firstName("Guest")
+                .lastName(null)
+                .email("anon-" + id + "@anonymous.quantora.test")
+                .password(passwordEncoder.encode(SecureTokens.generate()))
+                .role(Role.USER)
+                .emailVerified(true)
+                .emailVerifiedAt(now)
+                .onboardingCompleted(true)
+                .anonymous(true)
+                .lastSeenAt(now)
+                .demoIp(DemoQuotaService.normalizeIp(clientIp))
+                .build();
+        User saved = userRepository.saveAndFlush(user);
+        log.info("auth.demo-session.success userId={}", saved.getId());
+        return issueAuthResponse(saved, response);
+    }
+
     @Transactional(readOnly = true)
     public UserResponse getCurrentUser(Long userId) {
         User user = userRepository.findById(userId)
                 .filter(u -> u.getDeletedAt() == null)
                 .orElseThrow(UnauthorizedException::new);
+        if (user.isAnonymous() && !publicDemoProperties.enabled()) {
+            throw new UnauthorizedException();
+        }
         return UserResponse.from(user);
+    }
+
+    private User currentSessionUser(HttpServletRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal) {
+            return userRepository.findById(principal.getId())
+                    .filter(user -> user.getDeletedAt() == null)
+                    .orElse(null);
+        }
+        Cookie refreshCookie = AuthCookieService.readCookie(request, AuthCookieService.REFRESH_COOKIE);
+        if (refreshCookie == null) {
+            return null;
+        }
+        return refreshTokenService.findActiveUser(refreshCookie.getValue());
     }
 
     private void sendVerificationQuietly(User user) {

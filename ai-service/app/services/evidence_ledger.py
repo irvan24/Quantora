@@ -1,6 +1,7 @@
 """Bounded evidence records for persistence. Snapshots follow source storage rights."""
 
 from app.core.telemetry import GenerationMetrics
+from app.services.citations import _citation_text
 
 _RANK = {"retrieved": 0, "in_context": 1, "cited": 2}
 
@@ -38,7 +39,7 @@ def record(metrics: GenerationMetrics, evidence_id: str, role: str, metadata: di
         "url": metadata.get("url"),
         "ticker": metadata.get("ticker"),
         "company": metadata.get("company"),
-        "section": passage.get("section") or metadata.get("section"),
+        "section": _citation_text(passage.get("section") or metadata.get("section"), 220),
         "page": passage.get("page"),
         "publicationDate": metadata.get("publicationDate"),
         "fiscalPeriod": metadata.get("fiscalPeriod"),

@@ -49,6 +49,11 @@ public class AuthController {
         return authService.register(request, response);
     }
 
+    @PostMapping("/demo-session")
+    public AuthResponse demoSession(HttpServletRequest request, HttpServletResponse response) {
+        return authService.startDemoSession(request, response);
+    }
+
     @PostMapping("/login")
     public AuthResponse login(
             @Valid @RequestBody LoginRequest request,

@@ -70,6 +70,7 @@ export function postAuthPath(user: AuthUser) {
   if (user.emailVerified === false) {
     return "/check-email";
   }
+  if (process.env.NEXT_PUBLIC_SAPIO_PUBLIC_DEMO === "true") return "/";
   return user.onboardingCompleted ? "/home" : "/onboarding";
 }
 
@@ -101,6 +102,7 @@ function isPublicAuthPath(path: string) {
   return (
     path.startsWith("/api/auth/login") ||
     path.startsWith("/api/auth/register") ||
+    path.startsWith("/api/auth/demo-session") ||
     path.startsWith("/api/auth/refresh") ||
     path.startsWith("/api/auth/logout") ||
     path.startsWith("/api/auth/forgot-password") ||
@@ -170,7 +172,14 @@ function rotatedByAnotherTab(usedToken: string) {
 
 function expireSession() {
   clearSession();
-  if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+  if (typeof window === "undefined") {
+    return;
+  }
+  if (process.env.NEXT_PUBLIC_SAPIO_PUBLIC_DEMO === "true") {
+    window.location.reload();
+    return;
+  }
+  if (!window.location.pathname.startsWith("/login")) {
     window.location.replace("/login");
   }
 }
@@ -202,7 +211,7 @@ export async function apiResponse(path: string, init?: RequestInit): Promise<Res
     if (refreshed && latest?.user.id === session?.user.id) {
       await response.body?.cancel().catch(() => undefined);
       response = await request(path, init, latest?.accessToken);
-    } else if (latest?.user.id === session?.user.id) {
+    } else if (session && latest?.user.id === session.user.id) {
       expireSession();
     }
   }
@@ -232,6 +241,28 @@ function isAuthSession(payload: AuthResponse): payload is AuthResponse & {
   user: AuthUser;
 } {
   return Boolean(payload.accessToken && payload.refreshToken && payload.user);
+}
+
+export async function startDemoSession() {
+  const payload = await api<AuthResponse>("/api/auth/demo-session", {
+    method: "POST",
+    body: "{}",
+  });
+  if (!payload.user) {
+    throw new Error("Something went wrong. Try again.");
+  }
+  if (AUTH_COOKIES) {
+    writeSession({ accessToken: "", refreshToken: "", user: payload.user });
+  } else if (!isAuthSession(payload)) {
+    throw new Error("Something went wrong. Try again.");
+  } else {
+    writeSession({
+      accessToken: payload.accessToken,
+      refreshToken: payload.refreshToken,
+      user: payload.user,
+    });
+  }
+  return payload.user;
 }
 
 export async function login(email: string, password: string) {

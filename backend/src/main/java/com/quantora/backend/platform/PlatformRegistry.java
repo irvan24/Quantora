@@ -49,6 +49,12 @@ public class PlatformRegistry {
     @Value("${SAPIO_DEEP_RESEARCH_ENABLED:false}")
     private boolean deepResearchEnabled;
 
+    @Value("${SAPIO_PUBLIC_DEMO:false}")
+    boolean publicDemo;
+
+    @Value("${SAPIO_DOCUMENT_SEARCH_ENABLED:false}")
+    boolean documentSearchEnabled;
+
     public record Feature(String id, String title, String description, String route, String availability, String type,
                           List<String> capabilities, List<String> limitations, List<String> requiredParameters,
                           List<String> related, String access, String descriptionFr, List<String> aliases) {}
@@ -201,6 +207,11 @@ public class PlatformRegistry {
     }
 
     public List<Capability> publicCapabilities() {
+        return publicCapabilities(true, documentSearchEnabled);
+    }
+
+    public List<Capability> publicCapabilities(boolean webAvailable, boolean documentsAvailable) {
+        if (publicDemo) return demoCapabilities(webAvailable, documentsAvailable);
         var result = new java.util.ArrayList<Capability>();
         features.values().stream().filter(feature -> feature.access().equals("authenticated"))
                 .sorted(java.util.Comparator.comparing(Feature::id)).forEach(feature -> {
@@ -215,6 +226,35 @@ public class PlatformRegistry {
                 deepResearchEnabled ? "Select this mode to investigate a standalone financial question." : "",
                 deepResearchEnabled, false));
         return List.copyOf(result);
+    }
+
+    private List<Capability> demoCapabilities(boolean webAvailable, boolean documentsAvailable) {
+        boolean financial = financialToolsEnabled;
+        boolean documents = documentSearchEnabled && documentsAvailable;
+        return List.of(
+                capability("financial-analysis", "Financial analysis",
+                        "Analyze a company’s reported figures, margins and financial condition.", financial),
+                capability("company-analysis", "Company analysis",
+                        "Identify, analyze and compare listed companies from verified public data.", financial),
+                capability("web-search", "Internet search",
+                        "Search the public Internet for current official publications and market facts.", webAvailable),
+                capability("sec-filings", "SEC filings",
+                        "Read public SEC filings such as 10-K, 10-Q, 8-K and requested sections.", financial),
+                capability("financial-statements", "Financial statements",
+                        "Read available income statements, balance sheets and cash-flow statements.", financial),
+                capability("document-search", "Document search",
+                        "Search indexed public documents available in this demo.", documents),
+                capability("calculations", "Financial calculations",
+                        "Run supported calculations from verified or user-supplied inputs.", true),
+                capability("financial-education", "Financial education",
+                        "Explain finance, accounting, valuation and risk in plain language.", true),
+                capability("conversation", "Contextual conversation",
+                        "Continue the current conversation with the relevant context.", true)
+        );
+    }
+
+    private static Capability capability(String id, String title, String description, boolean available) {
+        return new Capability(id, title, available ? description : "", available, false);
     }
 
     public Card resolve(String key) {

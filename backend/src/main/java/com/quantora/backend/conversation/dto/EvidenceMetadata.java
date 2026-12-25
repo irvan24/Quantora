@@ -42,9 +42,12 @@ public final class EvidenceMetadata {
             boolean indexed = "indexed_document".equals(item.path("type").asString());
             boolean parallel = "parallel".equals(item.path("provider").asString());
             boolean financial = "financial_data".equals(item.path("type").asString());
-            boolean secFiling = "sec_filing_document".equals(item.path("type").asString())
-                    && "sec-edgar".equals(item.path("sourceId").asString());
-            if (allowed != secFiling || (indexed || parallel || financial) && item.has("snapshot")) return false;
+            // EDGAR reads and Parallel discoveries may identify the same filing.
+            // Only a direct SEC read may carry a stored excerpt.
+            boolean secSnapshot = "sec_filing_document".equals(item.path("type").asString())
+                    && "sec-edgar".equals(item.path("sourceId").asString())
+                    && "SEC_EDGAR".equals(item.path("provider").asString(""));
+            if (allowed != secSnapshot || (indexed || parallel || financial) && item.has("snapshot")) return false;
             if (item.has("snapshot") && (!allowed || !text(item.path("snapshot"), 1400))) return false;
             if (item.has("citationNumber") && (!item.path("citationNumber").isIntegralNumber()
                     || item.path("citationNumber").asInt() < 1 || item.path("citationNumber").asInt() > 15)) {

@@ -70,7 +70,8 @@ def _platform_reference(reference: PlatformReference | None, learn_available: bo
         for feature in capabilities:
             detail = feature.description if feature.available else "Unavailable."
             if feature.available and feature.listingRequired:
-                detail += " Select a company in Research first."
+                detail += (" Select a verified listing first." if settings.sapio_public_demo
+                           else " Select a company in Research first.")
             lines.append(f"- {feature.title}: {detail}")
         prompt = "\n# VERIFIED SAPIO CAPABILITIES\n" + "\n".join(lines) + "\n"
         prompt += "These are user-facing facts. Never infer unlisted capabilities, routes, account values or course titles. Ask for the visible label if a feature is missing. Only the app provides navigation links.\n"
@@ -112,6 +113,10 @@ def _metrics(request: ChatRequest, streaming, request_id, financial, document, l
     metrics.public_financials = request.public_financials
     metrics.financial_grant, metrics.document_grant, metrics.learn_grant = financial, document, learn
     reference = request.platform_reference
+    if settings.sapio_public_demo and reference and reference.section in {
+        "Owned thesis workspace", "Portfolio", "Journal", "Watchlist", "Settings", "Plan",
+    }:
+        reference = None
     if reference:
         metrics.platform_section = reference.section
         if reference.section != "Unavailable":
@@ -119,18 +124,26 @@ def _metrics(request: ChatRequest, streaming, request_id, financial, document, l
             metrics.platform_exchange = reference.exchange
             metrics.platform_detail = reference.detail
     if metrics.platform_section != "Unavailable":
-        metrics.entities = request.entities
+        metrics.entities = [
+            entity for entity in request.entities
+            if not settings.sapio_public_demo or entity.kind not in {"saved", "document"}
+        ]
     metrics.platform_titles = tuple(feature.title.casefold() for feature in request.platform_capabilities)
     question = request.messages[-1].content.casefold()
     # Broad overviews need the catalogue. Ordinary analysis needs only a relevant page and named features.
     overview = re.search(r"\b(?:sapios?|features?|fonctionnalit[eé]s?|available|disponible|workspace|"
-                         r"where|o[uù]|navigate|ouvrir|utiliser|how do i|how can i|comment (?:faire|cr[eé]er))\b", question)
+                         r"where|o[uù]|navigate|ouvrir|utiliser|how do i|how can i|comment (?:faire|cr[eé]er)|"
+                         r"que peux[- ]tu faire|what can you do|capabilit(?:y|ies)|capacit[eé]s?)\b", question)
     features = [f for f in request.platform_capabilities
-                if overview or f.title.casefold() in question or (reference and f.title == reference.section)]
+                if (f.available or not settings.sapio_public_demo)
+                and (overview or f.title.casefold() in question or (reference and f.title == reference.section))]
     metrics.platform_reference = _platform_reference(
         reference, request.learn_available, features, request.learn_evidence, learn_tools=bool(learn),
     )
-    metrics.prior_evidence = [item.model_dump(exclude_none=True) for item in request.prior_evidence]
+    metrics.prior_evidence = [
+        item.model_dump(exclude_none=True) for item in request.prior_evidence
+        if not settings.sapio_public_demo or item.type != "indexed_document" or item.sourceId == "sapios-learn"
+    ]
     return metrics
 
 

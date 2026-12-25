@@ -9,7 +9,10 @@ import {
   patchSessionUser,
   readSession,
   register as registerRequest,
+  startDemoSession,
+  writeSession,
 } from "@/lib/auth";
+import { isPublicDemo } from "@/lib/demo";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -34,19 +37,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!readSession()) {
-        setReady(true);
-        return;
-      }
       try {
+        if (!readSession()) {
+          if (isPublicDemo()) {
+            try {
+              const remote = await fetchCurrentUser();
+              writeSession({ accessToken: "", refreshToken: "", user: remote });
+              if (!cancelled) {
+                setUser(remote);
+              }
+              return;
+            } catch {
+              const guest = await startDemoSession();
+              if (!cancelled) setUser(guest);
+              return;
+            }
+          }
+          return;
+        }
         const remote = await fetchCurrentUser();
         if (!cancelled) {
           setUser(patchSessionUser(remote) ?? remote);
         }
       } catch {
-        if (!cancelled) {
-          setUser(readSession()?.user ?? null);
+        if (cancelled) return;
+        if (isPublicDemo()) {
+          try {
+            const guest = await startDemoSession();
+            if (!cancelled) setUser(guest);
+            return;
+          } catch {
+            if (!cancelled) setUser(null);
+            return;
+          }
         }
+        setUser(readSession()?.user ?? null);
       } finally {
         if (!cancelled) {
           setReady(true);

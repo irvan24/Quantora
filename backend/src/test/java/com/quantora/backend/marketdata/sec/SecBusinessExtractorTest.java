@@ -164,6 +164,34 @@ class SecBusinessExtractorTest {
     }
 
     @Test
+    void requestedSectionKeepsItsOpeningEvenWhenTheOpeningIsCautionary() throws Exception {
+        var filing = new SecFilingController.Filing(
+                "XYZ", "Example", "0000000042", "10-K", "0000000042-25-000001", "annual.htm",
+                "2025-12-31", "2026-02-01",
+                "https://www.sec.gov/Archives/edgar/data/42/000000004225000001/annual.htm");
+        var blocks = SecBusinessExtractor.blocks("""
+                <p>SECURITIES AND EXCHANGE COMMISSION</p>
+                <h2>Item 1. Business</h2>
+                <p>The issuer sells equipment to industrial customers in several regions.</p>
+                <h2>Item 1A. Risk Factors</h2>
+                <p>Forward-looking statements in this report involve known and unknown risks that may differ from actual results.</p>
+                <p>Demand for the issuer’s products can decline when customers postpone capital spending.</p>
+                <h2>Item 2. Properties</h2>
+                <p>The issuer leases its headquarters and several regional warehouses.</p>
+                """.getBytes(StandardCharsets.UTF_8));
+        var query = new SecFilingController.Request("XYZ", "10-K", null, null, null, "Item 1A", "risks", "read");
+        var passages = SecFilingController.extract(filing, query, blocks).passages();
+        assertThat(passages).isNotEmpty();
+        assertThat(passages).allMatch(passage -> passage.section().contains("Item 1A"));
+        assertThat(passages.getFirst().text()).contains("Forward-looking statements");
+        assertThat(passages).noneMatch(passage -> passage.text().contains("leases its headquarters"));
+        var titled = new SecFilingController.Request("XYZ", "10-K", null, null, null, "Risk Factors", "", "read");
+        assertThat(SecFilingController.extract(filing, titled, blocks).passages())
+                .extracting(SecFilingController.Passage::text)
+                .first().asString().contains("Forward-looking statements");
+    }
+
+    @Test
     void clipSnippetDoesNotSplitAReportedFigure() {
         String text = "Discussion of results. ".repeat(50) + "Net sales were 159400000000 dollars. " + "tail ".repeat(20);
         int start = 0;

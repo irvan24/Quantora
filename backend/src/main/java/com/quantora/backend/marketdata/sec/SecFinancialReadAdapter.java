@@ -51,6 +51,7 @@ public final class SecFinancialReadAdapter implements FinancialReadProvider {
         var data = fundamentals.load(listing.cik());
         String field = switch (metric) {
             case revenue -> "revenue";
+            case operating_income -> "operatingIncome";
             case net_income -> "netIncome";
             case total_assets -> "totalAssets";
             case total_liabilities -> "totalLiabilities";
@@ -60,6 +61,7 @@ public final class SecFinancialReadAdapter implements FinancialReadProvider {
         var rows = (period == StatementPeriod.ANNUAL ? data.annual() : data.quarterly()).stream().map(line -> {
             var value = switch (metric) {
                 case revenue -> line.income().revenue();
+                case operating_income -> line.income().operatingIncome();
                 case net_income -> line.income().netIncome();
                 case total_assets -> line.balance().totalAssets();
                 case total_liabilities -> line.balance().totalLiabilities();

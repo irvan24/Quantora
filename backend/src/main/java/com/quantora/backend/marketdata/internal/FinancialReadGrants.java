@@ -67,7 +67,7 @@ public class FinancialReadGrants {
     }
 
     public boolean consume(String token, String requestId, int sequence) {
-        if (!enabled || token == null || token.length() != 43 || sequence < 1 || sequence > 5) return false;
+        if (!enabled || token == null || token.length() != 43 || sequence < 1 || sequence > 8) return false;
         Grant grant = active.get(token);
         if (grant == null) return false;
         synchronized (grant) {
