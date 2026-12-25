@@ -1,10 +1,17 @@
 package com.quantora.backend.auth;
 
 import com.quantora.backend.support.ApiTestSupport;
+import com.quantora.backend.user.entity.Role;
+import com.quantora.backend.user.entity.User;
+import com.quantora.backend.user.repository.UserRepository;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -18,15 +25,28 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class PublicDemoCookieSessionTest extends ApiTestSupport {
 
+    @Autowired
+    private UserRepository users;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Test
     void demoSessionDoesNotOverwriteSignedInCookies() throws Exception {
         String email = uniqueEmail("demo-cookie");
-        MvcResult registered = mockMvc.perform(jsonPost("/api/auth/register", registerPayload(email, PASSWORD)))
-                .andExpect(status().isCreated())
+        users.saveAndFlush(User.builder()
+                .firstName("Test")
+                .lastName("User")
+                .email(email)
+                .password(passwordEncoder.encode(PASSWORD))
+                .role(Role.USER)
+                .emailVerified(true)
+                .build());
+        MvcResult signedIn = mockMvc.perform(jsonPost("/api/auth/login", Map.of("email", email, "password", PASSWORD)))
+                .andExpect(status().isOk())
                 .andReturn();
-        verifyEmail(email);
-        Cookie access = registered.getResponse().getCookie("quantora_access");
-        Cookie refresh = registered.getResponse().getCookie("quantora_refresh");
+        Cookie access = signedIn.getResponse().getCookie("quantora_access");
+        Cookie refresh = signedIn.getResponse().getCookie("quantora_refresh");
         assertThat(access).isNotNull();
         assertThat(refresh).isNotNull();
 
@@ -35,10 +55,6 @@ class PublicDemoCookieSessionTest extends ApiTestSupport {
 
         mockMvc.perform(get("/api/auth/me").cookie(access))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value(JsonPathEmail(registered)));
-    }
-
-    private static String JsonPathEmail(MvcResult registered) throws Exception {
-        return com.jayway.jsonpath.JsonPath.read(registered.getResponse().getContentAsString(), "$.user.email");
+                .andExpect(jsonPath("$.email").value(email));
     }
 }

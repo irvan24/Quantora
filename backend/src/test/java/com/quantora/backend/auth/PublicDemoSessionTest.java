@@ -64,7 +64,7 @@ class PublicDemoSessionTest extends ApiTestSupport {
         mockMvc.perform(jsonPost("/api/auth/login", Map.of("email", visitor.email(), "password", PASSWORD)))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(jsonPost("/api/auth/forgot-password", Map.of("email", visitor.email())))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isNotFound());
     }
 
     @Test

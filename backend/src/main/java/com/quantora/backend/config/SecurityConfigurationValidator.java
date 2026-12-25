@@ -20,9 +20,18 @@ public class SecurityConfigurationValidator {
             AuthCookieProperties cookieProperties,
             FrontendProperties frontendProperties,
             MailProperties mailProperties,
+            PublicDemoProperties publicDemoProperties,
             Environment environment
     ) {
-        validate(jwtProperties, corsProperties, cookieProperties, frontendProperties, mailProperties, environment);
+        validate(
+                jwtProperties,
+                corsProperties,
+                cookieProperties,
+                frontendProperties,
+                mailProperties,
+                environment,
+                publicDemoProperties.enabled()
+        );
     }
 
     static void validate(
@@ -41,6 +50,18 @@ public class SecurityConfigurationValidator {
             FrontendProperties frontendProperties,
             MailProperties mailProperties,
             Environment environment
+    ) {
+        validate(jwtProperties, corsProperties, cookieProperties, frontendProperties, mailProperties, environment, false);
+    }
+
+    static void validate(
+            JwtProperties jwtProperties,
+            CorsProperties corsProperties,
+            AuthCookieProperties cookieProperties,
+            FrontendProperties frontendProperties,
+            MailProperties mailProperties,
+            Environment environment,
+            boolean publicDemo
     ) {
         if (environment.acceptsProfiles(RELAXED_PROFILES)) {
             return;
@@ -74,7 +95,9 @@ public class SecurityConfigurationValidator {
                 );
             }
         }
-        if (mailProperties != null) {
+        // Public demo keeps signup, verification and reset closed, so Resend is optional.
+        // SAPIO_PUBLIC_DEMO=false keeps the production Resend requirements.
+        if (mailProperties != null && !publicDemo) {
             if (!"resend".equalsIgnoreCase(mailProperties.provider())) {
                 throw new IllegalStateException(
                         "MAIL_PROVIDER=stub is limited to the dev and test profiles. "

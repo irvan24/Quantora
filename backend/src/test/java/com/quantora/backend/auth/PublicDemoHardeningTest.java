@@ -5,11 +5,13 @@ import com.quantora.backend.auth.service.AnonymousGuestCleanupJob;
 import com.quantora.backend.conversation.repository.ConversationRepository;
 import com.quantora.backend.support.ApiTestSupport;
 import com.quantora.backend.usage.UsageQuotaService;
+import com.quantora.backend.user.entity.Role;
 import com.quantora.backend.user.entity.User;
 import com.quantora.backend.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDateTime;
@@ -46,14 +48,18 @@ class PublicDemoHardeningTest extends ApiTestSupport {
     @Autowired
     private AnonymousGuestCleanupJob cleanupJob;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Test
     void demoSessionDoesNotReplaceAnAuthenticatedAccount() throws Exception {
-        Session account = register(uniqueEmail("demo-keep"));
-        mockMvc.perform(post("/api/auth/demo-session").with(bearer(account.accessToken())))
+        String email = uniqueEmail("demo-keep");
+        String accessToken = signedInAccessToken(email);
+        mockMvc.perform(post("/api/auth/demo-session").with(bearer(accessToken)))
                 .andExpect(status().isConflict());
-        mockMvc.perform(get("/api/auth/me").with(bearer(account.accessToken())))
+        mockMvc.perform(get("/api/auth/me").with(bearer(accessToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value(account.email()));
+                .andExpect(jsonPath("$.email").value(email));
     }
 
     @Test
@@ -118,6 +124,21 @@ class PublicDemoHardeningTest extends ApiTestSupport {
                 .andExpect(status().isUnauthorized());
         assertThat(conversations.findAllByUserId(guest.getId(), org.springframework.data.domain.PageRequest.of(0, 10)))
                 .isEmpty();
+    }
+
+    private String signedInAccessToken(String email) throws Exception {
+        users.saveAndFlush(User.builder()
+                .firstName("Test")
+                .lastName("User")
+                .email(email)
+                .password(passwordEncoder.encode(PASSWORD))
+                .role(Role.USER)
+                .emailVerified(true)
+                .build());
+        MvcResult result = mockMvc.perform(jsonPost("/api/auth/login", Map.of("email", email, "password", PASSWORD)))
+                .andExpect(status().isOk())
+                .andReturn();
+        return JsonPath.read(result.getResponse().getContentAsString(), "$.accessToken");
     }
 
     private DemoSession demoSession(String ip) throws Exception {

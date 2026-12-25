@@ -56,7 +56,6 @@ Utiliser [`.env.demo.example`](.env.demo.example). Générer des clés distincte
 - `SAPIO_CHAT_SERVICE_KEY`, `SAPIO_FINANCIAL_SERVICE_KEY`, `SAPIO_RAG_STORAGE_SERVICE_KEY`
 - `SAPIO_DOCUMENT_SEARCH_ENABLED=true`
 - `SAPIO_QUOTA_ENABLED=true` et les plafonds `SAPIO_DEMO_*`
-- `RESEND_API_KEY`, `RESEND_FROM_EMAIL`
 - `SEC_CATALOG_USER_AGENT`, `SEC_CATALOG_REFRESH_ENABLED=false`
 - `FMP_API_KEY` si les lectures FMP sont activées
 - `FORWARD_HEADERS_STRATEGY=native`
@@ -79,6 +78,8 @@ Utiliser [`.env.demo.example`](.env.demo.example). Générer des clés distincte
 Les documents privés ne partent pas vers DeepInfra sans `SAPIO_EXTERNAL_DOCUMENT_PROCESSING=true`. La démo n’indexe que des dépôts SEC EDGAR publics, dont le stockage, la réutilisation et le traitement externe sont autorisés. Les leçons Learn restent hors du RAG de démo.
 
 Les invités anonymes suivent les plafonds `SAPIO_DEMO_*`, y compris la création répétée de sessions par IP et les plafonds globaux de chat, web et documents.
+
+Avec `SAPIO_PUBLIC_DEMO=true`, Spring Boot démarre sans `RESEND_API_KEY` ni expéditeur Resend vérifié. L’inscription, la vérification d’adresse e-mail et la réinitialisation du mot de passe répondent alors 404. Les sessions anonymes, les quotas et l’isolation des conversations restent actifs. Hors démo (`SAPIO_PUBLIC_DEMO=false`), la production continue d’exiger `MAIL_PROVIDER=resend`, `RESEND_API_KEY` et un expéditeur vérifié distinct de `onboarding@resend.dev`.
 
 ## Index RAG public
 

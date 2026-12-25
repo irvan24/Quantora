@@ -198,4 +198,54 @@ class SecurityConfigurationValidatorTest {
                 prod
         )).doesNotThrowAnyException();
     }
+
+    @Test
+    void publicDemoStartsWithoutResendWhileProductionStillRequiresIt() {
+        MockEnvironment prod = production();
+        JwtProperties secret = withSecret("a-random-production-secret-of-sufficient-length-123");
+        FrontendProperties frontend = new FrontendProperties("https://app.quantora.test");
+        MailProperties resendWithoutKey = new MailProperties(
+                "resend",
+                new MailProperties.Resend("https://api.resend.com", "", "onboarding@resend.dev", "Sapio")
+        );
+        MailProperties stub = new MailProperties(
+                "stub",
+                new MailProperties.Resend("https://api.resend.com", "", "onboarding@resend.dev", "Sapio")
+        );
+        MailProperties sandboxSender = new MailProperties(
+                "resend",
+                new MailProperties.Resend("https://api.resend.com", "re_test_key", "onboarding@resend.dev", "Sapio")
+        );
+
+        assertThatCode(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), frontend, resendWithoutKey, prod, true))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), frontend, stub, prod, true))
+                .doesNotThrowAnyException();
+
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), frontend, resendWithoutKey, prod, false))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("RESEND_API_KEY");
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), frontend, stub, prod, false))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MAIL_PROVIDER");
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                secret, httpsOrigin(), cookiesDisabled(), frontend, sandboxSender, prod, false))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("RESEND_FROM_EMAIL");
+        assertThatThrownBy(() -> SecurityConfigurationValidator.validate(
+                withSecret(SecurityConfigurationValidator.DEV_JWT_SECRET),
+                httpsOrigin(),
+                cookiesDisabled(),
+                frontend,
+                resendWithoutKey,
+                prod,
+                true
+        ))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("JWT_SECRET");
+    }
 }

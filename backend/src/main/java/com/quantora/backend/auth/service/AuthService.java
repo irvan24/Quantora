@@ -114,6 +114,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request, HttpServletResponse response) {
+        requireAccountMailFlows();
         String email = request.email();
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new EmailAlreadyExistsException();
@@ -184,6 +185,7 @@ public class AuthService {
 
     @Transactional
     public void forgotPassword(ForgotPasswordRequest request) {
+        requireAccountMailFlows();
         if (!rateLimiter.tryAcquire("mail-email:" + request.email(), mailRequestsPerEmail)) {
             log.warn("auth.password-reset.throttled email={}", maskEmail(request.email()));
             throw new TooManyRequestsException("Too many requests. Please try again later.", rateLimiter.retryAfterSeconds());
@@ -205,11 +207,13 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public VerifyEmailStatusResponse inspectResetToken(String token) {
+        requireAccountMailFlows();
         return new VerifyEmailStatusResponse(passwordResetService.inspect(token).name().toLowerCase());
     }
 
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
+        requireAccountMailFlows();
         User user = passwordResetService.consumeValidToken(request.token());
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setAuthVersion(user.getAuthVersion() + 1);
@@ -226,11 +230,13 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public VerifyEmailStatusResponse inspectVerificationToken(String token) {
+        requireAccountMailFlows();
         return new VerifyEmailStatusResponse(emailVerificationService.inspect(token).name().toLowerCase());
     }
 
     @Transactional
     public UserResponse verifyEmail(String token) {
+        requireAccountMailFlows();
         User user = emailVerificationService.consumeValidToken(token);
         log.info("auth.email-verification.success userId={}", user.getId());
         return UserResponse.from(user);
@@ -238,6 +244,7 @@ public class AuthService {
 
     @Transactional
     public void resendVerification(Long userId, ResendVerificationRequest request) {
+        requireAccountMailFlows();
         User user;
         if (userId != null) {
             user = userRepository.findById(userId)
@@ -316,6 +323,12 @@ public class AuthService {
             throw new UnauthorizedException();
         }
         return UserResponse.from(user);
+    }
+
+    private void requireAccountMailFlows() {
+        if (publicDemoProperties.enabled()) {
+            throw new NotFoundException();
+        }
     }
 
     private User currentSessionUser(HttpServletRequest request) {
