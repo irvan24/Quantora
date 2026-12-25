@@ -60,17 +60,45 @@ def _table(node, context, warnings, *, sec):
     if not any(cell.column_header for cell in cells):
         warnings["table_headers_not_semantic"] += 1
         if sec:
-            # SEC filings often style ordinary td cells as headers. Accept only an
-            # early row of distinct years and optional explicit Change labels.
+            # SEC filings often put period headers in ordinary td cells, including
+            # dates such as "September 26, 2026" rather than a bare year.
+            year_cell = re.compile(
+                r"^(?:(?:January|February|March|April|May|June|July|August|September|"
+                r"October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)"
+                r"\.?\s+\d{1,2},?\s*)?(?:19|20)\d{2}$",
+                re.I,
+            )
+            amount_like = re.compile(r"^[$€£]?\(?-?\d[\d,]*(?:\.\d+)?\)?%?$|^[—–-]$")
             meaningful_rows = sorted({cell.row for cell in cells if cell.text})
-            for row in meaningful_rows[:2]:
+            inferred_rows = set()
+            for index, row in enumerate(meaningful_rows[:8]):
                 labels = [cell.text for cell in cells if cell.row == row and cell.text]
-                years = {value for value in labels if re.fullmatch(r"(?:19|20)\d{2}", value)}
-                if len(years) >= 2 and all(value in years or value.casefold() == "change" for value in labels):
-                    cells = [cell.model_copy(update={"header": True, "column_header": True})
-                             if cell.row == row else cell for cell in cells]
-                    warnings["sec_year_header_inferred"] += 1
+                dated = [value for value in labels if year_cell.fullmatch(value)]
+                years = {re.search(r"(?:19|20)\d{2}", value).group(0) for value in dated}
+                others = [value for value in labels if value not in dated]
+                if len(years) >= 2 and not any(amount_like.fullmatch(value.replace(" ", "")) for value in others):
+                    inferred_rows.add(row)
                     break
+                if (len(dated) == 1 and not others and index + 1 < len(meaningful_rows)):
+                    nxt = meaningful_rows[index + 1]
+                    next_labels = [cell.text for cell in cells if cell.row == nxt and cell.text]
+                    if (len(next_labels) >= 2
+                            and not any(year_cell.fullmatch(value) or amount_like.fullmatch(value.replace(" ", ""))
+                                        for value in next_labels)):
+                        inferred_rows.update({row, nxt})
+                        break
+            if not inferred_rows:
+                for row in meaningful_rows[:3]:
+                    labels = [cell.text for cell in cells if cell.row == row and cell.text]
+                    if (len(labels) >= 3
+                            and not any(year_cell.fullmatch(value) or amount_like.fullmatch(value.replace(" ", ""))
+                                        or len(value) > 80 for value in labels)):
+                        inferred_rows.add(row)
+                        break
+            if inferred_rows:
+                cells = [cell.model_copy(update={"header": True, "column_header": True})
+                         if cell.row in inferred_rows else cell for cell in cells]
+                warnings["sec_year_header_inferred"] += 1
     caption = node.find("caption", recursive=False)
     label = clean(caption.get_text()) if caption else context
     lines = ["Table context: " + label] if label else []
@@ -83,6 +111,56 @@ def _table(node, context, warnings, *, sec):
                 f'C{cell.column + 1}' + (f' (span {cell.rowspan}×{cell.colspan})' if (cell.rowspan, cell.colspan) != (1, 1) else "")
                 + f': {cell.text}' for cell in row))
     return "\n".join(lines), label, tuple(cells)
+
+
+COVER = re.compile(
+    r"united states\s+securities and exchange commission|commission file number|"
+    r"exact name of registrant|indicate by check mark|irs employer identification|"
+    r"securities registered pursuant to section 12|annual report pursuant to section 13|"
+    r"transition report pursuant to section 13|table of contents|large accelerated filer",
+    re.I,
+)
+TOC_SECTION = re.compile(r"table of contents|^index$", re.I)
+INDEX_TABLE = re.compile(r"^(?:index|form 10-k index|table of contents)$", re.I)
+ITEM_TOC = re.compile(r"(?:item\s+\d+[a-z]?\.?\s+[A-Za-z].{0,80}){3,}", re.I)
+ITEM_SECTION = re.compile(r"(?:^|\b)(?:Part [IVX]+|Item \d+)", re.I)
+PAGE_LABEL = re.compile(r".+ Form (?:10-[KQ]|8-K|20-F|DEF 14A) \| \d+$", re.I)
+
+
+def drop_sec_noise(blocks: list[Block]) -> tuple[list[Block], Counter]:
+    """Remove SEC covers, tables of contents and exact duplicate narrative blocks."""
+    warnings = Counter()
+    kept = []
+    seen = set()
+    started = False
+    has_items = any(ITEM_SECTION.search(" ".join(block.section)) for block in blocks)
+    for block in blocks:
+        heading = " ".join(block.section)
+        sample = block.text[:500]
+        if PAGE_LABEL.fullmatch(block.text.strip()):
+            warnings["sec_page_label_skipped"] += 1
+            continue
+        if (TOC_SECTION.search(heading)
+                or (block.kind == "table" and INDEX_TABLE.fullmatch((block.caption or "").strip()))
+                or (block.kind != "table" and ITEM_TOC.search(block.text) and len(block.text) < 2500)):
+            warnings["sec_toc_skipped"] += 1
+            continue
+        if not started and has_items and not ITEM_SECTION.search(heading):
+            if block.kind != "table" or COVER.search(sample):
+                warnings["sec_cover_skipped"] += 1
+                continue
+        if not started and not has_items and COVER.search(sample):
+            warnings["sec_cover_skipped"] += 1
+            continue
+        key = " ".join(block.text.split()).casefold()
+        if block.kind != "table" and key in seen:
+            warnings["duplicate_block_skipped"] += 1
+            continue
+        seen.add(key)
+        if ITEM_SECTION.search(heading) or (block.section and not has_items):
+            started = True
+        kept.append(block)
+    return kept, warnings
 
 
 def markup(raw: str, *, learn: bool, sec: bool, limit: Config):
@@ -173,7 +251,7 @@ def markup(raw: str, *, learn: bool, sec: bool, limit: Config):
             continue
         flush()
         text = clean(child.get_text()) if name in {"div", "p", "li"} or heading else ""
-        sec_item = (re.match(r"^(Part [IVX]+\b|Item \d+[A-Z]?\.?\s+)", text, re.I)
+        sec_item = (re.match(r"^(Part [IVX]+\b|Item \d+[A-Z]?\.?(?:\s+|$))", text, re.I)
                     if sec and 5 <= len(text) <= 165 and name in {"div", "p"} else None)
         if heading or sec_item:
             if sec_item and child.find("a", href=re.compile(r"^#")):

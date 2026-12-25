@@ -60,9 +60,21 @@ public class RagIndexService {
                     && "approved".equals(learn.path("approval_status").asString())
                     && learn.path("fixture").isBoolean() && !learn.path("fixture").asBoolean());
             for (String field : List.of("subject", "module", "lesson")) text(learn, field, 160);
+        } else if (owner == null) {
+            // Shared public SEC corpus. Private filings keep a positive owner.
+            require(source.equals("sec-edgar") && format.equals("html")
+                    && safeUrl(canonicalUrl) && safeUrl(origin.path("original_url")));
+            text(origin, "ticker", 32);
+            text(origin, "cik", 10);
+            text(origin, "accession", 18);
+            text(origin, "filing_form", 16);
+            text(origin, "company", 400);
+            require(origin.path("cik").asString().matches("[0-9]{1,10}")
+                    && origin.path("accession").asString().matches("[0-9]{18}")
+                    && origin.path("publication_date").isString());
         } else {
             // External content remains private to its owner. The credential holder attests storage rights.
-            require(owner != null && !source.equals("sapios-learn") && Set.of("html", "pdf").contains(format)
+            require(!source.equals("sapios-learn") && Set.of("html", "pdf").contains(format)
                     && safeUrl(canonicalUrl) && safeUrl(origin.path("original_url")));
         }
 

@@ -42,6 +42,13 @@ async def lifespan(_app: FastAPI):
         if storage:
             chat_service.tools.document_storage = None
             await storage.aclose()
+        embedder = chat_service.tools.document_embedder
+        if embedder is not None:
+            await embedder.aclose()
+        reranker = chat_service.tools.document_reranker
+        closer = getattr(reranker, "aclose", None)
+        if closer is not None:
+            await closer()
         await financial_client.close()
         if inference is not None:
             await inference.client.aclose()

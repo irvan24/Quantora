@@ -106,6 +106,27 @@ class EmbeddingService:
         )
         return cls(provider, identity, settings)
 
+    @classmethod
+    def from_deepinfra(cls, settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None):
+        from app.services.deepinfra_embeddings import DeepInfraEmbeddings
+
+        identity = EmbeddingIdentity(
+            "deepinfra", settings.deepinfra_embedding_model, settings.embedding_dimensions,
+            PREPROCESSING_VERSION, settings.embedding_model_revision or settings.deepinfra_embedding_revision,
+        )
+        return cls(DeepInfraEmbeddings(settings, transport=transport), identity, settings)
+
+    async def aclose(self) -> None:
+        closer = getattr(self._provider, "aclose", None)
+        if closer is not None:
+            await closer()
+
+    @classmethod
+    def from_settings(cls, settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None):
+        if settings.embedding_provider == "deepinfra":
+            return cls.from_deepinfra(settings, transport=transport)
+        return cls.from_ollama(settings, transport=transport)
+
     async def embed_query(self, query: str) -> Embedding:
         self._validate_text(query)
         formatted = f"Instruct: {QUERY_INSTRUCTION}\nQuery: {query.strip()}"

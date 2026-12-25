@@ -24,7 +24,7 @@ public class RagRetrievalService {
             Map.entry("source_id", 63), Map.entry("document_id", 64), Map.entry("format", 16),
             Map.entry("subject", 160), Map.entry("module", 160), Map.entry("lesson", 160),
             Map.entry("kind", 16), Map.entry("company", 400), Map.entry("ticker", 32),
-            Map.entry("filing_form", 4), Map.entry("fiscal_year", 4));
+            Map.entry("filing_form", 16), Map.entry("fiscal_year", 4));
     private static final int RRF_CONSTANT = 60;
     private static final int FUSION_DEPTH = 64;
     private final JdbcTemplate jdbc;
@@ -93,12 +93,14 @@ public class RagRetrievalService {
     }
 
     private static final String VISIBLE_DOCUMENT = """
-            (d.owner_id = r.requester AND EXISTS (
+            ((d.owner_id = r.requester AND EXISTS (
                 SELECT 1 FROM users u WHERE u.id = r.requester AND u.deleted_at IS NULL
-            ) OR d.owner_id IS NULL AND d.source_id = 'sapios-learn'
+            )) OR (d.owner_id IS NULL AND r.requester IS NOT NULL AND d.source_id = 'sapios-learn'
                 AND d.metadata -> 'origin' ->> 'format' = 'learn'
                 AND d.metadata -> 'learn' @> '{"publication_status":"published",
                     "approval_status":"approved","fixture":false}'::jsonb)
+            OR (d.owner_id IS NULL AND d.source_id = 'sec-edgar'
+                AND d.metadata -> 'origin' ->> 'format' = 'html'))
             """;
 
     public List<String> visiblePassages(Long owner, JsonNode passages) {
@@ -240,6 +242,19 @@ public class RagRetrievalService {
                 WHERE owner_id IS NOT DISTINCT FROM CAST(? AS bigint) AND document_id = ? AND active AND id <> ?
                 """, owner, documentId, key);
         jdbc.update("UPDATE rag_documents SET active = TRUE, expected_chunk_count = ? WHERE id = ?", count, key);
+        if (owner == null) {
+            // Keep the latest public filing for the same ticker and form. Other forms stay searchable.
+            jdbc.update("""
+                    UPDATE rag_documents SET active = FALSE
+                    WHERE owner_id IS NULL AND active AND id <> ? AND source_id = 'sec-edgar'
+                      AND metadata -> 'origin' ->> 'ticker' = (
+                          SELECT metadata -> 'origin' ->> 'ticker' FROM rag_documents WHERE id = ?)
+                      AND metadata -> 'origin' ->> 'filing_form' = (
+                          SELECT metadata -> 'origin' ->> 'filing_form' FROM rag_documents WHERE id = ?)
+                      AND (SELECT metadata -> 'origin' ->> 'ticker' FROM rag_documents WHERE id = ?) IS NOT NULL
+                      AND (SELECT metadata -> 'origin' ->> 'filing_form' FROM rag_documents WHERE id = ?) IS NOT NULL
+                    """, key, key, key, key, key);
+        }
     }
 
     private static Long requester(JsonNode body) {

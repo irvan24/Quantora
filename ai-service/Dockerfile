@@ -7,7 +7,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     HF_HOME=/models/huggingface \
-    SENTENCE_TRANSFORMERS_HOME=/models/huggingface \
     PORT=18000
 
 RUN apt-get update \
@@ -17,16 +16,19 @@ RUN apt-get update \
     && mkdir -p /models/huggingface \
     && chown -R sapio:sapio /models /app
 
-COPY requirements.txt requirements-reranker.txt ./
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir -r requirements.txt -r requirements-reranker.txt
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app app
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
-RUN chmod +x /app/docker-entrypoint.sh && chown -R sapio:sapio /app
+RUN python - <<'PY'
+from huggingface_hub import hf_hub_download
+hf_hub_download("Qwen/Qwen3-8B", "tokenizer.json", revision="b968826d9c46dd6066d109eabc6255188de91218")
+PY
+RUN chmod +x /app/docker-entrypoint.sh && chown -R sapio:sapio /app /models
 
 USER sapio
 EXPOSE 18000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=300s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD curl -fsS "http://127.0.0.1:${PORT}/health" || exit 1
 ENTRYPOINT ["/app/docker-entrypoint.sh"]

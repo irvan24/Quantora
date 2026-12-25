@@ -1109,6 +1109,24 @@ def test_platform_snapshot_does_not_depend_on_an_active_page(client, monkeypatch
     assert bool(payloads[0]["tools"]) is expected_tools
 
 
+def test_demo_keeps_public_sec_evidence_and_drops_learn_passages(monkeypatch):
+    from app.core.config import settings
+    from app.schemas.chat import ChatMessage, ChatRequest, PriorEvidence
+
+    monkeypatch.setattr(settings, "sapio_public_demo", True)
+    request = ChatRequest(
+        messages=[ChatMessage(role="user", content="Et pour Microsoft ?")],
+        prior_evidence=[
+            PriorEvidence(evidenceId="doc-" + "a" * 64, type="indexed_document", sourceId="sec-edgar",
+                          title="AAPL 10-K", snapshot="Apple net sales increased."),
+            PriorEvidence(evidenceId="doc-" + "b" * 64, type="indexed_document", sourceId="sapios-learn",
+                          title="Lesson", snapshot="Compound interest grows a balance."),
+        ],
+    )
+    metrics = chat_router._metrics(request, False, "demo-prior", None, None, None)
+    assert [item["sourceId"] for item in metrics.prior_evidence] == ["sec-edgar"]
+
+
 def test_demo_overview_lists_only_supplied_demo_capabilities(monkeypatch):
     from app.core.config import settings
     from app.schemas.chat import ChatMessage, ChatRequest, PlatformCapability

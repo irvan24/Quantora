@@ -237,7 +237,8 @@ async def run_agent(service, messages: list[ChatMessage], metrics: GenerationMet
             ) if item.get(key)}
             metadata["_excerpt"] = snap
             metadata["_numbers"] = document_numbers(snap)
-            if item.get("type") == "indexed_document" and item.get("sourceId") != "sapios-learn":
+            if item.get("type") == "indexed_document" and document_search.indexed_document_is_private(
+                    item.get("sourceId"), public_demo=settings.sapio_public_demo):
                 private_evidence = True
                 web_state = None
             label = _alias(aliases)
@@ -526,7 +527,8 @@ def _pack_documents(service, metrics, result, aliases, exposed, packed, question
         entry, raw, metadata = by_cite[item["cite"]]
         packed.append(item["content"])
         origin = item["provenance"]
-        if origin.get("source_id") != "sapios-learn":
+        if document_search.indexed_document_is_private(
+                origin.get("source_id"), public_demo=settings.sapio_public_demo):
             private_evidence = True
             web_state = None
         metadata["_excerpt"] = item.get("content") or ""

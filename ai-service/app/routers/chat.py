@@ -142,7 +142,7 @@ def _metrics(request: ChatRequest, streaming, request_id, financial, document, l
     )
     metrics.prior_evidence = [
         item.model_dump(exclude_none=True) for item in request.prior_evidence
-        if not settings.sapio_public_demo or item.type != "indexed_document" or item.sourceId == "sapios-learn"
+        if not settings.sapio_public_demo or item.type != "indexed_document" or item.sourceId == "sec-edgar"
     ]
     return metrics
 

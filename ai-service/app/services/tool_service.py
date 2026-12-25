@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from app.core.config import settings
 from app.services.embedding_service import EmbeddingService
-from app.services.reranking import QwenReranker, RerankedRetriever
+from app.services.reranking import RerankedRetriever, create_reranker
 from app.services.retrieval import HybridRetriever
 from app.tools import document_search
 from app.clients.financial_client import financial_client
@@ -47,8 +47,8 @@ class WebState:
 class ToolService:
     def __init__(self):
         self.document_storage = None
-        self.document_embedder = EmbeddingService.from_ollama(settings) if settings.sapio_document_search_enabled else None
-        self.document_reranker = QwenReranker(settings) if settings.sapio_document_reranking_enabled else None
+        self.document_embedder = EmbeddingService.from_settings(settings) if settings.sapio_document_search_enabled else None
+        self.document_reranker = create_reranker(settings)
         self.tools = {tool.name: tool for tool in (
             calculate_percentage_growth, calculate_percentage_change,
             calculate_compound_growth, calculate_cagr, calculate_roi, calculate_difference,
@@ -140,8 +140,10 @@ class ToolService:
                              if error["loc"] and error["loc"][0] in document_search.DocumentSearchInput.model_fields})
             return {"error": "invalid_arguments", "invalid_fields": fields}
         filters = request.filters.model_dump(exclude_none=True) if request.filters else {}
+        if settings.sapio_public_demo:
+            filters["source_id"] = "sec-edgar"
         if (ticker := listing_symbol(filters.get("ticker") or "")):
-            filters["ticker"] = ticker
+            filters["ticker"] = "GOOGL" if ticker == "GOOG" else ticker
         signature = (document_search.NAME, " ".join(request.query.casefold().split()), tuple(sorted(filters.items())))
         if signature in seen:
             return {"error": "duplicate_call"}
@@ -151,8 +153,12 @@ class ToolService:
             scoped = self.document_storage.for_chat(metrics.document_grant, metrics.request_id, public_only=True)
         hybrid = HybridRetriever(self.document_embedder, scoped)
         query = bilingual_query(request.query)
-        if self.document_reranker:
-            ranked = (await RerankedRetriever(hybrid, self.document_reranker).rank_candidates(
+        reranker = self.document_reranker
+        if (reranker is not None and settings.reranker_provider == "deepinfra"
+                and not settings.sapio_public_demo and not settings.sapio_external_document_processing):
+            reranker = None
+        if reranker:
+            ranked = (await RerankedRetriever(hybrid, reranker).rank_candidates(
                 query, filters=filters)).ranked
         else:
             ranked = await hybrid.retrieve(query, filters=filters, top_k=12)

@@ -56,7 +56,7 @@ public final class DatabaseUrls {
         }
         int port = uri.getPort() > 0 ? uri.getPort() : 5432;
         Map<String, String> query = query(uri.getRawQuery());
-        query.putIfAbsent("sslmode", sslModeFor(host));
+        query.put("sslmode", enforcedSslMode(host, query.get("sslmode")));
         StringBuilder jdbc = new StringBuilder("jdbc:postgresql://")
                 .append(host)
                 .append(':')
@@ -86,14 +86,34 @@ public final class DatabaseUrls {
 
     private static String ensureSsl(String jdbcUrl) {
         URI uri = URI.create(jdbcUrl.substring("jdbc:".length()));
-        if (uri.getHost() == null || !needsSsl(uri.getHost()) || jdbcUrl.contains("sslmode=")) {
+        if (uri.getHost() == null || !needsSsl(uri.getHost())) {
             return jdbcUrl;
         }
-        return jdbcUrl + (jdbcUrl.contains("?") ? "&" : "?") + "sslmode=require";
+        Map<String, String> query = query(uri.getRawQuery());
+        String current = query.get("sslmode");
+        String enforced = enforcedSslMode(uri.getHost(), current);
+        if (enforced.equals(current)) {
+            return jdbcUrl;
+        }
+        if (current == null) {
+            return jdbcUrl + (jdbcUrl.contains("?") ? "&" : "?") + "sslmode=" + enforced;
+        }
+        return jdbcUrl.replaceFirst("sslmode=[^&]*", "sslmode=" + enforced);
     }
 
-    private static String sslModeFor(String host) {
-        return needsSsl(host) ? "require" : "prefer";
+    private static String enforcedSslMode(String host, String current) {
+        if (!needsSsl(host)) {
+            return current == null || current.isBlank() ? "prefer" : current;
+        }
+        if (current == null || current.isBlank() || isWeakSslMode(current)) {
+            return "require";
+        }
+        return current;
+    }
+
+    private static boolean isWeakSslMode(String mode) {
+        String value = mode.toLowerCase();
+        return value.equals("disable") || value.equals("allow") || value.equals("prefer");
     }
 
     private static boolean needsSsl(String host) {

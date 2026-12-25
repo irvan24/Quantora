@@ -8,7 +8,10 @@ from math import isfinite
 from threading import Lock
 from typing import Protocol
 
+import httpx
+
 from app.core.config import Settings
+from app.services.embedding_service import QUERY_INSTRUCTION
 from app.services.retrieval import RetrievalHit, Retriever
 
 logger = logging.getLogger(__name__)
@@ -75,6 +78,69 @@ class QwenReranker:
 
     async def warmup(self) -> None:
         await asyncio.to_thread(self._predict, "warmup", ("warmup passage",))
+
+
+class DeepInfraReranker:
+    """Hosted Qwen3 reranker. Scores stay in document order and in [0, 1]."""
+
+    def __init__(self, settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None):
+        key = settings.deepinfra_api_key
+        if key is None or not key.get_secret_value().strip():
+            raise ValueError("DEEPINFRA_API_KEY is required for DeepInfra reranking")
+        self._model = settings.deepinfra_reranker_model
+        self._timeout_seconds = settings.reranker_timeout_seconds
+        self._slots = asyncio.Semaphore(settings.reranker_max_concurrency)
+        self._instruction = QUERY_INSTRUCTION
+        self._client = httpx.AsyncClient(
+            headers={"Authorization": f"Bearer {key.get_secret_value()}", "Content-Type": "application/json"},
+            timeout=httpx.Timeout(settings.reranker_timeout_seconds, connect=min(5, settings.reranker_timeout_seconds)),
+            transport=transport or httpx.AsyncHTTPTransport(retries=1, trust_env=False),
+            follow_redirects=False, trust_env=False,
+        )
+
+    async def score(self, query: str, passages: Sequence[str]) -> Sequence[float]:
+        if not passages:
+            return []
+        if self._slots.locked():
+            raise RerankerBusyError()
+        await self._slots.acquire()
+        try:
+            try:
+                async with asyncio.timeout(self._timeout_seconds):
+                    response = await self._client.post(
+                        f"https://api.deepinfra.com/v1/inference/{self._model}",
+                        json={"queries": [query], "documents": list(passages), "instruction": self._instruction},
+                    )
+            except (TimeoutError, httpx.TimeoutException):
+                raise TimeoutError from None
+            except httpx.HTTPError:
+                raise RuntimeError("Reranker provider failed") from None
+            if response.status_code != 200:
+                raise RuntimeError("Reranker provider failed")
+            try:
+                scores = response.json()["scores"]
+            except (ValueError, TypeError, KeyError):
+                raise RuntimeError("Reranker provider failed") from None
+            if (not isinstance(scores, list) or len(scores) != len(passages)
+                    or not all(type(score) in (int, float) and isfinite(score) and 0 <= score <= 1 for score in scores)):
+                raise ValueError("Invalid reranker scores")
+            return [float(score) for score in scores]
+        finally:
+            self._slots.release()
+
+    async def warmup(self) -> None:
+        return None
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
+
+
+def create_reranker(settings: Settings):
+    if not settings.sapio_document_reranking_enabled:
+        return None
+    if settings.reranker_provider == "deepinfra":
+        return DeepInfraReranker(settings)
+    return QwenReranker(settings)
 
 
 @dataclass(frozen=True)

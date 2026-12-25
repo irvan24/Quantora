@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     llm_max_tool_rounds: int = Field(default=3, ge=1, le=10)
     llm_max_tool_calls: int = Field(default=5, ge=1, le=20)
 
+    embedding_provider: Literal["ollama", "deepinfra"] = "ollama"
     embedding_model: str = Field(default="qwen3-embedding:0.6b", min_length=1)
     embedding_base_url: str | None = None  # Falls back to ollama_base_url.
     embedding_dimensions: int = Field(default=1024, ge=1)
@@ -36,12 +37,17 @@ class Settings(BaseSettings):
     embedding_max_input_tokens: int = Field(default=8192, ge=64, le=32768)
     embedding_max_input_bytes: int = Field(default=65536, ge=256)
     embedding_model_revision: str | None = None
+    deepinfra_embedding_model: Literal["Qwen/Qwen3-Embedding-0.6B"] = "Qwen/Qwen3-Embedding-0.6B"
+    deepinfra_embedding_revision: str = "deepinfra-qwen3-embedding-0.6b-1024-v1"
 
+    reranker_provider: Literal["local", "deepinfra"] = "local"
     reranker_model_path: str = "Qwen/Qwen3-Reranker-0.6B"
     reranker_device: str = "cpu"
     reranker_batch_size: int = Field(default=4, ge=1, le=20)
     reranker_timeout_seconds: float = Field(default=30.0, gt=0, allow_inf_nan=False)
     reranker_max_concurrency: int = Field(default=1, ge=1, le=4)
+    deepinfra_reranker_model: Literal["Qwen/Qwen3-Reranker-0.6B"] = "Qwen/Qwen3-Reranker-0.6B"
+    sapio_external_document_processing: bool = False
 
     financial_api_base_url: str | None = None
     sapio_financial_service_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
@@ -70,6 +76,19 @@ class Settings(BaseSettings):
             raise ValueError("DeepInfra must run in an isolated SAPIO_PUBLIC_DEMO deployment")
         if self.sapio_public_demo and (not self.sapio_chat_service_key or self.langsmith_tracing):
             raise ValueError("Public demo requires interservice authentication and disabled external tracing")
+        if (self.embedding_provider == "deepinfra" or self.reranker_provider == "deepinfra") and (
+                self.deepinfra_api_key is None or not self.deepinfra_api_key.get_secret_value().strip()):
+            raise ValueError("DEEPINFRA_API_KEY is required for DeepInfra embeddings or reranking")
+        if self.embedding_provider == "deepinfra" and self.embedding_dimensions != 1024:
+            raise ValueError("DeepInfra Qwen3 embeddings must stay at 1024 dimensions")
+        if self.embedding_provider == "deepinfra" and not (self.embedding_model_revision or "").strip():
+            self.embedding_model_revision = self.deepinfra_embedding_revision
+        if (self.sapio_public_demo and self.sapio_runtime == "production"
+                and self.sapio_document_search_enabled):
+            if self.embedding_provider != "deepinfra":
+                raise ValueError("Public demo production must use DeepInfra embeddings")
+            if self.sapio_document_reranking_enabled and self.reranker_provider != "deepinfra":
+                raise ValueError("Public demo production must use DeepInfra reranking")
         if self.sapio_chat_service_key is not None:
             value = self.sapio_chat_service_key.get_secret_value()
             if not (32 <= len(value) <= 256 and all("!" <= char <= "~" for char in value)):

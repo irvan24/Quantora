@@ -13,7 +13,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from app.ingestion.chunking import split
 from app.ingestion.models import Chunk, Config, Document, Learn, LearnReference, Origin, Result
-from app.ingestion.parsers import IngestionError, markup, pdf
+from app.ingestion.parsers import IngestionError, drop_sec_noise, markup, pdf
 from app.services.trusted_sources import trusted_sources
 from app.tools.web_search import public_url
 
@@ -167,6 +167,9 @@ class Ingestor:
             parser, version = ("markdown-it+beautifulsoup", "markdown-it-4.3.0/bs4-4.15.0/1") if learn else (
                 "beautifulsoup", "bs4-4.15.0/1")
         parsed = perf_counter()
+        if origin.source_id == "sec-edgar":
+            blocks, dropped = drop_sec_noise(blocks)
+            warnings.update(dropped)
         if not blocks:
             raise IngestionError("empty_document_after_cleaning")
         if sum(len(block.text) for block in blocks) > self.config.max_characters:
@@ -195,13 +198,18 @@ class Ingestor:
                  parser=parser, parser_version=version, config_version=self.config_id, origin=origin, canonical_url=url,
                  learn=learn, ingested_at=datetime.now(UTC))
         chunks = []
+        seen_chunks = set()
         for block, text, overlap in split(blocks, self.config, self.count, warnings):
             count = self.count(text)
             if not 0 < count <= self.config.target:
                 warnings["chunk_rejected_size"] += 1
                 continue
-            index = len(chunks)
             content = digest(text.encode())
+            if origin.source_id == "sec-edgar" and content in seen_chunks:
+                warnings["duplicate_chunk_skipped"] += 1
+                continue
+            seen_chunks.add(content)
+            index = len(chunks)
             chunks.append(Chunk(id=fingerprint([document_version, index, content]), document_id=document_id,
                                 document_version=document_version, index=index, text=text, content_hash=content,
                                 token_count=count, overlap_tokens=overlap, kind=block.kind, section=block.section,

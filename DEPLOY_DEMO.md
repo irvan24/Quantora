@@ -4,79 +4,127 @@ Branche : `experiment/lucille-prelude-ictus`. Cette pile est isolée de la plate
 
 Aucun hébergeur n’a été souscrit et aucun appel fournisseur payant n’a été lancé pour préparer ces fichiers.
 
-## Architecture conservée
+## Architecture
 
 | Service | Rôle | Exposition |
 | --- | --- | --- |
-| Next.js | Interface et proxy `/api/*` | Public |
-| Spring Boot | Auth anonyme, quotas, SSE, SEC, RAG storage | Public HTTPS |
-| FastAPI | DeepSeek, outils, embeddings client, reranker | Privé uniquement |
-| Ollama | `qwen3-embedding:0.6b`, 1024 dimensions | Privé uniquement |
-| PostgreSQL 17 + pgvector | Comptes invités, conversations, index RAG | Privé, Neon en production |
+| Next.js sur Vercel | Interface publique de la démo | Public |
+| Spring Boot sur Railway | Auth anonyme, quotas, SSE, SEC, RAG storage | Public HTTPS |
+| FastAPI sur Railway | DeepSeek, outils, embeddings, reranking | Réseau privé Railway uniquement |
+| DeepInfra | DeepSeek V4.1 Flash 1214, `Qwen/Qwen3-Embedding-0.6B`, `Qwen/Qwen3-Reranker-0.6B` | Sortie serveur |
+| Neon PostgreSQL + pgvector | Comptes invités, conversations, index RAG | Privé, SSL obligatoire |
+| Parallel, SEC, FMP | Sources externes | Sortie serveur |
 
-Les modèles et fournisseurs restent ceux du code actuel : DeepSeek V4.1 Flash 1214, Qwen3 Embedding 0.6B, Qwen3-Reranker-0.6B, Parallel, SEC EDGAR, FMP derrière `MarketDataClient`.
+Ollama et le reranker local restent disponibles pour le développement. Ils ne font plus partie de l’image ni de la configuration de production.
 
-## Ressources réellement nécessaires
+Les embeddings restent à 1 024 dimensions. L’identité d’index est `(provider, model, model_revision, preprocessing_version)`. Un index Ollama et un index DeepInfra coexistent. La réindexation du corpus SEC public est idempotente et ne détruit pas le corpus existant.
 
-Mesures locales déjà relevées : rerank CPU ~3,5–3,8 s à chaud, premier chargement ~14 s ; embedding Ollama ~1,7 s à froid puis ~40 ms. Pas de GPU.
+## Ressources visées
 
-| Charge | CPU | RAM | Disque |
-| --- | --- | --- | --- |
-| Spring Boot Java 25 | 1 vCPU | 768 Mo–1 Go | image ~250 Mo |
-| FastAPI + tokenizer | 1 vCPU | 512–768 Mo | image ~1,5 Go hors Torch |
-| Reranker Qwen3 0.6B CPU | 1–2 vCPU pendant le score | +1,5–2,5 Go une fois chargé | cache HF ~1,2–2 Go |
-| Ollama + `qwen3-embedding:0.6b` | 1–2 vCPU | 1–2 Go | image ~3,3 Go compressée + modèle ~0,6–1 Go |
-| Next.js | 0,5 vCPU | 256–512 Mo | image ~200 Mo |
-| PostgreSQL + pgvector, corpus Learn public | 0,5–1 vCPU | 1–2 Go | 1 Go minimum, 5 Go confortables |
+Cible : Spring Boot et FastAPI chacun sous 512 Mo de RAM si la mesure le permet, sans dégrader le RAG. Un worker Uvicorn, pool Hikari de 5 connexions, GC série, `MaxRAMPercentage=70`. Le catalogue SEC n’est pas rafraîchi en tâche de fond par défaut, afin de laisser Railway mettre les services en veille.
 
-Total recommandé pour une démo toujours active : **4 vCPU, 8 Go RAM, 40 Go disque**. 16 Go RAM laisse de la marge si le reranker et Ollama restent chargés ensemble.
+Les mesures réelles de cette préparation sont indiquées dans le compte rendu de session. Elles priment sur toute estimation.
 
-Neon Free fournit pgvector 0.8.x et PostgreSQL 17. Le plafond de 1 Go par projet suffit pour un corpus Learn public borné. Un index SEC large le dépassera.
+## Compatibilité Vercel / Railway / Neon
 
-## Compatibilité Railway / Neon / Vercel
+**Vercel Hobby** héberge uniquement le frontend de démo. Les rewrites `/api/*` vers Spring conservent le cookie first-party. Le SSE fonctionne sur le runtime Node. Hobby plafonne une requête à 300 s, aligné sur `LLM_STREAM_MAX_SECONDS=300`. `API_URL`, `NEXT_PUBLIC_AUTH_COOKIES=true` et `NEXT_PUBLIC_SAPIO_PUBLIC_DEMO=true` doivent être définis **avant** le build.
 
-**Vercel Hobby** peut héberger le frontend. Les rewrites `/api/*` vers Spring conservent le cookie first-party. Le SSE fonctionne sur le runtime Node. Hobby plafonne une requête à 300 s, aligné sur `LLM_STREAM_MAX_SECONDS=300`. `API_URL`, `NEXT_PUBLIC_AUTH_COOKIES=true` et `NEXT_PUBLIC_SAPIO_PUBLIC_DEMO=true` doivent être définis **avant** le build.
+**Neon Free** convient à la base : PostgreSQL 18 sur le projet `sapio`, `CREATE EXTENSION vector`, SSL obligatoire. L’API accepte `DATABASE_URL` en `postgres://` et le convertit en JDBC avec `sslmode=require`. Flyway doit utiliser la connexion directe (`DATABASE_URL_UNPOOLED`) : le pooler Neon est en mode transaction et ne conserve pas les verrous de session. Une instance Railway unique peut aussi prendre cette URL directe, avec `DB_POOL_SIZE=5`. Le compute Neon se met en veille après 5 minutes d’inactivité ; Hikari attend jusqu’à 30 s le réveil.
 
-**Neon Free** convient à la base : PostgreSQL 17, `CREATE EXTENSION vector`, SSL obligatoire. L’API accepte `DATABASE_URL` en `postgres://` et le convertit en JDBC. Le scale-to-zero après 5 minutes ajoute un délai au premier accès. 100 CU-hours et 5 Go d’egress mensuels bornent une démo peu fréquentée.
+**Railway** n’expose publiquement que Spring Boot. FastAPI écoute sur le réseau privé (`*.railway.internal`) et n’accepte que les appels authentifiés par `SAPIO_CHAT_SERVICE_KEY`. Ne pas générer de domaine public pour FastAPI.
 
-**Railway Free ne peut pas héberger l’architecture actuelle.** Blocages précis :
-
-1. **0,5 Go RAM et 1 vCPU par service.** Spring seul tient à peine ; FastAPI + reranker et Ollama dépassent ce plafond dès le chargement des poids.
-2. **3 services maximum.** Il faut Spring, FastAPI et Ollama. Le frontend irait sur Vercel et la base sur Neon, mais les trois processus IA/API saturent déjà le quota.
-3. **Image limitée à 4 Go.** L’image Ollama officielle fait déjà ~3,3 Go compressée ; l’image FastAPI avec Torch CPU et le reranker s’en approche ou la dépasse.
-4. **Disque éphémère 1 Go et volume 0,5 Go.** Insuffisant pour le cache Hugging Face du reranker et les modèles Ollama.
-5. **Veille après 5–10 minutes.** Un réveil recharge le reranker et l’embedding, casse le SSE en cours et rend la démo inutilisable.
-6. **Crédit mensuel de 5 USD.** 500 Mo de RAM allumés en continu consomment déjà ce crédit pour un seul service.
-
-Railway Hobby lève RAM, images et veille, mais la RAM est facturée 10 USD/Go/mois. La pile complète toujours active dépasse largement les 5 USD inclus. Ce n’est pas un hébergement gratuit, et aucune souscription n’a été faite.
-
-## Solution économique proposée
-
-Conserver Vercel pour Next.js et Neon pour PostgreSQL. Placer Spring, FastAPI et Ollama sur un VPS unique, par exemple **Hetzner CX32** (4 vCPU, 8 Go RAM, 80 Go NVMe, environ 8,50 EUR HT/mois) ou **CX42** (8 vCPU, 16 Go RAM) si le reranker et Ollama restent résidents. Un reverse proxy TLS termine HTTPS. FastAPI et Ollama restent sur le réseau privé Docker.
-
-Cette solution ne change ni les modèles, ni le tool calling, ni le RAG. Elle demande un accord explicite avant toute location.
-
-Les fichiers `backend/Dockerfile`, `ai-service/Dockerfile`, `ai-service/Dockerfile.ollama`, `frontend/Dockerfile` et `docker-compose.demo.yml` permettent aussi un essai local de la pile, ports liés à la boucle locale.
+La veille Railway réduit le coût d’une démo peu fréquentée. Un réveil ajoute un délai au premier accès. Aucun abonnement n’a été pris.
 
 ## Variables et secrets
 
 Utiliser [`.env.demo.example`](.env.demo.example). Générer des clés distinctes pour `JWT_SECRET`, `SAPIO_CHAT_SERVICE_KEY`, `SAPIO_FINANCIAL_SERVICE_KEY` et `SAPIO_RAG_STORAGE_SERVICE_KEY`. Ne jamais placer `DEEPINFRA_API_KEY`, `PARALLEL_API_KEY`, `FMP_API_KEY` ou `RESEND_API_KEY` dans Vercel côté navigateur, ni dans Git.
 
-Obligatoire en production :
+### Vercel
+
+- `API_URL` = URL HTTPS publique de Spring
+- `NEXT_PUBLIC_AUTH_COOKIES=true`
+- `NEXT_PUBLIC_SAPIO_PUBLIC_DEMO=true`
+
+### Railway — Spring Boot
 
 - `SPRING_PROFILES_ACTIVE=prod`
-- `SAPIO_PUBLIC_DEMO=true` et `LLM_PROVIDER=deepinfra`
-- `SAPIO_RUNTIME=production`, `SAPIO_CITATION_DIAGNOSTIC=false`, `LANGSMITH_TRACING=false`
-- `FRONTEND_PUBLIC_URL` et `CORS_ALLOWED_ORIGINS` en HTTPS
-- `RESEND_API_KEY` et un `RESEND_FROM_EMAIL` vérifié
-- `SEC_CATALOG_USER_AGENT` avec un contact réel
-- FastAPI joignable seulement depuis Spring
+- `SAPIO_PUBLIC_DEMO=true`
+- `DATABASE_URL` Neon avec SSL. Préférer `DATABASE_URL_UNPOOLED` pour Flyway et pour une seule instance Spring
+- `JWT_SECRET`, `FRONTEND_PUBLIC_URL`, `CORS_ALLOWED_ORIGINS`
+- `AUTH_COOKIES_ENABLED=true`, `AUTH_COOKIES_SECURE=true`
+- `AI_SERVICE_BASE_URL=http://<fastapi>.railway.internal:18000`
+- `SAPIO_CHAT_SERVICE_KEY`, `SAPIO_FINANCIAL_SERVICE_KEY`, `SAPIO_RAG_STORAGE_SERVICE_KEY`
+- `SAPIO_DOCUMENT_SEARCH_ENABLED=true`
+- `SAPIO_QUOTA_ENABLED=true` et les plafonds `SAPIO_DEMO_*`
+- `RESEND_API_KEY`, `RESEND_FROM_EMAIL`
+- `SEC_CATALOG_USER_AGENT`, `SEC_CATALOG_REFRESH_ENABLED=false`
+- `FMP_API_KEY` si les lectures FMP sont activées
+- `FORWARD_HEADERS_STRATEGY=native`
 
-Les invités anonymes suivent les plafonds `SAPIO_DEMO_*`, y compris 20 analyses documentaires par IP et par mois, afin que le RAG et `inspect_filing` restent disponibles. Les zéros du plan Free ne s’appliquent plus à ces sessions.
+### Railway — FastAPI
+
+- `SAPIO_PUBLIC_DEMO=true`, `SAPIO_RUNTIME=production`, `LLM_PROVIDER=deepinfra`
+- `DEEPINFRA_API_KEY`
+- `EMBEDDING_PROVIDER=deepinfra`, `EMBEDDING_DIMENSIONS=1024`
+- `EMBEDDING_MODEL_REVISION=deepinfra-qwen3-embedding-0.6b-1024-v1`
+- `RERANKER_PROVIDER=deepinfra`, `SAPIO_DOCUMENT_RERANKING_ENABLED=true`
+- `SAPIO_DOCUMENT_SEARCH_ENABLED=true`
+- `SAPIO_EXTERNAL_DOCUMENT_PROCESSING=false`
+- `SAPIO_CHAT_SERVICE_KEY`, `SAPIO_FINANCIAL_SERVICE_KEY`, `SAPIO_RAG_STORAGE_SERVICE_KEY`
+- `FINANCIAL_API_BASE_URL=http://<spring>.railway.internal:8080`
+- `RAG_STORAGE_BASE_URL=http://<spring>.railway.internal:8080`
+- `PARALLEL_API_KEY`, `PARALLEL_WEB_ENABLED=true`
+- `LANGSMITH_TRACING=false`, `SAPIO_CITATION_DIAGNOSTIC=false`
+
+Les documents privés ne partent pas vers DeepInfra sans `SAPIO_EXTERNAL_DOCUMENT_PROCESSING=true`. La démo n’indexe que des dépôts SEC EDGAR publics, dont le stockage, la réutilisation et le traitement externe sont autorisés. Les leçons Learn restent hors du RAG de démo.
+
+Les invités anonymes suivent les plafonds `SAPIO_DEMO_*`, y compris la création répétée de sessions par IP et les plafonds globaux de chat, web et documents.
 
 ## Index RAG public
 
-Le chat de démo ne lit que les contenus Learn publiés, approuvés et indexés comme publics. Après le premier démarrage, indexer ce corpus avec l’outil existant `python -m app.ingestion.public_index --authorized`, la même révision d’embedding que le service, et `SAPIO_RAG_STORAGE_SERVICE_KEY`. Sans index, `search_documents` reste vide ; SEC, Parallel et les outils financiers continuent de fonctionner.
+Le chat de démo lit uniquement le corpus SEC public partagé (`owner_id` nul, `source_id=sec-edgar`). Les documents privés d’un compte et les leçons Learn ne sont pas visibles depuis une session anonyme.
+
+Les dépôts EDGAR sont des informations publiques. La SEC indique qu’elles peuvent être copiées et redistribuées. Vérifier malgré tout le stockage Neon, la réutilisation dans la démo et l’envoi du texte public à DeepInfra avant d’indexer.
+
+Estimer d’abord, sans embeddings :
+
+```bash
+cd ai-service
+SEC_CATALOG_USER_AGENT="Sapio Demo monitored-email@example.com" \
+python -m app.ingestion.public_filings --authorized --estimate
+```
+
+Après le premier démarrage de Spring et Neon, indexer les derniers 10-K :
+
+```bash
+cd ai-service
+SEC_CATALOG_USER_AGENT="Sapio Demo monitored-email@example.com" \
+EMBEDDING_PROVIDER=deepinfra DEEPINFRA_API_KEY=... \
+EMBEDDING_MODEL_REVISION=deepinfra-qwen3-embedding-0.6b-1024-v1 \
+RAG_STORAGE_BASE_URL=https://<spring-public-or-tunnel> \
+SAPIO_RAG_STORAGE_SERVICE_KEY=... \
+python -m app.ingestion.public_filings --authorized
+```
+
+Univers initial : AAPL, MSFT, NVDA, GOOGL, AMZN, META, JPM, V, MA, NKE, KO, MCD, TSLA, BA, JNJ, PFE. `--form 10-Q` (ou `8-K`, `20-F`, `DEF 14A`) réutilise le même pipeline. Relancer la commande ignore un dépôt déjà indexé avec la même accession et la même identité d’embedding. Un 10-K plus récent désactive le précédent pour le même ticker et le même formulaire. Un 10-K/A n’est retenu que s’il contient encore le corps du rapport annuel ; un amendement partiel laisse le 10-K d’origine. Un ancien index Ollama reste en base sous son identité distincte.
+
+Estimation locale du 25 décembre 2026, sans embeddings : 16 documents, 9 957 chunks, 2 564 786 tokens, 61,7 Mo de HTML, environ 61 Mo de stockage texte+vecteurs, environ 0,026 USD d’embeddings DeepInfra à 0,010 USD / million de tokens. Relancer `--estimate` avant l’indexation réelle.
+
+Sans index, `search_documents` reste vide ; SEC EDGAR, Parallel et les outils financiers continuent de fonctionner.
+
+`python -m app.ingestion.public_index` reste réservé aux dépôts SEC privés d’un propriétaire. Avec DeepInfra, il exige `SAPIO_EXTERNAL_DOCUMENT_PROCESSING=true`. `python -m app.ingestion.public_learn` reste disponible pour la plateforme principale et n’alimente pas la démo.
+
+## Déploiement
+
+1. Relier le projet Neon `sapio`, activer `vector`, appliquer Flyway avec l’URL directe SSL.
+2. Créer un projet Railway. Déployer `backend/` puis `ai-service/` depuis cette branche, chacun avec son `Dockerfile` et son `railway.toml`.
+3. Relier FastAPI uniquement en privé. Pointer Spring vers `http://<service FastAPI>.railway.internal:<PORT>`.
+4. Injecter les secrets serveur. Vérifier `GET /actuator/health` et `GET /health`.
+5. Estimer puis indexer le corpus SEC public avec `python -m app.ingestion.public_filings --authorized`.
+6. Déployer `frontend/` sur Vercel avec les trois variables publiques, root `frontend`.
+7. Vérifier une session invitée, un message SSE et l’isolation d’une seconde session.
+
+Ne pas fusionner cette branche dans `main` pour cette démo.
 
 ## Vérifications hors ligne
 
@@ -84,9 +132,9 @@ Le chat de démo ne lit que les contenus Learn publiés, approuvés et indexés 
 # backend
 ./mvnw -q test
 # frontend
-npm test && npm run lint && npm run build
+npm run lint && npm run build
 # ai-service
 .venv/bin/python -m pytest -q
 ```
 
-`GET /actuator/health` et `GET /health` contrôlent les processus. `GET /ready` interroge le catalogue DeepInfra sans génération. Un smoke test de chat réel attend un budget fournisseur autorisé.
+Les tests utilisent des fournisseurs simulés. `GET /ready` interroge le catalogue DeepInfra sans génération. Un smoke test de chat réel attend un budget fournisseur autorisé.

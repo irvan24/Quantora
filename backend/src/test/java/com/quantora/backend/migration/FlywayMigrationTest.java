@@ -283,6 +283,60 @@ class FlywayMigrationTest {
         assertThatThrownBy(() -> controller.index(key, body)).isInstanceOf(BadRequestException.class);
         learn.put("publication_status", "published");
         assertThat(controller.index(key, body).getStatusCode().value()).isEqualTo(200);
+
+        var publicFiling = publicSecBatch("8", "9", "AAPL", "10-K");
+        assertThat(controller.index(key, publicFiling).getStatusCode().value()).isEqualTo(200);
+        var incomplete = publicSecBatch("a", "b", "MSFT", "10-K");
+        ((ObjectNode) incomplete.path("document").path("origin")).remove("accession");
+        assertThatThrownBy(() -> controller.index(key, incomplete)).isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    void publicDemoSearchReadsSharedSecFilingsAndHidesLearnAndPrivateDocuments() {
+        Long owner = createUser();
+        var privateFiling = retrievalBatch(owner, "c", "d");
+        var publicLearn = retrievalBatch(null, "3", "4");
+        var apple = publicSecBatch("0", "8", "AAPL", "10-K");
+        ((ObjectNode) apple.path("chunks").get(0).path("chunk"))
+                .put("text", "Apple net sales increased")
+                .put("content_hash", sha256("Apple net sales increased"));
+        var microsoft = publicSecBatch("9", "a", "MSFT", "10-K");
+        ((ObjectNode) microsoft.path("document").path("origin")).put("fiscal_year", 2025);
+        ((ObjectNode) microsoft.path("chunks").get(0).path("chunk"))
+                .put("text", "Microsoft cloud revenue increased")
+                .put("content_hash", sha256("Microsoft cloud revenue increased"));
+        setVector((ArrayNode) microsoft.path("chunks").get(0).path("vector"), 0.6, 0.8);
+        for (var batch : List.of(privateFiling, publicLearn, apple, microsoft)) rag.index(batch);
+        for (var batch : List.of(privateFiling, publicLearn, apple, microsoft)) {
+            retrieval.activate(activation(batch, 1));
+        }
+
+        var publicSearch = searchRequest(apple).putNull("owner_id").put("mode", "hybrid")
+                .put("query", "ventes nettes Apple");
+        var publicHits = retrieval.search(publicSearch);
+        assertThat(publicHits).extracting(RagRetrievalService.Hit::content)
+                .containsExactlyInAnyOrder("Apple net sales increased", "Microsoft cloud revenue increased");
+        publicSearch.putObject("filters").put("ticker", "aapl").put("filing_form", "10-K").put("fiscal_year", "2026");
+        assertThat(retrieval.search(publicSearch)).extracting(RagRetrievalService.Hit::content)
+                .containsExactly("Apple net sales increased");
+        ((ObjectNode) publicSearch.path("filters")).put("ticker", "MSFT").put("fiscal_year", "2025");
+        assertThat(retrieval.search(publicSearch)).extracting(RagRetrievalService.Hit::content)
+                .containsExactly("Microsoft cloud revenue increased");
+
+        var ownerSearch = searchRequest(privateFiling).put("owner_id", owner);
+        assertThat(retrieval.search(ownerSearch)).extracting(hit -> hit.provenance().documentVersion())
+                .contains("d".repeat(64), "4".repeat(64), "8".repeat(64), "a".repeat(64));
+        ownerSearch.put("owner_id", createUser());
+        assertThat(retrieval.search(ownerSearch)).extracting(hit -> hit.provenance().documentVersion())
+                .doesNotContain("d".repeat(64));
+
+        var newerApple = publicSecBatch("7", "b", "AAPL", "10-K");
+        rag.index(newerApple);
+        retrieval.activate(activation(newerApple, 1));
+        publicSearch.remove("filters");
+        ((ObjectNode) publicSearch.putObject("filters")).put("ticker", "AAPL");
+        assertThat(retrieval.search(publicSearch)).extracting(hit -> hit.provenance().documentVersion())
+                .containsExactly("b".repeat(64));
     }
 
     @Test
@@ -340,8 +394,7 @@ class FlywayMigrationTest {
                 .containsExactlyInAnyOrder("f".repeat(64), "4".repeat(64));
         assertThat(retrieval.search(search.put("owner_id", other))).extracting(hit -> hit.provenance().documentVersion())
                 .containsExactlyInAnyOrder("2".repeat(64), "4".repeat(64));
-        assertThat(retrieval.search(search.putNull("owner_id"))).extracting(hit -> hit.provenance().documentVersion())
-                .containsExactly("4".repeat(64));
+        assertThat(retrieval.search(search.putNull("owner_id"))).isEmpty();
 
         retrieval.activate(activation(next, 1));
         search.put("owner_id", owner).putObject("filters").put("document_id", "e".repeat(64));
@@ -400,6 +453,28 @@ class FlywayMigrationTest {
         filters.put("filing_form", "10-K");
         ((ObjectNode) search.path("filters")).put("ticker", "MSFT");
         assertThat(retrieval.search(search)).isEmpty();
+    }
+
+    private ObjectNode publicSecBatch(String id, String version, String ticker, String form) {
+        var batch = retrievalBatch(1L, id, version);
+        batch.putNull("owner_id");
+        var origin = (ObjectNode) batch.path("document").path("origin");
+        origin.put("company", ticker + " Inc.").put("ticker", ticker).put("cik", "320193")
+                .put("accession", "000032019326000026").put("filing_form", form)
+                .put("fiscal_year", 2026).put("fiscal_period", "2026-09-26")
+                .put("publication_date", "2026-10-31");
+        ((ObjectNode) batch.path("chunks").get(0).path("chunk")).put("id", version.repeat(64));
+        return batch;
+    }
+
+    private static String sha256(String content) {
+        try {
+            return java.util.HexFormat.of().formatHex(
+                    java.security.MessageDigest.getInstance("SHA-256")
+                            .digest(content.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     private ObjectNode retrievalBatch(Long owner, String id, String version) {

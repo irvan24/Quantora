@@ -56,7 +56,13 @@ class RagStorageClient:
                     owner_id: int | None, storage_authorized: bool = False) -> IndexReceipt:
         if not storage_authorized or not 1 <= len(entries) <= 32:
             raise ValueError("Indexing requires authorization and a batch of 1–32 chunks")
-        if document.learn is None and (type(owner_id) is not int or owner_id <= 0):
+        if document.learn is None and owner_id is None:
+            origin = document.origin
+            if (origin.source_id != "sec-edgar" or origin.format != "html" or not origin.ticker
+                    or not origin.cik or not origin.accession or not origin.filing_form
+                    or not origin.publication_date or not document.canonical_url):
+                raise ValueError("Public external documents must be authorized SEC HTML filings")
+        elif document.learn is None and (type(owner_id) is not int or owner_id <= 0):
             raise ValueError("External documents require a private owner")
         if document.learn is not None and document.learn.fixture:
             raise ValueError("Synthetic lessons are not eligible")

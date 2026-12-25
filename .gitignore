@@ -105,3 +105,4 @@ backups/
 !/HANDOFF_AI.md
 !/DEPLOY_DEMO.md
 !/ai-service/tests/fixtures/document_ingestion/**/lesson.md
+.neon

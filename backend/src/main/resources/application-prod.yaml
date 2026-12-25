@@ -2,6 +2,14 @@
 spring:
   flyway:
     enabled: true
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: ${DB_POOL_MIN_IDLE:1}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:30000}
+      keepalive-time: ${DB_KEEPALIVE_MS:120000}
+      max-lifetime: ${DB_MAX_LIFETIME_MS:600000}
+      idle-timeout: ${DB_IDLE_TIMEOUT_MS:300000}
   jpa:
     hibernate:
       ddl-auto: validate

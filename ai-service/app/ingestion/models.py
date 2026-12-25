@@ -20,7 +20,8 @@ class Origin(Record):
     exchange: str | None = None
     cik: str | None = Field(default=None, pattern=r"^[0-9]{1,10}$")
     accession: str | None = Field(default=None, pattern=r"^[0-9]{18}$")
-    filing_form: Literal["10-K", "10-Q"] | None = None
+    filing_form: Literal["10-K", "10-Q", "8-K", "20-F", "DEF 14A",
+                         "10-K/A", "10-Q/A", "8-K/A", "20-F/A"] | None = None
     fiscal_year: int | None = Field(default=None, ge=1900, le=2200)
     fiscal_period: str | None = None
     publication_date: date | None = None

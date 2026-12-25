@@ -64,7 +64,7 @@ public class RagRetrievalController {
         if (!key.matches(secret) || !body.isObject()
                 || (body.has("owner_id") && !body.path("owner_id").isNull())
                 || grants.consumeDocumentRead(grant, requestId) == null) return forbidden();
-        // Null requester restricts retrieval to published, approved Learn content.
+        // Null requester restricts retrieval to the shared public SEC corpus.
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(retrieval.search(body));
     }
 

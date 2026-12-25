@@ -651,7 +651,8 @@ class ChatService:
                 ) if item.get(key)}
                 metadata["_excerpt"] = snap
                 metadata["_numbers"] = document_numbers(snap)
-                if indexed and item.get("sourceId") != "sapios-learn":
+                if indexed and document_search.indexed_document_is_private(
+                        item.get("sourceId"), public_demo=settings.sapio_public_demo):
                     private_evidence = True
                     web_state = None
                 label = f"E{len(aliases) + 1}"
@@ -1128,7 +1129,8 @@ class ChatService:
                             continue
                         origin = item["provenance"]
                         extra = {**metadata, "company": origin.get("company"), "ticker": origin.get("ticker"),
-                                 "fiscalPeriod": str(origin["fiscal_year"]) if origin.get("fiscal_year") is not None else None}
+                                 "fiscalPeriod": origin.get("fiscal_period") or (
+                                     str(origin["fiscal_year"]) if origin.get("fiscal_year") is not None else None)}
                         evidence_ledger.record(metrics, item["evidence_id"], "retrieved", extra,
                                                retrieval_score=item.get("similarity"),
                                                rerank_score=item.get("rrf_score"))
@@ -1162,7 +1164,8 @@ class ChatService:
                             entry, raw, metadata = by_cite[item["cite"]]
                             packed_documents.append(item["content"])
                             origin = item["provenance"]
-                            if origin.get("source_id") != "sapios-learn":
+                            if document_search.indexed_document_is_private(
+                                    origin.get("source_id"), public_demo=settings.sapio_public_demo):
                                 private_evidence = True
                                 web_state = None
                             metadata["_numbers"] = document_numbers(" ".join((

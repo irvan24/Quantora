@@ -16,6 +16,6 @@ RUN apt-get update \
     && useradd --system --uid 10001 --create-home sapio
 COPY --from=build /src/target/backend-0.0.1-SNAPSHOT.jar /app/app.jar
 USER sapio
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0 -XX:+UseContainerSupport"
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70.0 -XX:+UseSerialGC -XX:MaxMetaspaceSize=128m"
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

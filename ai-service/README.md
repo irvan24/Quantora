@@ -377,9 +377,9 @@ Ready for an embeddings and vector database prototype over approved Learn and re
 
 ## Local embeddings
 
-With Ollama running, install the model with `ollama pull qwen3-embedding:0.6b`. Create one `EmbeddingService.from_ollama(settings)` per consumer and reuse it. Await `embed_query(text)` for a financial retrieval query, or `embed_documents(chunks)` for ordered batches of ingestion chunks or strings. Results contain the vector and embedding identity, plus the chunk ID when supplied. Only queries receive the Qwen retrieval instruction.
+Local development keeps Ollama: install the model with `ollama pull qwen3-embedding:0.6b`. The public demo uses `EMBEDDING_PROVIDER=deepinfra` and `Qwen/Qwen3-Embedding-0.6B`. Create one `EmbeddingService.from_settings(settings)` per consumer and reuse it. Await `embed_query(text)` for a financial retrieval query, or `embed_documents(chunks)` for ordered batches of ingestion chunks or strings. Results contain the vector and embedding identity, plus the chunk ID when supplied. Only queries receive the Qwen retrieval instruction.
 
-See `.env.example` for the model, dimensions, timeout per batch, batch size and input limits. Input is byte-bounded locally and Ollama enforces the token limit with truncation disabled. Preserve the provider, immutable model revision, dimensions and preprocessing version when creating an index. `EMBEDDING_MODEL_REVISION` is deployment metadata supplied by the operator. The service does not check it against the Ollama server.
+See `.env.example` for the model, dimensions, timeout per batch, batch size and input limits. Input is byte-bounded locally. Ollama enforces the token limit with truncation disabled. DeepInfra vectors are L2-normalized and stored under a distinct provider identity. Preserve the provider, immutable model revision, dimensions and preprocessing version when creating an index. `EMBEDDING_MODEL_REVISION` is deployment metadata supplied by the operator. Ollama and DeepInfra indexes are not interchangeable; reindex under the new identity without deleting the previous corpus.
 
 ## Internal semantic retrieval
 
@@ -387,7 +387,7 @@ Construct `SemanticRetriever(EmbeddingService.from_ollama(settings), storage)` w
 `RagStorageClient.from_settings(settings)` instance. Await
 `retrieve(query, owner_id=authenticated_user_id, top_k=5, filters={"source_id": "sec-edgar"})`.
 The `Retriever` protocol keeps callers independent of the embedding and search providers.
-Omit `owner_id` for public Learn retrieval. Close the storage client with `aclose()` when finished.
+Omit `owner_id` for the shared public SEC corpus. Signed-in retrieval still includes published Learn lessons. Close the storage client with `aclose()` when finished.
 
 After all indexing batches for a version succeed, call
 `storage.activate(document, embedding_identity, owner_id=owner_id, expected_chunk_count=len(chunks))`
@@ -401,13 +401,13 @@ from the AI service against the same indexed SEC corpus to compare both modes.
 
 ### Optional local reranking
 
-Install `requirements-reranker.txt` alongside the normal AI service dependencies
-and make the official Qwen3-Reranker-0.6B checkpoint available locally. Construct
-`RerankedRetriever(HybridRetriever(embedder, storage), QwenReranker(settings))`
-for a provider-independent retriever that scores 20 eligible hybrid candidates
-and returns up to five. Sentence Transformers uses the checkpoint's query/document
-template and yes/no log-odds. The adapter converts these to relevance probabilities.
-The existing hit scores and provenance are preserved.
+Local development installs `requirements-local.txt` and keeps the official
+Qwen3-Reranker-0.6B checkpoint on disk. The public demo sets
+`RERANKER_PROVIDER=deepinfra` and does not load Torch. Construct
+`RerankedRetriever(HybridRetriever(embedder, storage), create_reranker(settings))`
+for a provider-independent retriever that scores the eligible hybrid candidates
+and returns up to five. DeepInfra returns probabilities in `[0, 1]` in document
+order. The existing hit scores and provenance are preserved.
 
 The model loads on first use and never downloads weights during retrieval.
 See `.env.example` for the device, batch size, timeout and worker limit. A busy
@@ -445,10 +445,10 @@ Le mode démo doit avoir sa propre base, ses comptes, ses clés interservices
 et, si utilisé, son propre schéma de checkpoints Deep Research. Déployez
 Spring et FastAPI ensemble. Le chat et Deep Research utilisent les routes
 RAG publiques dans ce mode. Spring y consomme le droit de lecture sans
-utiliser l'identité du propriétaire dans la requête SQL. Seuls les contenus
-Learn publiés, approuvés et indexés comme publics sont éligibles. Les dépôts
-SEC publics restent accessibles par le tool EDGAR. L’indexeur SEC existant
-crée des documents privés et ceux-ci sont exclus du RAG de démo.
+utiliser l'identité du propriétaire dans la requête SQL. Seul le corpus SEC
+public partagé est éligible. Les leçons Learn restent disponibles sur la
+plateforme principale et hors du RAG de démo. L’indexeur SEC privé d’un
+propriétaire reste exclu du RAG de démo.
 Les comptes privés, documents propriétaires et conversations de la
 plateforme principale ne doivent pas être importés dans cette pile.
 
@@ -458,8 +458,8 @@ documentaire et web explicite aux comptes de démo. Le quota documentaire
 gratuit par défaut est nul. Les limites par compte ne constituent pas
 un plafond global de dépense. Activez Parallel, SEC, FMP et le stockage
 RAG avec leurs réglages habituels uniquement si leurs droits de
-réutilisation couvrent la démo. Alimentez l’index public avec du contenu
-Learn approuvé et une empreinte d’embedding identique à celle du service.
+réutilisation couvrent la démo. Alimentez l’index public avec les derniers
+dépôts SEC autorisés et une empreinte d’embedding identique à celle du service.
 
 `GET /ready` vérifie la présence du modèle au catalogue sans inférence
 facturée. Cela ne confirme pas le droit d’inférence. Les compteurs du

@@ -38,6 +38,31 @@ async def test_index_preserves_ingestion_and_embedding_identity():
 
 
 @pytest.mark.anyio
+async def test_public_sec_index_accepts_a_null_owner_and_rejects_learn_filters():
+    from datetime import date
+    result = ingest_html(cik="320193", accession="000032019326000026", ticker="AAPL",
+                         company="Apple Inc.", filing_form="10-K", publication_date=date(2026, 10, 31),
+                         fiscal_year=2026, fiscal_period="2026-09-26")
+    chunk = result.chunks[0]
+    identity = EmbeddingIdentity("deepinfra", "Qwen/Qwen3-Embedding-0.6B", 1024, "v1", "rev")
+    embedded = Embedding((0.25,) * 1024, identity, chunk.id)
+    seen = {}
+
+    def backend(request):
+        seen["owner"] = json.loads(request.content)["owner_id"]
+        return httpx.Response(200, json={"documentKey": "public", "chunksInserted": 1, "embeddingsInserted": 1})
+
+    async with httpx.AsyncClient(base_url="http://backend", transport=httpx.MockTransport(backend)) as http:
+        storage = RagStorageClient(http, "test-key-" * 4)
+        receipt = await storage.index(result.document, [(chunk, embedded)], owner_id=None, storage_authorized=True)
+        assert receipt.document_key == "public" and seen["owner"] is None
+        with pytest.raises(ValueError, match="authorized SEC HTML"):
+            incomplete = ingest_html()
+            await storage.index(incomplete.document, [(incomplete.chunks[0], Embedding(
+                (0.25,) * 1024, identity, incomplete.chunks[0].id))], owner_id=None, storage_authorized=True)
+
+
+@pytest.mark.anyio
 async def test_conflict_does_not_expose_provider_response():
     result = ingest_html()
     chunk = result.chunks[0]

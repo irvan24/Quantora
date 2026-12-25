@@ -84,6 +84,41 @@ def test_oversized_tables_repeat_header_without_splitting_rows():
     unsafe = ingest_html(table.replace("th>", "td>").encode(), cfg=Config(target=32, overlap=4))
     assert unsafe.diagnostics["warnings"]["oversized_table_no_reliable_headers"] == 1
     assert unsafe.blocks and not unsafe.chunks
+    years = "".join(f"<tr><td>Metric {n}</td><td>({n})</td><td>{n}</td><td>{n + 1}</td></tr>" for n in range(20))
+    sec_table = (
+        "<table><caption>USD millions</caption>"
+        "<tr><td>Year Ended June 30,</td><td>2026</td><td>2025</td><td>2024</td></tr>"
+        f"{years}</table>"
+    )
+    inferred = ingest_html(sec_table.encode(), cfg=Config(target=64, overlap=8))
+    assert inferred.diagnostics["warnings"]["sec_year_header_inferred"] == 1
+    assert len(inferred.chunks) > 1
+    assert all("2026" in chunk.text and "Year Ended June 30," in chunk.text for chunk in inferred.chunks)
+    dated = (
+        "<div>Item 8.</div><div>Financial Statements and Supplementary Data</div>"
+        "<table><caption>CONSOLIDATED STATEMENTS OF OPERATIONS</caption>"
+        "<tr><td>September 26,2026</td><td>September 27,2025</td><td>September 28,2024</td></tr>"
+        + "".join(f"<tr><td>Metric {n}</td><td>{n}</td><td>{n + 1}</td><td>{n + 2}</td></tr>" for n in range(20))
+        + "</table>"
+    )
+    dated_result = ingest_html(dated.encode(), cfg=Config(target=64, overlap=8))
+    table = next(block for block in dated_result.blocks if block.kind == "table")
+    assert table.section == ("Item 8.",)
+    assert dated_result.diagnostics["warnings"]["sec_year_header_inferred"] == 1
+    assert len(dated_result.chunks) > 1
+    table_chunks = [chunk for chunk in dated_result.chunks if chunk.kind == "table"]
+    assert table_chunks and all("September 26,2026" in chunk.text for chunk in table_chunks)
+    notes = (
+        "<table><caption>Investments</caption>"
+        "<tr><td>(In millions)</td><td>Fair Value</td><td>Unrealized Gains</td><td>Recorded Basis</td></tr>"
+        + "".join(f"<tr><td>Security {n}</td><td>{n}</td><td>{n + 1}</td><td>{n + 2}</td></tr>" for n in range(20))
+        + "</table>"
+    )
+    notes_result = ingest_html(notes.encode(), cfg=Config(target=64, overlap=8))
+    assert notes_result.diagnostics["warnings"]["sec_year_header_inferred"] == 1
+    assert len(notes_result.chunks) > 1
+    assert all("Fair Value" in chunk.text and "Recorded Basis" in chunk.text
+               for chunk in notes_result.chunks if chunk.kind == "table")
 
 
 def _pdf(text=None, *, encrypted=False):

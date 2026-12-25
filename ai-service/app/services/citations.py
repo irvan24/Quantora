@@ -171,9 +171,13 @@ def document_metadata(item: dict) -> dict | None:
     if isinstance(section, list):
         section = " › ".join(part for part in section if isinstance(part, str))
     page = provenance.get("page")
+    title = provenance.get("title")
+    period = provenance.get("fiscal_period") or provenance.get("fiscal_year")
+    if isinstance(title, str) and period:
+        title = f"{title} · {period}"
     return dict(
         sourceId=source_id, sourceName=source.name if source else source_id, provider="sapios-rag",
-        type="indexed_document", title=_citation_text(provenance.get("title")) or document_id,
+        type="indexed_document", title=_citation_text(title) or document_id,
         url=url, documentIdentifier=document_id,
         passage=dict(evidenceId=evidence_id, chunkId=chunk_id, documentVersion=version,
                      section=_citation_text(section, 220), page=page if type(page) is int and 0 < page <= 2147483647 else None),

@@ -48,6 +48,24 @@ class RagSearchAuthorizationTest extends ApiTestSupport {
     }
 
     @Test
+    void publicSearchRejectsAMissingServiceKeyOrGrant() throws Exception {
+        mockMvc.perform(post("/internal/ai/rag/public/search")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/internal/ai/rag/public/search")
+                        .header("X-Rag-Storage-Service-Key", RAG_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/internal/ai/rag/public/visible-passages")
+                        .header("X-Rag-Storage-Service-Key", RAG_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"passages\":[]}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void searchRejectsABrowserSessionWithoutTheServiceKey() throws Exception {
         Session session = register(uniqueEmail("rag-browser"));
         mockMvc.perform(post("/internal/ai/rag/search")
